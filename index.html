@@ -2482,7 +2482,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.30.0228</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.30.0249</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -10935,7 +10935,7 @@ var _lvEngBusy = false, _lvEngGen = 0;
 var _lvGone = [];              // balls that vanished since the last still read
 var _lvPotted = 0;
 var _lvShotMoved = false;      // the cue ball moved since the last still read
-var _lvCams = [], _lvCamId = null, _lvCamBusy = false, _lvTorch = false;
+var _lvCams = [], _lvCamId = null, _lvCamBusy = false, _lvTorch = false, _lvCamFix = false;
 var _lvScore = false;          // Straight Pool: count pots on the scoreboard
 var _lvToastT = null, _lvAimTag = '';
 
@@ -10965,7 +10965,7 @@ async function enterLiveMode() {
 function liveResetView() {
   _lvTracks = []; _lvAim = null; _lvMovedAt = performance.now();
   _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now();
-  _lvAligned = false; _lvTap = null; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false;
+  _lvAligned = false; _lvTap = null; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
   _lvEngGen++; _lvEngBusy = false;
 }
 async function liveStartCamera() {
@@ -11002,9 +11002,21 @@ async function liveStartCamera() {
     liveSetMsg((typeof modelReady !== 'undefined' && modelReady) ? '' : 'Loading the AI…');
     try {
       var all = await navigator.mediaDevices.enumerateDevices();
-      _lvCams = all.filter(function (d) { return d.kind === 'videoinput' && d.deviceId; });
+      _lvCams = liveBackCams(all.filter(function (d) { return d.kind === 'videoinput' && d.deviceId; }));
     } catch (_) { _lvCams = []; }
     if (!liveMode) { stopLiveStream(); return; }
+    /* Running on a front camera (one saved by an older build, or the
+       browser's own pick) while a back camera exists: move to the back one. */
+    var onFront = false; try { onFront = tr.getSettings().facingMode === 'user'; } catch (_) {}
+    if (!_lvCamFix && _lvCams.length && (onFront || /front|facing user|selfie/i.test(tr.label || ''))
+        && !_lvCams.some(function (d) { return d.deviceId === _lvCamId; })) {
+      _lvCamFix = true; _lvCamId = _lvCams[0].deviceId;
+      try { localStorage.setItem('rr_live_cam', _lvCamId); } catch (_) {}
+      _lvCamBusy = false;
+      await liveStartCamera();
+      return;
+    }
+    _lvCamFix = false;
     if (!_lvRAF) liveLoop();
   } finally { _lvCamBusy = false; liveUI(); }
 }
@@ -11026,6 +11038,20 @@ function leaveLiveMode() {
 function exitLiveMode() { leaveLiveMode(); openHub(); }
 
 /* ── CAMERA, LIGHT, SOUND, GAME ── */
+/* A phone lists every lens as its own camera - typically front, back, back
+   ultra-wide and back zoom. Facing the player is no use for watching the
+   table, so front cameras are left out whenever there is anything else (a
+   laptop with one webcam keeps it). Labels say "front" on Android
+   ("camera2 1, facing front") and iPhone ("Front Camera"). */
+function liveBackCams(cams) {
+  var back = cams.filter(function (d) { return !/front|facing user|selfie/i.test(d.label || ''); });
+  return back.length ? back : cams;
+}
+/* iPhone labels name the lens; Android labels do not, so this is often ''. */
+function liveLensName(label) {
+  label = label || '';
+  return /ultra ?wide/i.test(label) ? 'ultra-wide' : /tele/i.test(label) ? 'zoom' : /dual|triple/i.test(label) ? 'auto' : '';
+}
 function liveSwitchCamera() {
   if (_lvCamBusy || _lvCams.length < 2) return;
   var i = -1; _lvCams.forEach(function (d, j) { if (d.deviceId === _lvCamId) i = j; });
@@ -11036,7 +11062,10 @@ function liveSwitchCamera() {
   liveSetMsg('Switching camera…');
   liveStartCamera().then(function () {
     var k = -1; _lvCams.forEach(function (d, j) { if (d.deviceId === _lvCamId) k = j; });
-    if (liveMode && _lvStream && k >= 0) liveToast('Camera ' + (k + 1) + ' of ' + _lvCams.length);
+    if (liveMode && _lvStream && k >= 0) {
+      var lens = liveLensName(_lvCams[k].label);
+      liveToast('Back camera ' + (k + 1) + ' of ' + _lvCams.length + (lens ? ' \u00b7 ' + lens : ''));
+    }
   });
 }
 function liveTorchTrack() {
@@ -11093,7 +11122,9 @@ function liveUI() {
                               : 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4';
   else if (!_lvLock && _lvStream && _lvReads > 3) {
     if (_lvOffFrame) h = 'Part of the table is out of view — move the phone back or higher, or tap 📐 TABLE';
-    else if (now - _lvNoTableSince > 2500) h = 'Get all four corners in view, or tap 📐 TABLE to mark them';
+    else if (now - _lvNoTableSince > 2500) h = _lvCams.length > 1
+      ? 'Get all four corners in view \u2014 try 🔄 CAMERA (one is usually wide-angle), or tap 📐 TABLE'
+      : 'Get all four corners in view, or tap 📐 TABLE to mark them';
   }
   var he = document.getElementById('lv-hint');
   if (he && he.textContent !== h) he.textContent = h;
