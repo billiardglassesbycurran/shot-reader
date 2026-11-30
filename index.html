@@ -2427,7 +2427,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.25.1242</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.30.1120</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -10820,6 +10820,7 @@ function setPageTitle(t) {
 var LIVE_CODE_HASH = 'b807a5ee';
 var liveMode = false;
 var _lvStream = null, _lvRAF = null, _lvBusy = false, _lvTracks = [], _lvNextId = 1, _lvTimes = [], _lvInfer = null, _lvReads = 0;
+var _lvLastStart = 0, _lvMovedAt = 0, _lvStarts = [];
 function liveHash(code) {
   var s = 'curran-live:' + String(code || ''), h = 0x811c9dc5;
   for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) & 255; h = Math.imul(h, 0x01000193) >>> 0; }
@@ -10851,7 +10852,7 @@ function tryLiveCode() {
 
 async function enterLiveMode() {
   liveMode = true; document.body.classList.add('live-mode');
-  _lvTracks = []; _lvTimes = []; _lvReads = 0;
+  _lvTracks = []; _lvTimes = []; _lvReads = 0; _lvAim = null; _lvStarts = []; _lvMovedAt = performance.now();
   var msg = document.getElementById('lv-msg');
   msg.textContent = 'Starting the camera…';
   document.getElementById('lv-counts').textContent = 'Point the camera at the table.';
@@ -10885,6 +10886,117 @@ function leaveLiveMode() {
 }
 function exitLiveMode() { leaveLiveMode(); openHub(); }
 
+/* ═══ LIVE AIM LINE ═══════════════════════════════════════════════════
+   Where is the cue pointing? Our own method, no library: look outward from
+   the tracked cue ball in every direction for a long, NARROW run of
+   not-cloth pixels that starts close to the ball. That is the cue (with the
+   hand and arm behind it). A rail or a body is not-cloth too, but it is
+   wide; a ball is narrow but short - so: long, narrow, and near.
+   The aim is the opposite way, through the cue ball. Drawn on the photo,
+   so it is a preview, not the table-true line a lined-up read gives. */
+var _lvCueCv = null, _lvAim = null;      // { a: radians, hits, miss }
+function liveCueScan(v, cueT) {
+  var W = 640, H = Math.round(640 * v.videoHeight / v.videoWidth);
+  if (!_lvCueCv) _lvCueCv = document.createElement('canvas');
+  if (_lvCueCv.width !== W || _lvCueCv.height !== H) { _lvCueCv.width = W; _lvCueCv.height = H; }
+  var g = _lvCueCv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(v, 0, 0, W, H);
+  var px = g.getImageData(0, 0, W, H).data;
+  var cx = cueT.x * W, cy = cueT.y * H, R = Math.max(3, (cueT.w * W + cueT.h * H) / 4);
+  var at = function (x, y) { x = x | 0; y = y | 0; if (x < 0 || y < 0 || x >= W || y >= H) return -1; return (y * W + x) * 4; };
+  // the cloth, from a ring three radii out (median per channel - a ball or the cue on the ring is outvoted)
+  var rs = [], gs = [], bs = [];
+  for (var k = 0; k < 48; k++) { var q = at(cx + Math.cos(k * Math.PI / 24) * 3 * R, cy + Math.sin(k * Math.PI / 24) * 3 * R); if (q >= 0) { rs.push(px[q]); gs.push(px[q + 1]); bs.push(px[q + 2]); } }
+  if (rs.length < 20) return null;
+  var med = function (a) { a.sort(function (x, y) { return x - y; }); return a[a.length >> 1]; };
+  var cr = med(rs), cg = med(gs), cb = med(bs);
+  var off = function (x, y) {        // not cloth?
+    var q = at(x, y); if (q < 0) return true;
+    var dr = px[q] - cr, dg = px[q + 1] - cg, db = px[q + 2] - cb;
+    return dr * dr + dg * dg + db * db > 55 * 55;
+  };
+  var reach = Math.min(16 * R, Math.hypot(W, H));
+  var runAt = function (a) {          // longest-from-near not-cloth run along direction a; 0 when none
+    var c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c, start = -1, gap = 0, end = -1;
+    for (var d = 1.3 * R; d < reach; d += 1) {
+      var x = cx + c * d, y = cy + s * d;
+      var hit = off(x, y) || off(x + nx, y + ny) || off(x - nx, y - ny);
+      if (hit) { if (start < 0) { if (d > 6 * R) return 0; start = d; } end = d; gap = 0; }
+      else if (start >= 0 && ++gap > 3) break;
+    }
+    return start < 0 ? 0 : { len: end - start, start: start };
+  };
+  var widthAt = function (a, d) {     // width of THIS piece of not-cloth across the ray - stop at cloth each side,
+    var c = Math.cos(a), s = Math.sin(a), x = cx + c * d, y = cy + s * d, w = 1, t;   // so a rail beside the cue doesn't count
+    for (t = 1; t <= 3 * R && off(x - s * t, y + c * t); t++) w++;
+    for (t = 1; t <= 3 * R && off(x + s * t, y - c * t); t++) w++;
+    return w;
+  };
+  /* Every long run is a candidate, longest first; the first NARROW one is the
+     cue. Near a rail the longest run is the rail itself (and everything past
+     it), so taking only the longest lost the cue 1 time in 5 there. Narrow at
+     two of three points, so a ball touching the cue does not disqualify it. */
+  var cands = [];
+  for (var deg = 0; deg < 360; deg += 1) {
+    var a = deg * Math.PI / 180, r = runAt(a);
+    if (r && r.len >= 6 * R) cands.push({ a: a, len: r.len, start: r.start });
+  }
+  cands.sort(function (p, q) { return q.len - p.len; });
+  var best = null;
+  for (var ci = 0; ci < cands.length && !best; ci++) {      // all of them: near a rail 100+ runs tie at full length
+    var cd = cands[ci], narrow = 0;
+    [1.5, 3, 4.5].forEach(function (m) { if (widthAt(cd.a, cd.start + m * R) <= 1.6 * R) narrow++; });
+    if (narrow >= 2) best = cd;
+  }
+  if (!best) return null;
+  // refine to a quarter degree around the winner
+  var fine = best.a, fl = best.len;
+  for (var e = -1.5; e <= 1.5; e += 0.25) {
+    var b2 = best.a + e * Math.PI / 180, r2 = runAt(b2);
+    if (r2 && r2.len > fl) { fl = r2.len; fine = b2; }
+  }
+  return fine + Math.PI;               // aim: from the cue, through the cue ball
+}
+/* Smooth it: show only after two reads that agree, glide toward each new
+   read, drop it after three misses. */
+function liveAimUpdate(a) {
+  if (a === null) { if (_lvAim && ++_lvAim.miss > 3) _lvAim = null; return; }
+  if (!_lvAim) { _lvAim = { a: a, hits: 1, miss: 0 }; return; }
+  var d = Math.atan2(Math.sin(a - _lvAim.a), Math.cos(a - _lvAim.a));
+  if (Math.abs(d) > 0.14) { _lvAim = { a: a, hits: 1, miss: 0 }; return; }   // jumped > 8 degrees: start again
+  _lvAim.a += d * 0.5; _lvAim.hits++; _lvAim.miss = 0;
+}
+/* Draw: the aim line to the first ball it would hit, the ghost ball there,
+   and the line that ball leaves on (line of centres). */
+function drawLiveAim(g, dx, dy, dw, dh, dpr) {
+  if (!_lvAim || _lvAim.hits < 2) return;
+  var cue = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cue || t.votes[0] > cue.votes[0])) cue = t; });
+  if (!cue) return;
+  var cx = dx + cue.x * dw, cy = dy + cue.y * dh, R = Math.max(t2r(cue, dw, dh), 2), c = Math.cos(_lvAim.a), s = Math.sin(_lvAim.a);
+  var hitT = null, hitD = Infinity;
+  _lvTracks.forEach(function (t) {
+    if (t === cue || t.hits < 2) return;
+    var bx = dx + t.x * dw, by = dy + t.y * dh, along = (bx - cx) * c + (by - cy) * s;
+    if (along <= 0) return;
+    var perp = Math.abs((bx - cx) * s - (by - cy) * c), rr = R + t2r(t, dw, dh);
+    if (perp < rr) { var dd = along - Math.sqrt(rr * rr - perp * perp); if (dd < hitD) { hitD = dd; hitT = t; } }
+  });
+  var len = hitT ? hitD : Math.max(dw, dh) * 1.5;
+  var ex = cx + c * len, ey = cy + s * len;
+  g.save();
+  g.lineWidth = 2.5 * dpr; g.strokeStyle = '#ffd35a'; g.setLineDash([8 * dpr, 6 * dpr]);
+  g.beginPath(); g.moveTo(cx + c * R, cy + s * R); g.lineTo(ex, ey); g.stroke();
+  if (hitT) {
+    var bx2 = dx + hitT.x * dw, by2 = dy + hitT.y * dh;
+    g.setLineDash([]); g.strokeStyle = 'rgba(255,211,90,.9)'; g.lineWidth = 2 * dpr;
+    g.beginPath(); g.arc(ex, ey, R, 0, Math.PI * 2); g.stroke();                       // ghost ball
+    var ox = bx2 - ex, oy = by2 - ey, oL = Math.hypot(ox, oy) || 1;
+    g.strokeStyle = '#5df0a5'; g.setLineDash([6 * dpr, 5 * dpr]); g.lineWidth = 2.5 * dpr;
+    g.beginPath(); g.moveTo(bx2, by2); g.lineTo(bx2 + ox / oL * R * 10, by2 + oy / oL * R * 10); g.stroke();
+  }
+  g.restore();
+}
+function t2r(t, dw, dh) { return Math.max(t.w * dw, t.h * dh) / 2; }
 function liveLoop() {
   if (!liveMode) return;
   _lvRAF = requestAnimationFrame(liveLoop);
@@ -10899,15 +11011,22 @@ function liveLoop() {
   var dx = (W - dw) / 2, dy = (H - dh) / 2;
   g.drawImage(v, dx, dy, dw, dh);
   drawLiveTracks(g, dx, dy, dw, dh, dpr);
+  drawLiveAim(g, dx, dy, dw, dh, dpr);
   var ready = typeof modelReady !== 'undefined' && modelReady && tfModel && !tfModel.detect;
+  /* SPEED CAP. Full speed while something moves or a cue is lined up; about
+     eight reads a second when the table is still - same picture, cooler
+     phone. (Measured on Adam's phone: 14-15 reads/s uncapped.) */
+  var active = !!_lvAim || performance.now() - _lvMovedAt < 1500;
+  var gap = active ? 0 : 125;
   if (ready && document.getElementById('lv-msg').textContent === 'Loading the AI…') document.getElementById('lv-msg').textContent = '';
-  if (!_lvBusy && ready && document.visibilityState === 'visible') liveRead(v);
+  if (!_lvBusy && ready && document.visibilityState === 'visible' && performance.now() - _lvLastStart >= gap) liveRead(v);
 }
 /* One frame at a time: the next read starts only when this one is done, so
    a slow phone reads less often instead of falling behind. */
 async function liveRead(v) {
   _lvBusy = true;
   var t0 = performance.now();
+  _lvLastStart = t0; _lvStarts.push(t0); if (_lvStarts.length > 10) _lvStarts.shift();
   try {
     if (!_lvInfer) { _lvInfer = document.createElement('canvas'); _lvInfer.width = 640; _lvInfer.height = 640; }
     _lvInfer.getContext('2d').drawImage(v, 0, 0, 640, 640);        // same squash as a photo
@@ -10923,7 +11042,11 @@ async function liveRead(v) {
     }).map(function (d) {
       return { x: d.bboxFrac[0] + d.bboxFrac[2] / 2, y: d.bboxFrac[1] + d.bboxFrac[3] / 2, w: d.bboxFrac[2], h: d.bboxFrac[3], c: d.class, s: d.score };
     });
-    if (liveMode) liveTrack(dets, VW, VH);
+    if (liveMode) {
+      liveTrack(dets, VW, VH);
+      var cueT = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cueT || t.votes[0] > cueT.votes[0])) cueT = t; });
+      liveAimUpdate(cueT ? liveCueScan(v, cueT) : null);
+    }
   } catch (e) { console.warn('Live read failed:', e && e.message); }
   _lvTimes.push(performance.now() - t0); if (_lvTimes.length > 10) _lvTimes.shift();
   _lvReads++;
@@ -10951,6 +11074,7 @@ function liveTrack(dets, VW, VH) {
     if (usedD[p[1]] || usedT[p[2]]) return;
     usedD[p[1]] = usedT[p[2]] = true;
     var d = dets[p[1]], t = _lvTracks[p[2]];
+    if (Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH) > 0.25 * Math.max(t.w * VW, t.h * VH) / 2) _lvMovedAt = performance.now();
     t.x += (d.x - t.x) * 0.6; t.y += (d.y - t.y) * 0.6; t.w += (d.w - t.w) * 0.4; t.h += (d.h - t.h) * 0.4;
     for (var k = 0; k < 4; k++) t.votes[k] *= 0.85;
     t.votes[d.c] += d.s; t.hits++; t.miss = 0;
@@ -10983,7 +11107,9 @@ function drawLiveTracks(g, dx, dy, dw, dh, dpr) {
 }
 function updateLiveStats() {
   var avg = _lvTimes.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, _lvTimes.length);
-  document.getElementById('lv-fps').textContent = (avg ? (1000 / avg).toFixed(1) : '–') + ' reads/s · ' + Math.round(avg) + ' ms';
+  /* reads/s is the real rate (the cap shows here); ms is how long one read takes */
+  var span = _lvStarts.length > 1 ? (_lvStarts[_lvStarts.length - 1] - _lvStarts[0]) / (_lvStarts.length - 1) : avg;
+  document.getElementById('lv-fps').textContent = (span ? (1000 / span).toFixed(1) : '–') + ' reads/s · ' + Math.round(avg) + ' ms';
   var n = [0, 0, 0, 0];
   _lvTracks.forEach(function (t) { if (t.hits >= 2) n[liveType(t)]++; });
   var parts = [];
