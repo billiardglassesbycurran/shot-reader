@@ -1349,6 +1349,33 @@ body.scan-simple #detections-box { display:none !important; }
   background:#0d2430; color:#9fe4ff; border:1px solid #2c4a63;
 }
 #step2-anchor .sub{ opacity:.6; font-weight:400; }
+/* ═══ LIVE TRACKING (private beta) ═══ */
+#live-lock{ display:none; position:fixed; inset:0; z-index:10080; background:rgba(4,10,7,.92); align-items:center; justify-content:center; padding:18px; }
+#live-lock.show{ display:flex; }
+#live-lock .lv-card{ width:100%; max-width:340px; background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:16px; padding:18px; }
+#live-lock .lv-h{ font-family:'Playfair Display',serif; font-weight:800; color:#c8963e; font-size:20px; }
+#live-lock .lv-p{ font-size:13.5px; color:var(--text-muted); margin:6px 0 12px; line-height:1.45; }
+#lv-code{ width:100%; min-height:54px; font-size:26px; letter-spacing:8px; text-align:center; background:#0b1811; color:var(--cream); border:1px solid var(--gold-dim); border-radius:12px; }
+#lv-code-msg{ min-height:20px; font-size:13px; color:#ff9d7a; margin-top:6px; text-align:center; }
+#live-lock .lv-btns{ display:flex; gap:10px; margin-top:8px; }
+#live-lock .lv-btns button{ flex:1; min-height:48px; border-radius:11px; font-weight:700; font-size:15px; cursor:pointer; }
+#live-lock .lv-cancel{ background:none; color:var(--text-dim); border:1px solid var(--border); }
+#live-lock .lv-ok{ background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72; }
+#live-mode{ display:none; position:fixed; inset:0; z-index:10060; background:#05090a; flex-direction:column; }
+body.live-mode #live-mode{ display:flex; }
+#lv-top{ display:flex; align-items:center; gap:10px; padding:8px 10px; padding-top:max(8px, env(safe-area-inset-top)); background:#0b1811; border-bottom:1px solid var(--border); }
+#lv-exit{ min-height:44px; padding:0 14px; border-radius:10px; background:#1a2a1f; color:var(--cream); border:1px solid var(--border); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.5px; cursor:pointer; }
+#lv-title{ flex:1; min-width:0; font-family:'Barlow Condensed',sans-serif; font-weight:700; color:var(--gold-lt); letter-spacing:1px; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#lv-title span{ font-size:11px; color:#9fe4ff; border:1px solid #2c4a63; border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
+#lv-fps{ font-family:'Barlow Condensed',sans-serif; color:#9fe4ff; font-size:14px; text-align:right; white-space:nowrap; }
+#lv-stage{ position:relative; flex:1; min-height:0; }
+#lv-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+#lv-video{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+#lv-msg{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:86%; text-align:center; color:var(--cream); font-size:16px; line-height:1.5; }
+#lv-msg:empty{ display:none; }
+#lv-bottom{ display:flex; align-items:center; gap:10px; padding:8px 10px; padding-bottom:max(8px, env(safe-area-inset-bottom)); background:#0b1811; border-top:1px solid var(--border); }
+#lv-counts{ flex:1; min-width:0; font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--cream); line-height:1.3; }
+#lv-read{ min-height:48px; padding:0 16px; border-radius:11px; background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:16px; white-space:nowrap; cursor:pointer; }
 #half-align-btn{
   width:100%; min-height:44px; font-size:13.5px; font-weight:600;
   display:flex; align-items:center; justify-content:center; gap:7px;
@@ -2400,7 +2427,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.25.0533</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.25.1242</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -10668,6 +10695,7 @@ function openHub() {
   /* Leave Table Mode properly rather than covering it: otherwise body keeps
      .table-mode and the next destination inherits a half-hidden page. */
   if (typeof tableMode !== 'undefined' && tableMode) { try { leaveTableMode(); } catch (_) {} }
+  if (typeof liveMode !== 'undefined' && liveMode) { try { leaveLiveMode(); } catch (_) {} }
   /* Same class of bug: any mode that hides page chrome must be cleared, not
      covered, or the next destination inherits a half-hidden page. */
   document.body.classList.remove('hist-mode');
@@ -10681,6 +10709,7 @@ function openHub() {
   document.body.classList.add('hub-mode');
   releaseCameraIfIdle();     // no live feed running behind the menu
   refreshHubState();
+  try { syncLiveRow(); } catch (_) {}
   var h = document.getElementById('modes-hub');
   if (h) h.scrollTop = 0;
 }
@@ -10772,11 +10801,222 @@ function setPageTitle(t) {
   if (el) el.textContent = t;
 }
 
+/* ═══ LIVE TRACKING — private beta ══════════════════════════════════════
+   The ball detector run continuously on the camera, with the balls outlined
+   as they are found. Everything here is the app's own code: the same model,
+   the same decoding (runYOLOInference) and the same not-a-ball limits as a
+   photo, plus a small tracker so a ball keeps its outline and type from one
+   read to the next instead of flickering.
+
+   THE LOCK is a beta gate, not security: the page is public, so anyone who
+   reads its source can get past it. The code is stored only as a scrambled
+   value (FNV-1a with a salt), never in plain text, and an unlock is
+   remembered on that device. Releasing it = making liveUnlocked() return
+   true; selling it needs a real payment check outside the page.
+
+   POWER: it reads the camera nonstop, so the hub row says it drains devices
+   faster. It reads one frame at a time (never queues them), pauses when the
+   page is hidden, and stops the camera the moment you leave. */
+var LIVE_CODE_HASH = 'b807a5ee';
+var liveMode = false;
+var _lvStream = null, _lvRAF = null, _lvBusy = false, _lvTracks = [], _lvNextId = 1, _lvTimes = [], _lvInfer = null, _lvReads = 0;
+function liveHash(code) {
+  var s = 'curran-live:' + String(code || ''), h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) & 255; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16);
+}
+function liveUnlocked() { try { return localStorage.getItem('rr_live_ok') === LIVE_CODE_HASH; } catch (_) { return false; } }
+function syncLiveRow() {
+  var g = document.querySelector('#hub-live .hub-go');
+  if (g) g.innerHTML = liveUnlocked() ? '&rsaquo;' : '&#128274;';
+}
+function openLiveLock() {
+  var l = document.getElementById('live-lock'), i = document.getElementById('lv-code');
+  if (!l || !i) return;
+  i.value = ''; document.getElementById('lv-code-msg').textContent = '';
+  l.classList.add('show');
+  setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);
+}
+function closeLiveLock() { var l = document.getElementById('live-lock'); if (l) l.classList.remove('show'); }
+function tryLiveCode() {
+  var v = (document.getElementById('lv-code').value || '').replace(/\D/g, '');
+  if (v && liveHash(v) === LIVE_CODE_HASH) {
+    try { localStorage.setItem('rr_live_ok', LIVE_CODE_HASH); } catch (_) {}
+    closeLiveLock(); syncLiveRow(); hubGo('live');
+  } else {
+    document.getElementById('lv-code-msg').textContent = 'That code isn’t right.';
+    document.getElementById('lv-code').value = '';
+  }
+}
+
+async function enterLiveMode() {
+  liveMode = true; document.body.classList.add('live-mode');
+  _lvTracks = []; _lvTimes = []; _lvReads = 0;
+  var msg = document.getElementById('lv-msg');
+  msg.textContent = 'Starting the camera…';
+  document.getElementById('lv-counts').textContent = 'Point the camera at the table.';
+  document.getElementById('lv-fps').textContent = '–';
+  try { acquireWakeLock(); } catch (_) {}
+  try {
+    _lvStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  } catch (e) {
+    msg.textContent = 'Camera unavailable — ' + (e && e.name === 'NotAllowedError' ? 'permission was denied' : 'no camera found') + '.';
+    return;
+  }
+  if (!liveMode) { stopLiveStream(); return; }          // left while the permission prompt was up
+  var v = document.getElementById('lv-video');
+  v.srcObject = _lvStream;
+  try { await v.play(); } catch (_) {}
+  msg.textContent = (typeof modelReady !== 'undefined' && modelReady) ? '' : 'Loading the AI…';
+  liveLoop();
+}
+function stopLiveStream() {
+  if (_lvStream) { _lvStream.getTracks().forEach(function (t) { t.stop(); }); _lvStream = null; }
+  var v = document.getElementById('lv-video'); if (v) v.srcObject = null;
+}
+/* Leaving clears the FLAG and the class together - a mode left true with its
+   class gone wedges the screen. */
+function leaveLiveMode() {
+  liveMode = false; document.body.classList.remove('live-mode');
+  if (_lvRAF) cancelAnimationFrame(_lvRAF); _lvRAF = null;
+  stopLiveStream();
+  try { releaseWakeLock(); } catch (_) {}
+}
+function exitLiveMode() { leaveLiveMode(); openHub(); }
+
+function liveLoop() {
+  if (!liveMode) return;
+  _lvRAF = requestAnimationFrame(liveLoop);
+  var v = document.getElementById('lv-video'), cv = document.getElementById('lv-canvas');
+  if (!v || !cv || !v.videoWidth) return;
+  var box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = Math.max(1, Math.round(box.width * dpr)), H = Math.max(1, Math.round(box.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  var sc = Math.min(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * sc, dh = v.videoHeight * sc;
+  var dx = (W - dw) / 2, dy = (H - dh) / 2;
+  g.drawImage(v, dx, dy, dw, dh);
+  drawLiveTracks(g, dx, dy, dw, dh, dpr);
+  var ready = typeof modelReady !== 'undefined' && modelReady && tfModel && !tfModel.detect;
+  if (ready && document.getElementById('lv-msg').textContent === 'Loading the AI…') document.getElementById('lv-msg').textContent = '';
+  if (!_lvBusy && ready && document.visibilityState === 'visible') liveRead(v);
+}
+/* One frame at a time: the next read starts only when this one is done, so
+   a slow phone reads less often instead of falling behind. */
+async function liveRead(v) {
+  _lvBusy = true;
+  var t0 = performance.now();
+  try {
+    if (!_lvInfer) { _lvInfer = document.createElement('canvas'); _lvInfer.width = 640; _lvInfer.height = 640; }
+    _lvInfer.getContext('2d').drawImage(v, 0, 0, 640, 640);        // same squash as a photo
+    var VW = v.videoWidth, VH = v.videoHeight;
+    /* Two thresholds, as trackers do: read down to 0.2 so a ball already on
+       screen is not lost to one borderline read (one solid flickered out at
+       0.35), but only start a NEW outline at the player's own confidence. */
+    var _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.2, _keepConf);
+    var raw; try { raw = await runYOLOInference(_lvInfer); } finally { CONF_THRESHOLD = _keepConf; }
+    var dets = raw.filter(function (d) {
+      var w = d.bboxFrac[2] * VW, h = d.bboxFrac[3] * VH;
+      return Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 1.6 && Math.max(w, h) <= 0.45 * Math.min(VW, VH);   // the photo's not-a-ball limits
+    }).map(function (d) {
+      return { x: d.bboxFrac[0] + d.bboxFrac[2] / 2, y: d.bboxFrac[1] + d.bboxFrac[3] / 2, w: d.bboxFrac[2], h: d.bboxFrac[3], c: d.class, s: d.score };
+    });
+    if (liveMode) liveTrack(dets, VW, VH);
+  } catch (e) { console.warn('Live read failed:', e && e.message); }
+  _lvTimes.push(performance.now() - t0); if (_lvTimes.length > 10) _lvTimes.shift();
+  _lvReads++;
+  updateLiveStats();
+  _lvBusy = false;
+}
+/* TRACKING. Each read's balls are matched to the ones already on screen
+   (nearest first, within one and a half ball-widths). A match moves the
+   outline part of the way to the new spot, so it glides instead of jumping,
+   and adds a vote for the type it was read as - older votes fade - so one
+   bad read cannot flip a solid to a stripe. A new ball shows after two reads
+   in a row; a ball not seen for five reads is dropped. */
+function liveTrack(dets, VW, VH) {
+  var pairs = [];
+  dets.forEach(function (d, i) {
+    _lvTracks.forEach(function (t, j) {
+      var r = Math.max(d.w * VW, d.h * VH, t.w * VW, t.h * VH) / 2;
+      var dd = Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH);
+      if (dd < r * 1.5) pairs.push([dd, i, j]);
+    });
+  });
+  pairs.sort(function (a, b) { return a[0] - b[0]; });
+  var usedD = {}, usedT = {};
+  pairs.forEach(function (p) {
+    if (usedD[p[1]] || usedT[p[2]]) return;
+    usedD[p[1]] = usedT[p[2]] = true;
+    var d = dets[p[1]], t = _lvTracks[p[2]];
+    t.x += (d.x - t.x) * 0.6; t.y += (d.y - t.y) * 0.6; t.w += (d.w - t.w) * 0.4; t.h += (d.h - t.h) * 0.4;
+    for (var k = 0; k < 4; k++) t.votes[k] *= 0.85;
+    t.votes[d.c] += d.s; t.hits++; t.miss = 0;
+  });
+  _lvTracks.forEach(function (t, j) { if (!usedT[j]) t.miss++; });
+  dets.forEach(function (d, i) {
+    if (usedD[i] || d.s < CONF_THRESHOLD) return;           // weak reads only keep existing balls
+    var v = [0, 0, 0, 0]; v[d.c] = d.s;
+    _lvTracks.push({ id: _lvNextId++, x: d.x, y: d.y, w: d.w, h: d.h, votes: v, hits: 1, miss: 0 });
+  });
+  _lvTracks = _lvTracks.filter(function (t) { return t.miss <= 4 && !(t.hits < 2 && t.miss > 0); });
+}
+function liveType(t) { var b = 0; for (var k = 1; k < 4; k++) if (t.votes[k] > t.votes[b]) b = k; return b; }
+var LV_RING = ['#ffffff', '#ff5a4a', '#ffb347', '#c9a8ff'];   // cue, solid, stripe, 8 - bright enough on any cloth
+var LV_TAG  = ['C', 'S', 'T', '8'];
+function drawLiveTracks(g, dx, dy, dw, dh, dpr) {
+  _lvTracks.forEach(function (t) {
+    if (t.hits < 2) return;
+    var k = liveType(t), cx = dx + t.x * dw, cy = dy + t.y * dh;
+    var r = Math.max(t.w * dw, t.h * dh) / 2 + 3 * dpr;
+    g.globalAlpha = t.miss ? 0.45 : 1;
+    g.lineWidth = 3 * dpr; g.strokeStyle = LV_RING[k];
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    var fs = Math.round(13 * dpr);
+    g.font = '700 ' + fs + 'px Barlow Condensed, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(cx - fs * 0.55, cy - r - fs * 1.15, fs * 1.1, fs * 1.05);
+    g.fillStyle = LV_RING[k]; g.fillText(LV_TAG[k], cx, cy - r - fs * 0.62);
+  });
+  g.globalAlpha = 1;
+}
+function updateLiveStats() {
+  var avg = _lvTimes.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, _lvTimes.length);
+  document.getElementById('lv-fps').textContent = (avg ? (1000 / avg).toFixed(1) : '–') + ' reads/s · ' + Math.round(avg) + ' ms';
+  var n = [0, 0, 0, 0];
+  _lvTracks.forEach(function (t) { if (t.hits >= 2) n[liveType(t)]++; });
+  var parts = [];
+  if (n[0]) parts.push(n[0] === 1 ? 'cue ball' : n[0] + ' cue balls?');
+  if (n[1]) parts.push(n[1] + ' solid' + (n[1] === 1 ? '' : 's'));
+  if (n[2]) parts.push(n[2] + ' stripe' + (n[2] === 1 ? '' : 's'));
+  if (n[3]) parts.push('the 8');
+  document.getElementById('lv-counts').textContent = parts.length ? parts.join(' · ') : 'No balls yet — get the whole table in view.';
+}
+/* Read this shot: the current frame goes to Scan & Read exactly like an
+   uploaded photo, so it gets the full read - table, pockets, advice. */
+function liveReadShot() {
+  var v = document.getElementById('lv-video');
+  if (!v || !v.videoWidth) return;
+  var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  c.toBlob(function (b) {
+    if (!b) return;
+    var f = new File([b], 'live-frame.jpg', { type: 'image/jpeg' });
+    leaveLiveMode(); hubGo('scan');
+    setTimeout(function () { loadImageFile(f); }, 260);
+  }, 'image/jpeg', 0.92);
+}
+setTimeout(function () { try { syncLiveRow(); } catch (_) {} }, 0);   // show the lock or the arrow from the first paint
+
 function hubGo(where) {
   /* The diamond lesson is a modal that sits ABOVE the hub (z-index 10050 vs 95),
      so the hub deliberately stays open underneath it: closing the lesson then
      returns you to the menu, like every other destination. */
   if (where === 'diamonds') { openDiamondLesson(); return; }
+  /* Live Tracking is a private beta: no code on this device, no entry. The
+     hub stays open behind the code sheet. */
+  if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
   closeHub();
   setTimeout(function(){
     if (where === 'scan') {
@@ -10789,6 +11029,7 @@ function hubGo(where) {
     }
     else if (where === 'table')    { setPageTitle('TABLE MODE'); try { enterTableMode(); } catch(_) {} }
     else if (where === 'score')    { setPageTitle('SCOREBOARD'); try { enterScoreboard(); } catch(_) {} }
+    else if (where === 'live')     { setPageTitle('LIVE TRACKING'); try { enterLiveMode(); } catch(_) {} }
   }, 200);
 }
 
@@ -13692,6 +13933,18 @@ try {
       <span class="hub-go">&rsaquo;</span>
     </button>
 
+    <button class="hub-row tagged" id="hub-live" onclick="hubGo('live')">
+      <span class="hub-tag">PRIVATE BETA</span>
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="14" width="52" height="38" rx="6" fill="#141009" stroke="#6e5a1c" stroke-width="2.2"/>
+        <circle cx="22" cy="36" r="6" fill="#f2ece0"/><circle cx="41" cy="28" r="6" fill="#cc2222"/>
+        <circle cx="22" cy="36" r="9.5" fill="none" stroke="#9fe4ff" stroke-width="2"/><circle cx="41" cy="28" r="9.5" fill="none" stroke="#9fe4ff" stroke-width="2"/>
+        <circle cx="51" cy="20" r="3" fill="#ff5a4a"/>
+      </svg></span>
+      <span class="hub-txt"><b>LIVE TRACKING</b><span>Balls tracked live on camera &middot; drains devices faster</span></span>
+      <span class="hub-go">&#128274;</span>
+    </button>
+
   </div>
 
   <button id="install-btn" onclick="promptInstall()" style="display:none">
@@ -13718,6 +13971,36 @@ try {
     </div>
   </div>
   <div class="hub-foot">Where to next? Every screen finds its way back here.</div>
+</div>
+
+<!-- ═══ LIVE TRACKING (private beta) ═══ -->
+<div id="live-lock" role="dialog" aria-label="Live Tracking code">
+  <div class="lv-card">
+    <div class="lv-h">&#128274; Live Tracking</div>
+    <div class="lv-p">Private beta. Enter the code to open it on this device.</div>
+    <input id="lv-code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter')tryLiveCode()">
+    <div id="lv-code-msg" aria-live="polite"></div>
+    <div class="lv-btns">
+      <button type="button" onclick="closeLiveLock()" class="lv-cancel">Cancel</button>
+      <button type="button" onclick="tryLiveCode()" class="lv-ok">Unlock</button>
+    </div>
+  </div>
+</div>
+<div id="live-mode" role="dialog" aria-label="Live Tracking">
+  <div id="lv-top">
+    <button type="button" id="lv-exit" onclick="exitLiveMode()">&#10005; EXIT LIVE</button>
+    <div id="lv-title">LIVE TRACKING <span>BETA</span></div>
+    <div id="lv-fps">&ndash;</div>
+  </div>
+  <div id="lv-stage">
+    <canvas id="lv-canvas"></canvas>
+    <video id="lv-video" playsinline muted autoplay></video>
+    <div id="lv-msg">Starting the camera&hellip;</div>
+  </div>
+  <div id="lv-bottom">
+    <div id="lv-counts">Point the camera at the table.</div>
+    <button type="button" id="lv-read" onclick="liveReadShot()">&#128248; Read this shot</button>
+  </div>
 </div>
 
 <!-- ═══ SHOT HISTORY ═══ -->
