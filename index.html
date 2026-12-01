@@ -1378,15 +1378,33 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-p b, #eye-check .ey-q b{ color:#fff; }
 #eye-check .ey-q{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; letter-spacing:.3px; margin:8px 0 10px; }
 #eye-check .ey-small{ font-size:12.5px; line-height:1.45; color:#8fa3c4; margin:10px 0; }
+#eye-check .ey-refs{ display:flex; gap:6px; margin:2px 0 10px; }
+#eye-check .ey-refs button{ flex:1; min-height:44px; border-radius:10px; background:#16294a; border:1px solid #33507e; color:#bcd4ff;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.3px; cursor:pointer; }
+#eye-check .ey-refs button.on{ background:#2a2410; border-color:#ffd35a; color:#ffe08a; }
+#eye-check .ey-alt{ display:block; margin-top:4px; font-size:13px; color:#8fb6ff; }
+#eye-check .ey-p[hidden]{ display:none; }
+/* coin: a circle under the gold line's centre */
+#eye-check.coin .ey-cardwrap{ border-top:0; }
+#eye-check.coin .ey-cardonly{ display:none; }
+#eye-check.coin #ey-card{ border:2px solid #ffd35a; border-radius:50%; }
+#eye-check.coin #ey-card .ey-photo, #eye-check.coin #ey-card .ey-w{ display:none; }
+#eye-check .ey-warn{ font-size:13.5px; line-height:1.45; color:#ffd9a0; background:#2a1d0a; border:1px solid #7a5a2a; border-radius:10px; padding:9px 11px; margin:10px 0 0; }
+#eye-check .ey-warn[hidden]{ display:none; }
 #eye-check .ey-go{ display:block; width:100%; min-height:54px; margin-top:12px; border-radius:13px; cursor:pointer;
   background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72;
   font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; letter-spacing:.5px; }
 #eye-check .ey-link{ display:block; margin:10px auto 0; min-height:44px; background:none; border:0; color:#8fb6ff; text-decoration:underline; font-size:14px; cursor:pointer; }
 /* the card guide: the TOP of the license sits on the gold line; only the width matters */
-#eye-check .ey-cardwrap{ display:flex; justify-content:center; border-top:3px solid #ffd35a; padding-bottom:4px; overflow:hidden; }
-#ey-card{ height:150px; border:2px solid #ffd35a; border-top:0; border-radius:0 0 12px 12px; box-sizing:border-box;
-  background:linear-gradient(180deg,rgba(255,211,90,.18),rgba(255,211,90,0)); display:flex; align-items:center; justify-content:center; }
-#ey-card span{ font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1.5px; font-size:12px; color:#ffd35a; opacity:.8; }
+#eye-check .ey-cardwrap{ display:flex; justify-content:center; border-top:3px solid #ffd35a; margin-top:16px; padding-bottom:4px; overflow:hidden; }
+/* UPRIGHT, like the card held against the screen: 53.98 wide x 85.6 tall.
+   MEASURED on Adam's S25 Ultra: drawn wide, it read as "match the long
+   side" - 85.6 mm, wider than any phone - and could never match. */
+#ey-card{ position:relative; border:2px solid #ffd35a; border-top:0; border-radius:0 0 12px 12px; box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(255,211,90,.16),rgba(255,211,90,.03)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+#ey-card .ey-photo{ width:38%; aspect-ratio:3/4; border:1.5px solid rgba(255,211,90,.5); border-radius:6px; }
+#ey-card span{ font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1.5px; font-size:13px; line-height:1.2; text-align:center; color:#ffd35a; opacity:.85; }
+#ey-card .ey-w{ position:absolute; top:8px; left:0; right:0; text-align:center; font-size:11px; font-weight:600; color:#ffd35a; opacity:.7; }
 #eye-check .ey-slide{ display:flex; align-items:center; gap:10px; margin-top:12px; }
 #eye-check .ey-slide input{ flex:1; min-width:0; height:44px; accent-color:#ffd35a; }
 #eye-check .ey-slide button, #eye-check .ey-ft button{ width:48px; height:48px; flex-shrink:0; border-radius:12px; background:#16294a; color:#fff;
@@ -2553,7 +2571,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0649</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.1155</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11139,10 +11157,54 @@ function eyeApplySwitch() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', eyeApplySwitch); else eyeApplySwitch();
 var EYE_LINES = [50, 40, 30, 25, 20, 15];
 var EYE_CARD_MM = 53.98;
+/* Sizing references. MEASURED across 13 phone screens: on an iPhone SE
+   (50 mm wide), a 13 mini or a Fold cover screen the license's 53.98 mm
+   short side does not fit at all - so a US quarter (24.26 mm, fits every
+   phone, 1 px is still ~0.7%) is offered alongside it. */
+var EYE_REFS = { card: { mm: 53.98, min: 150, def: 300 }, coin: { mm: 24.26, min: 80, def: 140 } };
+var _eyeRef = 'card';
+function eyeSetRef(k) {
+  if (!EYE_REFS[k]) return;
+  var keepMm = +document.getElementById('ey-range').value / EYE_REFS[_eyeRef].mm;   // keep the size chosen so far
+  _eyeRef = k;
+  document.getElementById('eye-check').classList.toggle('coin', k === 'coin');
+  document.getElementById('ey-ref-card').classList.toggle('on', k === 'card');
+  document.getElementById('ey-ref-coin').classList.toggle('on', k === 'coin');
+  document.getElementById('ey-how-card').hidden = k !== 'card';
+  document.getElementById('ey-how-coin').hidden = k !== 'coin';
+  var lbl = document.getElementById('ey-card-lbl'); if (lbl) lbl.textContent = k === 'coin' ? 'QUARTER' : '';
+  if (k === 'card' && lbl) { lbl.textContent = 'DRIVER\u2019S'; lbl.appendChild(document.createElement('br')); lbl.appendChild(document.createTextNode('LICENSE')); }
+  eyeCalRange(keepMm > 0 ? keepMm * EYE_REFS[k].mm : 0);
+}
+function eyeCalRange(w) {
+  var ref = EYE_REFS[_eyeRef], r = document.getElementById('ey-range');
+  r.min = ref.min; r.max = Math.max(ref.min + 60, Math.min(600, window.innerWidth - 32));
+  eyeCalShow(w || (_eyeCal ? _eyeCal * ref.mm : ref.def));
+}
 var EYE_SECS = 7, EYE_WALK = 10;
 var _eyeFt = 10, _eyeCal = 0, _eyeRun = null, _eyeNums = [];
 function eyeDigitMM(n, ft) { return ft * 304.8 * Math.tan(5 / 60 * Math.PI / 180) * n / 20; }
-function eyeSig() { var a = screen.width, b = screen.height; return Math.min(a, b) + 'x' + Math.max(a, b) + '@' + (window.devicePixelRatio || 1); }
+/* What the saved size depends on: the screen, its pixel ratio (Android
+   "Display size", Chrome page zoom, iPhone Display Zoom all change one of
+   them) and the page zoom (Safari's aA zoom only changes how wide the page
+   is against the screen). Any change = size it again, never a wrong chart. */
+function eyeSig() {
+  var a = screen.width, b = screen.height, port = window.innerHeight >= window.innerWidth;
+  var z = document.documentElement.clientWidth / (port ? Math.min(a, b) : Math.max(a, b));
+  return Math.min(a, b) + 'x' + Math.max(a, b) + '@' + (window.devicePixelRatio || 1) + 'z' + (Math.round(z * 20) / 20);
+}
+/* Pinch-zoomed pages draw everything bigger than its CSS size. */
+function eyeZoomed() { return !!(window.visualViewport && window.visualViewport.scale > 1.02); }
+function eyeWarn(id, t) { var e = document.getElementById(id); if (!e) return; e.textContent = t || ''; e.hidden = !t; }
+/* The test runs about a minute; many phones lock after 30 seconds. Chrome
+   on Android and Safari from iOS 16.4 (home-screen app from iOS 18.4) can
+   keep the screen on; anything else gets told how, BEFORE it starts. */
+function eyeSleepNote() {
+  if ('wakeLock' in navigator) return '';
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)
+    ? 'This iPhone may lock the screen during the test (it takes about a minute). If it does: Settings \u2192 Display & Brightness \u2192 Auto-Lock \u2192 2 minutes.'
+    : 'This phone may turn the screen off during the test (it takes about a minute). If it does, set the screen timeout to 2 minutes in Settings \u2192 Display.';
+}
 function eyeLoadCal() {
   try { var c = JSON.parse(localStorage.getItem('rr_eye_cal') || 'null');
     if (c && typeof c.pxmm === 'number' && c.pxmm >= 2 && c.pxmm <= 14 && c.sig === eyeSig()) return c.pxmm; } catch (_) {}
@@ -11152,10 +11214,9 @@ function eyeShow(which) {
   ['cal', 'dist', 'run', 'pick', 'res'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
   document.getElementById('eye-check').classList.toggle('run', which === 'run');
   if (which === 'cal') {
-    var r = document.getElementById('ey-range'), max = Math.max(200, Math.min(600, window.innerWidth - 32));
-    r.max = max; var w = _eyeCal ? _eyeCal * EYE_CARD_MM : 340; eyeCalShow(Math.min(max, w));
+    eyeCalRange(0);
   }
-  if (which === 'dist') eyeSetFt(_eyeFt);
+  if (which === 'dist') { eyeSetFt(_eyeFt); if (!_eyeCut) eyeWarn('ey-warn', eyeSleepNote()); _eyeCut = false; }
   document.getElementById('eye-check').scrollTop = 0;
 }
 function eyeOpen() {
@@ -11167,11 +11228,13 @@ function eyeOpen() {
 function eyeClose() { eyeStop(true); document.getElementById('eye-check').classList.remove('show', 'run'); }
 function eyeCalShow(w) {
   var r = document.getElementById('ey-range'); w = Math.max(+r.min, Math.min(+r.max, w));
-  r.value = w; var c = document.getElementById('ey-card'); c.style.width = w + 'px';
+  r.value = w; var c = document.getElementById('ey-card'); c.style.width = w + 'px'; c.style.height = (_eyeRef === 'coin' ? w : w * 85.6 / EYE_CARD_MM) + 'px';
 }
 function eyeNudge(d) { eyeCalShow(+document.getElementById('ey-range').value + d); }
 function eyeCalSave() {
-  _eyeCal = +document.getElementById('ey-range').value / EYE_CARD_MM;
+  if (eyeZoomed()) { eyeWarn('ey-calwarn', 'The page is zoomed in. Pinch it back to normal size, then match the license again.'); return; }
+  eyeWarn('ey-calwarn', '');
+  _eyeCal = +document.getElementById('ey-range').value / EYE_REFS[_eyeRef].mm;
   try { localStorage.setItem('rr_eye_cal', JSON.stringify({ pxmm: _eyeCal, sig: eyeSig() })); } catch (_) {}
   eyeShow('dist');
 }
@@ -11211,13 +11274,18 @@ function eyeDigits(g, x, y, h, s) {
   else g.fillText(s, x, y + (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2);
 }
 function eyeDraw(text, line) {
+  _eyeView = { text: text, line: line };
   var c = document.getElementById('ey-canvas'), dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  c.style.width = W + 'px'; c.style.height = H + 'px';
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
   var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   /* the label is read from across the room: big, but nowhere near the test sizes */
-  g.fillStyle = '#1b3460'; g.font = '700 ' + Math.round(Math.min(W, H) * .085) + 'px "Barlow Condensed", Arial, sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(text, W / 2, Math.min(W, H) * .05);
+  var fs = Math.round(Math.min(W, H) * .085);
+  g.font = '700 ' + fs + 'px "Barlow Condensed", Arial, sans-serif';
+  var tw = g.measureText(text).width; if (tw > W - 24) { fs = Math.floor(fs * (W - 24) / tw); g.font = '700 ' + fs + 'px "Barlow Condensed", Arial, sans-serif'; }
+  g.fillStyle = '#1b3460'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText(text, W / 2, eyeSafeTop() + Math.min(W, H) * .04);
   if (line < 0) return;
   var h = eyeDigitMM(EYE_LINES[line], _eyeFt) * _eyeCal, D = h * 2.6, gap = D * .45;
   var n = Math.max(1, Math.min(3, Math.floor((W - 16 + gap) / (D + gap))));
@@ -11225,8 +11293,24 @@ function eyeDraw(text, line) {
   var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
   nums.forEach(function (num, i) { eyeBall(g, x0 + i * (D + gap), H * .52, h, num); });
 }
+var _eyeView = null, _eyeCut = false;
+function eyeSafeTop() {
+  var pr = document.getElementById('ey-safe'); if (!pr) return 0;
+  return parseFloat(getComputedStyle(pr).paddingTop) || 0;
+}
+/* Turned mid-line: draw the same line again for the new shape. */
+window.addEventListener('resize', function () { if (_eyeRun && _eyeView) setTimeout(function () { if (_eyeRun && _eyeView) eyeDraw(_eyeView.text, _eyeView.line); }, 150); });
+/* The screen went off mid-test: the timing is gone, so stop and say why. */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden' && _eyeRun) {
+    eyeStop('cut'); _eyeCut = true; eyeShow('dist');
+    eyeWarn('ey-warn', 'The screen turned off during the test, so it stopped. ' + (eyeSleepNote() || 'Set the screen timeout to 2 minutes, then start again.'));
+  }
+});
 function eyeStart() {
   if (!_eyeCal) { eyeShow('cal'); return; }
+  if (eyeZoomed()) { eyeWarn('ey-warn', 'The page is zoomed in, so the sizes would be wrong. Pinch it back to normal size first.'); return; }
+  if (eyeLoadCal() !== _eyeCal) { _eyeCal = eyeLoadCal(); if (!_eyeCal) { eyeShow('cal'); eyeWarn('ey-calwarn', 'The screen or zoom changed since you sized it. Match the license once more.'); return; } }
   try { unlockSpeech(); } catch (_) {}
   try { acquireWakeLock(); } catch (_) {}
   _eyeNums = []; var prev = [];
@@ -15137,15 +15221,21 @@ try {
   </div>
 
   <section id="ey-cal" hidden>
-    <p class="ey-p"><b>First, size the screen</b> &mdash; once. Hold your <b>driver&rsquo;s license</b> upright against the screen, top edge on the gold line, and slide until the box is <b>exactly as wide</b> as the license.</p>
-    <div class="ey-cardwrap"><div id="ey-card"><span>DRIVER&rsquo;S LICENSE</span></div></div>
+    <div class="ey-refs" role="group" aria-label="Size the screen with">
+      <button type="button" id="ey-ref-card" class="on" onclick="eyeSetRef('card')">Driver&rsquo;s license</button>
+      <button type="button" id="ey-ref-coin" onclick="eyeSetRef('coin')">US quarter</button>
+    </div>
+    <p class="ey-p" id="ey-how-card"><b>First, size the screen</b> &mdash; once. Stand your <b>driver&rsquo;s license</b> <b>upright</b> on the screen, top edge on the gold line, then use <b>&minus; and +</b> until the box is <b>exactly as wide</b> as the license. <span class="ey-alt">License wider than your screen? Use a quarter.</span></p>
+    <p class="ey-p" id="ey-how-coin" hidden><b>First, size the screen</b> &mdash; once. Lay a <b>US quarter</b> flat on the gold circle and use <b>&minus; and +</b> until the circle is <b>exactly the size</b> of the coin.</p>
     <div class="ey-slide">
       <button type="button" onclick="eyeNudge(-1)" aria-label="Narrower">&minus;</button>
       <input type="range" id="ey-range" min="150" max="600" step="0.5" oninput="eyeCalShow(+this.value)" aria-label="Box width">
       <button type="button" onclick="eyeNudge(1)" aria-label="Wider">+</button>
     </div>
-    <p class="ey-small">Any card the size of a license works. Nothing is photographed or saved but the size.</p>
+    <p class="ey-warn" id="ey-calwarn" hidden></p>
     <button type="button" class="ey-go" onclick="eyeCalSave()">It matches &#10003;</button>
+    <div class="ey-cardwrap"><div id="ey-card"><i class="ey-photo"></i><span id="ey-card-lbl">DRIVER&rsquo;S<br>LICENSE</span><b class="ey-w">&larr; match this width &rarr;</b></div></div>
+    <p class="ey-small"><span class="ey-cardonly">Any card the size of a license works. </span>Nothing is photographed or saved but the size.</p>
   </section>
 
   <section id="ey-dist" hidden>
@@ -15158,12 +15248,14 @@ try {
     </div>
     <div class="ey-ft"><button type="button" onclick="eyeSetFt(_eyeFt - 1)" aria-label="Closer">&minus;</button><span id="ey-ftv">10 ft</span><button type="button" onclick="eyeSetFt(_eyeFt + 1)" aria-label="Farther">+</button></div>
     <p class="ey-small">Play in glasses or contacts? Wear them. Turn the screen brightness up.</p>
+    <p class="ey-warn" id="ey-warn" hidden></p>
     <button type="button" class="ey-go" onclick="eyeStart()">Start &mdash; then walk back</button>
     <button type="button" class="ey-link" onclick="eyeShow('cal')">Re-size the screen</button>
   </section>
 
   <section id="ey-run" hidden>
     <canvas id="ey-canvas"></canvas>
+    <i id="ey-safe" style="position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden" aria-hidden="true"></i>
     <button type="button" class="ey-stop" onclick="eyeStop()">&#9632; Stop</button>
   </section>
 
