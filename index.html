@@ -1222,6 +1222,7 @@ body.scan-simple #detections-box { display:none !important; }
 #sug-shop{ display:flex; align-items:stretch; margin:10px 0 0; border:1px solid #6e5a1c; border-radius:10px;
   background:linear-gradient(180deg,#221a0a,#171107); }
 #sug-shop[hidden]{ display:none; }
+.hub-row[hidden], .help-item[hidden]{ display:none !important; }   /* the Eye Check switch */
 #sug-shop a{ flex:1; min-width:0; display:flex; align-items:center; gap:9px; padding:9px 4px 9px 11px; min-height:44px;
   box-sizing:border-box; text-decoration:none; color:#cdbb92; font-size:13px; line-height:1.35; }
 #sug-shop a b{ color:#ffe08a; font-weight:700; }
@@ -1366,6 +1367,55 @@ body.scan-simple #detections-box { display:none !important; }
 }
 #step2-anchor .sub{ opacity:.6; font-weight:400; }
 /* ═══ LIVE TRACKING (private beta) ═══ */
+#eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
+  color:var(--cream); padding:0 16px calc(20px + env(safe-area-inset-bottom,0px)); }
+#eye-check.show{ display:block; }
+#eye-check .ey-top{ display:flex; align-items:center; justify-content:space-between; padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px; }
+#eye-check .ey-h{ font-family:'Playfair Display',serif; font-weight:800; font-size:21px; color:#ffd35a; }
+#eye-check .ey-x{ width:44px; height:44px; background:none; border:1px solid #33507e; border-radius:11px; color:#bcd4ff; font-size:16px; cursor:pointer; }
+#eye-check section{ max-width:460px; margin:0 auto; }
+#eye-check .ey-p{ font-size:15px; line-height:1.5; color:#dfe7f5; margin:4px 0 12px; }
+#eye-check .ey-p b, #eye-check .ey-q b{ color:#fff; }
+#eye-check .ey-q{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; letter-spacing:.3px; margin:8px 0 10px; }
+#eye-check .ey-small{ font-size:12.5px; line-height:1.45; color:#8fa3c4; margin:10px 0; }
+#eye-check .ey-go{ display:block; width:100%; min-height:54px; margin-top:12px; border-radius:13px; cursor:pointer;
+  background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; letter-spacing:.5px; }
+#eye-check .ey-link{ display:block; margin:10px auto 0; min-height:44px; background:none; border:0; color:#8fb6ff; text-decoration:underline; font-size:14px; cursor:pointer; }
+/* the card guide: the TOP of the license sits on the gold line; only the width matters */
+#eye-check .ey-cardwrap{ display:flex; justify-content:center; border-top:3px solid #ffd35a; padding-bottom:4px; overflow:hidden; }
+#ey-card{ height:150px; border:2px solid #ffd35a; border-top:0; border-radius:0 0 12px 12px; box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(255,211,90,.18),rgba(255,211,90,0)); display:flex; align-items:center; justify-content:center; }
+#ey-card span{ font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1.5px; font-size:12px; color:#ffd35a; opacity:.8; }
+#eye-check .ey-slide{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+#eye-check .ey-slide input{ flex:1; min-width:0; height:44px; accent-color:#ffd35a; }
+#eye-check .ey-slide button, #eye-check .ey-ft button{ width:48px; height:48px; flex-shrink:0; border-radius:12px; background:#16294a; color:#fff;
+  border:1px solid #33507e; font-size:22px; cursor:pointer; }
+#eye-check .ey-chips{ display:flex; gap:8px; }
+#eye-check .ey-chips button{ flex:1; min-width:0; min-height:58px; border-radius:12px; background:#16294a; border:1px solid #33507e;
+  color:#bcd4ff; font-size:12.5px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+#eye-check .ey-chips button b{ font-family:'Barlow Condensed',sans-serif; font-size:16px; color:#fff; letter-spacing:.3px; }
+#eye-check .ey-chips button.on{ border-color:#ffd35a; background:#2a2410; }
+#eye-check .ey-ft{ display:flex; align-items:center; justify-content:center; gap:14px; margin:12px 0 2px; }
+#eye-check .ey-ft span{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:26px; min-width:80px; text-align:center; }
+/* running: the chart takes the whole screen, white like a real chart */
+#eye-check.run{ background:#fff; padding:0; overflow:hidden; }
+#eye-check.run .ey-top{ display:none; }
+#eye-check #ey-run{ max-width:none; }
+#ey-canvas{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; display:block; }
+#eye-check .ey-stop{ position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); min-height:44px; padding:0 14px;
+  border-radius:10px; background:#eee; border:1px solid #bbb; color:#333; font-size:13px; cursor:pointer; }
+#ey-lines button{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin-bottom:8px; padding:6px 14px;
+  border-radius:12px; background:#16294a; border:1px solid #33507e; color:#fff; cursor:pointer; text-align:left; }
+#ey-lines button .ln{ font-family:'Barlow Condensed',sans-serif; font-size:14px; color:#8fa3c4; min-width:52px; }
+#ey-lines button .nums{ font-family:Arial,Helvetica,sans-serif; font-weight:700; font-size:22px; letter-spacing:2px; }
+#eye-check .ey-score{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(44px,15vw,64px); color:#ffd35a; text-align:center; margin:8px 0 0; line-height:1.1; }
+#eye-check .ey-shop{ display:flex; align-items:center; gap:10px; padding:12px; margin:14px 0 4px; border:1px solid #6e5a1c; border-radius:12px;
+  background:linear-gradient(180deg,#221a0a,#171107); color:#cdbb92; text-decoration:none; font-size:14px; line-height:1.4; min-height:44px; }
+#eye-check .ey-shop span:first-child{ font-size:24px; }
+#eye-check .ey-shop b{ color:#ffe08a; }
+#eye-check .ey-btns{ display:flex; gap:10px; margin-top:8px; }
+#eye-check .ey-btns button{ flex:1; min-height:50px; border-radius:12px; background:#16294a; border:1px solid #33507e; color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
 #live-lock{ display:none; position:fixed; inset:0; z-index:10080; background:rgba(4,10,7,.92); align-items:center; justify-content:center; padding:18px; }
 #live-lock.show{ display:flex; }
 #live-lock .lv-card{ width:100%; max-width:340px; background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:16px; padding:18px; }
@@ -2503,7 +2553,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V11.30.0750</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0649</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11066,6 +11116,168 @@ function liveToast(t, kind) {
 }
 /* Speak now, even if the words match the last thing said (two pots in the
    same pocket are two events). Silent unless sound is on. */
+/* ══════════════════════════════════════════
+   EYE CHECK - ball numbers at eye-chart sizes.
+   A Snellen letter is 5 minutes of arc tall at 20/20; the 20/N line is N/20
+   times that. Height at distance d = d * tan(5') * N/20 (20/20 at 10 ft:
+   4.43 mm). The screen is sized by the player's driver's license - ID-1,
+   85.60 x 53.98 mm, the same card size as a bank card - matched across its
+   53.98 mm SHORT side, because 85.6 mm is wider than most phones. Without
+   that, CSS pixels are not millimetres and the sizes would be guesses: no
+   chart runs uncalibrated. Digits are drawn on a canvas and sized from the
+   MEASURED glyph height, not the font size. Not an eye exam, and the copy
+   says so.
+
+   WHY NOT A LIFE-SIZE BALL: a real ball's number (~15 mm) at the far end
+   of a 9-ft table is about a 20/70 letter - almost everyone reads it. */
+/* THE SWITCH. false = Eye Check is gone for players: no hub row, no Guide
+   entry, and hubGo('eye') does nothing. Nothing else depends on it. */
+var EYE_CHECK_ON = true;
+function eyeApplySwitch() {
+  ['hub-eye', 'help-eye'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = !EYE_CHECK_ON; });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', eyeApplySwitch); else eyeApplySwitch();
+var EYE_LINES = [50, 40, 30, 25, 20, 15];
+var EYE_CARD_MM = 53.98;
+var EYE_SECS = 7, EYE_WALK = 10;
+var _eyeFt = 10, _eyeCal = 0, _eyeRun = null, _eyeNums = [];
+function eyeDigitMM(n, ft) { return ft * 304.8 * Math.tan(5 / 60 * Math.PI / 180) * n / 20; }
+function eyeSig() { var a = screen.width, b = screen.height; return Math.min(a, b) + 'x' + Math.max(a, b) + '@' + (window.devicePixelRatio || 1); }
+function eyeLoadCal() {
+  try { var c = JSON.parse(localStorage.getItem('rr_eye_cal') || 'null');
+    if (c && typeof c.pxmm === 'number' && c.pxmm >= 2 && c.pxmm <= 14 && c.sig === eyeSig()) return c.pxmm; } catch (_) {}
+  return 0;   // never calibrated, or a different screen / zoom: ask again
+}
+function eyeShow(which) {
+  ['cal', 'dist', 'run', 'pick', 'res'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
+  document.getElementById('eye-check').classList.toggle('run', which === 'run');
+  if (which === 'cal') {
+    var r = document.getElementById('ey-range'), max = Math.max(200, Math.min(600, window.innerWidth - 32));
+    r.max = max; var w = _eyeCal ? _eyeCal * EYE_CARD_MM : 340; eyeCalShow(Math.min(max, w));
+  }
+  if (which === 'dist') eyeSetFt(_eyeFt);
+  document.getElementById('eye-check').scrollTop = 0;
+}
+function eyeOpen() {
+  _eyeCal = eyeLoadCal();
+  try { var f = +localStorage.getItem('rr_eye_ft'); if (f >= 5 && f <= 15) _eyeFt = f; } catch (_) {}
+  document.getElementById('eye-check').classList.add('show');
+  eyeShow(_eyeCal ? 'dist' : 'cal');
+}
+function eyeClose() { eyeStop(true); document.getElementById('eye-check').classList.remove('show', 'run'); }
+function eyeCalShow(w) {
+  var r = document.getElementById('ey-range'); w = Math.max(+r.min, Math.min(+r.max, w));
+  r.value = w; var c = document.getElementById('ey-card'); c.style.width = w + 'px';
+}
+function eyeNudge(d) { eyeCalShow(+document.getElementById('ey-range').value + d); }
+function eyeCalSave() {
+  _eyeCal = +document.getElementById('ey-range').value / EYE_CARD_MM;
+  try { localStorage.setItem('rr_eye_cal', JSON.stringify({ pxmm: _eyeCal, sig: eyeSig() })); } catch (_) {}
+  eyeShow('dist');
+}
+function eyeSetFt(f) {
+  _eyeFt = Math.max(5, Math.min(15, Math.round(f) || 10));
+  try { localStorage.setItem('rr_eye_ft', String(_eyeFt)); } catch (_) {}
+  document.getElementById('ey-ftv').textContent = _eyeFt + ' ft';
+  document.querySelectorAll('#ey-dist .ey-chips button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-ft') === _eyeFt); });
+}
+function eyeSay(t) { _lastSpoken = ''; try { speakShot(t); } catch (_) {} }
+/* three different ball numbers per line, never repeating the line before */
+function eyePickNums(prev) {
+  var pool = []; for (var i = 1; i <= 15; i++) if (prev.indexOf(i) < 0) pool.push(i);
+  var out = []; while (out.length < 3) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+var EYE_COL = ['', '#f2c230', '#1f4fb4', '#d22a22', '#5b2a86', '#f07a1a', '#137a3a', '#7a1b1b', '#111111'];
+function eyeBall(g, x, y, h, num) {
+  var R = h * 1.3;                         // ball 2.6x the digit: the number disc fills it like a real ball
+  var col = EYE_COL[num > 8 ? num - 8 : num];
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.clip();
+  if (num > 8) { g.fillStyle = '#f7f3e8'; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.fillStyle = col; g.fillRect(x - R, y - R * .62, 2 * R, R * 1.24); }
+  else { g.fillStyle = col; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+  g.restore();
+  g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.lineWidth = Math.max(1, R * .03); g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
+  g.beginPath(); g.arc(x, y, h * .88, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+  eyeDigits(g, x, y, h, String(num));
+}
+/* Font size from the MEASURED height of the digits, so a "4.43 mm" line is 4.43 mm on screen. */
+function eyeDigits(g, x, y, h, s) {
+  g.font = '700 100px Arial, Helvetica, sans-serif';
+  var m = g.measureText('0123456789'), mh = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) || 72;
+  var fs = 100 * h / mh; g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#111';
+  var a = g.measureText(s);
+  if (s.length > 1 && a.width > h * 1.6) { g.save(); g.translate(x, y); g.scale(h * 1.6 / a.width, 1); g.fillText(s, 0, (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2); g.restore(); }
+  else g.fillText(s, x, y + (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2);
+}
+function eyeDraw(text, line) {
+  var c = document.getElementById('ey-canvas'), dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  /* the label is read from across the room: big, but nowhere near the test sizes */
+  g.fillStyle = '#1b3460'; g.font = '700 ' + Math.round(Math.min(W, H) * .085) + 'px "Barlow Condensed", Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(text, W / 2, Math.min(W, H) * .05);
+  if (line < 0) return;
+  var h = eyeDigitMM(EYE_LINES[line], _eyeFt) * _eyeCal, D = h * 2.6, gap = D * .45;
+  var n = Math.max(1, Math.min(3, Math.floor((W - 16 + gap) / (D + gap))));
+  var nums = _eyeNums[line].slice(0, n); _eyeNums[line].shown = n;
+  var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
+  nums.forEach(function (num, i) { eyeBall(g, x0 + i * (D + gap), H * .52, h, num); });
+}
+function eyeStart() {
+  if (!_eyeCal) { eyeShow('cal'); return; }
+  try { unlockSpeech(); } catch (_) {}
+  try { acquireWakeLock(); } catch (_) {}
+  _eyeNums = []; var prev = [];
+  EYE_LINES.forEach(function () { prev = eyePickNums(prev); _eyeNums.push(prev); });
+  eyeShow('run');
+  var t0 = Date.now(), lastLine = -2, lastSec = -1;
+  eyeSay('Walk to the other end of the table.');
+  var tick = function () {
+    var s = (Date.now() - t0) / 1000;
+    if (s < EYE_WALK) {
+      var left = Math.ceil(EYE_WALK - s);
+      if (left !== lastSec) { lastSec = left; eyeDraw('Walk back \u2014 starting in ' + left, -1); }
+    } else {
+      var line = Math.floor((s - EYE_WALK) / EYE_SECS);
+      if (line >= EYE_LINES.length) { eyeStop('done'); eyeSay('Done. Walk back to the phone.'); eyePickShow(); return; }
+      if (line !== lastLine) { lastLine = line; eyeDraw('LINE ' + (line + 1) + ' OF ' + EYE_LINES.length, line); eyeSay('Line ' + (line + 1)); }
+    }
+    _eyeRun = setTimeout(tick, 200);
+  };
+  tick();
+}
+function eyeStop(how) {
+  if (_eyeRun) { clearTimeout(_eyeRun); _eyeRun = null; }
+  try { releaseWakeLock(); } catch (_) {}
+  if (!how) eyeShow('dist');      // the Stop button: back to the start; 'done' and close handle their own screen
+}
+function eyePickShow() {
+  var box = document.getElementById('ey-lines'); box.textContent = '';
+  _eyeNums.forEach(function (nums, i) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.onclick = function () { eyePick(i); };
+    var ln = document.createElement('span'); ln.className = 'ln'; ln.textContent = 'LINE ' + (i + 1);
+    var ns = document.createElement('span'); ns.className = 'nums'; ns.textContent = nums.slice(0, nums.shown || 3).join('  \u00b7  ');
+    b.appendChild(ln); b.appendChild(ns); box.appendChild(b);
+  });
+  eyeShow('pick');
+}
+function eyeResultWords(line, ft) {
+  if (line < 0) return { score: 'Line 1 was hard', said: 'The biggest line was hard to read from ' + ft + ' ft. That is worth having checked \u2014 please see an eye doctor.' };
+  var n = EYE_LINES[line], sc = '20/' + n, at = ' from ' + ft + ' ft.';
+  if (n <= 20) return { score: sc, said: 'Sharp \u2014 you read the 20/' + n + ' line' + at + ' That is normal sight or better at the far rail.' };
+  if (n <= 30) return { score: sc, said: 'You read the 20/' + n + ' line' + at + ' A little short of 20/20: the far balls may not be as crisp as they could be.' };
+  return { score: sc, said: 'You read the 20/' + n + ' line' + at + ' The far balls are likely soft to you. An eye exam can tell you why.' };
+}
+function eyePick(line) {
+  var w = eyeResultWords(line, _eyeFt);
+  document.getElementById('ey-score').textContent = w.score;
+  document.getElementById('ey-said').textContent = w.said;
+  eyeShow('res');
+}
+
 function liveSay(t) { if (!t) return; _lastSpoken = ''; try { speakShot(t); } catch (_) {} }
 
 async function enterLiveMode() {
@@ -11949,6 +12161,8 @@ function hubGo(where) {
      so the hub deliberately stays open underneath it: closing the lesson then
      returns you to the menu, like every other destination. */
   if (where === 'diamonds') { openDiamondLesson(); return; }
+  /* The eye check opens OVER the hub too: its X goes straight back to it. */
+  if (where === 'eye') { if (EYE_CHECK_ON) eyeOpen(); return; }
   /* Live Tracking is a private beta: no code on this device, no entry. The
      hub stays open behind the code sheet. */
   if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
@@ -14417,6 +14631,10 @@ try {
           <div class="help-icon">&#8505;&#65039;</div>
           <div><div class="help-item-title">Fair use &amp; league play</div><div class="help-item-desc">A free tool built <strong>for fun and for learning</strong> the game. Its advice is a <strong>starting point, not a guarantee</strong> &mdash; it reads a photo, so angles, lighting and your own table always have the final say. <strong>Playing competitively?</strong> Many leagues and tournaments restrict electronic assistance during a match and the rules differ between organizations, so <strong>check your league or tournament rules first</strong>. Provided as-is with no warranty &mdash; Curran Opticians isn&rsquo;t responsible for missed shots or lost games.</div></div>
         </div>
+        <div class="help-item" id="help-eye">
+          <div class="help-icon">👓</div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. Size the screen once with your <strong>driver&rsquo;s license</strong>, stand the phone on the far rail, and read the lines as they get smaller from the other end of the table. The sizes follow a real eye chart for your distance. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+        </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
           <div><div class="help-item-title">Get your own billiard glasses</div><div class="help-item-desc">Custom prescription billiard eyewear, shipped to every U.S. state and just about every country, <strong>FSA/HSA eligible</strong>, and backed by a 2-year protection plan and satisfaction guarantee. See the collection at <strong>www.billiardglasses.com</strong>.</div></div>
@@ -14870,6 +15088,12 @@ try {
       <span class="hub-go">&rsaquo;</span>
     </button>
 
+    <button class="hub-row" id="hub-eye" onclick="hubGo('eye')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T6" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3a5f96"/><stop offset=".6" stop-color="#1b3460"/><stop offset="1" stop-color="#0a1630"/></radialGradient><radialGradient id="hb3Y6" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T6)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="34.5" cy="34" rx="15" ry="10.5" fill="#000" opacity=".35"/><circle cx="31" cy="27" r="15" fill="url(#hb3Y6)"/><circle cx="31" cy="27" r="7.6" fill="#fbf6ea"/><text x="31" y="31.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#111">1</text><ellipse cx="25.5" cy="19" rx="3.6" ry="2.4" fill="#fff" opacity=".8"/><g fill="none" stroke="#ffd35a" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="41" width="19" height="13" rx="5.5"/><rect x="36" y="41" width="19" height="13" rx="5.5"/><path d="M28 45.5c1.5-2 6.5-2 8 0M9 44.5 5 42M55 44.5 59 42"/></g><path d="M12 44h6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="hub-txt"><b>EYE CHECK</b><span>Can you read the ball across the table?</span></span>
+      <span class="hub-go">&rsaquo;</span>
+    </button>
+
     <button class="hub-row tagged" id="hub-live" onclick="hubGo('live')">
       <span class="hub-tag">PRIVATE BETA</span>
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
@@ -14903,6 +15127,59 @@ try {
     </div>
   </div>
   <div class="hub-foot">Where to next? Every screen finds its way back here.</div>
+</div>
+
+<!-- ═══ EYE CHECK ═══ a phone-sized eye chart made of ball numbers -->
+<div id="eye-check" role="dialog" aria-label="Eye check">
+  <div class="ey-top">
+    <div class="ey-h">&#128083; Eye Check</div>
+    <button type="button" class="ey-x" onclick="eyeClose()" aria-label="Close the eye check">&#10005;</button>
+  </div>
+
+  <section id="ey-cal" hidden>
+    <p class="ey-p"><b>First, size the screen</b> &mdash; once. Hold your <b>driver&rsquo;s license</b> upright against the screen, top edge on the gold line, and slide until the box is <b>exactly as wide</b> as the license.</p>
+    <div class="ey-cardwrap"><div id="ey-card"><span>DRIVER&rsquo;S LICENSE</span></div></div>
+    <div class="ey-slide">
+      <button type="button" onclick="eyeNudge(-1)" aria-label="Narrower">&minus;</button>
+      <input type="range" id="ey-range" min="150" max="600" step="0.5" oninput="eyeCalShow(+this.value)" aria-label="Box width">
+      <button type="button" onclick="eyeNudge(1)" aria-label="Wider">+</button>
+    </div>
+    <p class="ey-small">Any card the size of a license works. Nothing is photographed or saved but the size.</p>
+    <button type="button" class="ey-go" onclick="eyeCalSave()">It matches &#10003;</button>
+  </section>
+
+  <section id="ey-dist" hidden>
+    <p class="ey-p">Stand the phone up on the <b>far rail</b>, screen toward you. You&rsquo;ll stand at the <b>other end</b> of the table.</p>
+    <p class="ey-q">How far will your eyes be from the phone?</p>
+    <div class="ey-chips">
+      <button type="button" data-ft="8" onclick="eyeSetFt(8)"><b>7-ft table</b>about 8 ft</button>
+      <button type="button" data-ft="9" onclick="eyeSetFt(9)"><b>8-ft table</b>about 9 ft</button>
+      <button type="button" data-ft="10" onclick="eyeSetFt(10)"><b>9-ft table</b>about 10 ft</button>
+    </div>
+    <div class="ey-ft"><button type="button" onclick="eyeSetFt(_eyeFt - 1)" aria-label="Closer">&minus;</button><span id="ey-ftv">10 ft</span><button type="button" onclick="eyeSetFt(_eyeFt + 1)" aria-label="Farther">+</button></div>
+    <p class="ey-small">Play in glasses or contacts? Wear them. Turn the screen brightness up.</p>
+    <button type="button" class="ey-go" onclick="eyeStart()">Start &mdash; then walk back</button>
+    <button type="button" class="ey-link" onclick="eyeShow('cal')">Re-size the screen</button>
+  </section>
+
+  <section id="ey-run" hidden>
+    <canvas id="ey-canvas"></canvas>
+    <button type="button" class="ey-stop" onclick="eyeStop()">&#9632; Stop</button>
+  </section>
+
+  <section id="ey-pick" hidden>
+    <p class="ey-q">Which was the <b>last line</b> where you read <b>every number</b> right?</p>
+    <div id="ey-lines"></div>
+    <button type="button" class="ey-link" onclick="eyePick(-1)">I couldn&rsquo;t read line 1</button>
+  </section>
+
+  <section id="ey-res" hidden>
+    <div class="ey-score" id="ey-score"></div>
+    <p class="ey-p" id="ey-said"></p>
+    <a class="ey-shop" href="https://www.billiardglasses.com" target="_blank" rel="noopener"><span>&#128083;</span><span><b>Don&rsquo;t let blurry vision ruin your game.</b> Billiard glasses by Curran Opticians &rarr;</span></a>
+    <p class="ey-small">Not an eye exam &mdash; a quick check with your phone. Light, screen brightness and the angle you look at it all change the result.</p>
+    <div class="ey-btns"><button type="button" onclick="eyeShow('dist')">Try again</button><button type="button" onclick="eyeClose()">Done</button></div>
+  </section>
 </div>
 
 <!-- ═══ LIVE TRACKING (private beta) ═══ -->
