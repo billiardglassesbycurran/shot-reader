@@ -1389,6 +1389,14 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check.coin .ey-cardonly{ display:none; }
 #eye-check.coin #ey-card{ border:2px solid #ffd35a; border-radius:50%; }
 #eye-check.coin #ey-card .ey-photo, #eye-check.coin #ey-card .ey-w{ display:none; }
+#eye-check .ey-pic{ display:block; width:100%; max-width:420px; height:auto; margin:2px auto 0; background:#132240; border:1px solid #2a4370; border-radius:12px; }
+#eye-check .ey-cap{ font-size:12.5px; color:#8fa3c4; margin:6px 0 0; text-align:center; }
+#eye-check .ey-nope{ font-size:13px; color:#ffb4a0; margin:6px 0 10px; }
+#eye-check .ey-nope span{ display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; border-radius:50%; background:#5a1d14; color:#ff8a70; font-size:11px; margin-right:4px; }
+#eye-check .ey-steps{ margin:0 0 6px; padding-left:22px; font-size:14.5px; line-height:1.45; color:#dfe7f5; }
+#eye-check .ey-steps li{ margin-bottom:6px; padding-left:2px; }
+#eye-check .ey-steps li::marker{ color:#ffd35a; font-weight:700; }
+#eye-check .ey-steps b{ color:#fff; }
 #eye-check .ey-warn{ font-size:13.5px; line-height:1.45; color:#ffd9a0; background:#2a1d0a; border:1px solid #7a5a2a; border-radius:10px; padding:9px 11px; margin:10px 0 0; }
 #eye-check .ey-warn[hidden]{ display:none; }
 #eye-check .ey-go{ display:block; width:100%; min-height:54px; margin-top:12px; border-radius:13px; cursor:pointer;
@@ -1413,6 +1421,7 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-chips button{ flex:1; min-width:0; min-height:58px; border-radius:12px; background:#16294a; border:1px solid #33507e;
   color:#bcd4ff; font-size:12.5px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
 #eye-check .ey-chips button b{ font-family:'Barlow Condensed',sans-serif; font-size:16px; color:#fff; letter-spacing:.3px; }
+#eye-check .ey-wear{ margin-bottom:4px; }
 #eye-check .ey-chips button.on{ border-color:#ffd35a; background:#2a2410; }
 #eye-check .ey-ft{ display:flex; align-items:center; justify-content:center; gap:14px; margin:12px 0 2px; }
 #eye-check .ey-ft span{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:26px; min-width:80px; text-align:center; }
@@ -2571,7 +2580,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.1155</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0519</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11181,7 +11190,7 @@ function eyeCalRange(w) {
   r.min = ref.min; r.max = Math.max(ref.min + 60, Math.min(600, window.innerWidth - 32));
   eyeCalShow(w || (_eyeCal ? _eyeCal * ref.mm : ref.def));
 }
-var EYE_SECS = 7, EYE_WALK = 10;
+var EYE_SECS = 5, EYE_WALK = 10;   /* Adam: 5 s a line, shown as a countdown */
 var _eyeFt = 10, _eyeCal = 0, _eyeRun = null, _eyeNums = [];
 function eyeDigitMM(n, ft) { return ft * 304.8 * Math.tan(5 / 60 * Math.PI / 180) * n / 20; }
 /* What the saved size depends on: the screen, its pixel ratio (Android
@@ -11216,11 +11225,21 @@ function eyeShow(which) {
   if (which === 'cal') {
     eyeCalRange(0);
   }
-  if (which === 'dist') { eyeSetFt(_eyeFt); if (!_eyeCut) eyeWarn('ey-warn', eyeSleepNote()); _eyeCut = false; }
+  if (which === 'dist') { eyeSetFt(_eyeFt); if (!_eyeCut) eyeWarn('ey-warn', (window.innerWidth > window.innerHeight && window.innerHeight < 500)
+      ? 'Stand the phone up tall. Sideways, the biggest balls don\u2019t fit on the screen.' : eyeSleepNote()); _eyeCut = false; }
   document.getElementById('eye-check').scrollTop = 0;
+}
+var _eyeWear = '';
+function eyeSetWear(w) {
+  if (['glasses', 'contacts', 'none'].indexOf(w) < 0) return;
+  _eyeWear = w;
+  try { localStorage.setItem('rr_eye_wear', w); } catch (_) {}
+  document.querySelectorAll('#ey-dist .ey-wear button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-w') === w); });
+  var e = document.getElementById('ey-warn'); if (e && /wearing/.test(e.textContent)) eyeWarn('ey-warn', eyeSleepNote());
 }
 function eyeOpen() {
   _eyeCal = eyeLoadCal();
+  try { var wr = localStorage.getItem('rr_eye_wear'); if (wr) eyeSetWear(wr); } catch (_) {}
   try { var f = +localStorage.getItem('rr_eye_ft'); if (f >= 5 && f <= 15) _eyeFt = f; } catch (_) {}
   document.getElementById('eye-check').classList.add('show');
   eyeShow(_eyeCal ? 'dist' : 'cal');
@@ -11273,8 +11292,11 @@ function eyeDigits(g, x, y, h, s) {
   if (s.length > 1 && a.width > h * 1.6) { g.save(); g.translate(x, y); g.scale(h * 1.6 / a.width, 1); g.fillText(s, 0, (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2); g.restore(); }
   else g.fillText(s, x, y + (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2);
 }
-function eyeDraw(text, line) {
-  _eyeView = { text: text, line: line };
+/* opt: sub = the instruction line, left = seconds left, frac = time left
+   (0..1) for the bar, big = a countdown number in the middle (walk-back). */
+function eyeDraw(text, line, opt) {
+  opt = opt || {};
+  _eyeView = { text: text, line: line, opt: opt };
   var c = document.getElementById('ey-canvas'), dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
   c.style.width = W + 'px'; c.style.height = H + 'px';
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -11285,13 +11307,39 @@ function eyeDraw(text, line) {
   g.font = '700 ' + fs + 'px "Barlow Condensed", Arial, sans-serif';
   var tw = g.measureText(text).width; if (tw > W - 24) { fs = Math.floor(fs * (W - 24) / tw); g.font = '700 ' + fs + 'px "Barlow Condensed", Arial, sans-serif'; }
   g.fillStyle = '#1b3460'; g.textAlign = 'center'; g.textBaseline = 'top';
-  g.fillText(text, W / 2, eyeSafeTop() + Math.min(W, H) * .04);
+  var ty = eyeSafeTop() + Math.min(W, H) * .04;
+  g.fillText(text, W / 2, ty);
+  var zoneTop = ty + fs * 1.1, zoneBot = H - 8;   /* the balls go between the words and the bar */
+  /* what to do: same navy, smaller - read up close and from the far end */
+  if (opt.sub) {
+    var ss = Math.round(fs * .55); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif';
+    var sw = g.measureText(opt.sub).width; if (sw > W - 24) { ss = Math.floor(ss * (W - 24) / sw); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif'; }
+    g.fillStyle = '#3a5f96'; g.fillText(opt.sub, W / 2, ty + fs * 1.15);
+    zoneTop = ty + fs * 1.15 + ss * 1.3;
+  }
+  /* time left: a thick bar along the bottom (seen from across the room) and
+     the seconds next to it. Kept well away from the balls. */
+  if (opt.frac !== undefined) {
+    var bh = Math.max(10, Math.round(Math.min(W, H) * .028)), by = H - bh - Math.max(64, H * .09);
+    g.fillStyle = '#dfe6f2'; g.fillRect(16, by, W - 32, bh);
+    g.fillStyle = '#e0a020'; g.fillRect(16, by, (W - 32) * Math.max(0, Math.min(1, opt.frac)), bh);
+    if (opt.left !== undefined) {
+      var ls = Math.round(fs * .9); g.font = '700 ' + ls + 'px "Barlow Condensed", Arial, sans-serif';
+      g.fillStyle = '#1b3460'; g.textBaseline = 'bottom'; g.fillText(opt.left + ' s', W / 2, by - 6); g.textBaseline = 'top';
+      zoneBot = by - 6 - ls * 1.05;
+    } else zoneBot = by - 8;
+  }
+  if (opt.big !== undefined) {
+    var bs = Math.round(Math.min(W, H) * .42); g.font = '700 ' + bs + 'px "Barlow Condensed", Arial, sans-serif';
+    g.fillStyle = '#1b3460'; g.textBaseline = 'middle'; g.fillText(String(opt.big), W / 2, H * .5); g.textBaseline = 'top';
+  }
   if (line < 0) return;
   var h = eyeDigitMM(EYE_LINES[line], _eyeFt) * _eyeCal, D = h * 2.6, gap = D * .45;
   var n = Math.max(1, Math.min(3, Math.floor((W - 16 + gap) / (D + gap))));
   var nums = _eyeNums[line].slice(0, n); _eyeNums[line].shown = n;
   var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
-  nums.forEach(function (num, i) { eyeBall(g, x0 + i * (D + gap), H * .52, h, num); });
+  var cy = (zoneTop + zoneBot) / 2; _eyeView.fit = D <= zoneBot - zoneTop;
+  nums.forEach(function (num, i) { eyeBall(g, x0 + i * (D + gap), cy, h, num); });
 }
 var _eyeView = null, _eyeCut = false;
 function eyeSafeTop() {
@@ -11299,7 +11347,7 @@ function eyeSafeTop() {
   return parseFloat(getComputedStyle(pr).paddingTop) || 0;
 }
 /* Turned mid-line: draw the same line again for the new shape. */
-window.addEventListener('resize', function () { if (_eyeRun && _eyeView) setTimeout(function () { if (_eyeRun && _eyeView) eyeDraw(_eyeView.text, _eyeView.line); }, 150); });
+window.addEventListener('resize', function () { if (_eyeRun && _eyeView) setTimeout(function () { if (_eyeRun && _eyeView) eyeDraw(_eyeView.text, _eyeView.line, _eyeView.opt); }, 150); });
 /* The screen went off mid-test: the timing is gone, so stop and say why. */
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden' && _eyeRun) {
@@ -11309,6 +11357,7 @@ document.addEventListener('visibilitychange', function () {
 });
 function eyeStart() {
   if (!_eyeCal) { eyeShow('cal'); return; }
+  if (!_eyeWear) { eyeWarn('ey-warn', 'First tap what you\u2019re wearing: glasses, contacts or nothing. It changes what your result means.'); return; }
   if (eyeZoomed()) { eyeWarn('ey-warn', 'The page is zoomed in, so the sizes would be wrong. Pinch it back to normal size first.'); return; }
   if (eyeLoadCal() !== _eyeCal) { _eyeCal = eyeLoadCal(); if (!_eyeCal) { eyeShow('cal'); eyeWarn('ey-calwarn', 'The screen or zoom changed since you sized it. Match the license once more.'); return; } }
   try { unlockSpeech(); } catch (_) {}
@@ -11316,17 +11365,18 @@ function eyeStart() {
   _eyeNums = []; var prev = [];
   EYE_LINES.forEach(function () { prev = eyePickNums(prev); _eyeNums.push(prev); });
   eyeShow('run');
-  var t0 = Date.now(), lastLine = -2, lastSec = -1;
-  eyeSay('Walk to the other end of the table.');
+  var t0 = Date.now(), lastLine = -2;
+  eyeSay('Walk to the other end of the table. When the balls appear, read each number out loud.');
   var tick = function () {
     var s = (Date.now() - t0) / 1000;
     if (s < EYE_WALK) {
-      var left = Math.ceil(EYE_WALK - s);
-      if (left !== lastSec) { lastSec = left; eyeDraw('Walk back \u2014 starting in ' + left, -1); }
+      eyeDraw('Walk to the other end', -1, { big: Math.ceil(EYE_WALK - s), sub: 'Then read each ball\u2019s number out loud' });
     } else {
-      var line = Math.floor((s - EYE_WALK) / EYE_SECS);
+      var line = Math.floor((s - EYE_WALK) / EYE_SECS), inLine = (s - EYE_WALK) - line * EYE_SECS;
       if (line >= EYE_LINES.length) { eyeStop('done'); eyeSay('Done. Walk back to the phone.'); eyePickShow(); return; }
-      if (line !== lastLine) { lastLine = line; eyeDraw('LINE ' + (line + 1) + ' OF ' + EYE_LINES.length, line); eyeSay('Line ' + (line + 1)); }
+      if (line !== lastLine) { lastLine = line; eyeSay('Line ' + (line + 1)); }
+      eyeDraw('LINE ' + (line + 1) + ' OF ' + EYE_LINES.length, line,
+        { sub: 'Read the numbers out loud', left: Math.ceil(EYE_SECS - inLine), frac: 1 - inLine / EYE_SECS });
     }
     _eyeRun = setTimeout(tick, 200);
   };
@@ -11348,15 +11398,27 @@ function eyePickShow() {
   });
   eyeShow('pick');
 }
-function eyeResultWords(line, ft) {
-  if (line < 0) return { score: 'Line 1 was hard', said: 'The biggest line was hard to read from ' + ft + ' ft. That is worth having checked \u2014 please see an eye doctor.' };
+/* Worded by what they wore. Adam's direction: in glasses or contacts a weak
+   result means the prescription may need updating; with nothing it means
+   get seen by an eye doctor. Copy is his to tune. */
+function eyeResultWords(line, ft, wear) {
+  var w = wear === 'glasses' ? 'glasses' : wear === 'contacts' ? 'contacts' : '';
+  var withW = w ? ' with your ' + w : ' without glasses or contacts';
+  var frame = w === 'glasses' ? ' Down on a shot, regular glasses also make you look over the top of the frame \u2014 billiard glasses are made for that.' : '';
+  if (line < 0) return { score: 'Line 1 was hard', said: 'The biggest line was hard to read' + withW + ' from ' + ft + ' ft. ' +
+    (w ? 'Your prescription likely needs updating \u2014 please see an eye doctor soon.' : 'You should definitely get seen by an eye doctor.') };
   var n = EYE_LINES[line], sc = '20/' + n, at = ' from ' + ft + ' ft.';
-  if (n <= 20) return { score: sc, said: 'Sharp \u2014 you read the 20/' + n + ' line' + at + ' That is normal sight or better at the far rail.' };
-  if (n <= 30) return { score: sc, said: 'You read the 20/' + n + ' line' + at + ' A little short of 20/20: the far balls may not be as crisp as they could be.' };
-  return { score: sc, said: 'You read the 20/' + n + ' line' + at + ' The far balls are likely soft to you. An eye exam can tell you why.' };
+  var read = 'You read the 20/' + n + ' line' + withW + at + ' ';
+  if (n <= 20) return { score: sc, said: read + (w ? 'Sharp \u2014 your ' + w + ' are doing their job at the far rail.' + frame
+                                                   : 'Sharp \u2014 normal sight or better at the far rail.') +
+                                      ' A good score here is not a full eye exam, so keep up your regular checkups.' };
+  if (n <= 30) return { score: sc, said: read + (w ? 'A little short of 20/20. Your prescription may need an update \u2014 an eye exam will tell.' + frame
+                                                   : 'A little short of 20/20. The far balls may not be as crisp as they could be \u2014 an eye exam will tell whether glasses would sharpen them.') };
+  return { score: sc, said: read + (w ? 'The far balls are likely blurry to you even with your ' + w + '. You may need an updated prescription \u2014 book an eye exam.' + frame
+                                      : 'The far balls are likely blurry to you. You should definitely get seen by an eye doctor.') };
 }
 function eyePick(line) {
-  var w = eyeResultWords(line, _eyeFt);
+  var w = eyeResultWords(line, _eyeFt, _eyeWear);
   document.getElementById('ey-score').textContent = w.score;
   document.getElementById('ey-said').textContent = w.said;
   eyeShow('res');
@@ -14717,7 +14779,7 @@ try {
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. Size the screen once with your <strong>driver&rsquo;s license</strong>, stand the phone on the far rail, and read the lines as they get smaller from the other end of the table. The sizes follow a real eye chart for your distance. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. Size the screen once with your <strong>driver&rsquo;s license</strong>, stand the phone on the cloth at the far end, leaning back on the cushion, and read the lines as they get smaller from the other end of the table. The sizes follow a real eye chart for your distance. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -15239,7 +15301,48 @@ try {
   </section>
 
   <section id="ey-dist" hidden>
-    <p class="ey-p">Stand the phone up on the <b>far rail</b>, screen toward you. You&rsquo;ll stand at the <b>other end</b> of the table.</p>
+    <p class="ey-q">How it works</p>
+    <svg class="ey-pic" viewBox="0 0 360 262" role="img" aria-label="The view from your end of the table: the phone stands on the cloth at the far end, screen toward you, its back leaning on the cushion.">
+      <defs>
+        <radialGradient id="eyLamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c8" stop-opacity=".16"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="eyWood3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset=".5" stop-color="#9a6332"/><stop offset="1" stop-color="#5a3315"/></linearGradient>
+        <radialGradient id="eyBed" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2f9a63"/><stop offset=".7" stop-color="#1f7a4b"/><stop offset="1" stop-color="#155c38"/></radialGradient>
+        <radialGradient id="eyCue3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#8f8676"/></radialGradient>
+        <radialGradient id="eyRed3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".6" stop-color="#cf2a1f"/><stop offset="1" stop-color="#5a0b08"/></radialGradient>
+        <radialGradient id="eyYel3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient>
+        <radialGradient id="eyBlu3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#9fc0ff"/><stop offset=".6" stop-color="#1f4fb4"/><stop offset="1" stop-color="#0b1f52"/></radialGradient>
+        <clipPath id="eyZoom3"><circle cx="300" cy="50" r="44"/></clipPath>
+      </defs>
+      <rect x="0" y="0" width="360" height="262" fill="#0b1426"/>
+      <ellipse cx="180.0" cy="159.3" rx="200" ry="95" fill="url(#eyLamp)"/><path d="M10.9 258.2 L349.1 258.2 L254.3 102.2 L105.7 102.2 Z" fill="url(#eyWood3)"/><path d="M105.7 102.2 L254.3 102.2" stroke="#c48a4c" stroke-width="1.2"/><path d="M40.0 240.0 L320.0 240.0 L250.0 110.0 L110.0 110.0 Z" fill="#14593a"/><path d="M49.3 234.1 L310.7 234.1 L249.9 115.8 L110.1 115.8 Z" fill="url(#eyBed)"/><path d="M73.0 188.0 L287.0 188.0" stroke="#ffffff" stroke-opacity=".12" stroke-width="1"/><ellipse cx="180.0" cy="128.6" rx="1.6" ry="1" fill="#ffffff" opacity=".35"/><path d="M47.6 209.2l1.96 1.96-1.96 1.96-1.96-1.96z" fill="#f3ead6"/><path d="M312.4 209.2l1.96 1.96-1.96 1.96-1.96-1.96z" fill="#f3ead6"/><path d="M60.8 186.2l1.76 1.76-1.76 1.76-1.76-1.76z" fill="#f3ead6"/><path d="M299.2 186.2l1.76 1.76-1.76 1.76-1.76-1.76z" fill="#f3ead6"/><path d="M71.6 167.5l1.60 1.60-1.60 1.60-1.60-1.60z" fill="#f3ead6"/><path d="M288.4 167.5l1.60 1.60-1.60 1.60-1.60-1.60z" fill="#f3ead6"/><path d="M88.3 138.6l1.35 1.35-1.35 1.35-1.35-1.35z" fill="#f3ead6"/><path d="M271.7 138.6l1.35 1.35-1.35 1.35-1.35-1.35z" fill="#f3ead6"/><path d="M94.9 127.3l1.26 1.26-1.26 1.26-1.26-1.26z" fill="#f3ead6"/><path d="M265.1 127.3l1.26 1.26-1.26 1.26-1.26-1.26z" fill="#f3ead6"/><path d="M100.5 117.5l1.17 1.17-1.17 1.17-1.17-1.17z" fill="#f3ead6"/><path d="M259.5 117.5l1.17 1.17-1.17 1.17-1.17-1.17z" fill="#f3ead6"/><path d="M146.1 104.9l1.2 1.2-1.2 1.2-1.2-1.2z" fill="#f3ead6"/><path d="M180.0 104.9l1.2 1.2-1.2 1.2-1.2-1.2z" fill="#f3ead6"/><path d="M213.9 104.9l1.2 1.2-1.2 1.2-1.2-1.2z" fill="#f3ead6"/><ellipse cx="35.0" cy="244.0" rx="13.2" ry="7.3" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="325.0" cy="244.0" rx="13.2" ry="7.3" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="109.3" cy="108.7" rx="6.4" ry="3.5" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="250.7" cy="108.7" rx="6.4" ry="3.5" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="80.1" cy="153.3" rx="7.3" ry="4.0" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="279.9" cy="153.3" rx="7.3" ry="4.0" fill="#070707" stroke="#2a1708" stroke-width="1"/><ellipse cx="188.3" cy="206.4" rx="6.6" ry="2.5" fill="#000" opacity=".45"/><circle cx="186.1" cy="200.5" r="6.3" fill="url(#eyCue3)"/><ellipse cx="150.0" cy="148.0" rx="4.9" ry="1.9" fill="#000" opacity=".45"/><circle cx="148.4" cy="143.6" r="4.6" fill="url(#eyRed3)"/><circle cx="148.4" cy="143.6" r="2.0" fill="#fbf6ea" opacity=".95"/><ellipse cx="226.8" cy="166.0" rx="5.4" ry="2.1" fill="#000" opacity=".45"/><circle cx="225.0" cy="161.1" r="5.1" fill="url(#eyYel3)"/><circle cx="225.0" cy="161.1" r="2.2" fill="#fbf6ea" opacity=".95"/><ellipse cx="136.0" cy="120.7" rx="4.1" ry="1.6" fill="#000" opacity=".45"/><circle cx="134.6" cy="117.0" r="3.9" fill="url(#eyBlu3)"/><circle cx="134.6" cy="117.0" r="1.6" fill="#fbf6ea" opacity=".95"/><ellipse cx="182.0" cy="112.8" rx="7" ry="1.6" fill="#000" opacity=".5"/><rect x="175.7" y="93.8" width="8.6" height="18.5" rx="1.6" fill="#0b0b0b"/><rect x="176.6" y="95.2" width="6.8" height="15.7" rx=".8" fill="#ffffff"/><circle cx="180.0" cy="103.1" r="2.3" fill="#d22a22"/><circle cx="180.0" cy="103.1" r="1.1" fill="#ffffff"/><rect x="172.7" y="90.8" width="14.6" height="23.5" rx="3" fill="none" stroke="#ffd35a" stroke-width="1.3"/><text x="164.0" y="87.8" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="12" fill="#ffd35a">PHONE</text><path d="M165.0 84.8 L172.7 95.8" stroke="#ffd35a" stroke-width="1.2"/>
+      <path d="M188.3 103.1 L268.3 80.4" stroke="#ffd35a" stroke-opacity=".5" stroke-width="1"/>
+      <g clip-path="url(#eyZoom3)">
+        <rect x="256" y="6" width="88" height="88" fill="#0e1a30"/>
+        <rect x="256" y="72" width="88" height="6" fill="url(#eyBed)"/>
+        <rect x="256" y="78" width="88" height="30" fill="#3b3b3b"/>
+        <rect x="326" y="42" width="30" height="70" fill="url(#eyWood3)"/>
+        <path d="M326 45 L313 53 L311 57 L326 72z" fill="#17643c"/>
+        <path d="M326 45 L313 53 L311 57" fill="none" stroke="#2f9a62" stroke-width="1.3"/>
+        <circle cx="274" cy="62.5" r="9.5" fill="url(#eyYel3)"/>
+        <g transform="rotate(12 303.6 72)"><rect x="303.6" y="17" width="4.8" height="55" rx="1.4" fill="#0b0b0b"/><rect x="304.1" y="19.5" width="1.6" height="50" rx=".5" fill="#9fd8ff"/></g>
+      </g>
+      <circle cx="300" cy="50" r="44" fill="none" stroke="#ffd35a" stroke-width="1.5"/>
+      <text x="300" y="106" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#ffd35a">SIDE VIEW</text>
+    </svg>
+    <p class="ey-cap">Your view from the near end, 8&ndash;10 ft away. Side view: the phone stands on the cloth, screen toward you, its back resting on the cushion.</p>
+    <p class="ey-nope"><span>&#10005;</span> Not balanced on top of the rail &mdash; it tips over. A phone stand works too.</p>
+    <ol class="ey-steps">
+      <li>Stand the phone on the <b>cloth</b> at the far end, <b>leaning back against the cushion</b>, screen toward you.</li>
+      <li>Tap <b>Start</b>, then walk to the <b>other end</b> of the table. You have 10 seconds.</li>
+      <li>Balls appear. <b>Read each number out loud.</b> Every <b>5 seconds</b> they get smaller.</li>
+      <li>When the screen says <b>Done</b>, walk back and tap the <b>last line you read right</b>.</li>
+    </ol>
+    <p class="ey-q">What are you wearing for this test?</p>
+    <div class="ey-chips ey-wear">
+      <button type="button" data-w="glasses" onclick="eyeSetWear('glasses')"><b>Glasses</b>&nbsp;</button>
+      <button type="button" data-w="contacts" onclick="eyeSetWear('contacts')"><b>Contacts</b>&nbsp;</button>
+      <button type="button" data-w="none" onclick="eyeSetWear('none')"><b>Nothing</b>bare eyes</button>
+    </div>
     <p class="ey-q">How far will your eyes be from the phone?</p>
     <div class="ey-chips">
       <button type="button" data-ft="8" onclick="eyeSetFt(8)"><b>7-ft table</b>about 8 ft</button>
@@ -15247,7 +15350,7 @@ try {
       <button type="button" data-ft="10" onclick="eyeSetFt(10)"><b>9-ft table</b>about 10 ft</button>
     </div>
     <div class="ey-ft"><button type="button" onclick="eyeSetFt(_eyeFt - 1)" aria-label="Closer">&minus;</button><span id="ey-ftv">10 ft</span><button type="button" onclick="eyeSetFt(_eyeFt + 1)" aria-label="Farther">+</button></div>
-    <p class="ey-small">Play in glasses or contacts? Wear them. Turn the screen brightness up.</p>
+    <p class="ey-small">Wear what you play in. Turn the screen brightness up.</p>
     <p class="ey-warn" id="ey-warn" hidden></p>
     <button type="button" class="ey-go" onclick="eyeStart()">Start &mdash; then walk back</button>
     <button type="button" class="ey-link" onclick="eyeShow('cal')">Re-size the screen</button>
