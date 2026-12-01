@@ -1432,10 +1432,20 @@ body.scan-simple #detections-box { display:none !important; }
 #ey-canvas{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; display:block; }
 #eye-check .ey-stop{ position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); min-height:44px; padding:0 14px;
   border-radius:10px; background:#eee; border:1px solid #bbb; color:#333; font-size:13px; cursor:pointer; }
-#ey-lines button{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin-bottom:8px; padding:6px 14px;
-  border-radius:12px; background:#16294a; border:1px solid #33507e; color:#fff; cursor:pointer; text-align:left; }
-#ey-lines button .ln{ font-family:'Barlow Condensed',sans-serif; font-size:14px; color:#8fa3c4; min-width:52px; }
-#ey-lines button .nums{ font-family:Arial,Helvetica,sans-serif; font-weight:700; font-size:22px; letter-spacing:2px; }
+#eye-check .ms{ display:none; }
+#eye-check.m-solo .ms-solo, #eye-check.m-friend .ms-friend, #eye-check.m-voice .ms-voice{ display:list-item; }
+#eye-check .ey-mode{ margin-bottom:0; }
+#eye-check #ey-mode-note{ margin:8px 0 4px; }
+/* the friend's buttons: big, at the bottom, clear of the Stop button */
+#eye-check .ey-judge{ display:none; position:fixed; left:12px; right:96px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); gap:10px; }
+#eye-check.m-friend.judging .ey-judge{ display:flex; }
+#eye-check .ey-judge button{ flex:1; min-height:60px; border-radius:14px; font-size:20px; font-weight:800; cursor:pointer; border:2px solid; }
+#eye-check .ey-judge .yes{ background:#e6f7ee; color:#0d6b3a; border-color:#2fa864; }
+#eye-check .ey-judge .no{ background:#fdeceb; color:#a3261d; border-color:#d9554a; }
+#eye-check .ey-qopts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#eye-check .ey-qopts button{ min-height:84px; border-radius:16px; background:#16294a; border:1px solid #33507e; color:#fff;
+  font-family:Arial,Helvetica,sans-serif; font-weight:700; font-size:40px; cursor:pointer; }
+#eye-check .ey-qcant{ display:block; width:100%; min-height:52px; margin-top:10px; border-radius:12px; background:none; border:1px solid #33507e; color:#bcd4ff; font-size:15px; cursor:pointer; }
 #eye-check .ey-score{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(44px,15vw,64px); color:#ffd35a; text-align:center; margin:8px 0 0; line-height:1.1; }
 #eye-check .ey-shop{ display:flex; align-items:center; gap:10px; padding:12px; margin:14px 0 4px; border:1px solid #6e5a1c; border-radius:12px;
   background:linear-gradient(180deg,#221a0a,#171107); color:#cdbb92; text-decoration:none; font-size:14px; line-height:1.4; min-height:44px; }
@@ -2580,7 +2590,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0530</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0557</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11220,7 +11230,7 @@ function eyeLoadCal() {
   return 0;   // never calibrated, or a different screen / zoom: ask again
 }
 function eyeShow(which) {
-  ['cal', 'dist', 'run', 'pick', 'res'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
+  ['cal', 'dist', 'run', 'quiz', 'res'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
   document.getElementById('eye-check').classList.toggle('run', which === 'run');
   if (which === 'cal') {
     eyeCalRange(0);
@@ -11240,6 +11250,8 @@ function eyeSetWear(w) {
 function eyeOpen() {
   _eyeCal = eyeLoadCal();
   try { var wr = localStorage.getItem('rr_eye_wear'); if (wr) eyeSetWear(wr); } catch (_) {}
+  var md = 'solo'; try { md = localStorage.getItem('rr_eye_mode') || 'solo'; } catch (_) {}
+  eyeSetMode(EYE_MODE_NOTE[md] ? md : 'solo');
   try { var f = +localStorage.getItem('rr_eye_ft'); if (f >= 5 && f <= 15) _eyeFt = f; } catch (_) {}
   document.getElementById('eye-check').classList.add('show');
   eyeShow(_eyeCal ? 'dist' : 'cal');
@@ -11333,13 +11345,31 @@ function eyeDraw(text, line, opt) {
     var bs = Math.round(Math.min(W, H) * .42); g.font = '700 ' + bs + 'px "Barlow Condensed", Arial, sans-serif';
     g.fillStyle = '#1b3460'; g.textBaseline = 'middle'; g.fillText(String(opt.big), W / 2, H * .5); g.textBaseline = 'top';
   }
+  if (opt.padBottom) zoneBot = Math.min(zoneBot, H - opt.padBottom);
   if (line < 0) return;
   var h = eyeDigitMM(EYE_LINES[line], _eyeFt) * _eyeCal, D = h * 2.6, gap = D * .45;
   var n = Math.max(1, Math.min(3, Math.floor((W - 16 + gap) / (D + gap))));
   var nums = _eyeNums[line].slice(0, n); _eyeNums[line].shown = n;
   var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
   var cy = (zoneTop + zoneBot) / 2; _eyeView.fit = D <= zoneBot - zoneTop;
-  nums.forEach(function (num, i) { eyeBall(g, x0 + i * (D + gap), cy, h, num); });
+  var markR = Math.max(13, Math.min(D * .32, 34));
+  if (opt.marks) cy = Math.min(cy, zoneBot - D / 2 - markR * 2.4);   /* room for the marks underneath */
+  nums.forEach(function (num, i) {
+    var bx = x0 + i * (D + gap);
+    eyeBall(g, bx, cy, h, num);
+    if (!opt.marks) return;
+    var m = opt.marks[i], my = cy + D / 2 + markR * 1.3;
+    if (m === true || m === false) {
+      g.beginPath(); g.arc(bx, my, markR, 0, Math.PI * 2); g.fillStyle = m ? '#2fa864' : '#d9554a'; g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, markR * .22); g.lineCap = 'round'; g.beginPath();
+      if (m) { g.moveTo(bx - markR * .45, my); g.lineTo(bx - markR * .1, my + markR * .38); g.lineTo(bx + markR * .5, my - markR * .4); }
+      else { g.moveTo(bx - markR * .38, my - markR * .38); g.lineTo(bx + markR * .38, my + markR * .38); g.moveTo(bx + markR * .38, my - markR * .38); g.lineTo(bx - markR * .38, my + markR * .38); }
+      g.stroke();
+    } else if (i === opt.cur) {
+      g.beginPath(); g.moveTo(bx, my - markR * .6); g.lineTo(bx - markR * .55, my + markR * .4); g.lineTo(bx + markR * .55, my + markR * .4); g.closePath();
+      g.fillStyle = '#e0a020'; g.fill();
+    }
+  });
 }
 var _eyeView = null, _eyeCut = false;
 function eyeSafeTop() {
@@ -11355,48 +11385,193 @@ document.addEventListener('visibilitychange', function () {
     eyeWarn('ey-warn', 'The screen turned off during the test, so it stopped. ' + (eyeSleepNote() || 'Set the screen timeout to 2 minutes, then start again.'));
   }
 });
+/* ── HOW THEY ANSWER ──────────────────────────────────────────────
+   Adam: "a user could think they see a 3 when it's really a 5". Self-
+   scoring against the answers on screen is no test at all, so:
+   - SOLO: one single-digit ball a line (6 numbers to remember), then a
+     quiz that NEVER shows the answers - each line asks "which did you
+     see?" among digits that look alike (5 3 8 6...). Score = lines right
+     in a row from the top.
+   - FRIEND: three balls a line; the friend by the phone taps right/wrong
+     as the player calls them; a line passes with more than half right.
+   - VOICE (beta): the browser's speech recognition hears the numbers;
+     a line passes with more than half heard right. Audio goes to Google
+     (Android) or Apple (iPhone) - the screen says so; nothing is kept.
+     It NEVER gives a vision result from silence: nothing heard at all =
+     "couldn't hear you", not "see a doctor". */
+var _eyeMode = 'solo', _eyeLine = 0, _eyeCur = 0, _eyeHits = [], _eyeLast = -1, _eyeT0 = 0, _eyeLineT0 = 0;
+var _eyeRec = null, _eyeHeardAny = false, _eyeHeardLine = false, _eyeHeardText = '';
+var EYE_VOICE_SECS = 8;
+var EYE_MODE_NOTE = {
+  solo: 'One ball a line. Afterwards you pick what you saw from numbers that look alike — the answers are never shown, so the result is honest.',
+  friend: 'Your friend stands by the phone and taps right or wrong for each number you call out. The most accurate way.',
+  voice: 'The phone listens only during the test. Your phone’s maker (Google or Apple) turns your speech into text; nothing is saved. New — works best in a quiet room.'
+};
+function eyeSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function eyeSetMode(m) {
+  if (!EYE_MODE_NOTE[m]) return;
+  _eyeMode = m;
+  try { localStorage.setItem('rr_eye_mode', m); } catch (_) {}
+  var root = document.getElementById('eye-check');
+  ['solo', 'friend', 'voice'].forEach(function (k) { root.classList.toggle('m-' + k, k === m); });
+  document.querySelectorAll('#ey-dist .ey-mode button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  var note = EYE_MODE_NOTE[m];
+  if (m === 'voice' && !eyeSR()) note = 'This browser can’t listen. Pick Solo or With a friend.';
+  document.getElementById('ey-mode-note').textContent = note;
+}
 function eyeStart() {
   if (!_eyeCal) { eyeShow('cal'); return; }
-  if (!_eyeWear) { eyeWarn('ey-warn', 'First tap what you\u2019re wearing: glasses, contacts or nothing. It changes what your result means.'); return; }
+  if (!_eyeWear) { eyeWarn('ey-warn', 'First tap what you’re wearing: glasses, contacts or nothing. It changes what your result means.'); return; }
+  if (_eyeMode === 'voice' && !eyeSR()) { eyeWarn('ey-warn', 'This browser can’t listen to you. Pick Solo or With a friend.'); return; }
   if (eyeZoomed()) { eyeWarn('ey-warn', 'The page is zoomed in, so the sizes would be wrong. Pinch it back to normal size first.'); return; }
   if (eyeLoadCal() !== _eyeCal) { _eyeCal = eyeLoadCal(); if (!_eyeCal) { eyeShow('cal'); eyeWarn('ey-calwarn', 'The screen or zoom changed since you sized it. Match the license once more.'); return; } }
   try { unlockSpeech(); } catch (_) {}
   try { acquireWakeLock(); } catch (_) {}
-  _eyeNums = []; var prev = [];
-  EYE_LINES.forEach(function () { prev = eyePickNums(prev); _eyeNums.push(prev); });
+  /* solo: six different single digits, one a line; otherwise three balls a line */
+  _eyeNums = [];
+  if (_eyeMode === 'solo') {
+    var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    EYE_LINES.forEach(function () { _eyeNums.push([pool.splice(Math.floor(Math.random() * pool.length), 1)[0]]); });
+  } else { var prev = []; EYE_LINES.forEach(function () { prev = eyePickNums(prev); _eyeNums.push(prev); }); }
+  _eyeHits = EYE_LINES.map(function () { return []; });
+  _eyeLine = 0; _eyeCur = 0; _eyeLast = -1; _eyeHeardAny = false; _eyeHeardLine = false; _eyeHeardText = '';
   eyeShow('run');
-  var t0 = Date.now(), lastLine = -2;
-  eyeSay('Walk to the other end of the table. When the balls appear, read each number out loud.');
+  document.getElementById('eye-check').classList.remove('judging');
+  if (_eyeMode === 'voice') eyeListen(true);       /* from the tap: the microphone prompt needs it */
+  _eyeT0 = Date.now(); _eyeLineT0 = 0;
+  eyeSay(_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out each number for your friend.'
+       : _eyeMode === 'voice' ? 'Walk to the other end of the table, then say each number out loud.'
+       : 'Walk to the other end of the table, and remember each number.');
+  var lastSolo = -2;
   var tick = function () {
-    var s = (Date.now() - t0) / 1000;
+    var s = (Date.now() - _eyeT0) / 1000;
     if (s < EYE_WALK) {
-      eyeDraw('Walk to the other end', -1, { big: Math.ceil(EYE_WALK - s), sub: 'Then read each ball\u2019s number out loud' });
-    } else {
+      eyeDraw('Walk to the other end', -1, { big: Math.ceil(EYE_WALK - s),
+        sub: _eyeMode === 'solo' ? 'Then remember each number' : _eyeMode === 'friend' ? 'Then call out each number' : 'Then say each number out loud' });
+    } else if (_eyeMode === 'solo') {
       var line = Math.floor((s - EYE_WALK) / EYE_SECS), inLine = (s - EYE_WALK) - line * EYE_SECS;
-      if (line >= EYE_LINES.length) { eyeStop('done'); eyeSay('Done. Walk back to the phone.'); eyePickShow(); return; }
-      if (line !== lastLine) { lastLine = line; eyeSay('Line ' + (line + 1)); }
+      if (line >= EYE_LINES.length) { eyeStop('done'); eyeSay('Done. Walk back and pick what you saw.'); eyeQuizStart(); return; }
+      if (line !== lastSolo) { lastSolo = line; eyeSay('Line ' + (line + 1)); }
       eyeDraw('LINE ' + (line + 1) + ' OF ' + EYE_LINES.length, line,
-        { sub: 'Read the numbers out loud', left: Math.ceil(EYE_SECS - inLine), frac: 1 - inLine / EYE_SECS });
+        { sub: 'Remember this number', left: Math.ceil(EYE_SECS - inLine), frac: 1 - inLine / EYE_SECS });
+    } else if (_eyeMode === 'friend') {
+      document.getElementById('eye-check').classList.add('judging');
+      eyeDraw('LINE ' + (_eyeLine + 1) + ' OF ' + EYE_LINES.length, _eyeLine,
+        { sub: 'Friend: tap ✓ or ✗ for each number', marks: _eyeHits[_eyeLine], cur: _eyeCur, padBottom: 92 });
+    } else {
+      if (!_eyeLineT0) { _eyeLineT0 = Date.now(); _eyeHeardLine = false; }
+      var el = (Date.now() - _eyeLineT0) / 1000;
+      if (el >= EYE_VOICE_SECS) { if (eyeLineDone()) return; }
+      else eyeDraw('LINE ' + (_eyeLine + 1) + ' OF ' + EYE_LINES.length, _eyeLine,
+        { sub: _eyeHeardText ? 'Heard: ' + _eyeHeardText : 'Say each number out loud', marks: _eyeHits[_eyeLine],
+          left: Math.ceil(EYE_VOICE_SECS - el), frac: 1 - el / EYE_VOICE_SECS });
     }
     _eyeRun = setTimeout(tick, 200);
   };
   tick();
 }
+/* a line is decided (friend: all judged; voice: time up or all heard).
+   Passed = more than half right. Returns true when the test is over. */
+function eyeLineDone() {
+  var n = _eyeNums[_eyeLine].shown || _eyeNums[_eyeLine].length;
+  var right = _eyeHits[_eyeLine].filter(function (x) { return x === true; }).length;
+  if (right * 2 > n) {
+    _eyeLast = _eyeLine;
+    if (_eyeLine + 1 >= EYE_LINES.length) { eyeFinish(); return true; }
+    _eyeLine++; _eyeCur = 0; _eyeLineT0 = 0; _eyeHeardText = '';
+    if (_eyeMode === 'friend') eyeSay('Line ' + (_eyeLine + 1));
+    return false;
+  }
+  eyeFinish(); return true;
+}
+function eyeJudge(ok) {
+  if (_eyeMode !== 'friend' || !_eyeRun || (Date.now() - _eyeT0) / 1000 < EYE_WALK) return;
+  var n = _eyeNums[_eyeLine].shown || 3;
+  _eyeHits[_eyeLine][_eyeCur] = !!ok; _eyeCur++;
+  var wrong = _eyeHits[_eyeLine].filter(function (x) { return x === false; }).length;
+  if (_eyeCur >= n || wrong * 2 >= n + 1) eyeLineDone();
+}
+function eyeFinish() {
+  var mode = _eyeMode, heard = _eyeHeardAny, last = _eyeLast;
+  eyeStop('done');
+  document.getElementById('eye-check').classList.remove('judging');
+  /* voice: silence is not a vision result */
+  if (mode === 'voice' && (!heard || (last < 0 && !_eyeHeardLine))) {
+    document.getElementById('ey-score').textContent = 'Didn’t hear you';
+    document.getElementById('ey-said').textContent = 'The phone couldn’t hear the numbers from the far end, so there is no result. Try again a little louder, or pick Solo or With a friend.';
+    eyeShow('res'); eyeSay('Done.'); return;
+  }
+  eyeSay('Done.');
+  eyePick(last);
+}
 function eyeStop(how) {
   if (_eyeRun) { clearTimeout(_eyeRun); _eyeRun = null; }
+  eyeListen(false);
   try { releaseWakeLock(); } catch (_) {}
+  var root = document.getElementById('eye-check'); if (root) root.classList.remove('judging');
   if (!how) eyeShow('dist');      // the Stop button: back to the start; 'done' and close handle their own screen
 }
-function eyePickShow() {
-  var box = document.getElementById('ey-lines'); box.textContent = '';
-  _eyeNums.forEach(function (nums, i) {
-    var b = document.createElement('button'); b.type = 'button';
-    b.onclick = function () { eyePick(i); };
-    var ln = document.createElement('span'); ln.className = 'ln'; ln.textContent = 'LINE ' + (i + 1);
-    var ns = document.createElement('span'); ns.className = 'nums'; ns.textContent = nums.slice(0, nums.shown || 3).join('  \u00b7  ');
-    b.appendChild(ln); b.appendChild(ns); box.appendChild(b);
-  });
-  eyeShow('pick');
+
+/* ── SOLO QUIZ: never shows the answers ── */
+var EYE_LOOKALIKE = { 1: [7, 4, 9], 2: [7, 3, 5], 3: [8, 5, 9], 4: [1, 9, 7], 5: [6, 3, 8], 6: [5, 8, 9], 7: [1, 2, 4], 8: [3, 6, 9], 9: [8, 4, 6] };
+var _eyeQ = 0, _eyeQRight = [];
+function eyeQuizStart() { _eyeQ = 0; _eyeQRight = []; eyeShow('quiz'); eyeQuizShow(); }
+function eyeQuizShow() {
+  var d = _eyeNums[_eyeQ][0];
+  document.getElementById('ey-qn').textContent = 'Line ' + (_eyeQ + 1) + ' of ' + EYE_LINES.length;
+  var opts = [d].concat(EYE_LOOKALIKE[d]).sort(function () { return Math.random() - .5; });
+  var box = document.getElementById('ey-qopts'); box.textContent = '';
+  opts.forEach(function (v) { var b = document.createElement('button'); b.type = 'button'; b.textContent = String(v); b.onclick = function () { eyeQuizAnswer(v); }; box.appendChild(b); });
+}
+function eyeQuizAnswer(v) {
+  _eyeQRight.push(v === _eyeNums[_eyeQ][0]);
+  _eyeQ++;
+  if (_eyeQ < EYE_LINES.length) { eyeQuizShow(); return; }
+  var last = -1; for (var i = 0; i < _eyeQRight.length && _eyeQRight[i]; i++) last = i;   /* right in a row from the top */
+  eyePick(last);
+}
+
+/* ── VOICE (beta) ── */
+var EYE_WORDS = { one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, tree: 3, free: 3, four: 4, for: 4, fore: 4, five: 5, fife: 5,
+  six: 6, sicks: 6, seven: 7, eight: 8, ate: 8, nine: 9, nein: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
+function eyeNumbersIn(t) {
+  var out = []; (String(t).toLowerCase().match(/\d+|[a-z]+/g) || []).forEach(function (w) {
+    var n = /^\d+$/.test(w) ? +w : EYE_WORDS[w];
+    if (n >= 1 && n <= 15) out.push(n);
+  }); return out;
+}
+function eyeHeard(texts) {
+  if (!_eyeRun || _eyeMode !== 'voice' || (Date.now() - _eyeT0) / 1000 < EYE_WALK) return;
+  var nums = []; texts.forEach(function (t) { nums = nums.concat(eyeNumbersIn(t)); });
+  if (!nums.length) return;
+  _eyeHeardAny = true; _eyeHeardLine = true;
+  var line = _eyeNums[_eyeLine], n = line.shown || line.length;
+  nums.forEach(function (v) { for (var i = 0; i < n; i++) if (line[i] === v && _eyeHits[_eyeLine][i] !== true) { _eyeHits[_eyeLine][i] = true; break; } });
+  _eyeHeardText = texts[0].trim().slice(0, 40);
+  var right = _eyeHits[_eyeLine].filter(function (x) { return x === true; }).length;
+  if (right >= n) setTimeout(function () { if (_eyeRun) eyeLineDone(); }, 600);
+}
+function eyeListen(on) {
+  if (!on) { if (_eyeRec) { var r0 = _eyeRec; _eyeRec = null; try { r0.onend = null; r0.abort(); } catch (_) {} } return; }
+  var SR = eyeSR(); if (!SR) return;
+  var rec = new SR(); _eyeRec = rec;
+  rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onresult = function (e) {
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      var alts = []; for (var j = 0; j < e.results[i].length; j++) alts.push(e.results[i][j].transcript);
+      eyeHeard(alts);
+    }
+  };
+  rec.onerror = function (e) {
+    var hard = { 'not-allowed': 'the microphone was blocked', 'service-not-allowed': 'listening isn’t allowed here', 'audio-capture': 'no microphone was found', 'network': 'it needs the internet to listen', 'language-not-supported': 'it can’t listen in English here' };
+    if (hard[e.error] && _eyeRun) {
+      eyeStop('done'); eyeShow('dist');
+      eyeWarn('ey-warn', 'The phone couldn’t listen — ' + hard[e.error] + '. Pick Solo or With a friend.');
+    }
+  };
+  /* phones stop listening after a pause: start again while the test runs */
+  rec.onend = function () { if (_eyeRec === rec && _eyeRun) setTimeout(function () { if (_eyeRec === rec && _eyeRun) { try { rec.start(); } catch (_) {} } }, 250); };
+  try { rec.start(); } catch (_) {}
 }
 /* Worded by what they wore. Adam's direction: in glasses or contacts a weak
    result means the prescription may need updating; with nothing it means
@@ -14800,7 +14975,7 @@ try {
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start, walk to the other end, and read each ball&rsquo;s number out loud; every 5 seconds they get smaller. Walk back and tap the last line you read right. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; one ball at a time; afterwards you pick what you saw from numbers that look alike, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand by the phone and tap right or wrong as you call out each number; or <strong>Say it</strong> (new) &mdash; the phone listens and checks each number (Google or Apple turns your speech into text; nothing is saved). The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -15359,9 +15534,20 @@ try {
     <ol class="ey-steps">
       <li>Stand the phone on the <b>cloth</b> at the far end, <b>leaning back against the cushion</b>, screen toward you.</li>
       <li>Tap <b>Start</b>, then walk to the <b>other end</b> of the table. You have 10 seconds.</li>
-      <li>Balls appear. <b>Read each number out loud.</b> Every <b>5 seconds</b> they get smaller.</li>
-      <li>When the screen says <b>Done</b>, walk back and tap the <b>last line you read right</b>.</li>
+      <li class="ms ms-solo">One ball at a time, smaller every <b>5 seconds</b>. <b>Remember each number.</b></li>
+      <li class="ms ms-solo">When it says <b>Done</b>, walk back and <b>pick the numbers you saw</b>. The answers are never shown first.</li>
+      <li class="ms ms-friend"><b>Call out each number.</b> Your friend, standing by the phone, taps <b>&#10003; or &#10007;</b>.</li>
+      <li class="ms ms-friend">It stops when a line is mostly wrong, and shows your result.</li>
+      <li class="ms ms-voice"><b>Say each number out loud.</b> The phone listens and checks every one.</li>
+      <li class="ms ms-voice">It stops when you can&rsquo;t read a line, and shows your result.</li>
     </ol>
+    <p class="ey-q">How will you answer?</p>
+    <div class="ey-chips ey-mode">
+      <button type="button" data-m="solo" onclick="eyeSetMode('solo')"><b>Solo</b>pick what you saw</button>
+      <button type="button" data-m="friend" onclick="eyeSetMode('friend')"><b>With a friend</b>they tap &#10003; &#10007;</button>
+      <button type="button" data-m="voice" onclick="eyeSetMode('voice')"><b>Say it</b>phone listens &middot; beta</button>
+    </div>
+    <p class="ey-small" id="ey-mode-note"></p>
     <p class="ey-q">What are you wearing for this test?</p>
     <div class="ey-chips ey-wear">
       <button type="button" data-w="glasses" onclick="eyeSetWear('glasses')"><b>Glasses</b>&nbsp;</button>
@@ -15384,13 +15570,18 @@ try {
   <section id="ey-run" hidden>
     <canvas id="ey-canvas"></canvas>
     <i id="ey-safe" style="position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden" aria-hidden="true"></i>
+    <div class="ey-judge" id="ey-judge">
+      <button type="button" class="no" onclick="eyeJudge(false)" aria-label="Wrong">&#10007; Wrong</button>
+      <button type="button" class="yes" onclick="eyeJudge(true)" aria-label="Right">&#10003; Right</button>
+    </div>
     <button type="button" class="ey-stop" onclick="eyeStop()">&#9632; Stop</button>
   </section>
 
-  <section id="ey-pick" hidden>
-    <p class="ey-q">Which was the <b>last line</b> where you read <b>every number</b> right?</p>
-    <div id="ey-lines"></div>
-    <button type="button" class="ey-link" onclick="eyePick(-1)">I couldn&rsquo;t read line 1</button>
+  <section id="ey-quiz" hidden>
+    <p class="ey-small" id="ey-qn"></p>
+    <p class="ey-q">Which number did you see?</p>
+    <div class="ey-qopts" id="ey-qopts"></div>
+    <button type="button" class="ey-qcant" onclick="eyeQuizAnswer(0)">I couldn&rsquo;t tell</button>
   </section>
 
   <section id="ey-res" hidden>
