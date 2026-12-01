@@ -2580,7 +2580,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0519</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0530</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -14376,22 +14376,39 @@ window.addEventListener('appinstalled', function () {
   setStatus('\ud83d\udcf2 Installed! Shot Reader is on your home screen', 'live');
 });
 
-var TOUR_STEPS = [
-  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the section you’re in and takes you home. The app opens on the main menu: Scan & Read the Shot, Table Mode, Big Scoreboard and Learn the Diamonds. ⭐ If you are at the table with a cue in your hand, use Table Mode — it reads every shot on its own. Tap ‹ MENU any time to go back.' },
-  { sel:'#mini-view', n:'Simple vs Advanced', d:'Right in the top bar, on every screen. SIMPLE keeps it to the essentials: the crown, the ghost ball and the line. ADV adds the diamond system, spin, aiming aids and tuning.' },
-  { sel:'#view-mode-card', n:'Perspective Mode', d:'Tell it how you\u2019re holding the phone: Player View for a normal standing angle, Overhead if it is above the table. This decides how cut angles and diamond numbers are worked out, so set it before you start marking balls. Advanced only \u2014 skipped in Simple.' },
-  { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game mode and table size live here. It stays folded away so the camera is the first thing you see — tap the header to open it, and the closed row still shows what is set. Advanced Tuning sits in its own card just below.' },
-  { sel:'#step1-anchor', n:'1 · Take a picture', d:'Start here. The camera never switches itself on — tap Start Camera when you are ready, or upload a photo you already have. From there it finds the table, finds the balls and reads the shot by itself. Overhead shots work best.' },
-  { sel:'#auto-align-btn', n:'2 · Line up the table', d:'Tap ✨ AUTO and the app finds the table for you — that is the normal path. Only use “📐 Align Table by hand” underneath if Auto cannot see the corners.' },
-  { sel:'#step3-anchor', n:'3 · Check the balls', d:'The AI finds the balls automatically. If one is labeled wrong, just tap it until it\u2019s right.' },
-  { sel:'#step4-anchor', n:'4 · Game & shot', d:'The checklist before you tap Suggest Best Shot: cue ball marked, at least one object ball, and a pocket.' },
-  { sel:'.sticky-action-bar', n:'Then: Suggest Best Shot', d:'With a cue ball, an object ball and a pocket set, tap Suggest Best Shot in this bar. Tap the \ud83c\udf9a\ufe0f button beside it to open the AI Confidence slider \u2014 slide left if balls were missed, right if it marked things that aren\u2019t balls.' }
+/* TWO TOURS, chosen by where the tour starts. MEASURED (Dec 2026): every
+   first-timer starts it from the welcome card, which sits over the HUB - and
+   all the old steps pointed at the Scan page hidden behind it. The spotlight
+   landed on whatever hub row happened to be in the same place while the text
+   talked about "this bar", and it ended after 4 meaningless steps. */
+var HUB_TOUR = [
+  { sel:'#modes-hub .hub-row.home', n:'Scan & Read the Shot — start here', d:'Snap a photo of the table or upload one. It finds the table and the balls and tells you which ball, which pocket and how hard — by itself. Tap a ball it got wrong and it reads again.' },
+  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone up sideways where it can see the whole table. It waits for the balls to stop, reads the shot and says it out loud. You never touch the phone between shots.' },
+  { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap; START OVER asks before it clears the match.' },
+  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
+  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers. Stand it on the far end of the table and see how small you can read from the other end. A quick check, not an eye exam.' },
+  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. It needs a code for now, and it uses more battery than the rest of the app.' },
+  { sel:'#modes-hub .hub-util', n:'Tour, Rules and Guide', d:'Run this tour again, read the official rules, or open the Guide for every feature explained. Every screen has a way back to this menu.' },
+  { sel:'#modes-hub .hub-mark a.site', n:'Made by Curran Opticians', d:'Shot Reader is free, from the family that has made custom billiard glasses since 1952. Tap to see the glasses.' }
 ];
+var SCAN_TOUR = [
+  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. Tap ‹ MENU any time to go back to the main menu: Table Mode, the Big Scoreboard, Learn the Diamonds and the Eye Check are all there.' },
+  { sel:'#mini-view', n:'Simple vs Advanced', d:'SIMPLE keeps it to the essentials: which ball, which pocket, how hard. ADV adds the diamond system, spin, aiming aids and tuning.' },
+  { sel:'#view-mode-card', n:'Perspective Mode', d:'Tell it how you’re holding the phone: Player View for a normal standing angle, Overhead if it is above the table. Advanced only — skipped in Simple.' },
+  { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size live here, folded away. The closed row still shows what is set. Game can also be changed from the 🎱 button on any answer.' },
+  { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera (it never turns on by itself). From there it finds the table, finds the balls and reads the shot on its own. If a photo is blurry or very dark, a note above the answer says so.' },
+  { sel:'#sug-verdict', n:'The answer', d:'Which ball, which pocket and how hard, with the full read one tap away. 📐 True angles lines the photo up for exact angles. 💾 Save keeps the read for later.' },
+  { sel:'#main-canvas', n:'Fix a ball', d:'If the AI marks a ball wrong, tap it right here on the photo to change it. The read updates by itself.' },
+  { sel:'#unfold-btn', n:'Change something', d:'The table, the balls or the game: this opens the steps again — ✨ AUTO to find the table, the ball types, and the rest.' },
+  { sel:'#auto-align-btn', n:'Line up the table', d:'✨ AUTO finds the table for you — the normal path. 📐 by hand is only for when Auto cannot see the corners.' },
+  { sel:'.sticky-action-bar', n:'Read again, or tune the AI', d:'🔍 Suggest Best Shot reads the table again any time. 🎚️ opens the AI Confidence slider — slide left if balls were missed, right if it marked things that aren’t balls.' }
+];
+var TOUR_STEPS = SCAN_TOUR;
 var _tourIdx = 0;
 function showWelcome(){ var o=document.getElementById('welcome-overlay'); if(o) o.classList.add('show'); }
 function dismissWelcome(){ var o=document.getElementById('welcome-overlay'); if(o) o.classList.remove('show'); try{localStorage.setItem('curran_welcome_seen','1');}catch(_){} }
 function endTour(){ ['tour-dim','tour-spot','tour-tip'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('show'); }); try{localStorage.setItem('curran_welcome_seen','1');}catch(_){} }
-function startTour(){ dismissWelcome(); _tourIdx=0; showTourStep(); }
+function startTour(){ dismissWelcome(); TOUR_STEPS = (document.body.classList.contains('hub-mode') ? HUB_TOUR : SCAN_TOUR); _tourIdx=0; showTourStep(); }
 function tourNext(){ _tourIdx++; if(_tourIdx>=TOUR_STEPS.length) endTour(); else showTourStep(); }
 /* Single source of truth for where the tip goes. There were TWO copies of this
    maths - one in showTourStep and one in _tourReposition, which fires on every
@@ -14740,7 +14757,7 @@ try {
 
         <div class="help-item">
           <div class="help-icon">&#127942;</div>
-          <div><div class="help-item-title">Big Scoreboard &mdash; keeping score and winning</div><div class="help-item-desc">From the main menu, tap <strong>Big Scoreboard</strong>. Tap the game line at the top to pick the game &mdash; <strong>8-Ball, 9-Ball, 10-Ball, Straight Pool, One-Pocket or Bank Pool</strong> &mdash; and how far the match goes. Rack games are a <strong>race</strong>: tap <strong>+1</strong> for whoever wins each rack, first to the number wins (8-Ball starts at 5, 9- and 10-Ball at 7). Ball-count games add up as you go: <strong>+1 BALL</strong> for each ball made, <strong>&minus;1 FOUL</strong> when a foul costs one, for whoever is at the table &mdash; straight pool to 100 with the three-foul penalty applied for you, one-pocket and bank pool to 8. When someone gets there the board says so. <strong>&#8617; UNDO</strong> takes back the last tap, and <strong>New match</strong> clears the scores but keeps the names. The scoreboard&rsquo;s game is its own: picking 10-Ball here does not change how Scan &amp; Read reads shots.</div></div>
+          <div><div class="help-item-title">Big Scoreboard &mdash; keeping score and winning</div><div class="help-item-desc">From the main menu, tap <strong>Big Scoreboard</strong>. Tap the game line at the top to pick the game &mdash; <strong>8-Ball, 9-Ball, 10-Ball, Straight Pool, One-Pocket or Bank Pool</strong> &mdash; and how far the match goes. Rack games are a <strong>race</strong>: tap <strong>+1</strong> for whoever wins each rack, first to the number wins (8-Ball starts at 5, 9- and 10-Ball at 7). Ball-count games add up as you go: <strong>+1 BALL</strong> for each ball made, <strong>&minus;1 FOUL</strong> when a foul costs one, for whoever is at the table &mdash; straight pool to 100 with the three-foul penalty applied for you, one-pocket and bank pool to 8. When someone gets there the board says so. <strong>&#8617; UNDO</strong> takes back the last tap. <strong>&#8634; START OVER</strong> (next to Exit) asks first, then clears both scores &mdash; and UNDO can still bring them back. <strong>New match</strong> clears the scores but keeps the names. The scoreboard&rsquo;s game is its own: picking 10-Ball here does not change how Scan &amp; Read reads shots.</div></div>
         </div>
 
         <div class="help-item">
@@ -14777,9 +14794,13 @@ try {
           <div class="help-icon">&#8505;&#65039;</div>
           <div><div class="help-item-title">Fair use &amp; league play</div><div class="help-item-desc">A free tool built <strong>for fun and for learning</strong> the game. Its advice is a <strong>starting point, not a guarantee</strong> &mdash; it reads a photo, so angles, lighting and your own table always have the final say. <strong>Playing competitively?</strong> Many leagues and tournaments restrict electronic assistance during a match and the rules differ between organizations, so <strong>check your league or tournament rules first</strong>. Provided as-is with no warranty &mdash; Curran Opticians isn&rsquo;t responsible for missed shots or lost games.</div></div>
         </div>
+        <div class="help-item">
+          <div class="help-icon">&#127909;</div>
+          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. It needs a code for now. Stand the phone where it sees the whole table; it locks onto the table by itself, or tap &#128208; TABLE to tap the corners. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+        </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. Size the screen once with your <strong>driver&rsquo;s license</strong>, stand the phone on the cloth at the far end, leaning back on the cushion, and read the lines as they get smaller from the other end of the table. The sizes follow a real eye chart for your distance. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start, walk to the other end, and read each ball&rsquo;s number out loud; every 5 seconds they get smaller. Walk back and tap the last line you read right. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -14852,6 +14873,10 @@ try {
         <div class="help-item">
           <div class="help-icon">📁</div>
           <div><div class="help-item-title">Upload a Photo (folder button)</div><div class="help-item-desc">Tap the yellow folder to pick a photo already on your phone — handy for reviewing a shot later or if the lighting is better in a saved picture.</div></div>
+        </div>
+        <div class="help-item">
+          <div class="help-icon">&#9888;&#65039;</div>
+          <div><div class="help-item-title">Blurry or dark photo note</div><div class="help-item-desc">If a photo is blurry or very dark, a short note appears above the answer &mdash; the AI misses balls in blurry shots. It never stops the read. Tap &#10005; to hide it, or <strong>Don&rsquo;t check my photos</strong> to turn it off; turn it back on with <strong>Check My Photos</strong> in Advanced Tuning.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">⏱️</div>
@@ -15110,7 +15135,7 @@ try {
           <div class="help-icon">🎓</div>
           <div><div class="help-item-title">When the camera is on</div><div class="help-item-desc">The camera <strong>never switches itself on</strong>. In <strong>Scan &amp; Read the Shot</strong> it waits for you to tap <strong>Start Camera</strong>, every session. <strong>Table Mode</strong> turns it on when you choose that mode, because it needs a live view. It <strong>switches itself off</strong> when you go back to the menu, open your saved reads, or leave Table Mode &mdash; so it is never quietly running in the background using your battery.</div></div>
           <div><div class="help-item-title">Saved Reads (Shot History)</div><div class="help-item-desc">Tap <strong>&#128190; Save this read</strong> under any answer. To see them, tap <strong>Saved reads</strong> in the empty picture area of <strong>Scan &amp; Read the Shot</strong> &mdash; before a photo is loaded, or after &#10005; clears it &mdash; and restore one to bring the photo and your marks back. The last few are kept <strong>on this phone only</strong> — nothing is uploaded anywhere.</div></div>
-          <div><div class="help-item-title">Which one should I use?</div><div class="help-item-desc"><strong>Table Mode is the one to use while you are actually playing.</strong> Stand the phone up <strong>sideways (landscape)</strong> where it can see the whole table — that is the shape of a pool table, so it fills the screen with nothing cropped and nothing to scroll. Then leave it alone — it watches, waits for the balls to stop rolling, reads the shot and says it out loud. You never touch the phone between shots, which matters when it is your turn and you are holding a cue.<br><br><strong>Scan &amp; Read the Shot</strong> is the one-at-a-time version: take a photo, line the table up, check the balls, get an answer. Better for studying a layout after the fact, showing someone a shot, or reading a photo you already took — but you have to drive it by hand each time.</div></div>
+          <div><div class="help-item-title">Which one should I use?</div><div class="help-item-desc"><strong>Table Mode is the one to use while you are actually playing.</strong> Stand the phone up <strong>sideways (landscape)</strong> where it can see the whole table — that is the shape of a pool table, so it fills the screen with nothing cropped and nothing to scroll. Then leave it alone — it watches, waits for the balls to stop rolling, reads the shot and says it out loud. You never touch the phone between shots, which matters when it is your turn and you are holding a cue.<br><br><strong>Scan &amp; Read the Shot</strong> is the one-at-a-time version: take a photo and the answer comes by itself; tap a ball it got wrong and it reads again. Better for studying a layout after the fact, showing someone a shot, or reading a photo you already took — one photo at a time.</div></div>
           <div><div class="help-item-title">What Table Mode hides</div><div class="help-item-desc">Table Mode is built to be read from across the room, so it puts away everything you don&rsquo;t need mid-rack — the setup panel, the picture area and the buttons at the bottom. <strong>Tour</strong> and <strong>Guide</strong> step away too, since they describe the setup flow. <strong>📜 Rules</strong> stays, because the game&rsquo;s rules matter whatever screen you are on.</div></div>
           <div><div class="help-item-title">Try a Sample Shot</div><div class="help-item-desc">No table around? In <strong>Scan &amp; Read the Shot</strong>, tap <strong>&#127891; Try a sample shot</strong> &mdash; a practice layout loads on a drawn table and the full analysis runs on it: crown, ghost ring, contact key, difficulty. Great for showing a friend what the app does. Load any real photo to leave sample mode.</div></div>
         </div>
