@@ -1378,6 +1378,9 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-p b, #eye-check .ey-q b{ color:#fff; }
 #eye-check .ey-q{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; letter-spacing:.3px; margin:8px 0 10px; }
 #eye-check .ey-small{ font-size:12.5px; line-height:1.45; color:#8fa3c4; margin:10px 0; }
+#eye-check .ey-why{ font-size:13.5px; line-height:1.5; color:#dfe7f5; background:#13243f; border:1px solid #2a4370; border-left:3px solid #ffd35a; border-radius:10px; padding:10px 12px; margin:0 0 12px; }
+#eye-check .ey-why > b:first-child{ display:block; color:#ffd35a; font-family:'Barlow Condensed',sans-serif; font-size:15px; letter-spacing:.4px; margin-bottom:2px; }
+#eye-check .ey-why b{ color:#fff; }
 #eye-check .ey-refs{ display:flex; gap:6px; margin:2px 0 10px; }
 #eye-check .ey-refs button{ flex:1; min-height:44px; border-radius:10px; background:#16294a; border:1px solid #33507e; color:#bcd4ff;
   font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.3px; cursor:pointer; }
@@ -2599,7 +2602,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0735</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0747</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -15063,7 +15066,7 @@ try {
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; one ball at a time; afterwards you pick what you saw from numbers that look alike, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand by the phone and tap right or wrong as you call out each number; or <strong>Say it</strong> (new) &mdash; the phone listens and checks each number (Google or Apple turns your speech into text; nothing is saved). All 6 lines always run to the end, and the result shows every line &mdash; which numbers you got and which you missed. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; one ball at a time; afterwards you pick what you saw from numbers that look alike, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand by the phone and tap right or wrong as you call out each number; or <strong>Say it</strong> (new) &mdash; the phone listens and checks each number (Google or Apple turns your speech into text; nothing is saved). All 6 lines always run to the end, and the result shows every line &mdash; which numbers you got and which you missed. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -15571,6 +15574,7 @@ try {
   </div>
 
   <section id="ey-cal" hidden>
+    <div class="ey-why"><b>Why this matters</b> Every phone screen is a different size, so the app can&rsquo;t know how big its numbers really look. An eye chart only works when each number is an <b>exact size</b> for how far away you stand. Matching a real card tells it &mdash; once, about 20 seconds. If the box is even a little too wide, every number comes out too big and your result looks <b>better than your eyes really are</b>.</div>
     <div class="ey-refs" role="group" aria-label="Size the screen with">
       <button type="button" id="ey-ref-card" class="on" onclick="eyeSetRef('card')">Driver&rsquo;s license</button>
       <button type="button" id="ey-ref-coin" onclick="eyeSetRef('coin')">US quarter</button>
