@@ -2599,7 +2599,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0630</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0735</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11335,7 +11335,7 @@ function eyeDraw(text, line, opt) {
   if (opt.sub) {
     var ss = Math.round(fs * .55); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif';
     var sw = g.measureText(opt.sub).width; if (sw > W - 24) { ss = Math.floor(ss * (W - 24) / sw); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif'; }
-    g.fillStyle = '#3a5f96'; g.fillText(opt.sub, W / 2, ty + fs * 1.15);
+    g.fillStyle = opt.subWarn ? '#c0392b' : '#3a5f96'; g.fillText(opt.sub, W / 2, ty + fs * 1.15);
     zoneTop = ty + fs * 1.15 + ss * 1.3;
   }
   /* time left: a thick bar along the bottom (seen from across the room) and
@@ -11444,7 +11444,7 @@ function eyeStart() {
     EYE_LINES.forEach(function () { _eyeNums.push([pool.splice(Math.floor(Math.random() * pool.length), 1)[0]]); });
   } else { var prev = []; EYE_LINES.forEach(function () { prev = eyePickNums(prev); _eyeNums.push(prev); }); }
   _eyeHits = EYE_LINES.map(function () { return []; });
-  _eyeLine = 0; _eyeCur = 0; _eyeLast = -1; _eyeHeardAny = false; _eyeHeardLine = false; _eyeHeardText = ''; _eyeSeen = {}; _eyeAdv = -1;
+  _eyeLine = 0; _eyeCur = 0; _eyeLast = -1; _eyeHeardAny = false; _eyeHeardLine = false; _eyeHeardText = ''; _eyeSeen = {}; _eyeAdv = -1; _eyeSeenW = {}; _eyeNoiseT = []; _eyeNoisy = false; _eyeNoisyAt = 0;
   eyeShow('run');
   document.getElementById('eye-check').classList.remove('judging');
   if (_eyeMode === 'voice') eyeListen(true);       /* from the tap: the microphone prompt needs it */
@@ -11473,7 +11473,9 @@ function eyeStart() {
       var el = (Date.now() - _eyeLineT0) / 1000;
       if (el >= EYE_VOICE_SECS) { if (eyeLineDone()) return; }
       else eyeDraw('LINE ' + (_eyeLine + 1) + ' OF ' + EYE_LINES.length, _eyeLine,
-        { sub: _eyeHeardText ? 'Heard: ' + _eyeHeardText : 'Say each number out loud', marks: _eyeHits[_eyeLine],
+        { sub: (Date.now() - _eyeNoisyAt < 4000) ? '\u26a0 Other voices or music \u2014 it\u2019s hard to hear you'
+               : _eyeHeardText ? 'Heard: ' + _eyeHeardText : 'Say each number out loud',
+          subWarn: Date.now() - _eyeNoisyAt < 4000, marks: _eyeHits[_eyeLine],
           left: Math.ceil(EYE_VOICE_SECS - el), frac: 1 - el / EYE_VOICE_SECS });
     }
     _eyeRun = setTimeout(tick, 200);
@@ -11507,14 +11509,23 @@ function eyeFinish() {
   eyeStop('done');
   document.getElementById('eye-check').classList.remove('judging');
   /* voice: silence is not a vision result */
+  var noisy = mode === 'voice' && _eyeNoisy;
   if (mode === 'voice' && !heard) {
     document.getElementById('ey-score').textContent = 'Didn’t hear you';
     document.getElementById('ey-said').textContent = 'The phone couldn’t hear the numbers from the far end, so there is no result. Try again a little louder, or pick Solo or With a friend.';
     var bx = document.getElementById('ey-break'); bx.textContent = ''; bx.hidden = true;
+    eyeWarn('ey-noise', noisy ? 'It heard a lot of other sound \u2014 voices, a TV or music \u2014 which may have drowned you out. ' + EYE_NOISE_FIX : '');
     eyeShow('res'); eyeSay('Done.'); return;
   }
   eyeSay('Done. Walk back for your results.');
   eyePick(last, eyeBreakRows(mode));
+  eyeWarn('ey-noise', noisy ? 'The phone heard a lot of other sound \u2014 voices, a TV or music \u2014 so it may have missed some of your answers. ' + EYE_NOISE_FIX : '');
+  /* noisy AND weak: the phone may simply not have heard. Never send someone
+     to a doctor on a result the noise could explain. */
+  if (noisy && (last < 0 || EYE_LINES[last] > 20)) {
+    document.getElementById('ey-said').textContent = (last < 0 ? 'The phone heard almost none of the lines' : 'You read the 20/' + EYE_LINES[last] + ' line') +
+      ' from ' + _eyeFt + ' ft \u2014 but with this much noise the phone may have missed answers, so your real vision could be better than this. Try again somewhere quieter before reading anything into it.';
+  }
 }
 /* the line-by-line breakdown, for the result screen */
 function eyeBreakRows(mode) {
@@ -11577,9 +11588,27 @@ function eyeNumbersIn(t) {
    result), words during the walk are used up but not scored, and a line
    can only be moved on once (_eyeAdv). */
 var _eyeSeen = {}, _eyeAdv = -1;
+/* NOISE (Adam's idea). The recogniser already turns everything it hears
+   into words, so other people, a TV or music with words show up as words
+   that are not numbers. 8+ of them in 6 seconds = noisy: a player saying
+   "I see seven" never gets there. Filler a player might say is not counted.
+   No second microphone stream - phones may not allow one next to the
+   recogniser. */
+var _eyeSeenW = {}, _eyeNoiseT = [], _eyeNoisy = false, _eyeNoisyAt = 0;
+var EYE_FILLER = { i: 1, see: 1, it: 1, its: 1, is: 1, a: 1, the: 1, and: 1, um: 1, uh: 1, er: 1, number: 1, line: 1, think: 1, maybe: 1, ok: 1, okay: 1, next: 1, then: 1, that: 1, s: 1 };
+function eyeNoiseCount(t, idx) {
+  var words = (String(t).toLowerCase().match(/[a-z]+|\d+/g) || []);
+  var used = _eyeSeenW[idx] || 0; _eyeSeenW[idx] = Math.max(used, words.length);
+  if ((Date.now() - _eyeT0) / 1000 < EYE_WALK) return;            /* the phone's own instructions */
+  var now = Date.now();
+  words.slice(used).forEach(function (w) { if (!/^\d+$/.test(w) && !EYE_WORDS[w] && !EYE_FILLER[w]) _eyeNoiseT.push(now); });
+  _eyeNoiseT = _eyeNoiseT.filter(function (t0) { return now - t0 < 6000; });
+  if (_eyeNoiseT.length >= 8) { _eyeNoisy = true; _eyeNoisyAt = now; }
+}
 function eyeHeard(texts, idx) {
   if (!_eyeRun || _eyeMode !== 'voice') return;
   idx = idx || 0;
+  eyeNoiseCount(texts[0] || '', idx);
   var used = _eyeSeen[idx] || 0, top = eyeNumbersIn(texts[0] || '');
   _eyeSeen[idx] = Math.max(used, top.length);
   if ((Date.now() - _eyeT0) / 1000 < EYE_WALK) return;            /* walking: used up, not scored */
@@ -11636,7 +11665,9 @@ function eyeResultWords(line, ft, wear) {
   return { score: sc, said: read + (w ? 'The far balls are likely blurry to you even with your ' + w + '. You may need an updated prescription \u2014 book an eye exam.' + frame
                                       : 'The far balls are likely blurry to you. You should definitely get seen by an eye doctor.') };
 }
+var EYE_NOISE_FIX = 'For a clearer result: turn down any TV or music, ask the people nearby to keep it down for a minute, or switch to Solo or With a friend.';
 function eyePick(line, rows) {
+  eyeWarn('ey-noise', '');
   var w = eyeResultWords(line, _eyeFt, _eyeWear);
   document.getElementById('ey-score').textContent = w.score;
   document.getElementById('ey-said').textContent = w.said;
@@ -15644,6 +15675,7 @@ try {
   <section id="ey-res" hidden>
     <div class="ey-score" id="ey-score"></div>
     <p class="ey-p" id="ey-said"></p>
+    <p class="ey-warn" id="ey-noise" hidden></p>
     <div id="ey-break" hidden></div>
     <a class="ey-shop" href="https://www.billiardglasses.com" target="_blank" rel="noopener"><span>&#128083;</span><span><b>Don&rsquo;t let blurry vision ruin your game.</b> Billiard glasses by Curran Opticians &rarr;</span></a>
     <p class="ey-small">Not an eye exam &mdash; a quick check with your phone. Light, screen brightness and the angle you look at it all change the result.</p>
