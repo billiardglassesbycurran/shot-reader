@@ -1454,6 +1454,12 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-friendtip b{ color:#fff; }
 #eye-check.m-solo .ms-solo, #eye-check.m-friend .ms-friend, #eye-check.m-voice .ms-voice{ display:list-item; }
 #eye-check .ey-mode{ margin-bottom:0; }
+#eye-check .ey-voice{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; width:100%;
+  min-height:66px; margin-bottom:8px; padding:14px 12px 10px; border-radius:12px; background:#16294a; border:1px solid #33507e; color:#bcd4ff; font-size:13px; cursor:pointer; }
+#eye-check .ey-voice b{ font-family:'Barlow Condensed',sans-serif; font-size:19px; color:#fff; letter-spacing:.3px; }
+#eye-check .ey-voice.on{ border-color:#ffd35a; background:#2a2410; }
+#eye-check .ey-rec{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:#2a2008; border:1px solid #ffd35a; color:#ffe08a;
+  border-radius:7px; padding:1px 8px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:10px; letter-spacing:1.2px; }
 #eye-check #ey-mode-note{ margin:8px 0 4px; }
 /* the friend's buttons: big, at the bottom, clear of the Stop button */
 #eye-check .ey-judge{ display:none; position:fixed; left:12px; right:96px; bottom:calc(12px + var(--sab)); gap:10px; }
@@ -2748,7 +2754,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.1141</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.2.0255</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11482,7 +11488,7 @@ function eyeOpen() {
   try { var wr = localStorage.getItem('rr_eye_wear'); if (wr) eyeSetWear(wr); } catch (_) {}
   var cl = 'color'; try { cl = localStorage.getItem('rr_eye_color') || 'color'; } catch (_) {}
   eyeSetColor(cl === 'bw' ? 'bw' : 'color');
-  var md = 'solo'; try { md = localStorage.getItem('rr_eye_mode') || 'solo'; } catch (_) {}
+  var md = eyeSR() ? 'voice' : 'solo'; try { md = localStorage.getItem('rr_eye_mode') || md; } catch (_) {}
   eyeSetMode(EYE_MODE_NOTE[md] ? md : 'solo');
   try { var f = +localStorage.getItem('rr_eye_ft'); if (f >= 5 && f <= 15) _eyeFt = f; } catch (_) {}
   document.getElementById('eye-check').classList.add('show');
@@ -11585,10 +11591,17 @@ function eyeDraw(text, line, opt) {
   var zoneTop = ty + fs * 1.1, zoneBot = H - 8;   /* the balls go between the words and the bar */
   /* what to do: same navy, smaller - read up close and from the far end */
   if (opt.sub) {
-    var ss = Math.round(fs * .55); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif';
-    var sw = g.measureText(opt.sub).width; if (sw > W - 24) { ss = Math.floor(ss * (W - 24) / sw); g.font = '600 ' + ss + 'px "Barlow", Arial, sans-serif'; }
-    g.fillStyle = opt.subWarn ? '#c0392b' : '#3a5f96'; g.fillText(opt.sub, W / 2, ty + fs * 1.15);
-    zoneTop = ty + fs * 1.15 + ss * 1.3;
+    /* MEASURED at the table (Adam): at 0.55 of the title it could not be read
+       from the far end. Now 0.85, bold - and noise is a red banner. */
+    var ss = Math.round(fs * .85); g.font = '700 ' + ss + 'px "Barlow Condensed", Arial, sans-serif';
+    var sw = g.measureText(opt.sub).width; if (sw > W - 40) { ss = Math.floor(ss * (W - 40) / sw); g.font = '700 ' + ss + 'px "Barlow Condensed", Arial, sans-serif'; }
+    var sy = ty + fs * 1.2;
+    if (opt.subWarn) {
+      g.fillStyle = '#c0392b'; g.beginPath(); if (g.roundRect) g.roundRect(12, sy - ss * .22, W - 24, ss * 1.45, 10); else g.rect(12, sy - ss * .22, W - 24, ss * 1.45); g.fill();
+      g.fillStyle = '#ffffff';
+    } else g.fillStyle = '#2b4c86';
+    g.fillText(opt.sub, W / 2, sy);
+    zoneTop = sy + ss * 1.45;
   }
   /* time left: a thick bar along the bottom (seen from across the room) and
      the seconds next to it. Kept well away from the balls. */
@@ -11612,7 +11625,7 @@ function eyeDraw(text, line, opt) {
   var nums = opt.nums || [], st = opt.styles || [], n = nums.length;
   var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
   var cy = (zoneTop + zoneBot) / 2; _eyeView.fit = D <= zoneBot - zoneTop && n * D + (n - 1) * gap <= W;
-  var markR = Math.max(13, Math.min(D * .36, 34));
+  var markR = Math.max(22, Math.min(D * .42, 42));   /* big enough to see from the far end */
   if (opt.marks) cy = Math.min(cy, zoneBot - D / 2 - markR * 2.4);   /* room for the marks underneath */
   nums.forEach(function (num, i) {
     var bx = x0 + i * (D + gap);
@@ -11662,7 +11675,7 @@ var EYE_VOICE_SECS = 8;
 var EYE_MODE_NOTE = {
   solo: 'Have a pen and paper ready and write each number down. Afterwards you type in what you wrote; the answers are never shown first, so the result is honest.',
   friend: 'Your friend stands by the phone and taps right or wrong for each number you call out. The most accurate way.',
-  voice: 'The phone listens only during the test. Your phone’s maker (Google or Apple) turns your speech into text; nothing is saved. New — works best in a quiet room.'
+  voice: 'The quickest and most accurate way: say each number, left to right, and the phone marks it right or wrong. It listens only during the test; your phone\u2019s maker (Google or Apple) turns your speech into text, and nothing is saved. Works best in a quiet room.'
 };
 function eyeSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 function eyeSetMode(m) {
@@ -11671,7 +11684,7 @@ function eyeSetMode(m) {
   try { localStorage.setItem('rr_eye_mode', m); } catch (_) {}
   var root = document.getElementById('eye-check');
   ['solo', 'friend', 'voice'].forEach(function (k) { root.classList.toggle('m-' + k, k === m); });
-  document.querySelectorAll('#ey-dist .ey-mode button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  document.querySelectorAll('#ey-dist .ey-mode button[data-m]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
   var note = EYE_MODE_NOTE[m];
   if (m === 'voice' && !eyeSR()) note = 'This browser can’t listen. Pick Solo or With a friend.';
   document.getElementById('ey-mode-note').textContent = note;
@@ -11733,9 +11746,8 @@ function eyeStart() {
       var el = (Date.now() - _eyeLineT0) / 1000, sv = _eyeScreens[_eyeScr];
       if (el >= EYE_VOICE_SECS) { if (eyeScreenDone()) return; }
       else eyeDraw(eyeScreenTitle(_eyeScr), sv.L, eyeScreenOpt(_eyeScr, {
-        sub: (Date.now() - _eyeNoisyAt < 4000) ? '⚠ Other voices or music — it’s hard to hear you'
-             : _eyeHeardText ? 'Heard: ' + _eyeHeardText : 'Say them left to right',
-        subWarn: Date.now() - _eyeNoisyAt < 4000, marks: _eyeHits[sv.L].slice(sv.a, sv.b),
+        sub: (Date.now() - _eyeNoisyAt < 4000) ? '\u26a0 TOO NOISY TO HEAR YOU' : 'Say them left to right',
+        subWarn: Date.now() - _eyeNoisyAt < 4000, marks: _eyeHits[sv.L].slice(sv.a, sv.b), cur: _eyeCur,
         left: Math.ceil(EYE_VOICE_SECS - el), frac: 1 - el / EYE_VOICE_SECS }));
     }
     _eyeRun = setTimeout(tick, 200);
@@ -11877,13 +11889,20 @@ function eyeHeard(texts, idx) {
   var nums = []; texts.forEach(function (t) { nums = nums.concat(eyeNumbersIn(t).slice(used)); });
   if (!nums.length) return;
   _eyeHeardAny = true; _eyeHeardLine = true;
+  /* STRICTLY LEFT TO RIGHT (Adam: saying "8" ticked whichever ball was the 8,
+     and a wrong number showed nothing, so he kept repeating himself). The
+     number heard is the answer for the ball the arrow is under: right or
+     wrong, it is marked and the arrow moves on - like reading a chart. */
   var sc = _eyeScreens[_eyeScr], line = _eyeNums[sc.L];
-  nums.forEach(function (v) { for (var i = sc.a; i < sc.b; i++) if (line[i] === v && _eyeHits[sc.L][i] !== true) { _eyeHits[sc.L][i] = true; break; } });
+  nums.forEach(function (v) {
+    if (_eyeCur >= sc.b - sc.a) return;
+    var pos = sc.a + _eyeCur; _eyeHits[sc.L][pos] = (line[pos] === v); _eyeCur++;
+  });
   _eyeHeardText = texts[0].trim().slice(0, 40);
-  var all = true; for (var q = sc.a; q < sc.b; q++) if (_eyeHits[sc.L][q] !== true) all = false;
+  var all = _eyeCur >= sc.b - sc.a;
   if (all && _eyeAdv !== _eyeScr) {
     _eyeAdv = _eyeScr; var K = _eyeScr;
-    setTimeout(function () { if (_eyeRun && _eyeScr === K) eyeScreenDone(); }, 600);
+    setTimeout(function () { if (_eyeRun && _eyeScr === K) eyeScreenDone(); }, 800);   /* long enough to see the marks */
   }
 }
 function eyeListen(on) {
@@ -15327,7 +15346,7 @@ try {
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; write each number on a piece of paper, then type in what you wrote, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand beside the phone (not in your line of sight) and tap right or wrong at the bottom of the screen as you call out each number, left to right; or <strong>Say it</strong> (new) &mdash; the phone listens and checks each number (Google or Apple turns your speech into text; nothing is saved). It works like a Snellen chart: 8 lines from 20/100 to 20/15, up to 5 numbers a line (digits 2&ndash;9), a line passed with more than half right, and a result such as <strong>20/40 &minus;1</strong>. Every line runs to the end and the result shows each number you got or missed. Balls can be <strong>colored</strong> (shuffled, so a ball&rsquo;s color never gives its number away) or <strong>black &amp; white</strong>. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; write each number on a piece of paper, then type in what you wrote, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand beside the phone (not in your line of sight) and tap right or wrong at the bottom of the screen as you call out each number, left to right; or <strong>Say it</strong> (recommended) &mdash; say each number left to right and the phone marks each one &#10003; or &#10007; as you go (a wrong number is marked too, so there is no need to repeat it; Google or Apple turns your speech into text; nothing is saved). It works like a Snellen chart: 8 lines from 20/100 to 20/15, up to 5 numbers a line (digits 2&ndash;9), a line passed with more than half right, and a result such as <strong>20/40 &minus;1</strong>. Every line runs to the end and the result shows each number you got or missed. Balls can be <strong>colored</strong> (shuffled, so a ball&rsquo;s color never gives its number away) or <strong>black &amp; white</strong>. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -15892,10 +15911,12 @@ try {
       <li class="ms ms-voice">Each line has up to 5 numbers, a few at a time. All 8 lines run to the end &mdash; just say what you see, or nothing &mdash; then you get your results line by line.</li>
     </ol>
     <p class="ey-q">How will you answer?</p>
-    <div class="ey-chips ey-mode">
-      <button type="button" data-m="solo" onclick="eyeSetMode('solo')"><b>Solo</b>write it down</button>
-      <button type="button" data-m="friend" onclick="eyeSetMode('friend')"><b>With a friend</b>they tap &#10003; &#10007;</button>
-      <button type="button" data-m="voice" onclick="eyeSetMode('voice')"><b>Say it</b>phone listens &middot; beta</button>
+    <div class="ey-mode">
+      <button type="button" class="ey-voice" data-m="voice" onclick="eyeSetMode('voice')"><span class="ey-rec">RECOMMENDED</span><b>&#127908; Say it</b>say each number &mdash; the phone listens and checks it</button>
+      <div class="ey-chips">
+        <button type="button" data-m="solo" onclick="eyeSetMode('solo')"><b>Solo</b>write it down</button>
+        <button type="button" data-m="friend" onclick="eyeSetMode('friend')"><b>With a friend</b>they tap &#10003; &#10007;</button>
+      </div>
     </div>
     <p class="ey-small" id="ey-mode-note"></p>
     <div class="ms ms-friend ey-friendpic">
