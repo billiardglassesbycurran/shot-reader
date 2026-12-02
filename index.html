@@ -2367,6 +2367,13 @@ body.hub-mode #spin-popup-overlay { visibility: visible; }
    nav bar), so this min-height pushed the footer under the bar. The hub is
    sized to the measured app height (--app-h) instead. */
 body.hub-mode #modes-hub { min-height:0; height:var(--app-h, 100%); bottom:auto; }
+/* Adam saw a scroll bar flash when he swiped a menu that fits: phones size
+   in fractions of a pixel, so it could be a sliver taller than the screen.
+   No visible bar ever, no bounce; and when it fits (.hub-fits, set by
+   hubFitCheck) it does not scroll at all. Sideways it still scrolls. */
+#modes-hub { scrollbar-width:none; overscroll-behavior:contain; }
+#modes-hub::-webkit-scrollbar { display:none; }
+body.hub-mode #modes-hub.hub-fits { overflow-y:hidden; }
 body.hub-mode { background: #14100c; }
 body.hub-mode #modes-hub {
   display:block; position:fixed; inset:0; z-index:95; overflow-y:auto;
@@ -2728,7 +2735,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0938</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0951</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -10752,9 +10759,23 @@ function navInsetInfo() {
   if (android && standalone && envB < 1 && portrait && gap >= 0 && gap < 56) inset = 48;
   return { envB: envB, android: android, standalone: standalone, portrait: portrait, screenH: sh, innerH: window.innerHeight, gap: gap, inset: inset };
 }
+/* the menu fits (within 2px of rounding)? then it must not scroll */
+function hubFitCheck() {
+  var h = document.getElementById('modes-hub'); if (!h) return;
+  h.classList.remove('hub-fits');
+  if (h.scrollHeight <= h.clientHeight + 2) { h.classList.add('hub-fits'); h.scrollTop = 0; }
+}
+/* re-check whenever anything in the menu changes size (install banner,
+   a tag shown or hidden, rotation) */
+(function () {
+  var watch = function () { var h = document.getElementById('modes-hub'); if (!h || !window.ResizeObserver) return;
+    var ro = new ResizeObserver(function () { hubFitCheck(); }); ro.observe(h); [].forEach.call(h.children, function (c) { ro.observe(c); }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
 function navInsetCheck() {
   /* --app-h: the REAL app height. 100dvh is not it on every phone (see #modes-hub). */
   try { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); } catch (_) {}
+  setTimeout(hubFitCheck, 60);
   try { var i = navInsetInfo(); document.documentElement.style.setProperty('--nav-inset', i.inset + 'px'); window._navInset = i; } catch (_) {}
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navInsetCheck); else navInsetCheck();
