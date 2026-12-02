@@ -1310,7 +1310,7 @@ body.scan-simple #detections-box { display:none !important; }
 .dl-eq-actions{ display:flex; justify-content:center; gap:8px; margin:9px 0 0; }
 /* ── FOCUS MODE: bigger table, prose out of the way, still interactive ── */
 .dl-modal.zoomed{ padding:0; }
-.dl-modal.zoomed .dl-card{ width:100vw; max-width:none; height:100vh; height:100dvh;
+.dl-modal.zoomed .dl-card{ width:100vw; max-width:none; height:100vh; height:100dvh; height:var(--app-h, 100dvh);
   max-height:none; border-radius:0; border-left:0; border-right:0; }
 .dl-modal.zoomed .dl-scroll{ padding:10px 12px 16px; display:flex; flex-direction:column; }
 /* everything that is reading material stands down */
@@ -1818,7 +1818,7 @@ body.ls-nosplit #ls-swap-btn { display: none !important; }
   body.ls-flip:not(.ls-nosplit):not(.table-mode) #app { padding-right: 0; padding-left: 28px; }
   #table-stage { display: contents; }   /* detections + advice fall into the rail flow */
   #stage-core {
-    position: fixed; top: 0; right: 0; width: 52vw; height: 100vh; height: 100dvh;
+    position: fixed; top: 0; right: 0; width: 52vw; height: 100vh; height: 100dvh; height: var(--app-h, 100dvh);
     background: var(--felt); border-left: 1px solid var(--border);
     z-index: 5; padding: 8px 10px 96px; overflow: hidden;
     display: flex; flex-direction: column;
@@ -1826,7 +1826,7 @@ body.ls-nosplit #ls-swap-btn { display: none !important; }
   #stage-core .canvas-card { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
   /* dvh: iOS Safari's 100vh includes the collapsing toolbar, so a bare vh
      value overflows the screen there. */
-  #main-canvas { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); max-width: 100%; }
+  #main-canvas { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); max-height: calc(var(--app-h, 100dvh) - 200px); max-width: 100%; }
   .sticky-action-bar {
     left: auto; right: 0; transform: translateZ(0); width: 52vw; max-width: none; z-index: 6;
   }
@@ -1998,6 +1998,7 @@ body.table-mode #ls-split-btn { display: none !important; }
     max-height: none;
     height: calc(100vh - 46px);
     height: calc(100dvh - 46px);
+    height: calc(var(--app-h, 100dvh) - 46px);
   }
   body.table-mode #live-video { width: 100%; object-fit: contain; background: #05100a; }
   body.table-mode .body { gap: 0; padding: 0; }
@@ -2361,7 +2362,11 @@ body.hub-mode #help-overlay,
 body.hub-mode #spin-popup-overlay { visibility: visible; }
 
 /* Belt and braces: dvh tracks the collapsing toolbar where it is supported. */
-body.hub-mode #modes-hub { min-height: 100vh; min-height: 100dvh; }
+/* MEASURED on Adam's S25 Ultra (Chrome 158, installed): 100dvh came out
+   ~48px TALLER than the app area (innerHeight 750 of an 832 screen - the
+   nav bar), so this min-height pushed the footer under the bar. The hub is
+   sized to the measured app height (--app-h) instead. */
+body.hub-mode #modes-hub { min-height:0; height:var(--app-h, 100%); bottom:auto; }
 body.hub-mode { background: #14100c; }
 body.hub-mode #modes-hub {
   display:block; position:fixed; inset:0; z-index:95; overflow-y:auto;
@@ -2723,7 +2728,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0851</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0938</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -10748,6 +10753,8 @@ function navInsetInfo() {
   return { envB: envB, android: android, standalone: standalone, portrait: portrait, screenH: sh, innerH: window.innerHeight, gap: gap, inset: inset };
 }
 function navInsetCheck() {
+  /* --app-h: the REAL app height. 100dvh is not it on every phone (see #modes-hub). */
+  try { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); } catch (_) {}
   try { var i = navInsetInfo(); document.documentElement.style.setProperty('--nav-inset', i.inset + 'px'); window._navInset = i; } catch (_) {}
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navInsetCheck); else navInsetCheck();
@@ -10760,6 +10767,7 @@ function screenInfoShow() {
   var lines = ['Screen ' + screen.width + ' x ' + screen.height + ' @' + (window.devicePixelRatio || 1),
     'App area ' + window.innerWidth + ' x ' + window.innerHeight + (v ? ' (visible ' + Math.round(v.height) + ')' : ''),
     'Bottom inset reported ' + i.envB + 'px, kept clear ' + i.inset + 'px',
+    'Menu height ' + document.getElementById('modes-hub').clientHeight + ', 100dvh = ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100dvh;width:0;visibility:hidden'; document.body.appendChild(d); var hh = d.getBoundingClientRect().height; d.remove(); return Math.round(hh); })(),
     'Installed app: ' + (i.standalone ? 'yes' : 'no') + ' · ' + (i.android ? 'Android' : 'not Android') + ' · ' + ch,
     'Version ' + (((document.querySelector('.hdr-sub') || {}).textContent || '').match(/V[\d.]+/) || ['?'])[0]];
   var o = window._screenInfoEl;
