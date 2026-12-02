@@ -2449,7 +2449,120 @@ body.hub-mode #modes-hub {
 .hub-soc a { width:44px; height:44px; border:1px solid #3a2c18; border-radius:12px; display:flex;
   align-items:center; justify-content:center; color:#8a7a66; text-decoration:none; }
 .hub-soc svg { width:19px; height:19px; }
-.hub-foot { padding:18px 22px 8px; text-align:center; font-size:12px; line-height:1.6; color:#6d6051; }
+
+/* ONE SCREEN, NO SCROLLING (Adam, Dec 2026: "I don't want things getting
+   lost at the bottom"). MEASURED on his S25 Ultra: ~804px visible, the hub
+   was ~1000px. Same rows, same words, same type sizes for titles and lines:
+   the tags sit beside the title instead of on a line above the row, the
+   icons are 48px, the header is slimmer, "WHERE TO?" is gone, and the shop
+   link shares one line with the socials, pinned to the bottom. */
+body.hub-mode #modes-hub { display:flex; flex-direction:column; }
+#hub-rail { padding:calc(9px + env(safe-area-inset-top,0px)) 16px 10px; }
+.hub-8 { width:34px; height:34px; }
+.hub-crest h2 { font-size:clamp(19px,5.2vw,22px); }
+.hub-eyebrow { display:none; }
+.hub-rack { padding:10px 10px 0; }
+/* The rows SHARE the screen's height: each grows equally to fill it, and
+   shrinks back to its content on short screens - no gap, no guessing. */
+.hub-rack { flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+.hub-row { padding:8px 10px; gap:12px; flex:1 1 auto; }
+.hub-row.home { padding:10px; }
+/* MEASURED on Adam's phone: a height cap left a gap under Live Tracking on a
+   tall screen - so no cap anywhere: the rows always fill. */
+
+.hub-badge, .hub-badge svg { width:50px; height:50px; }
+.hub-badge { border-radius:13px; }
+
+.hub-row:not(:last-child):after { left:70px; }
+.hub-row.tagged, .hub-row:has(.hub-tag:not([hidden])) { margin-top:0; }
+.hub-txt b { display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; }
+.hub-txt b .hub-tag { position:static; display:inline-block; -webkit-line-clamp:unset; margin:0; padding:1px 6px;
+  font-size:8.5px; line-height:1.5; letter-spacing:1.1px; border-radius:6px; white-space:nowrap; }
+.hub-txt b .hub-tag[hidden] { display:none; }
+.hub-util { padding:10px 10px 0; margin-bottom:12px; }
+.hub-mark { margin:auto 10px 0; padding:10px 4px calc(6px + env(safe-area-inset-bottom,0px)); text-align:left; }
+.hub-mark .lg { font-size:17px; }
+.hub-mark .lg .sm { display:inline; font-family:'Barlow',sans-serif; font-weight:400; font-size:12px; color:#8a7a66; }
+.hub-shop { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+.hub-mark a.site { margin-top:0; padding:12px 0 10px; font-size:13.5px; }
+.hub-soc { margin-top:0; gap:8px; }
+.hub-soc a { width:40px; height:40px; }
+body.hub-mode #modes-hub { padding-bottom:0; }
+/* short screens (iPhone SE, small Androids): tighter still */
+@media (max-height: 700px) {
+  .hub-row { padding:5px 10px; }
+  .hub-row.home { padding:7px 10px; }
+  .hub-badge, .hub-badge svg { width:42px; height:42px; }
+  .hub-txt span { margin-top:1px; }
+  #hub-rail { padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:7px; }
+  .hub-8 { width:30px; height:30px; }
+}
+/* narrow phones: the footer keeps to one line each */
+@media (max-width: 345px) {
+  .hub-mark .lg .sm { display:none; }
+  .hub-mark a.site { font-size:12.5px; }
+}
+/* the smallest phones (iPhone SE 1st gen, 320x568): one line per description */
+@media (max-height: 600px) {
+  .hub-row { padding:4px 8px; gap:10px; }
+  .hub-row.home { padding:5px 8px; }
+  .hub-badge, .hub-badge svg { width:38px; height:38px; }
+  .hub-row:not(:last-child):after { left:56px; }
+  .hub-txt > span { -webkit-line-clamp:1; font-size:12px; }
+  .hub-util { padding-top:6px; }
+  .hub-mark { padding-top:6px; }
+}
+/* tall phones (Adam's S25 Ultra): the spare height goes into bigger icons and words */
+@media (min-height: 820px) and (max-width: 599px) {
+  .hub-badge, .hub-badge svg { width:58px; height:58px; }
+  .hub-badge { border-radius:15px; }
+  .hub-row:not(:last-child):after { left:80px; }
+  .hub-txt b { font-size:18px; }
+  .hub-txt > span { font-size:13.5px; }
+}
+/* TABLETS (iPad, Galaxy Tab, an open Fold). MEASURED: rows stretched edge
+   to edge (797px on an iPad), phone-sized type, and a 300-500px gap under
+   Live Tracking. Now a centred column with tablet-sized icons and type, and
+   the rows share the full height like on a phone. These sit LAST in the
+   hub CSS on purpose: placed earlier, phone rules overrode them (50px icons,
+   a left-hugging footer). */
+@media (min-width: 600px) {
+  .hub-crest, .hub-rack, .hub-util, .hub-mark, #install-btn { width:auto; max-width:640px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+  .hub-rack, .hub-util { width:100%; }
+  .hub-mark { width:calc(100% - 20px); margin-top:auto; }
+  #install-btn { width:calc(100% - 40px); }
+  .hub-row { gap:18px; padding-left:16px; padding-right:16px; }
+  .hub-badge, .hub-badge svg { width:72px; height:72px; }
+  .hub-badge { border-radius:18px; }
+  .hub-row:not(:last-child):after { left:106px; }
+  .hub-txt b { font-size:24px; letter-spacing:.9px; }
+  .hub-txt > span { font-size:16.5px; margin-top:4px; }
+  .hub-txt b .hub-tag { font-size:11px; padding:2px 8px; }
+  .hub-go { width:42px; height:42px; font-size:24px; }
+  .hub-crest h2 { font-size:28px; }
+  .hub-8 { width:44px; height:44px; }
+  .hub-util button { min-height:52px; font-size:15px; }
+  .hub-mark .lg { font-size:22px; }
+  .hub-mark .lg .sm { font-size:14px; }
+  .hub-mark a.site { font-size:16px; }
+  .hub-soc a { width:48px; height:48px; }
+}
+/* tablets sideways: less height, so slightly smaller icons */
+@media (min-width: 600px) and (max-height: 860px) {
+  .hub-badge, .hub-badge svg { width:58px; height:58px; }
+  .hub-row:not(:last-child):after { left:92px; }
+  .hub-txt b { font-size:21px; }
+  .hub-txt > span { font-size:15px; }
+}
+/* tall tablets (iPad Pro, Galaxy Tab upright): bigger still */
+@media (min-width: 600px) and (min-height: 1250px) {
+  .hub-badge, .hub-badge svg { width:84px; height:84px; }
+  .hub-badge { border-radius:21px; }
+  .hub-row:not(:last-child):after { left:118px; }
+  .hub-txt b { font-size:28px; }
+  .hub-txt > span { font-size:18px; }
+  .hub-crest, .hub-rack, .hub-util, .hub-mark, #install-btn { max-width:720px; }
+}
 
 /* ═══ SHOT HISTORY ═══════════════════════════════════════════════════ */
 #history-panel { display:none; }
@@ -2602,7 +2715,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0747</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.1.0828</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -13573,7 +13686,7 @@ window.addEventListener('load', function () {
     if (b) {
       b.style.display = '';
       var t = b.querySelector('span:last-child');
-      if (t) t.innerHTML = '<b>Add Shot Reader to your phone</b><br>' +
+      if (t) t.innerHTML = '<b>Add Shot Reader to your home screen</b><br>' +
                            'Tap Share, then \u201cAdd to Home Screen\u201d';
     }
   } catch (_) {}
@@ -15500,16 +15613,14 @@ try {
 
   <div class="hub-rack">
     <button class="hub-row home" onclick="hubGo('scan')">
-      <span class="hub-tag gold" id="hub-start">START HERE</span>
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
-      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT</b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
+      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT <span class="hub-tag gold" id="hub-start">START HERE</span></b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
     <button class="hub-row tagged" onclick="hubGo('table')">
-      <span class="hub-tag gold">BEST WHILE YOU PLAY</span>
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T2" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#8a4d24"/><stop offset=".6" stop-color="#4a240e"/><stop offset="1" stop-color="#220f05"/></radialGradient><radialGradient id="hb3F2" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0d3f26"/></radialGradient><radialGradient id="hb3C2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient><linearGradient id="hb3V2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(141,255,192,.4)"/><stop offset="1" stop-color="rgba(141,255,192,0)"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T2)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><path d="M32 26 L54 44 H10 Z" fill="url(#hb3V2)"/><path d="M11 41 H53 L59 56 H5 Z" fill="url(#hb3F2)" stroke="#1c0d04" stroke-width="3" stroke-linejoin="round"/><g fill="#040404"><circle cx="12" cy="42" r="2.1"/><circle cx="52" cy="42" r="2.1"/><circle cx="6.5" cy="55" r="2.4"/><circle cx="57.5" cy="55" r="2.4"/></g><ellipse cx="27.0" cy="51.2" rx="3.2" ry="2.3" fill="#000" opacity=".38"/><circle cx="26" cy="49.5" r="3.4" fill="url(#hb3C2)"/><ellipse cx="24.8" cy="48.1" rx="0.9" ry="0.6" fill="#fff" opacity=".9"/><ellipse cx="39.0" cy="49.1" rx="3.0" ry="2.2" fill="#000" opacity=".38"/><circle cx="38" cy="47.5" r="3.2" fill="url(#hb3R2)"/><ellipse cx="36.9" cy="46.2" rx="0.8" ry="0.6" fill="#fff" opacity=".9"/><g stroke="#ffd35a" stroke-width="2.6" stroke-linecap="round"><path d="M32 27 L24 39M32 27 L40 39M32 27 V38"/></g><rect x="16" y="8" width="32" height="20" rx="4.5" fill="#0b0805" stroke="#ffd35a" stroke-width="2.6"/><rect x="19.5" y="11.5" width="25" height="13" rx="2" fill="url(#hb3F2)"/><circle cx="28" cy="18.5" r="2.4" fill="#f6efe2"/><circle cx="36.5" cy="16" r="2.2" fill="#e0362c"/></svg></span>
-      <span class="hub-txt"><b>TABLE MODE</b><span id="hub-s-table">Phone on a stand &mdash; reads every shot</span></span>
+      <span class="hub-txt"><b>TABLE MODE <span class="hub-tag gold">BEST WHILE YOU PLAY</span></b><span id="hub-s-table">Phone on a stand &mdash; reads every shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -15532,9 +15643,8 @@ try {
     </button>
 
     <button class="hub-row tagged" id="hub-live" onclick="hubGo('live')">
-      <span class="hub-tag">PRIVATE BETA</span>
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING</b><span>Every ball, live &middot; drains devices faster</span></span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">PRIVATE BETA</span></b><span>Every ball, live &middot; drains devices faster</span></span>
       <span class="hub-go">&#128274;</span>
     </button>
 
@@ -15542,7 +15652,7 @@ try {
 
   <button id="install-btn" onclick="promptInstall()" style="display:none">
     <span style="font-size:17px">&#128242;</span>
-    <span><b>Add Shot Reader to your phone</b><br>Opens full screen, straight from your home screen</span>
+    <span><b>Add Shot Reader to your home screen</b><br>Opens full screen, like an app</span>
   </button>
 
   <div class="hub-util">
@@ -15554,16 +15664,16 @@ try {
 
 
   <div class="hub-mark">
-    <div class="lg">Curran Opticians</div>
-    <div class="sm">Third-Generation Family Business. Since 1952.</div>
+    <div class="lg">Curran Opticians <span class="sm">&middot; three generations, since 1952</span></div>
+    <div class="hub-shop">
     <a class="site" href="https://www.billiardglasses.com" target="_blank" rel="noopener">www.billiardglasses.com &nbsp;&rarr;</a>
     <div class="hub-soc">
       <a href="https://www.facebook.com/share/1E9sQKpL2g/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.2c0-.9.2-1.4 1.5-1.4h1.6V4.1C16.3 4 15.4 4 14.4 4c-2.6 0-4.3 1.6-4.3 4.5V10H7.4v3h2.7v8h3.4z"/></svg></a>
       <a href="https://www.instagram.com/billiardglasses/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
       <a href="https://www.youtube.com/channel/UCAfefPaqc4y8AJ0eO922Lcg" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15.5v-7l6 3.5-6 3.5z"/></svg></a>
     </div>
+    </div>
   </div>
-  <div class="hub-foot">Where to next? Every screen finds its way back here.</div>
 </div>
 
 <!-- ═══ EYE CHECK ═══ a phone-sized eye chart made of ball numbers -->
