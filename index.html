@@ -1497,6 +1497,7 @@ body.scan-simple #detections-box { display:none !important; }
 #live-lock .lv-card{ width:100%; max-width:340px; background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:16px; padding:18px; }
 #live-lock .lv-h{ font-family:'Playfair Display',serif; font-weight:800; color:#c8963e; font-size:20px; }
 #live-lock .lv-p{ font-size:13.5px; color:var(--text-muted); margin:6px 0 12px; line-height:1.45; }
+#live-lock .lv-tag{ display:block; width:max-content; max-width:100%; margin:2px 0 8px; padding:2px 8px; border:1px solid #ffd35a; border-radius:7px; color:#ffe08a; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:1.2px; }
 #lv-code{ width:100%; min-height:54px; font-size:26px; letter-spacing:8px; text-align:center; background:#0b1811; color:var(--cream); border:1px solid var(--gold-dim); border-radius:12px; }
 #lv-code-msg{ min-height:20px; font-size:13px; color:#ff9d7a; margin-top:6px; text-align:center; }
 #live-lock .lv-btns{ display:flex; gap:10px; margin-top:8px; }
@@ -2483,7 +2484,7 @@ body.hub-mode #modes-hub {
    does the work and the margin gives that space back. */
 .hub-mark a.site { display:inline-block; margin-top:-13px; font-family:'Barlow Condensed',sans-serif;
   font-weight:700; font-size:13.5px; letter-spacing:.6px; color:#e8c766; text-decoration:none;
-  border-bottom:1px solid #6e5a1c; padding:26px 0 3px; }
+  padding:26px 0 3px; }
 .hub-soc { display:flex; justify-content:center; gap:10px; margin-top:17px; }
 .hub-soc a { width:44px; height:44px; border:1px solid #3a2c18; border-radius:12px; display:flex;
   align-items:center; justify-content:center; color:#8a7a66; text-decoration:none; }
@@ -2754,7 +2755,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.2.0255</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0644</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -14928,17 +14929,15 @@ window.addEventListener('appinstalled', function () {
    landed on whatever hub row happened to be in the same place while the text
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
-  { sel:'#modes-hub .hub-row.home', n:'Scan & Read the Shot — start here', d:'Snap a photo of the table or upload one. It finds the table and the balls and tells you which ball, which pocket and how hard — by itself. Tap a ball it got wrong and it reads again.' },
+  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. Open by invitation only for now, to a small group of testers. It uses more battery than the rest of the app.' },
+  { sel:'#modes-hub .hub-row.home', n:'Scan & Read the Shot — start here', d:'Snap a photo of the table or upload one, and it tells you which ball, which pocket and how hard. The best place to start. It has its own 👋 Tour once you are in.' },
+  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, built like a Snellen chart. Ball colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone up sideways where it can see the whole table. It waits for the balls to stop, reads the shot and says it out loud. You never touch the phone between shots.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap; START OVER asks before it clears the match.' },
-  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
-  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, built like a Snellen chart. Ball colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
-  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. It needs a code for now, and it uses more battery than the rest of the app.' },
-  { sel:'#modes-hub .hub-util', n:'Tour, Rules and Guide', d:'Run this tour again, read the official rules, or open the Guide for every feature explained. Every screen has a way back to this menu.' },
-  { sel:'#modes-hub .hub-mark a.site', n:'Made by Curran Opticians', d:'Shot Reader is free, from the family that has made custom billiard glasses since 1952. Tap to see the glasses.' }
+  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
-  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. Tap ‹ MENU any time to go back to the main menu: Table Mode, the Big Scoreboard, Learn the Diamonds and the Eye Check are all there.' },
+  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. Tap ‹ MENU any time to go back to the main menu and the other modes.' },
   { sel:'#mini-view', n:'Simple vs Advanced', d:'SIMPLE keeps it to the essentials: which ball, which pocket, how hard. ADV adds the diamond system, spin, aiming aids and tuning.' },
   { sel:'#view-mode-card', n:'Perspective Mode', d:'Tell it how you’re holding the phone: Player View for a normal standing angle, Overhead if it is above the table. Advanced only — skipped in Simple.' },
   { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size live here, folded away. The closed row still shows what is set. Game can also be changed from the 🎱 button on any answer.' },
@@ -15342,7 +15341,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
-          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. It needs a code for now. Stand the phone where it sees the whole table; it locks onto the table by itself, or tap &#128208; TABLE to tap the corners. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Private beta: open by invitation only for now. Stand the phone where it sees the whole table; it locks onto the table by itself, or tap &#128208; TABLE to tap the corners. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
@@ -15779,9 +15778,21 @@ try {
   <div class="hub-eyebrow">WHERE TO?</div>
 
   <div class="hub-rack">
+    <button class="hub-row tagged" id="hub-live" onclick="hubGo('live')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">PRIVATE BETA</span></b><span>Every ball, live &middot; drains devices faster</span></span>
+      <span class="hub-go">&#128274;</span>
+    </button>
+
     <button class="hub-row home" onclick="hubGo('scan')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
       <span class="hub-txt"><b>SCAN &amp; READ THE SHOT <span class="hub-tag gold" id="hub-start">START HERE</span></b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
+      <span class="hub-go">&rsaquo;</span>
+    </button>
+
+    <button class="hub-row" id="hub-eye" onclick="hubGo('eye')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T6" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3a5f96"/><stop offset=".6" stop-color="#1b3460"/><stop offset="1" stop-color="#0a1630"/></radialGradient><radialGradient id="hb3Y6" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T6)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="34.5" cy="34" rx="15" ry="10.5" fill="#000" opacity=".35"/><circle cx="31" cy="27" r="15" fill="url(#hb3Y6)"/><circle cx="31" cy="27" r="7.6" fill="#fbf6ea"/><text x="31" y="31.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#111">1</text><ellipse cx="25.5" cy="19" rx="3.6" ry="2.4" fill="#fff" opacity=".8"/><g fill="none" stroke="#ffd35a" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="41" width="19" height="13" rx="5.5"/><rect x="36" y="41" width="19" height="13" rx="5.5"/><path d="M28 45.5c1.5-2 6.5-2 8 0M9 44.5 5 42M55 44.5 59 42"/></g><path d="M12 44h6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="hub-txt"><b>EYE CHECK</b><span>Can you read the ball across the table?</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -15801,18 +15812,6 @@ try {
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T4" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#a8703c"/><stop offset=".6" stop-color="#6a3d18"/><stop offset="1" stop-color="#331b08"/></radialGradient><radialGradient id="hb3F4" cx="50%" cy="25%" r="90%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0d3f26"/></radialGradient><radialGradient id="hb3C4" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T4)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><rect x="10" y="15" width="44" height="40" rx="3" fill="url(#hb3F4)" stroke="#1c0d04" stroke-width="1.5"/><g fill="#fbf4e4"><path d="M20 6.5l2.8 2.8-2.8 2.8-2.8-2.8z"/><path d="M32 6.5l2.8 2.8-2.8 2.8-2.8-2.8z"/><path d="M44 6.5l2.8 2.8-2.8 2.8-2.8-2.8z"/></g><circle cx="48" cy="49" r="4.8" fill="#040404"/><path d="M18 45 L32 17.5 L45 46" fill="none" stroke="#ffd35a" stroke-width="3" stroke-dasharray="3.8 3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="17.5" r="4.2" fill="#ffd35a" opacity=".3"/><circle cx="32" cy="17.5" r="2.5" fill="#ffd35a"/><ellipse cx="18.2" cy="50.3" rx="5.3" ry="3.8" fill="#000" opacity=".38"/><circle cx="16.5" cy="47.5" r="5.6" fill="url(#hb3C4)"/><ellipse cx="14.6" cy="45.1" rx="1.5" ry="1.0" fill="#fff" opacity=".9"/></svg></span>
       <span class="hub-txt"><b>LEARN THE DIAMONDS</b><span>Kicks and kick-to-pot, off any rail</span></span>
       <span class="hub-go">&rsaquo;</span>
-    </button>
-
-    <button class="hub-row" id="hub-eye" onclick="hubGo('eye')">
-      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T6" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3a5f96"/><stop offset=".6" stop-color="#1b3460"/><stop offset="1" stop-color="#0a1630"/></radialGradient><radialGradient id="hb3Y6" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T6)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="34.5" cy="34" rx="15" ry="10.5" fill="#000" opacity=".35"/><circle cx="31" cy="27" r="15" fill="url(#hb3Y6)"/><circle cx="31" cy="27" r="7.6" fill="#fbf6ea"/><text x="31" y="31.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#111">1</text><ellipse cx="25.5" cy="19" rx="3.6" ry="2.4" fill="#fff" opacity=".8"/><g fill="none" stroke="#ffd35a" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="41" width="19" height="13" rx="5.5"/><rect x="36" y="41" width="19" height="13" rx="5.5"/><path d="M28 45.5c1.5-2 6.5-2 8 0M9 44.5 5 42M55 44.5 59 42"/></g><path d="M12 44h6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      <span class="hub-txt"><b>EYE CHECK</b><span>Can you read the ball across the table?</span></span>
-      <span class="hub-go">&rsaquo;</span>
-    </button>
-
-    <button class="hub-row tagged" id="hub-live" onclick="hubGo('live')">
-      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">PRIVATE BETA</span></b><span>Every ball, live &middot; drains devices faster</span></span>
-      <span class="hub-go">&#128274;</span>
     </button>
 
   </div>
@@ -16014,7 +16013,7 @@ try {
 <div id="live-lock" role="dialog" aria-label="Live Tracking code">
   <div class="lv-card">
     <div class="lv-h">&#128274; Live Tracking</div>
-    <div class="lv-p">Private beta. Enter the code to open it on this device.</div>
+    <div class="lv-p"><span class="lv-tag">PRIVATE BETA &middot; BY INVITATION ONLY</span>Point your phone at the table and it follows every ball live &mdash; it reads the shot the moment the balls stop, draws your aim line and scores as you play. Right now it&rsquo;s open only to a small group of invited testers. Have a code? Enter it below.</div>
     <input id="lv-code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter')tryLiveCode()">
     <div id="lv-code-msg" aria-live="polite"></div>
     <div class="lv-btns">
