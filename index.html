@@ -1197,6 +1197,10 @@ input[type=range]::-moz-range-thumb {
 #unfold-btn{ display:none; width:100%; min-height:48px; margin:8px 0 0; align-items:center; justify-content:center;
   background:#0d2430; color:#9fe4ff; border:1px solid #2c4a63; font-size:14px; font-weight:600; }
 body.read-folded #unfold-btn{ display:flex; }
+/* Simple mode reads by itself (upload, tap fixes, game/group changes), so the
+   bottom bar's AI Detect / Suggest / confidence are Advanced tools. The bar
+   comes back on its own when the slider opens (detection found no balls). */
+body.scan-simple #sticky-action-bar:not(.conf-open){ display:none !important; }
 body.read-folded #step2-header, body.read-folded #align-controls,
 body.read-folded #step3-header, body.read-folded #step3-anchor,
 body.read-folded #step4-anchor, body.read-folded #step4-card { display:none !important; }
@@ -2756,7 +2760,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0722</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0951</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -3372,7 +3376,7 @@ body.hist-mode #history-panel {
     </div>
       <div class="card" id="step4-card">
         <div class="tip-wrap" id="tips-4">
-        <div class="tip-toggle" onclick="toggleTips('tips-4')"><span class="caret disc-caret"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5,5 15.5,12 8.5,19"/></svg></span> Before you tap Suggest Best Shot</div>
+        <div class="tip-toggle" onclick="toggleTips('tips-4')"><span class="caret disc-caret"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8.5,5 15.5,12 8.5,19"/></svg></span> What the read needs</div>
         <div class="tip-body" style="margin-top:8px">
         <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:13.5px;color:var(--cream);line-height:1.4">
           <span style="flex-shrink:0">⚪</span><div><strong>Mark the cue ball</strong> — the AI usually finds it, or tap a ball until it&rsquo;s the white cue.</div>
@@ -3385,7 +3389,7 @@ body.hist-mode #history-panel {
         </div>
         </div></div>
         <div style="font-size:12.5px;color:#9fe4ff;line-height:1.4;border-top:1px solid var(--border);padding-top:8px">
-          ✓ All set? Tap <strong>🔍 Suggest Best Shot</strong> in the bar at the bottom of your screen.
+          ✓ All set? The answer appears by itself after every change. (Advanced also has <strong>🔍 Suggest Best Shot</strong> in the bottom bar.)
         </div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.4;margin-top:7px">
           🎬 Heads-up: Shot Reader reads an <strong style="color:var(--cream)">open table</strong> — it can&rsquo;t plan the break shot itself. Break first, then snap the table.
@@ -3677,7 +3681,7 @@ async function runDetection() {
     return;
   }
   if (_sampleMode) {
-    setStatus('🎓 Sample mode — the balls are already marked. Tap 🔍 Suggest Best Shot', 'gold');
+    setStatus('🎓 Sample mode — the balls are already marked and the read is below', 'gold');
     return;
   }
   if (!modelReady || !sourceImg) {
@@ -3753,7 +3757,15 @@ async function runDetection() {
     } else {
       // Custom YOLOv8 — returns bboxFrac (0-1 fractions), scale to main canvas
       const W = canvas.width, H = canvas.height;
-      const rawDets = await runYOLOInference(inferCanvas);
+      /* Read down to 0.10 ONCE, so a cue ball the model saw but doubted can
+         be checked by its color below (_weakCues). Everything else still
+         uses the player's own confidence. */
+      const _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.10, _keepConf);
+      let rawAll; try { rawAll = await runYOLOInference(inferCanvas); } finally { CONF_THRESHOLD = _keepConf; }
+      const rawDets = rawAll.filter(d => d.score >= _keepConf);
+      window._weakCues = rawAll.filter(d => d.score < _keepConf && CLASSES[d.class] && CLASSES[d.class].markType === 'cue').map(d => ({
+        score: d.score,
+        bbox: [ (_cropFx + d.bboxFrac[0]*_cropFw) * W, (_cropFy + d.bboxFrac[1]*_cropFh) * H, d.bboxFrac[2]*_cropFw * W, d.bboxFrac[3]*_cropFh * H ] }));
       detections = rawDets.map(d => ({
         class: d.class,
         score: d.score,
@@ -4052,6 +4064,27 @@ async function runDetection() {
           window._cueGuardWhy = 'nothing to check';
         }
       }
+      /* ── A DOUBTED CUE BALL (Dec 2026, Adam's photo 4) ─────────────────
+         MEASURED: the model saw the cue ball at the cue tip at 15% - under the
+         35% bar - and nothing else was white enough to rescue, so the player
+         was asked to tap it. With still no cue, take the model's best
+         doubted cue-ball box (10%+) ONLY if it passes the same white-ball
+         tests as the rescue above: round, bright, uncolored, mostly white. */
+      window._weakCueUsed = 0;
+      if (!marks.some(m => m.type === 'cue') && (window._weakCues || []).length) {
+        const Wc = canvas.width, Hc = canvas.height;
+        window._weakCues.slice().sort((a, b) => b.score - a.score).some(d => {
+          const [x, y, w, h] = d.bbox, fx = (x + w / 2) / Wc, fy = (y + h / 2) / Hc, asp = w / h;
+          if (asp > 1.6 || asp < 1 / 1.6 || Math.min(w, h) > 0.45 * Math.min(Wc, Hc)) return false;
+          if (marks.some(m => Math.hypot(m.fx - fx, m.fy - fy) < 0.04)) return false;
+          const col = sampleBallColor(fx, fy, sampleRadius(w, h));
+          if (col.luma < CUE_MIN_LUMA || col.sat > CUE_MAX_SAT || col.white < CUE_MIN_WHITE) return false;
+          marks.push({ type: 'cue', fx, fy, aiDetected: true, className: 'cue-ball', _weak: d.score,
+                       _luma: col.luma, _sat: col.sat, _chroma: col.chroma, _sd: col.sd, _white: col.white, _eightScore: 0,
+                       _bw: w / Wc, _bh: h / Hc });
+          window._weakCueUsed = d.score; window._cueGuardWhy = null; return true;
+        });
+      }
       /* ── TWO CUE BALLS ────────────────────────────────────────────────
          MEASURED on a real photo: a striped ball half hidden behind the
          player's hand showed only its white half, and the model called it a
@@ -4345,7 +4378,8 @@ function syncScanChrome() {
   b.classList.toggle('no-photo', !sourceImg);
   b.classList.toggle('cam-on', typeof cameraOn !== 'undefined' && !!cameraOn);
   b.classList.toggle('scan-simple', !!simpleMode);
-  if (!sourceImg || !simpleMode || _stepsOpen || !window._shotRead) b.classList.remove('read-folded');
+  if (!sourceImg || !simpleMode || _stepsOpen || !(window._shotRead || window._sugPrompt)) b.classList.remove('read-folded');
+  try { syncStickyReserve(); } catch (_) {}
 }
 function unfoldSteps() {
   _stepsOpen = true; document.body.classList.remove('read-folded');
@@ -5943,6 +5977,82 @@ function ballPxDiameter(m, W, H) {
   const ds = (typeof marks !== 'undefined' ? marks : []).filter(b => b._bw > 0 && b._bh > 0).map(b => (b._bw * W + b._bh * H) / 2).sort((a, b) => a - b);
   return ds.length ? ds[ds.length >> 1] : 0;
 }
+/* PERSPECTIVE FROM BALL SIZE - unaligned photos (Dec 4 2026, Adam's close-ups).
+   Every ball is the same size, so how big a ball looks says how far it is
+   from the camera. For ball centres on one flat table the apparent size is
+   EXACTLY linear across the photo, s = a*u + b*v + c (u, v from the photo
+   centre), and each point maps to 3-D as (u, v, f) / s, in ball diameters,
+   so the cut can be measured on the real cloth. The one unknown is the lens
+   (f); a phone's main camera is about 0.72 x the long side, cropped photos
+   more, so PERSP_F = 0.78.
+   MEASURED on 3,000 simulated player's-eye photos each (box sizes 6% noisy,
+   crops up to 1.8x): pixel angles were a median 21 degrees out (p90 60);
+   this is 3-4 (p90 11-15). The full tilt fit needs 5+ balls - three noisy
+   balls fit a tilted table exactly and badly (p90 28) - so fewer balls use
+   the level-camera fit (size changes only up the photo).
+   Box size: a sphere off the photo centre images as an ellipse stretched
+   along the radius by |r|/f; the size along the table is the other axis,
+   sqrt((w^2 + h^2) / (k^2 + 1)) with k = |r|/f. */
+var PERSP_F = 0.78;
+function perspFit() {
+  if (typeof canvas === 'undefined' || !canvas || !canvas.width || !canvas.height || window._tHinv) return null;
+  var W = canvas.width, H = canvas.height, f = PERSP_F * Math.max(W, H);
+  var bs = (typeof marks !== 'undefined' ? marks : []).filter(function (m) {
+    return (m.type === 'cue' || m.type === 'obj' || m.type === 'stripe' || m.type === 'eight') && m._bw > 0 && m._bh > 0;
+  }).map(function (m) {
+    var u = m.fx * W - W / 2, v = m.fy * H - H / 2, w = m._bw * W, h = m._bh * H, k = Math.hypot(u, v, f) / f;
+    return { u: u, v: v, s: Math.sqrt((w * w + h * h) / (k * k + 1)) };
+  });
+  if (bs.length < 2) return null;
+  var a = 0, b, c, n = bs.length;
+  if (n >= 5) {
+    var S = [[0,0,0],[0,0,0],[0,0,0]], t = [0,0,0];
+    bs.forEach(function (q) { var r = [q.u, q.v, 1]; for (var i = 0; i < 3; i++) { t[i] += r[i] * q.s; for (var j = 0; j < 3; j++) S[i][j] += r[i] * r[j]; } });
+    var det = function (m) { return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]); };
+    var d0 = det(S);
+    if (Math.abs(d0) > 1e-9) {
+      var sol = [0, 1, 2].map(function (k) { return det(S.map(function (row, i) { return row.map(function (v, j) { return j === k ? t[i] : v; }); })) / d0; });
+      a = sol[0]; b = sol[1]; c = sol[2];
+    }
+  }
+  if (b === undefined) {
+    var sv = 0, ss = 0, svv = 0, svs = 0;
+    bs.forEach(function (q) { sv += q.v; ss += q.s; svv += q.v * q.v; svs += q.v * q.s; });
+    var den = n * svv - sv * sv;
+    if (Math.abs(den) < 1e-9) { a = 0; b = 0; c = ss / n; }        // all on one row: no depth cue, flat
+    else { a = 0; b = (n * svs - sv * ss) / den; c = (ss - b * sv) / n; }
+  }
+  var minS = Math.min.apply(null, bs.map(function (q) { return q.s; }));
+  /* Only when the photo really shows depth. On an overhead photo every ball
+     is the same size and the box sizes differ by noise alone (photo 3: 10-14
+     px boxes, 1 px = 8%) - fitting that invents a tilt and made angles worse.
+     The fitted size change across the balls must beat three times the
+     noise: the fit's own scatter, or 1 px + 5% when too few balls show it. */
+  var pred = bs.map(function (q) { return a * q.u + b * q.v + c; });
+  var mean = bs.reduce(function (t, q) { return t + q.s; }, 0) / n;
+  var rms = Math.sqrt(bs.reduce(function (t, q, i) { return t + Math.pow(q.s - pred[i], 2); }, 0) / n);
+  var span = Math.max.apply(null, pred) - Math.min.apply(null, pred);
+  if (!(span >= 3 * Math.max(rms, 1 + 0.05 * mean))) return null;
+  return { W: W, H: H, f: f, a: a, b: b, c: c, minS: minS };
+}
+/* A mark -> [x, y, z] on the cloth, in ball diameters; null past the horizon. */
+function perspPoint(m, F) {
+  var u = m.fx * F.W - F.W / 2, v = m.fy * F.H - F.H / 2, s = F.a * u + F.b * v + F.c;
+  if (!(s > F.minS * 0.25)) return null;
+  return [u / s, v / s, F.f / s];
+}
+function perspCut(cue, obj, pocket) {
+  var F = perspFit(); if (!F) return null;
+  var C = perspPoint(cue, F), O = perspPoint(obj, F), K = perspPoint(pocket, F);
+  if (!C || !O || !K) return null;
+  var po = [K[0] - O[0], K[1] - O[1], K[2] - O[2]], l = Math.hypot(po[0], po[1], po[2]);
+  if (!l) return null;
+  var g = [O[0] - po[0] / l, O[1] - po[1] / l, O[2] - po[2] / l];      // ghost ball: one diameter back
+  var av = [g[0] - C[0], g[1] - C[1], g[2] - C[2]], al = Math.hypot(av[0], av[1], av[2]);
+  if (!al) return null;
+  var cs = (av[0] * po[0] + av[1] * po[1] + av[2] * po[2]) / (al * l);
+  return Math.min(Math.round(Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI), 90);
+}
 function computeCutAngle(cue, obj, pocket) {
   cue = geoP(cue); obj = geoP(obj); pocket = geoP(pocket);
   if (!cue || !obj || !pocket) return null;
@@ -5966,6 +6076,8 @@ function computeCutAngle(cue, obj, pocket) {
        and step one detected diameter back from the ball. Still an estimate:
        on a low camera the cloth is foreshortened and no single photo says
        by how much; the Guide says so (What The App Reads). */
+    const _pc = perspCut(cue, obj, pocket);
+    if (_pc !== null) return _pc;
     const W = (typeof canvas !== 'undefined' && canvas && canvas.width) || 0, H = (W && canvas.height) || 0;
     if (W && H) {
       const D = ballPxDiameter(obj, W, H);
@@ -8458,14 +8570,14 @@ function autoAlignTable() {
     const C = _detectTableCorners(sourceImg, sourceImg.width, sourceImg.height);
     if (!C) {
       setStatus(window._tableOffFrame
-        ? '\u26a0\ufe0f Part of the table is outside the photo, so it can\u2019t be lined up. Tap \ud83d\udd0d Suggest Best Shot and I\u2019ll ask you to tap the pocket instead \u2014 or take the photo from further back.'
+        ? '\u26a0\ufe0f Part of the table is outside the photo, so it can\u2019t be lined up. The answer will ask which pocket you\u2019re aiming at instead \u2014 or take the photo from further back.'
         : 'Couldn\u2019t find the table \u2014 tap \ud83d\udcd0 Align Table and tap the 4 corners yourself', 'warn');
       return;
     }
     var bad = _alignSanityCheck(C);
     if (bad) {
       // Don't claim a table we haven't found. Route to the one tap that works.
-      setStatus('\u26a0\ufe0f No full table found \u2014 ' + bad + '. Tap \ud83d\udd0d Suggest Best Shot and I\u2019ll ask you to tap the pocket instead.','warn');
+      setStatus('\u26a0\ufe0f No full table found \u2014 ' + bad + '. The answer will ask which pocket you\u2019re aiming at instead.','warn');
       return;
     }
     marks = marks.filter(m => m.type !== 'corner' && m.type !== 'pocket');
@@ -8608,8 +8720,13 @@ function rePickPocket() {
   }
   _awaitingPocket = true;
   hideSuggestion();
+  /* The one-time kick card floats over the bottom of the photo and swallowed
+     the tap on the near side pocket (measured). */
+  var _ke = document.getElementById('kick-explainer'); if (_ke) _ke.style.display = 'none';
   renderCanvas();
-  setStatus('\ud83c\udfaf Tap the pocket you want to aim at', 'gold');
+  setStatus((window._tHf && pockets.length > 1)
+    ? '\ud83c\udfaf Tap the pocket you want \u2014 tap your current pick again for the best pocket'
+    : '\ud83c\udfaf Tap the pocket you want to aim at', 'gold');
   updateRePocketBtn();
 }
 /* Which pair of rails is long is worked out from the picture, and from the
@@ -9536,10 +9653,10 @@ function findComboShot(cue, targets, pockets, obstacles) {
 }
 
 /* ═══════════════════════════════════════════
-   CONTACT-POINT AIM KEY (1–7)
-   A little object-ball face with 7 vertical lines. Lights up where to strike:
-   4 = full/center, 3/5 = quarter, 2/6 = half-ball, 1/7 = thin edge. The side is
-   whichever the ball must be driven away from (hit the opposite side).
+   CONTACT-POINT AIM KEY
+   The object ball from behind the cue ball, the cue ball at contact
+   (dashed) and the exact contact point (green dot). The side is whichever
+   the ball must be driven away from (hit the opposite side).
 ═══════════════════════════════════════════ */
 function contactKeyInfo(cue, ball, pocket) {
   const rawCue = cue, rawBall = ball, rawPkt = pocket;
@@ -9564,35 +9681,56 @@ function contactKeyInfo(cue, ball, pocket) {
   const cross = (rawCue && rawBall && rawPkt)
     ? (rawBall.fx-rawCue.fx)*(rawPkt.fy-rawBall.fy) - (rawBall.fy-rawCue.fy)*(rawPkt.fx-rawBall.fx)
     : anx*pny - any*pnx;
-  let off; if (cut < 7) off=0; else if (cut < 20) off=1; else if (cut < 40) off=2; else off=3;
-  let line, side;
-  if (off===0){ line=4; side='center'; }
-  else if (cross>0){ line=4-off; side='left'; }
-  else { line=4+off; side='right'; }
-  const names={0:'full / center hit',1:'quarter-ball',2:'half-ball',3:'thin edge'};
-  return { line, side, off, cut:Math.round(cut), label:(off===0?'center — full hit':names[off]+' — '+side) };
+  /* EXACT, not banded (Adam: "needs to be more accurate"). MEASURED: the old
+     key lit one of 7 fixed lines per band of cut (7-20 deg all one line,
+     20-40 the next), up to a quarter of the ball's width from the true
+     contact point - and called a 7-20 deg cut "quarter-ball", which to a
+     player is a THIN hit (about 49 deg). Now: the contact point sits
+     R x sin(cut) off centre; the ball fraction (overlap = 1 - sin cut) is
+     named the way players name it: 3/4 = 14.5, 1/2 = 30, 1/4 = 48.6,
+     1/8 = 61 degrees. */
+  const s = Math.sin(Math.min(89, Math.max(0, cut)) * Math.PI / 180), overlap = 1 - s;
+  const side = cut < 2 ? 'center' : (cross > 0 ? 'left' : 'right');
+  const FR = [[1, 'Full ball'], [.75, '\u00be-ball'], [.5, '\u00bd-ball'], [.25, '\u00bc-ball'], [.125, '\u215b-ball']];
+  /* close to a standard fraction: its name; in between two: say so (39 deg is
+     as near 1/2 as 1/4, and "about 1/4" would mislead) */
+  let near = FR[0]; FR.forEach(f => { if (Math.abs(f[0] - overlap) < Math.abs(near[0] - overlap)) near = f; });
+  let name;
+  const SHORT = ['full', '\u00be', '\u00bd', '\u00bc', '\u215b'];
+  if (cut > 68 || overlap < FR[FR.length - 1][0]) name = 'Very thin';
+  else if (Math.abs(near[0] - overlap) <= .05) name = near[1];
+  else { let k = 0; while (k < FR.length - 2 && !(FR[k][0] >= overlap && FR[k + 1][0] <= overlap)) k++;
+         name = 'Between ' + SHORT[k] + ' & ' + SHORT[k + 1]; }
+  const line = side === 'center' ? 4 : side === 'left' ? 4 - Math.min(3, Math.round(s / .3)) : 4 + Math.min(3, Math.round(s / .3));   /* kept for any old reader */
+  return { line, side, off: Math.abs(line - 4), cut: Math.round(cut), cutExact: cut, sin: s, overlap, name,
+           label: name + (side === 'center' ? ' \u2014 dead center' : ' \u2014 hit its ' + side + ' side') };
 }
 function renderContactKey(info, ballType) {
+  window._ckInfo = info || null;
   var _n = document.getElementById('contact-key-note'); if (_n) _n.style.display='none';
   const el = document.getElementById('contact-key');
   if (!el) return;
   if (!info) { el.style.display='none'; return; }
   const fill    = ballType==='eight' ? '#111' : ballType==='stripe' ? '#e8e0d0' : ballType==='cue' ? '#f0f0f0' : '#cc1111';
   const strokeC = ballType==='eight' ? '#555' : ballType==='stripe' ? '#c06010' : ballType==='cue' ? '#c8b890' : '#aa0000';
-  const cx=48, cy=48, R=40, span=R*1.7, step=span/6, x0=cx-span/2;
-  let lines='', nums='';
-  for (let i=1;i<=7;i++){
-    const x = x0 + (i-1)*step, hit = (i===info.line);
-    lines += `<line x1="${x}" y1="9" x2="${x}" y2="87" stroke="${hit?'#2dff8a':'rgba(255,255,255,0.42)'}" stroke-width="${hit?4:2.4}"/>`;
-    nums  += `<text x="${x}" y="105" fill="${hit?'#2dff8a':'#8ba394'}" font-size="${hit?13:10}" font-weight="700" text-anchor="middle" font-family="Barlow Condensed">${i}</text>`;
-  }
+  /* The player's view from behind the cue ball. Object ball solid; the cue
+     ball AT CONTACT dashed, 2R x sin(cut) to the side - their overlap is the
+     ball fraction; the green dot is the exact contact point, R x sin(cut)
+     off centre. The pair is centred so even a thin cut fits. */
+  const R = 20, s = Math.max(0, Math.min(.98, info.sin || 0)), sg = info.side === 'left' ? -1 : info.side === 'right' ? 1 : 0;
+  const ox = 48 - sg * R * s, gx = ox + sg * 2 * R * s, cxp = ox + sg * R * s, cy = 50;
+  const est = (typeof window._tHf === 'undefined' || !window._tHf) ? '\u2248' : '';
   el.innerHTML =
-    `<svg width="86" height="100" viewBox="0 0 96 112" aria-label="Contact point ${info.line}">`
-    + `<clipPath id="ckclip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>`
-    + `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${fill}" stroke="${strokeC}" stroke-width="2"/>`
-    + `<g clip-path="url(#ckclip)">${lines}</g>${nums}</svg>`
-    + `<div style="font-size:12px;color:#40ceff;font-weight:700;margin-top:1px;line-height:1.1">Hit at ${info.line}</div>`
-    + `<div style="font-size:10px;color:var(--text-muted);max-width:88px;line-height:1.2">${info.label}</div>`;
+    `<svg width="86" height="92" viewBox="0 0 96 102" aria-label="Contact point: ${info.label}">`
+    + `<line x1="${gx}" y1="16" x2="${gx}" y2="96" stroke="#ffd35a" stroke-width="1.6" stroke-dasharray="3 3" opacity=".85"/>`
+    + `<circle cx="${ox}" cy="${cy}" r="${R}" fill="${fill}" stroke="${strokeC}" stroke-width="2"/>`
+    + (ballType === 'stripe' ? `<clipPath id="ckclip"><circle cx="${ox}" cy="${cy}" r="${R}"/></clipPath><rect x="${ox - R}" y="${cy - R * .55}" width="${2 * R}" height="${R * 1.1}" fill="#c06010" clip-path="url(#ckclip)"/>` : '')
+    + `<circle cx="${gx}" cy="${cy}" r="${R}" fill="rgba(255,255,255,.16)" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 3"/>`
+    + `<circle cx="${cxp}" cy="${cy}" r="5.5" fill="#2dff8a" stroke="#0b2a18" stroke-width="2"/>`
+    + `<text x="${gx}" y="11" fill="#ffd35a" font-size="10" font-weight="700" text-anchor="middle" font-family="Barlow Condensed">AIM</text>`
+    + `</svg>`
+    + `<div style="font-size:13px;color:#40ceff;font-weight:700;margin-top:1px;line-height:1.1">${info.name}</div>`
+    + `<div style="font-size:10.5px;color:var(--text-muted);max-width:92px;line-height:1.25">${est}${info.cut}\u00b0 cut${info.side === 'center' ? ' \u00b7 dead center' : ' \u00b7 hit its ' + info.side + ' side'}</div>`;
   el.style.display='block';
 }
 
@@ -9616,7 +9754,7 @@ function suggestShot() {
      still described the previous photo's shot - both are only replaced once a
      full read completes, and the prompts below return before that. Clear them
      here, so a prompt never carries an old answer. */
-  window._bestShotResult = null;
+  window._bestShotResult = null; window._sugPrompt = false; window._ckInfo = null;
   var _oldBadge = document.getElementById('diff-badge'); if (_oldBadge) _oldBadge.remove();
   /* The "pick a game first / mark the cue ball" prompts below write straight
      into the body, so it must start open with no stale verdict above it. */
@@ -9637,7 +9775,7 @@ function suggestShot() {
 
   if (!sourceImg) {
     titl.textContent = 'Take a Picture First';
-    body.textContent = 'Start the camera or tap 📁 Upload Photo to load your table — then Suggest Best Shot can read the shot.';
+    body.textContent = 'Start the camera or tap 📁 Upload Photo to load your table — the shot is read by itself.';
     sug.classList.add('show'); setTimeout(function(){ sug.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); return;
   }
 
@@ -9666,6 +9804,8 @@ function suggestShot() {
 
   if (!cue) {
     _wantCue = true; syncTrueAnglesBtn(false);
+    window._sugPrompt = true; if (simpleMode && !_stepsOpen) document.body.classList.add('read-folded');
+    setStatus('👆 Tap the white ball on the photo', 'gold');
     titl.textContent='Where\u2019s the Cue Ball?';
     body.textContent='The AI didn\u2019t find the white ball. Tap it on the photo \u2014 the read follows by itself.';
     sug.classList.add('show'); setTimeout(function(){ sug.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); return;
@@ -9681,6 +9821,8 @@ function suggestShot() {
      and never mention it was guessing. One honest tap fixes it. */
   if (!pkt && !window._tHf) {
     _awaitingPocket = true; syncTrueAnglesBtn(true);
+    window._sugPrompt = true; if (simpleMode && !_stepsOpen) document.body.classList.add('read-folded');
+    setStatus('👆 Tap the pocket you’re aiming at', 'gold');
     if (typeof renderCanvas === 'function') renderCanvas();
     titl.textContent = 'Which Pocket?';
     body.textContent = 'Tap the pocket you\u2019re aiming at, right on the photo.\n\nOr tap \ud83d\udcd0 True angles below: it lines the table up so every angle is exact and every pocket is read.';
@@ -9719,15 +9861,32 @@ function suggestShot() {
   const allObstacles = [...objs, ...(eight ? [eight] : [])];
 
   if (!allTargets || allTargets.length === 0) {
-    titl.textContent = 'No Balls to Aim At';
-    body.textContent = 'Mark at least one object ball — or tap 🤖 AI Detect to find them automatically — so the app has a target to read.';
+    window._sugPrompt = true; if (simpleMode && !_stepsOpen) document.body.classList.add('read-folded');
+    if (gameMode === '8ball' && groupFilter !== 'all' && objs.length > 0) {
+      /* Measured on a real photo: picking stripes on a table where the AI saw
+         only solids said "Mark at least one object ball" - six were marked. */
+      var _gw = groupFilter === 'solids' ? 'solids' : 'stripes';
+      titl.textContent = 'No ' + _gw.charAt(0).toUpperCase() + _gw.slice(1) + ' Found';
+      body.textContent = 'The AI didn’t find any ' + _gw + ' here. If one is really a ' + _gw.slice(0, -1) + ', tap it on the photo to change its type — the read follows by itself. Or tap 🎱 to change your group.';
+      if (_gc) { _gc.innerHTML = '&#127921; ' + gameChipWords() + ' <span>· change</span>'; _gc.style.display = 'inline-flex'; }
+    } else {
+      titl.textContent = 'No Balls to Aim At';
+      body.textContent = simpleMode
+        ? 'The AI didn’t find a ball to aim at. Tap a ball on the photo to mark it — the read follows by itself.'
+        : 'Mark at least one object ball — or tap 🤖 AI Detect to find them automatically — so the app has a target to read.';
+    }
     sug.classList.add('show'); setTimeout(function(){ sug.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); return;
   }
   let targetBall=null,cutAngle=null,pocketInfo=null,cueToTarget=null;
 
   // ── BEST SHOT AUTO-EVALUATE ──
   const bestShotOn = document.getElementById('bestshot-toggle') && document.getElementById('bestshot-toggle').checked;
-  const userPockets = marks.filter(m=>m.type==='pocket');
+  /* A lined-up table has all six pockets marked. 🎯 Change pocket picks one
+     (m._chosen): the shot is read into it, while the pattern, the trouble
+     ball and the safety still see every pocket. */
+  const allPockets = marks.filter(m=>m.type==='pocket');
+  const _chosenPk = window._tHf ? allPockets.find(m => m._chosen) : null;
+  const userPockets = _chosenPk ? [_chosenPk] : allPockets;
   window._bestShotResult = null;
   if (bestShotOn && allTargets.length>0) {
     const result = findBestShot(cue, allTargets, userPockets, allObstacles);
@@ -9855,7 +10014,7 @@ function suggestShot() {
           /* In 9-ball the next ball is whichever is lowest after this one,
              which only the player knows - so show what is on for every ball
              rather than nothing. */
-          var pat = patternLeaves(cr, (gameMode === '9ball') ? allObstacles : allTargets, userPockets, allObstacles);
+          var pat = patternLeaves(cr, (gameMode === '9ball') ? allObstacles : allTargets, allPockets, allObstacles);
           if (pat && pat.leaves && pat.leaves.length) {
             /* Group by zone so the advice reads like speed instruction -
                "hold it short for A or B" - instead of repeating the same
@@ -9879,10 +10038,10 @@ function suggestShot() {
             cueNote += '\n\n🎯 PATTERN: nothing clean is on anywhere along that line \u2014 think a different '
               + 'pocket, draw or follow off the tangent, or a safety.';
           }
-          var tb = troubleBall(allTargets, userPockets, allObstacles);
+          var tb = troubleBall(allTargets, allPockets, allObstacles);
           if (tb) {
-            cueNote += '\n\n🧩 TROUBLE BALL: ' + patternBallWord(tb.ball) + ' rates only ' + tb.score
-              + '/10 from anywhere \u2014 break it out early, do not leave it last.';
+            cueNote += '\n\n🧩 TROUBLE BALL: ' + patternBallWord(tb.ball) + ' is the hardest ball left: ' + tb.score
+              + '/10 even from its best cue ball spot \u2014 break it out early, do not leave it last.';
           }
         } catch (_) { /* pattern is a bonus read; never let it break the panel */ }
       }
@@ -10021,7 +10180,7 @@ function suggestShot() {
         ? (allTargets === solidsOnly ? stripesOnly : (allTargets === stripesOnly ? solidsOnly : []))
         : allTargets;          // 9-ball: both players must hit the same ball
       if (oppBalls && oppBalls.length && cue && allTargets && allTargets.length) {
-        solvedSafety = findSafety(cue, allTargets, oppBalls, userPockets, allObstacles);
+        solvedSafety = findSafety(cue, allTargets, oppBalls, allPockets, allObstacles);
       }
     } catch (_) { solvedSafety = null; }
 
@@ -10144,7 +10303,7 @@ function suggestShot() {
   window._shotRead = true;          // presentation flag for the progress ribbon only
   afterShotRead(!!targetBall);
   var _gc2 = document.getElementById('sug-game');
-  if (_gc2) { _gc2.innerHTML = '&#127921; ' + gameWord(gameMode) + ' <span>\u00b7 change</span>'; _gc2.style.display = 'inline-flex'; titl.style.display = 'none'; }
+  if (_gc2) { _gc2.innerHTML = '&#127921; ' + gameChipWords() + ' <span>\u00b7 change</span>'; _gc2.style.display = 'inline-flex'; titl.style.display = 'none'; }
   /* The answer is what they came for: fold the setup steps away under it.
      "Change something" brings them back, and stays open until a new photo. */
   if (simpleMode && !_stepsOpen) document.body.classList.add('read-folded');
@@ -10206,31 +10365,35 @@ function addBadge(parent,text,cls) {
 
 function buildGeometryLine(cutAngle,pocketInfo) {
   if (cutAngle===null) return '';
-
-  if (viewMode === 'player') {
-    // Perspective-distorted — advisory language only, no degree claims
-    if (cutAngle<15) return 'Looks like a straight or near-straight shot from this angle — aim at the center of the ball. ';
-    if (cutAngle<35) return 'Looks like a moderate cut from this angle — aim off-center toward the pocket side. '+(pocketInfo?.corner?'Corner pocket gives you room. ':'Side pocket — be precise. ');
-    if (cutAngle<55) return 'Looks like a significant cut from this angle — aim toward the far edge of the object ball. '+(pocketInfo?.corner?'Corner pocket helps. ':'Side pocket — thin hit needed. ');
-    return 'Looks like a hard cut from this angle — very thin contact required. Seriously consider a safety. ';
+  /* MEASURED Dec 4 2026 on Adam's photos: this said "aim off-center toward
+     the pocket side" - backwards: the cue ball aims at the side AWAY from the
+     pocket, as the where-to-hit key draws it - and "aim at the center of the
+     ball" for a 12 degree cut, which misses. It also used the "Looks like"
+     wording on lined-up tables, whose angles are true. The words now come
+     from the key's own numbers (window._ckInfo, set by renderContactKey):
+     aim offset = sin(cut) ball-widths, on the side the key names. */
+  if (cutAngle >= 85) return 'There is no direct shot into this pocket. ';
+  var ck = window._ckInfo;
+  var sideW = (ck && ck.side && ck.side !== 'center') ? ck.side : '';
+  var away = sideW ? 'to the ' + sideW + ' of its center (away from the pocket)' : 'away from the pocket';
+  var side = pocketInfo && pocketInfo.corner === false ? 'Side pocket — less room than a corner. ' : '';
+  if (viewMode === 'player' && !window._tHf) {
+    // Not lined up: the photo squashes angles, so no degree claims
+    if (cutAngle<3)  return 'Looks straight in from this angle — aim at the center of the ball. ';
+    if (cutAngle<15) return 'Looks like a slight cut from this angle — aim the cue ball just off center, ' + away + '. ' + side;
+    if (cutAngle<35) return 'Looks like a moderate cut from this angle — aim off center, ' + away + '. ' + side;
+    if (cutAngle<55) return 'Looks like a big cut from this angle — aim at or past the edge of the ball, on the side away from the pocket. ' + side;
+    return 'Looks like a very thin cut from this angle — barely graze the side away from the pocket. Weigh a safety. ';
   }
-
-  // Overhead — precise degrees
-  if (cutAngle<8)  return 'Dead straight — hit the center of the ball and let it run. Don\'t overthink it. ';
-  if (cutAngle<20) return `Slight cut at ${cutAngle}° — aim just a hair off center toward the pocket side. Very makeable. `;
-  if (cutAngle<35) {
-    let l=`${cutAngle}° cut — use the ghost-ball method. Visualize an imaginary ball sitting against the object ball on the line to the pocket, and aim at its center. `;
-    l+=pocketInfo?.corner?'Corner pocket gives you a little room to work with. ':'Side pocket is tighter — pick a jaw and commit. ';
-    return l;
-  }
-  if (cutAngle<50) {
-    let l=`${cutAngle}° is a meaningful cut — aim for the far edge of the object ball. `;
-    /* Spin tips are an Advanced subject; Simple gets the pocket fact alone. */
-    l+=pocketInfo?.corner?(simpleMode?'The corner pocket is the forgiving one. ':'Corner pocket: a touch of low inside English can help hold the line. '):'Side pocket: dead-center aim, no extras. ';
-    return l;
-  }
-  if (cutAngle<65) return `Hard cut at ${cutAngle}° — you\'re barely grazing the object ball. Any unwanted spin or miscue will throw it offline. Stay smooth and stay down. `+(pocketInfo?.corner?(simpleMode?'':'Running English off the corner can save position. '):'Consider whether a safety gives you more. ');
-  return `${cutAngle}° is an extreme cut — very low percentage. The contact point is almost at the edge of the ball. Unless you\'re desperate, a well-played safety is the smarter call here. `;
+  if (cutAngle<3) return 'Straight in — hit the center of the ball and let it run. ';
+  var k = Math.max(1, Math.min(8, Math.round(Math.sin(cutAngle * Math.PI / 180) * 8)));
+  var FR8 = ['', '⅛ of a ball', '¼ of a ball', '⅜ of a ball', 'half a ball', '⅝ of a ball', '¾ of a ball', '⅞ of a ball', 'a full ball'];
+  var where = k === 4 ? ' (the edge of the ball)' : (k > 4 ? ' (past its edge)' : '');
+  var nm = (ck && ck.name && !/^Between|^Very thin/.test(ck.name)) ? ' (' + ck.name + ' hit)' : '';
+  var l = cutAngle + '° cut' + nm + ': aim the center of the cue ball ' + FR8[k] + ' off the middle of the object ball' + where + ', ' + away + '. The dashed ball in the key shows the spot. ' + side;
+  if (cutAngle >= 75) l += 'Very low percentage — weigh a safety. ';
+  else if (cutAngle >= 60) l += 'A thin hit: stay smooth and stay down. ';
+  return l;
 }
 
 function buildRangeLine(d) {
@@ -10241,6 +10404,8 @@ function buildRangeLine(d) {
 }
 
 function buildPositionLine(cutAngle) {
+  /* No direct shot (the headline says so): no aim-and-position advice for it. */
+  if (cutAngle !== null && cutAngle >= 85) return '';
   if (cutAngle===null) return 'Mark a pocket to unlock position advice.';
   /* When the table is aligned the cue ball path has been SOLVED, so say what
      it actually does instead of reciting a line keyed on the cut angle alone.
@@ -10300,7 +10465,7 @@ function buildObjectAdvice(cue,target,pkt,cutAngle,pocketInfo,d,totalObjs) {
   if (pkt) {
     L.push('\u2022 AIM \u2014 ' + buildGeometryLine(cutAngle,pocketInfo).trim());
     L.push('\u2022 SPEED \u2014 ' + buildRangeLine(d).trim());
-    L.push('\u2022 POSITION \u2014 ' + buildPositionLine(cutAngle).replace(/^Position tip:\s*/,'').trim());
+    if (buildPositionLine(cutAngle)) L.push('\u2022 POSITION \u2014 ' + buildPositionLine(cutAngle).replace(/^Position tip:\s*/,'').trim());
     if (totalObjs>1) L.push('\u2022 NEXT \u2014 ' + totalObjs + ' balls on the table; pick your next one before you shoot.');
   } else {
     L.push('\u2022 SPEED \u2014 ' + buildRangeLine(d).trim());
@@ -10315,7 +10480,7 @@ function build9BallAdvice(cue,target,pkt,cutAngle,pocketInfo,d) {
   if (pkt) {
     L.push('\u2022 AIM \u2014 ' + buildGeometryLine(cutAngle,pocketInfo).trim());
     L.push('\u2022 SPEED \u2014 ' + buildRangeLine(d).trim());
-    L.push('\u2022 POSITION \u2014 ' + buildPositionLine(cutAngle).replace(/^Position tip:\s*/,'').trim());
+    if (buildPositionLine(cutAngle)) L.push('\u2022 POSITION \u2014 ' + buildPositionLine(cutAngle).replace(/^Position tip:\s*/,'').trim());
     L.push('\u2022 NEXT \u2014 in 9-ball position is everything; where the cue ball stops matters more than the ball you make.');
   } else {
     L.push('\u2022 SPEED \u2014 ' + buildRangeLine(d).trim());
@@ -10405,6 +10570,28 @@ function handleTap(fx, fy) {
      — cue, ball, pocket — works in a single tap. */
   if (_awaitingPocket) {
     _awaitingPocket = false;
+    /* MEASURED Dec 4 2026: on a lined-up table (six pockets marked) this tap
+       added a seventh pocket, so placeMarkAt dropped the OLDEST one - tapping
+       the top-left pocket changed nothing, tapping a side pocket deleted the
+       top-right corner. Now the tap picks the nearest pocket; tapping the
+       chosen one again goes back to the best pocket. */
+    var _pks = window._tHf ? marks.filter(function (m) { return m.type === 'pocket'; }) : [];
+    if (_pks.length) {
+      var _W = canvas.width || 1, _H = canvas.height || 1, _nb = null, _nd = 1e9;
+      _pks.forEach(function (m) { var d = Math.hypot((m.fx - fx) * _W, (m.fy - fy) * _H); if (d < _nd) { _nd = d; _nb = m; } });
+      if (!_nb || _nd > 0.2 * Math.min(_W, _H)) {
+        _awaitingPocket = true; renderCanvas();
+        setStatus('🎯 Tap one of the pockets — the gold rings', 'warn');
+        return;
+      }
+      var _was = !!_nb._chosen;
+      _pks.forEach(function (m) { delete m._chosen; });
+      if (!_was) _nb._chosen = true;
+      renderCanvas(); updateRePocketBtn();
+      setStatus(_was ? 'Back to the best pocket — reading the shot…' : 'Aiming at that pocket — reading the shot… (🎯 Change pocket, then the same pocket, goes back to the best one)', 'gold');
+      setTimeout(function(){ suggestShot(); }, 180);
+      return;
+    }
     var np = placeMarkAt('pocket', fx, fy);
     if (np) {
       np._flash = Date.now();
@@ -11274,7 +11461,7 @@ function syncStickyReserve() {
     if (!bar || !app) return;
     if (document.body.classList.contains('table-mode')) { app.style.paddingBottom = ''; return; }
     var h = bar.offsetHeight || 0;
-    if (h > 0) app.style.paddingBottom = (h + 26) + 'px';
+    app.style.paddingBottom = (h > 0) ? (h + 26) + 'px' : '';
   } catch (_) {}
 }
 
@@ -13682,12 +13869,27 @@ function openGamePicker() {
     ['8ball', '9ball', 'straight'].map(function (m) {
       return '<button type="button" class="' + (m === gameMode ? 'on' : '') + '" onclick="pickGame(\'' + m + '\')">' + gameWord(m).toUpperCase() + '</button>';
     }).join('') + '</div>' +
+    /* 8-Ball groups live here too: in Simple the group pills are folded away
+       with the setup steps, so solids/stripes had no door after an answer. */
+    '<h4 style="margin-top:12px">&#127921; 8-Ball: your balls</h4><div class="sb-games" style="grid-template-columns:1fr 1fr 1fr">' +
+    [['all', 'OPEN TABLE'], ['solids', 'SOLIDS'], ['stripes', 'STRIPES']].map(function (g) {
+      return '<button type="button" class="' + (gameMode === '8ball' && groupFilter === g[0] ? 'on' : '') + '" onclick="pickGroup(\'' + g[0] + '\')">' + g[1] + '</button>';
+    }).join('') + '</div>' +
     '<div class="sb-note">The rules change which ball is the right one to shoot. Your choice is remembered.</div>' +
     '<div class="sb-rn-btns"><button type="button" onclick="closeGamePicker()" style="background:#1a2a1f;color:#cdddd0;border:1px solid var(--border)">CLOSE</button></div></div>';
   w.onclick = function (e) { if (e.target === w) w.remove(); };
   document.body.appendChild(w);
 }
 function closeGamePicker() { var w = document.getElementById('game-sheet'); if (w) w.remove(); }
+function pickGroup(g) {
+  if (g !== 'all' && g !== 'solids' && g !== 'stripes') return;
+  if (gameMode !== '8ball') pickGame('8ball'); else closeGamePicker();
+  setGroupFilter(g, document.getElementById('grp-' + g));
+  setStatus('8-Ball · ' + (g === 'all' ? 'open table' : g), 'gold');
+}
+function gameChipWords() {
+  return gameWord(gameMode) + (gameMode === '8ball' && groupFilter !== 'all' ? ' · ' + (groupFilter === 'solids' ? 'Solids' : 'Stripes') : '');
+}
 function pickGame(m) {
   closeGamePicker();
   quickSetGame(m);
@@ -13757,8 +13959,12 @@ function setGroupFilter(val, el) {
   });
   if (el) el.classList.add('active');
   updateGroupFilterDesc();
+  /* Re-read straight away, as a game change does: it used to hide the answer
+     and wait for Suggest Best Shot, which Simple mode does not show. */
+  var _sugWasUp = !!(document.getElementById('suggestion') || {classList:{contains:function(){return false;}}}).classList.contains('show');
   hideSuggestion();
   saveSettings();
+  if (_sugWasUp && sourceImg && marks.some(function (x) { return x.type === 'cue'; })) { try { suggestShot(); } catch (_) {} }
 }
 
 function updateGroupFilterDesc() {
@@ -13844,6 +14050,7 @@ function toggleConfDrawer(force) {
   if (!d) return;
   var open = (typeof force === 'boolean') ? force : (d.style.display === 'none');
   d.style.display = open ? 'flex' : 'none';
+  var _bar = document.getElementById('sticky-action-bar'); if (_bar) _bar.classList.toggle('conf-open', open);
   if (c) {
     c.setAttribute('aria-expanded', open ? 'true' : 'false');
     c.style.background = open ? 'var(--gold)' : 'rgba(14,30,21,.92)';
@@ -15066,7 +15273,7 @@ var SCAN_TOUR = [
   { sel:'#main-canvas', n:'Fix a ball', d:'If the AI marks a ball wrong, tap it right here on the photo to change it. The read updates by itself.' },
   { sel:'#unfold-btn', n:'Change something', d:'The table, the balls or the game: this opens the steps again — ✨ AUTO to find the table, the ball types, and the rest.' },
   { sel:'#auto-align-btn', n:'Line up the table', d:'✨ AUTO finds the table for you — the normal path. 📐 by hand is only for when Auto cannot see the corners.' },
-  { sel:'.sticky-action-bar', n:'Read again, or tune the AI', d:'🔍 Suggest Best Shot reads the table again any time. 🎚️ opens the AI Confidence slider — slide left if balls were missed, right if it marked things that aren’t balls.' }
+  { sel:'.sticky-action-bar', n:'Read again, or tune the AI', d:'Advanced only — Simple reads by itself. 🔍 Suggest Best Shot reads the table again any time. 🎚️ opens the AI Confidence slider — slide left if balls were missed, right if it marked things that aren’t balls.' }
 ];
 var TOUR_STEPS = SCAN_TOUR;
 var _tourIdx = 0;
@@ -15372,7 +15579,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">4️⃣</div>
-          <div><div class="help-item-title">Fix a ball, read it again</div><div class="help-item-desc">If the AI marks a ball wrong, tap it to change it, then tap <strong>🔍 Suggest Best Shot</strong> in the bottom bar to read the shot again.</div></div>
+          <div><div class="help-item-title">Fix a ball, read it again</div><div class="help-item-desc">If the AI marks a ball wrong, tap it to change it. The shot is read again by itself.</div></div>
         </div>
           <div class="help-tip">💡 <strong>That&rsquo;s it!</strong> Everything below explains each feature in more detail.
         </div>
@@ -15501,7 +15708,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#128208;</div>
-          <div><div class="help-item-title">Photos From Behind The Cue</div><div class="help-item-desc">A photo taken low, from where you stand to shoot, squashes the far end of the table &mdash; angles measured straight off that picture can be 25&deg; out. Lining the table up removes the squash. When all four corners are in the photo, <strong>&#10024; Auto</strong> or <strong>&#128208; Align Table by hand</strong> does it. When the near end is out of the picture, tap <strong>&#128208; Near end out of the photo?</strong> &mdash; then the two far corner pockets and the two side pockets. Those four always make the same shape on any table, so the app can work out the rest. Until the table is lined up, every angle is an estimate, and the read says so.</div></div>
+          <div><div class="help-item-title">Photos From Behind The Cue</div><div class="help-item-desc">A photo taken low, from where you stand to shoot, squashes the far end of the table &mdash; angles measured straight off that picture can be 25&deg; out. The app undoes most of that by itself: every ball is the same size, so how big each one looks tells it how far away it is. With two or more balls the AI found, that usually gets the angle within a few degrees &mdash; still an estimate, because the camera&rsquo;s lens is a guess. Lining the table up removes the squash exactly. When all four corners are in the photo, <strong>&#10024; Auto</strong> or <strong>&#128208; Align Table by hand</strong> does it. When the near end is out of the picture, tap <strong>&#128208; Near end out of the photo?</strong> &mdash; then the two far corner pockets and the two side pockets. Those four always make the same shape on any table, so the app can work out the rest. Until the table is lined up, every angle is an estimate, and the read says so.</div></div>
         </div>
         </div>
 
@@ -15590,7 +15797,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">🤖</div>
-          <div><div class="help-item-title">AI Detect Button</div><div class="help-item-desc">After you have a picture, tap this to automatically find and mark the balls. Check them over and <strong>tap any that look wrong</strong> — the status line tells you how many were found.</div></div>
+          <div><div class="help-item-title">AI Detect Button</div><div class="help-item-desc">Advanced, in the bottom bar. A new photo is detected by itself; this runs it again. Tap this to automatically find and mark the balls. Check them over and <strong>tap any that look wrong</strong> — the status line tells you how many were found.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🔄</div>
@@ -15598,7 +15805,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🎚️</div>
-          <div><div class="help-item-title">AI Confidence Slider</div><div class="help-item-desc">Tap the <strong>🎚️ button</strong> beside AI Detect to open it. Think in symptoms, not percentages — the labels under the slider say it: <strong>Missed some balls? Slide left</strong>. <strong>Marked things that aren&rsquo;t balls? Slide right</strong>. Left makes the AI bolder (finds more, guesses more), right makes it stricter (only what it&rsquo;s sure of).</div></div>
+          <div><div class="help-item-title">AI Confidence Slider</div><div class="help-item-desc">In Advanced, tap the <strong>🎚️ button</strong> beside AI Detect to open it. In Simple it opens by itself when no balls are found. Think in symptoms, not percentages — the labels under the slider say it: <strong>Missed some balls? Slide left</strong>. <strong>Marked things that aren&rsquo;t balls? Slide right</strong>. Left makes the AI bolder (finds more, guesses more), right makes it stricter (only what it&rsquo;s sure of).</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">✋</div>
@@ -15782,7 +15989,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🔢</div>
-          <div><div class="help-item-title">Contact Aim Key (1–7)</div><div class="help-item-desc">A small ball face with 7 vertical lines shows exactly where to strike the object ball — <strong>4 is dead center</strong>, 3/5 a quarter-ball, 2/6 a half-ball, 1/7 a thin edge. The green line is your spot, like the alignment lines on a marked ball.</div></div>
+          <div><div class="help-item-title">Contact Aim Key</div><div class="help-item-desc">The object ball as you see it from behind the cue ball. The <strong>green dot is the exact spot</strong> the cue ball must touch. The dashed circle is where the cue ball has to be when it hits &mdash; aim its center at the gold <strong>AIM</strong> line. How much the two overlap is the ball fraction players use: <strong>&frac34;-ball</strong> is about a 15&deg; cut, <strong>&frac12;-ball</strong> 30&deg;, <strong>&frac14;-ball</strong> about 49&deg;, <strong>&#8539;-ball</strong> about 61&deg;. A &asymp; means the angle came from an unaligned photo &mdash; line the table up for the exact angle.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">📲</div>
@@ -16300,7 +16507,7 @@ try {
       <h2>Welcome to Shot Reader</h2>
       <div class="welcome-by">Brought to you by <strong>Curran Opticians</strong></div>
       <div class="welcome-body">Three generations of crafting custom billiard glasses — now a <strong>free tool</strong> that reads your table. <strong>Snap it live with your camera</strong> or <strong>upload a photo</strong>, and we’ll help you find the shot. Want a quick tour?</div>
-      <button class="welcome-go" onclick="closeHub(); setTimeout(startTour,220)">Take the quick tour &rarr;</button>
+      <button class="welcome-go" onclick="startTour()">Take the quick tour &rarr;</button>
       <button class="welcome-skip" onclick="dismissWelcome()">Skip &mdash; I&rsquo;ll explore on my own</button>
     </div>
   </div>
