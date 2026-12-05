@@ -2760,7 +2760,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0951</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0239</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -3674,7 +3674,7 @@ function setModelStatus(msg, state) {
 /* ═══════════════════════════════════════════
    AI DETECTION
 ═══════════════════════════════════════════ */
-async function runDetection() {
+async function runDetection(_full) {
   if (!_modeChosen) {
     setStatus('Pick your game first — 8-Ball, 9-Ball or Straight, up in Quick Setup','warn');
     var gm = document.getElementById('gamemode-card') || document.querySelector('.pills'); if (gm) try{ gm.scrollIntoView({behavior:'smooth', block:'center'}); }catch(_){}
@@ -3720,7 +3720,7 @@ async function runDetection() {
     _cropFx = 0; _cropFy = 0; _cropFw = 1; _cropFh = 1;
     (function(){
       var cs = marks.filter(function(m){ return m.type === 'corner'; });
-      if (cs.length !== 4) return;
+      if (cs.length !== 4 || _full === true) return;
       var xs = cs.map(function(m){ return m.fx; }), ys = cs.map(function(m){ return m.fy; });
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
       var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -3775,6 +3775,35 @@ async function runDetection() {
                 d.bboxFrac[2]*_cropFw * W,
                 d.bboxFrac[3]*_cropFh * H ]
       }));
+    }
+
+    /* FAKE TABLES (Dec 5 2026). On upload Auto looks for the table BEFORE the
+       balls are found, so its "balls too big for that table" check had nothing
+       to measure and always passed. MEASURED on 82 photos: 10 close-ups, ball
+       boxes and clip-art sheets got a "table" drawn round one ball, and the
+       crop to that table then cut the real ball out (0 balls found on 4).
+       An Auto table is checked here, once the balls are known; a table that
+       fails is dropped and the whole photo is read. A table the player tapped
+       or dragged is theirs and is never dropped. */
+    var _autoCs = marks.filter(function (m) { return m.type === 'corner'; });
+    var _autoTbl = _autoCs.length === 4 && _autoCs.every(function (m) { return m._auto; });
+    var _cropped = _cropFw < 1 || _cropFh < 1;
+    if (detections.length === 0 && _autoTbl && _cropped) return runDetection(true);
+    /* Judged on the model's own boxes, before the not-a-ball rule below: a
+       close-up ball bigger than 45% of the photo is thrown out there, and with
+       no balls left the size check would pass the fake table again. Same
+       measure and limit as _alignSanityCheck (true value ~0.022-0.029). */
+    if (_autoTbl && detections.length) {
+      var _xs = _autoCs.map(function (m) { return m.fx; }), _ys = _autoCs.map(function (m) { return m.fy; });
+      var _long = Math.max(Math.max.apply(null, _xs) - Math.min.apply(null, _xs), Math.max.apply(null, _ys) - Math.min.apply(null, _ys));
+      var _rs = detections.filter(function (d) { var a = d.bbox[2] / Math.max(1e-6, d.bbox[3]); return a <= 1.6 && a >= 1 / 1.6; })
+        .map(function (d) { return Math.min(d.bbox[2] / canvas.width, d.bbox[3] / canvas.height) / Math.max(1e-6, _long); })
+        .sort(function (a, b) { return a - b; });
+      if (_rs.length && _rs[_rs.length >> 1] > 0.10) {
+        marks = marks.filter(function (m) { return m.type !== 'corner' && m.type !== 'pocket'; });
+        window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
+        if (_cropped) return runDetection(true);
+      }
     }
 
     if (detections.length === 0) {
@@ -8329,7 +8358,25 @@ function _detectTableCorners(el, natW, natH) {
      Every angle was then worked out on that false shape. A felt corner on the
      very edge of the picture means the cloth carries on past it. Two or more
      of those and the table is not in view: say so. */
-  var onEdge = C.filter(function(c){ return c.fx <= 0.025 || c.fx >= 0.975 || c.fy <= 0.025 || c.fy >= 0.975; }).length;
+  /* ...but a corner POCKET can sit right at the edge of the picture with the
+     table ending there (Dec 5 2026, Adam's Live screenshot: the whole table in
+     view, both near corners within 2.5% of the frame, refused, so Live never
+     placed a pocket). Cloth that carries on past the edge TOUCHES the border
+     along a stretch; a table ending at it barely does. So a corner counts as
+     off the edge only when the cloth touches the border near it.
+     MEASURED (border cells within 15% of the corner, on the 200-wide grid):
+     every whole table with a pocket at the edge 0 - Adam's Live frame and
+     five overhead frames that were refused the same way; every photo whose
+     cloth runs off 6 or more (Adam's close-ups 21-59). Cut-off 3. */
+  var _touch = function (c) {
+    var cx = c.fx * SW, cy = c.fy * SH, R = 0.15 * Math.max(SW, SH), n = 0;
+    for (var ti = 0; ti < pts.length; ti++) {
+      var tp = pts[ti];
+      if ((tp[0] <= 2 || tp[0] >= SW - 3 || tp[1] <= 2 || tp[1] >= SH - 3) && Math.hypot(tp[0] - cx, tp[1] - cy) < R) n++;
+    }
+    return n;
+  };
+  var onEdge = C.filter(function(c){ return (c.fx <= 0.025 || c.fx >= 0.975 || c.fy <= 0.025 || c.fy >= 0.975) && _touch(c) >= 3; }).length;
   if (onEdge >= 2) {
     window._scanWhy = 'part of the table is outside the photo \u2014 move back so all four corners show';
     window._tableOffFrame = true;
@@ -8582,7 +8629,7 @@ function autoAlignTable() {
     }
     marks = marks.filter(m => m.type !== 'corner' && m.type !== 'pocket');
     aligning = false; updateAlignChrome();
-    C.forEach((c, idx) => marks.push({ type:'corner', idx, fx:c.fx, fy:c.fy }));
+    C.forEach((c, idx) => marks.push({ type:'corner', idx, fx:c.fx, fy:c.fy, _auto:true }));
     window._tLongFlip = false;          // a fresh alignment starts from the app's own guess
     rebuildFromCorners();
     renderCanvas(); hideSuggestion();
@@ -10864,7 +10911,7 @@ function endDrag(e) {
   try { canvas.releasePointerCapture(d.pointerId); } catch(_) {}
   hideMiniMap();
   if (d.moved) {
-    if (d.mark && d.mark.type === 'corner') { rebuildFromCorners(); setStatus('Corner moved \u2014 pockets updated','gold'); }
+    if (d.mark && d.mark.type === 'corner') { marks.forEach(function (m) { if (m.type === 'corner') delete m._auto; }); rebuildFromCorners(); setStatus('Corner moved \u2014 pockets updated','gold'); }
   else if (d.mark && d.mark.type === 'pocket') { setStatus('Pocket moved \u2014 drag the corner instead to move the whole table box','gold'); }
     else {
       renderCanvas(); hideSuggestion();
@@ -12521,6 +12568,8 @@ function liveTableSane(C) {
   if (bs.length >= 3) {
     var inside = bs.filter(function (t) { return liveInQuad(C, t.x, t.y); }).length;
     if (inside < 0.7 * bs.length) return false;
+  }
+  if (bs.length) {                         // even one ball: a close-up of a ball is not a table (as runDetection)
     var xs = C.map(function (c) { return c.fx; }), ys = C.map(function (c) { return c.fy; });
     var longSide = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
     var r = bs.map(function (t) { return Math.min(t.w, t.h) / longSide; }).sort(function (a, b) { return a - b; });
@@ -13042,6 +13091,7 @@ async function liveRead(v) {
     });
     if (liveMode) {
       liveTrack(dets, VW, VH);
+      liveOneCue();
       var cueT = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cueT || t.votes[0] > cueT.votes[0])) cueT = t; });
       liveAimUpdate(cueT ? liveCueScan(v, cueT) : null);
     }
@@ -13061,8 +13111,14 @@ function liveTrack(dets, VW, VH) {
   var now = performance.now(), pairs = [];
   dets.forEach(function (d, i) {
     _lvTracks.forEach(function (t, j) {
+      /* Match to where the ball is HEADING - its last real position plus its
+         last step - not to the drawn outline, which eases behind a rolling
+         ball. MEASURED in a simulation: a ball rolling a bit over a ball-width
+         a read outran its own outline every second read, became a "new" ball
+         and lost what it had been seen as (Dec 5 2026). */
       var r = Math.max(d.w * VW, d.h * VH, t.w * VW, t.h * VH) / 2;
-      var dd = Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH);
+      var px = (t.rx === undefined ? t.x : t.rx + (t.rvx || 0)), py = (t.ry === undefined ? t.y : t.ry + (t.rvy || 0));
+      var dd = Math.min(Math.hypot((d.x - px) * VW, (d.y - py) * VH), Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH));
       if (dd < r * 1.5) pairs.push([dd, i, j]);
     });
   });
@@ -13072,20 +13128,30 @@ function liveTrack(dets, VW, VH) {
     if (usedD[p[1]] || usedT[p[2]]) return;
     usedD[p[1]] = usedT[p[2]] = true;
     var d = dets[p[1]], t = _lvTracks[p[2]], ox = t.x, oy = t.y;
-    if (Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH) > 0.25 * Math.max(t.w * VW, t.h * VH) / 2) {
+    var _step = Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH) > 0.25 * Math.max(t.w * VW, t.h * VH) / 2;
+    if (_step) {
       _lvMovedAt = now; t.moved = true;                       // moved since the last still read (pots need it)
       if (t.hits >= 2 && liveType(t) === 0) _lvShotMoved = true;
     }
     t.x += (d.x - t.x) * 0.6; t.y += (d.y - t.y) * 0.6; t.w += (d.w - t.w) * 0.4; t.h += (d.h - t.h) * 0.4;
     t.vx = t.x - ox; t.vy = t.y - oy;                          // last step: which way it was heading
-    for (var k = 0; k < 4; k++) t.votes[k] *= 0.85;
+    if (t.rx !== undefined) { t.rvx = d.x - t.rx; t.rvy = d.y - t.ry; }
+    t.rx = d.x; t.ry = d.y;
+    /* TYPE MEMORY (Dec 5 2026). A stripe that stops white side up shows no
+       band, and the model calls it the cue - Adam saw "2 cue balls?" at a
+       real table. Votes fade fast while a ball rolls (0.85 a read: its look
+       really changes) but barely while it sits still (0.97), and t.hist keeps
+       every read for good, for the one-cue rule (liveOneCue). */
+    var _fade = _step ? 0.85 : 0.97;
+    for (var k = 0; k < 4; k++) t.votes[k] *= _fade;
     t.votes[d.c] += d.s; t.hits++; t.miss = 0;
+    t.hist[d.c] += d.s;
   });
   _lvTracks.forEach(function (t, j) { if (!usedT[j]) t.miss++; });
   dets.forEach(function (d, i) {
     if (usedD[i] || d.s < CONF_THRESHOLD) return;           // weak reads only keep existing balls
     var v = [0, 0, 0, 0]; v[d.c] = d.s;
-    _lvTracks.push({ id: _lvNextId++, x: d.x, y: d.y, w: d.w, h: d.h, votes: v, hits: 1, miss: 0, moved: false, vx: 0, vy: 0 });
+    _lvTracks.push({ id: _lvNextId++, x: d.x, y: d.y, w: d.w, h: d.h, votes: v, hist: v.slice(), hits: 1, miss: 0, moved: false, vx: 0, vy: 0 });
   });
   _lvTracks = _lvTracks.filter(function (t) {
     var keep = t.miss <= 4 && !(t.hits < 2 && t.miss > 0);
@@ -13099,7 +13165,34 @@ function liveTrack(dets, VW, VH) {
     return keep;
   });
 }
-function liveType(t) { var b = 0; for (var k = 1; k < 4; k++) if (t.votes[k] > t.votes[b]) b = k; return b; }
+function liveTop(t) { var b = 0; for (var k = 1; k < 4; k++) if (t.votes[k] > t.votes[b]) b = k; return b; }
+function liveType(t) {
+  var b = liveTop(t);
+  if (b === 0 && t.notCue) {                  // another ball is the cue: what this one has been seen as
+    b = 1; for (var k = 2; k < 4; k++) if (t.hist[k] > t.hist[b]) b = k;
+  }
+  return b;
+}
+/* ONE CUE BALL. A table has one cue ball. When two or more balls read as
+   the cue, the one with the least history of being seen as anything else
+   keeps it; another that has been seen clearly as a stripe, solid or the 8
+   (rolling, say, before it stopped white side up) goes back to that. With no
+   such history it is too close to call: both stay, and the counts ask
+   "2 cue balls?". Pixel tests were MEASURED and rejected first: on 315
+   labelled balls and Adam's own frames, a stripe lying white side up is as
+   white as a cue ball (his cue ball is cream - whiter loses), and a real cue
+   ball shows as much colour at its rim as such a stripe. */
+function liveOneCue() {
+  var cues = _lvTracks.filter(function (t) { t.notCue = false; return t.hits >= 2 && t.hist && liveTop(t) === 0; });
+  if (cues.length < 2) return;
+  var other = function (t) { return Math.max(t.hist[1], t.hist[2], t.hist[3]); };
+  var share = function (t) { return other(t) / Math.max(1e-6, t.hist[0] + other(t)); };
+  cues.sort(function (a, b) { return share(a) - share(b); });
+  for (var i = 1; i < cues.length; i++) {
+    var t = cues[i];
+    if (other(t) >= 1.5 && share(t) >= 0.2 && share(t) - share(cues[0]) >= 0.15) t.notCue = true;
+  }
+}
 var LV_RING = ['#ffffff', '#ff5a4a', '#ffb347', '#c9a8ff'];   // cue, solid, stripe, 8 - bright enough on any cloth
 var LV_TAG  = ['C', 'S', 'T', '8'];
 function drawLiveTracks(g, dx, dy, dw, dh, dpr) {
@@ -13126,9 +13219,13 @@ function updateLiveStats() {
   _lvTracks.forEach(function (t) { if (t.hits >= 2) n[liveType(t)]++; });
   var parts = [];
   if (n[0]) parts.push(n[0] === 1 ? 'cue ball' : n[0] + ' cue balls?');
-  if (n[1]) parts.push(n[1] + ' solid' + (n[1] === 1 ? '' : 's'));
-  if (n[2]) parts.push(n[2] + ' stripe' + (n[2] === 1 ? '' : 's'));
-  if (n[3]) parts.push('the 8');
+  /* COUNTS THAT CAN'T BE RIGHT get a "?": a rack has 7 solids, 7 stripes
+     (9-Ball: only the 9 is striped) and one 8. Says so rather than guessing
+     which ball is wrong. */
+  var maxT = (typeof gameMode !== 'undefined' && gameMode === '9ball') ? 1 : 7;
+  if (n[1]) parts.push(n[1] + ' solid' + (n[1] === 1 ? '' : 's') + (n[1] > 7 ? '?' : ''));
+  if (n[2]) parts.push(n[2] + ' stripe' + (n[2] === 1 ? '' : 's') + (n[2] > maxT ? '?' : ''));
+  if (n[3]) parts.push(n[3] === 1 ? 'the 8' : n[3] + ' eight balls?');
   document.getElementById('lv-counts').textContent = (parts.length ? parts.join(' \u00b7 ') : 'No balls yet \u2014 get the whole table in view.')
     + (_lvPotted ? ' \u00b7 ' + _lvPotted + ' potted' : '');
   liveUI();
