@@ -1461,6 +1461,7 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-rec{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:#2a2008; border:1px solid #ffd35a; color:#ffe08a;
   border-radius:7px; padding:1px 8px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:10px; letter-spacing:1.2px; }
 #eye-check #ey-mode-note{ margin:8px 0 4px; }
+#eye-check .ey-meter-retry{ min-height:36px; margin-top:6px; padding:6px 12px; border-radius:9px; border:1px solid #ffd35a; background:#2a2410; color:#ffe08a; font:inherit; font-weight:700; cursor:pointer; }
 /* the friend's buttons: big, at the bottom, clear of the Stop button */
 #eye-check .ey-judge{ display:none; position:fixed; left:12px; right:96px; bottom:calc(12px + var(--sab)); gap:10px; }
 #eye-check.m-friend.judging .ey-judge{ display:flex; }
@@ -2755,7 +2756,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0644</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.4.0722</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11597,8 +11598,8 @@ function eyeDraw(text, line, opt) {
     var ss = Math.round(fs * .85); g.font = '700 ' + ss + 'px "Barlow Condensed", Arial, sans-serif';
     var sw = g.measureText(opt.sub).width; if (sw > W - 40) { ss = Math.floor(ss * (W - 40) / sw); g.font = '700 ' + ss + 'px "Barlow Condensed", Arial, sans-serif'; }
     var sy = ty + fs * 1.2;
-    if (opt.subWarn) {
-      g.fillStyle = '#c0392b'; g.beginPath(); if (g.roundRect) g.roundRect(12, sy - ss * .22, W - 24, ss * 1.45, 10); else g.rect(12, sy - ss * .22, W - 24, ss * 1.45); g.fill();
+    if (opt.subWarn || opt.subHint) {
+      g.fillStyle = opt.subWarn ? '#c0392b' : '#c2620f'; g.beginPath(); if (g.roundRect) g.roundRect(12, sy - ss * .22, W - 24, ss * 1.45, 10); else g.rect(12, sy - ss * .22, W - 24, ss * 1.45); g.fill();
       g.fillStyle = '#ffffff';
     } else g.fillStyle = '#2b4c86';
     g.fillText(opt.sub, W / 2, sy);
@@ -11615,6 +11616,21 @@ function eyeDraw(text, line, opt) {
       g.fillStyle = '#1b3460'; g.textBaseline = 'bottom'; g.fillText(opt.left + ' s', W / 2, by - 6); g.textBaseline = 'top';
       zoneBot = by - 6 - ls * 1.05;
     } else zoneBot = by - 8;
+    /* VOICE METER (Adam): how loud the player is, over the room. Segments, not
+       a bar, so it is never mistaken for the time bar under it. Lit segments
+       are orange below the line a voice needs to reach and green above it. */
+    if (opt.meter) {
+      var mh = Math.max(18, Math.round(Math.min(W, H) * .055)), my = zoneBot - mh - 10, NS = 16;
+      var ix = 16 + mh * 1.1, sw2 = (W - 16 - ix) / NS, lit = Math.round(Math.max(0, Math.min(1, opt.meter.f)) * NS), gi = Math.round(opt.meter.good * NS);
+      g.font = Math.round(mh * .95) + 'px Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.fillStyle = '#1b3460'; g.fillText('\ud83c\udfa4', 14, my + mh / 2); g.textAlign = 'center'; g.textBaseline = 'top';
+      for (var q = 0; q < NS; q++) {
+        g.fillStyle = q < lit ? (q >= gi ? '#2fa864' : '#ee9a3a') : '#dfe6f2';
+        g.fillRect(ix + q * sw2 + 1.5, my, sw2 - 3, mh);
+      }
+      g.fillStyle = '#1b3460'; g.fillRect(ix + gi * sw2 - 2, my - 6, 4, mh + 12);   /* the line to reach */
+      zoneBot = my - 10;
+    }
   }
   if (opt.big !== undefined) {
     var bs = Math.round(Math.min(W, H) * .42); g.font = '700 ' + bs + 'px "Barlow Condensed", Arial, sans-serif';
@@ -11688,10 +11704,18 @@ function eyeSetMode(m) {
   document.querySelectorAll('#ey-dist .ey-mode button[data-m]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
   var note = EYE_MODE_NOTE[m];
   if (m === 'voice' && !eyeSR()) note = 'This browser can’t listen. Pick Solo or With a friend.';
-  document.getElementById('ey-mode-note').textContent = note;
+  else if (m === 'voice' && !eyeMeterAllowed()) note += ' The voice meter is off on this phone: it couldn’t listen and show the meter at the same time.';
+  var el = document.getElementById('ey-mode-note'); el.textContent = note;
+  if (m === 'voice' && eyeSR() && !eyeMeterAllowed()) {   /* it switched itself off: a way back */
+    var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'ey-meter-retry'; rb.textContent = 'Try the meter again';
+    rb.onclick = function () { try { localStorage.removeItem('rr_eye_meter'); } catch (_) {} eyeSetMode('voice'); };
+    el.appendChild(document.createTextNode(' ')); el.appendChild(rb);
+  }
 }
 var _eyeScreens = [], _eyeScr = 0, _eyeStyles = [], _eyeSkip = [];
 function eyeIncl() { var o = []; EYE_LINES.forEach(function (v, L) { if (!_eyeSkip[L]) o.push(L); }); return o; }
+/* one ball on the screen: no "left to right" (Adam) */
+function eyeOneBall(k) { var sc = _eyeScreens[k]; return !!sc && sc.b - sc.a === 1; }
 function eyeScreenTitle(k) {
   var sc = _eyeScreens[k], incl = eyeIncl(), parts = _eyeScreens.filter(function (x) { return x.L === sc.L; }), part = parts.indexOf(sc) + 1;
   return 'LINE ' + (incl.indexOf(sc.L) + 1) + ' OF ' + incl.length + (parts.length > 1 ? ' · PART ' + part + '/' + parts.length : '');
@@ -11721,7 +11745,7 @@ function eyeStart() {
   _eyeScr = 0; _eyeCur = 0; _eyeLast = -1; _eyeHeardAny = false; _eyeHeardLine = false; _eyeHeardText = ''; _eyeSeen = {}; _eyeAdv = -1; _eyeSeenW = {}; _eyeNoiseT = []; _eyeNoisy = false; _eyeNoisyAt = 0;
   eyeShow('run');
   document.getElementById('eye-check').classList.remove('judging');
-  if (_eyeMode === 'voice') eyeListen(true);       /* from the tap: the microphone prompt needs it */
+  if (_eyeMode === 'voice') { eyeListen(true); eyeMeterOn(); }   /* from the tap: the microphone prompt needs it */
   _eyeT0 = Date.now(); _eyeLineT0 = 0;
   eyeSay(_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out each number for your friend.'
        : _eyeMode === 'voice' ? 'Walk to the other end of the table, then say each number out loud.'
@@ -11736,22 +11760,26 @@ function eyeStart() {
       var k = Math.floor((s - EYE_WALK) / EYE_SECS), inS = (s - EYE_WALK) - k * EYE_SECS;
       if (k >= _eyeScreens.length) { eyeStop('done'); eyeSay('Done. Walk back and type in what you wrote.'); eyeQuizStart(); return; }
       if (_eyeScreens[k].L !== lastSay) { lastSay = _eyeScreens[k].L; eyeSay('Line ' + (eyeIncl().indexOf(lastSay) + 1)); }
-      eyeDraw(eyeScreenTitle(k), _eyeScreens[k].L, eyeScreenOpt(k, { sub: 'Write these numbers down', left: Math.ceil(EYE_SECS - inS), frac: 1 - inS / EYE_SECS }));
+      eyeDraw(eyeScreenTitle(k), _eyeScreens[k].L, eyeScreenOpt(k, { sub: eyeOneBall(k) ? 'Write this number down' : 'Write these numbers down', left: Math.ceil(EYE_SECS - inS), frac: 1 - inS / EYE_SECS }));
     } else if (_eyeMode === 'friend') {
       document.getElementById('eye-check').classList.add('judging');
       var sc = _eyeScreens[_eyeScr];
-      eyeDraw(eyeScreenTitle(_eyeScr), sc.L, eyeScreenOpt(_eyeScr, { sub: 'Left to right · friend taps ✓ or ✗',
+      eyeDraw(eyeScreenTitle(_eyeScr), sc.L, eyeScreenOpt(_eyeScr, { sub: eyeOneBall(_eyeScr) ? 'Call it out · friend taps ✓ or ✗' : 'Left to right · friend taps ✓ or ✗',
         marks: _eyeHits[sc.L].slice(sc.a, sc.b), cur: _eyeCur, padBottom: 92 }));
     } else {
       if (!_eyeLineT0) { _eyeLineT0 = Date.now(); _eyeHeardLine = false; }
       var el = (Date.now() - _eyeLineT0) / 1000, sv = _eyeScreens[_eyeScr];
       if (el >= EYE_VOICE_SECS) { if (eyeScreenDone()) return; }
-      else eyeDraw(eyeScreenTitle(_eyeScr), sv.L, eyeScreenOpt(_eyeScr, {
-        sub: (Date.now() - _eyeNoisyAt < 4000) ? '\u26a0 TOO NOISY TO HEAR YOU' : 'Say them left to right',
-        subWarn: Date.now() - _eyeNoisyAt < 4000, marks: _eyeHits[sv.L].slice(sv.a, sv.b), cur: _eyeCur,
-        left: Math.ceil(EYE_VOICE_SECS - el), frac: 1 - el / EYE_VOICE_SECS }));
+      else {
+        var mv = eyeMeterView(), noisy = Date.now() - _eyeNoisyAt < 4000, moff = Date.now() - _eyeMtrMsgAt < 4000;
+        eyeDraw(eyeScreenTitle(_eyeScr), sv.L, eyeScreenOpt(_eyeScr, {
+          sub: noisy ? '\u26a0 TOO NOISY TO HEAR YOU' : moff ? 'Meter off \u2014 keep reading' : (mv && mv.quiet) ? 'SPEAK UP' : eyeOneBall(_eyeScr) ? 'Say the number' : 'Say them left to right',
+          subWarn: noisy, subHint: !noisy && !moff && !!(mv && mv.quiet), meter: mv,
+          marks: _eyeHits[sv.L].slice(sv.a, sv.b), cur: _eyeCur,
+          left: Math.ceil(EYE_VOICE_SECS - el), frac: 1 - el / EYE_VOICE_SECS }));
+      }
     }
-    _eyeRun = setTimeout(tick, 200);
+    _eyeRun = setTimeout(tick, _eyeMode === 'voice' ? 100 : 200);   /* the meter moves smoothly */
   };
   tick();
 }
@@ -11812,7 +11840,7 @@ function eyeBreakRows(mode, typed) {
 }
 function eyeStop(how) {
   if (_eyeRun) { clearTimeout(_eyeRun); _eyeRun = null; }
-  eyeListen(false);
+  eyeListen(false); eyeMeterOff();
   try { releaseWakeLock(); } catch (_) {}
   var root = document.getElementById('eye-check'); if (root) root.classList.remove('judging');
   if (!how) eyeShow('dist');      // the Stop button: back to the start; 'done' and close handle their own screen
@@ -11848,11 +11876,18 @@ function eyeQuizNext() {
 
 /* ── VOICE (beta) ── */
 var EYE_WORDS = { one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, tree: 3, free: 3, four: 4, for: 4, fore: 4, five: 5, fife: 5,
-  six: 6, sicks: 6, seven: 7, eight: 8, ate: 8, nine: 9, nein: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
+  six: 6, sicks: 6, seven: 7, eight: 8, ate: 8, nine: 9, nein: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+  /* read fast, "five nine" comes back as "fifty-nine": a tens word is its first digit */
+  twenty: 2, thirty: 3, forty: 4, fourty: 4, fifty: 5, sixty: 6, seventy: 7, eighty: 8, ninety: 9 };
+/* MEASURED (Adam): read fast, the arrow sat on the first ball while the
+   clock ran down. Phones write quick numbers TOGETHER - "592", "59 2",
+   "fifty-nine" - and anything over 15 was thrown away. The chart only shows
+   single digits (2-9), so every number heard is split into its digits, in
+   order. Zeros are dropped: never on the chart, and "500" is "five". */
 function eyeNumbersIn(t) {
   var out = []; (String(t).toLowerCase().match(/\d+|[a-z]+/g) || []).forEach(function (w) {
-    var n = /^\d+$/.test(w) ? +w : EYE_WORDS[w];
-    if (n >= 1 && n <= 15) out.push(n);
+    var n = /^\d+$/.test(w) ? w : EYE_WORDS[w]; if (n == null) return;
+    String(n).split('').forEach(function (d) { if (d !== '0') out.push(+d); });
   }); return out;
 }
 /* MEASURED with a phone-like stand-in (one phrase that grows and repeats):
@@ -11870,7 +11905,7 @@ var _eyeSeen = {}, _eyeAdv = -1;
    No second microphone stream - phones may not allow one next to the
    recogniser. */
 var _eyeSeenW = {}, _eyeNoiseT = [], _eyeNoisy = false, _eyeNoisyAt = 0;
-var EYE_FILLER = { i: 1, see: 1, it: 1, its: 1, is: 1, a: 1, the: 1, and: 1, um: 1, uh: 1, er: 1, number: 1, line: 1, think: 1, maybe: 1, ok: 1, okay: 1, next: 1, then: 1, that: 1, s: 1 };
+var EYE_FILLER = { i: 1, see: 1, it: 1, its: 1, is: 1, a: 1, the: 1, and: 1, um: 1, uh: 1, er: 1, number: 1, line: 1, think: 1, maybe: 1, ok: 1, okay: 1, next: 1, then: 1, that: 1, s: 1, hundred: 1, thousand: 1, oh: 1, zero: 1 };
 function eyeNoiseCount(t, idx) {
   var words = (String(t).toLowerCase().match(/[a-z]+|\d+/g) || []);
   var used = _eyeSeenW[idx] || 0; _eyeSeenW[idx] = Math.max(used, words.length);
@@ -11887,9 +11922,14 @@ function eyeHeard(texts, idx) {
   var used = _eyeSeen[idx] || 0, top = eyeNumbersIn(texts[0] || '');
   _eyeSeen[idx] = Math.max(used, top.length);
   if ((Date.now() - _eyeT0) / 1000 < EYE_WALK) return;            /* walking: used up, not scored */
-  var nums = []; texts.forEach(function (t) { nums = nums.concat(eyeNumbersIn(t).slice(used)); });
+  /* ONE guess only. A phone may send several guesses at the same words;
+     added together, "five nine" + "five nein" was four answers and marked
+     balls not yet read. The best guess, or the first other guess that has
+     numbers when the best has none. */
+  var nums = [];
+  for (var g = 0; g < texts.length && !nums.length; g++) nums = eyeNumbersIn(texts[g]).slice(used);
   if (!nums.length) return;
-  _eyeHeardAny = true; _eyeHeardLine = true;
+  _eyeHeardAny = true; _eyeHeardLine = true; _eyeLastNum = Date.now();
   /* STRICTLY LEFT TO RIGHT (Adam: saying "8" ticked whichever ball was the 8,
      and a wrong number showed nothing, so he kept repeating himself). The
      number heard is the answer for the ball the arrow is under: right or
@@ -11906,12 +11946,89 @@ function eyeHeard(texts, idx) {
     setTimeout(function () { if (_eyeRun && _eyeScr === K) eyeScreenDone(); }, 800);   /* long enough to see the marks */
   }
 }
+/* ── VOICE METER (Adam, Dec 2026): "if the meter reads low, speak up".
+   The recogniser gives no loudness, so the meter needs its OWN microphone
+   stream - and some phones (Android especially) give the microphone to one
+   listener only, silencing the other without an error. SAFEGUARDED: the
+   meter switches itself off for good on this phone (rr_eye_meter = 'off')
+   the moment it looks like it is in the way:
+     - the recogniser reports a microphone error while the meter runs;
+     - the meter hears a voice for 3 s but the recogniser hears nothing;
+     - the meter itself gets pure digital silence (the phone gave the
+       microphone to the recogniser).
+   Voice answering always wins; the meter is the extra.
+   Loudness is measured AGAINST THE ROOM: the floor is the quietest tenth of
+   the last 6 s, and a voice should reach 12 dB over it. Those two numbers
+   are a starting point, NOT measured at a real table. */
+var EYE_METER_GOOD = 12, EYE_METER_SPAN = 30;
+var _eyeMtr = null, _eyeLvT = [], _eyeMtrMsgAt = 0, _eyeRecAct = 0, _eyeLoud = 0, _eyeLastNum = 0;
+function eyeMeterAllowed() { try { return localStorage.getItem('rr_eye_meter') !== 'off'; } catch (_) { return true; } }
+function eyeMeterOn() {
+  eyeMeterOff(); _eyeLvT = []; _eyeLoud = 0; _eyeRecAct = Date.now(); _eyeLastNum = 0; _eyeMtrMsgAt = 0;
+  if (!eyeMeterAllowed() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  var m; try { m = { ctx: new AC() }; } catch (_) { return; }
+  _eyeMtr = m; try { m.ctx.resume(); } catch (_) {}            /* from the Start tap: iPhones need it */
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+    if (_eyeMtr !== m) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    m.stream = st; m.an = m.ctx.createAnalyser(); m.an.fftSize = 1024; m.buf = new Float32Array(m.an.fftSize);
+    m.ctx.createMediaStreamSource(st).connect(m.an);
+    m.iv = setInterval(eyeMeterSample, 50);
+  }).catch(function (e) {
+    if (_eyeMtr !== m) return;
+    if (e && e.name === 'NotAllowedError') eyeMeterDisable(false); else eyeMeterOff();
+  });
+}
+function eyeMeterOff() {
+  var m = _eyeMtr; _eyeMtr = null; if (!m) return;
+  clearInterval(m.iv);
+  try { if (m.stream) m.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+  try { m.ctx.close(); } catch (_) {}
+}
+function eyeMeterDisable(say) {
+  eyeMeterOff(); try { localStorage.setItem('rr_eye_meter', 'off'); } catch (_) {}
+  if (say) _eyeMtrMsgAt = Date.now();
+}
+/* in the way of the recogniser: meter off for good, recogniser restarted */
+function eyeMeterConflict() {
+  eyeMeterDisable(true);
+  if (_eyeRun && _eyeMode === 'voice') { eyeListen(false); eyeListen(true); }
+}
+function eyeMeterFloor() {
+  var a = []; _eyeLvT.forEach(function (x) { if (x.db > -100) a.push(x.db); });
+  if (!a.length) return -60; a.sort(function (p, q) { return p - q; }); return a[Math.floor(a.length * .1)];
+}
+function eyeMeterSample() {
+  var m = _eyeMtr; if (!m || !m.an) return;
+  m.an.getFloatTimeDomainData(m.buf);
+  var s = 0, mx = 0; for (var i = 0; i < m.buf.length; i++) { var v = m.buf[i]; s += v * v; if (Math.abs(v) > mx) mx = Math.abs(v); }
+  var now = Date.now(), db = mx === 0 ? -200 : 10 * Math.log10(s / m.buf.length + 1e-20);
+  if (db < -100) { if (!m.zero) m.zero = now; else if (now - m.zero > 2000) { eyeMeterDisable(true); return; } } else m.zero = 0;
+  _eyeLvT.push({ t: now, db: db }); while (_eyeLvT.length && now - _eyeLvT[0].t > 6000) _eyeLvT.shift();
+  if ((now - _eyeT0) / 1000 < EYE_WALK || !_eyeRun) return;
+  /* a voice the meter hears and the recogniser does not */
+  if (now - _eyeRecAct < 1500) _eyeLoud = 0;
+  else if (db - eyeMeterFloor() >= EYE_METER_GOOD) _eyeLoud += 50;
+  else _eyeLoud = Math.max(0, _eyeLoud - 10);
+  if (_eyeLoud >= 3000) eyeMeterConflict();
+}
+/* what the chart shows: the meter, and whether to say "speak up" */
+function eyeMeterView() {
+  if (!_eyeMtr || !_eyeMtr.an || !_eyeLvT.length) return null;
+  var now = Date.now(), fl = eyeMeterFloor(), pk = -200, pk2 = -200;
+  _eyeLvT.forEach(function (x) { if (now - x.t < 300 && x.db > pk) pk = x.db; if (now - x.t < 2500 && x.db > pk2) pk2 = x.db; });
+  var rel = pk2 - fl;
+  return { f: (pk - fl) / EYE_METER_SPAN, good: EYE_METER_GOOD / EYE_METER_SPAN,
+           quiet: rel >= 5 && rel < EYE_METER_GOOD && now - _eyeLastNum > 2500 };
+}
 function eyeListen(on) {
   if (!on) { if (_eyeRec) { var r0 = _eyeRec; _eyeRec = null; try { r0.onend = null; r0.abort(); } catch (_) {} } return; }
   var SR = eyeSR(); if (!SR) return;
   var rec = new SR(); _eyeRec = rec;
   rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onsoundstart = rec.onspeechstart = function () { _eyeRecAct = Date.now(); };
   rec.onresult = function (e) {
+    _eyeRecAct = Date.now();
     for (var i = e.resultIndex; i < e.results.length; i++) {
       var alts = []; for (var j = 0; j < e.results[i].length; j++) alts.push(e.results[i][j].transcript);
       eyeHeard(alts, i);
@@ -11919,6 +12036,9 @@ function eyeListen(on) {
   };
   rec.onerror = function (e) {
     var hard = { 'not-allowed': 'the microphone was blocked', 'service-not-allowed': 'listening isn’t allowed here', 'audio-capture': 'no microphone was found', 'network': 'it needs the internet to listen', 'language-not-supported': 'it can’t listen in English here' };
+    /* the meter is only to blame if it really holds the microphone; a player
+       who blocked the microphone gets the plain explanation below */
+    if (hard[e.error] && _eyeRun && _eyeMtr && _eyeMtr.an && (e.error === 'audio-capture' || e.error === 'not-allowed')) { eyeMeterConflict(); return; }
     if (hard[e.error] && _eyeRun) {
       eyeStop('done'); eyeShow('dist');
       eyeWarn('ey-warn', 'The phone couldn’t listen — ' + hard[e.error] + '. Pick Solo or With a friend.');
@@ -15345,7 +15465,7 @@ try {
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
-          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; write each number on a piece of paper, then type in what you wrote, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand beside the phone (not in your line of sight) and tap right or wrong at the bottom of the screen as you call out each number, left to right; or <strong>Say it</strong> (recommended) &mdash; say each number left to right and the phone marks each one &#10003; or &#10007; as you go (a wrong number is marked too, so there is no need to repeat it; Google or Apple turns your speech into text; nothing is saved). It works like a Snellen chart: 8 lines from 20/100 to 20/15, up to 5 numbers a line (digits 2&ndash;9), a line passed with more than half right, and a result such as <strong>20/40 &minus;1</strong>. Every line runs to the end and the result shows each number you got or missed. Balls can be <strong>colored</strong> (shuffled, so a ball&rsquo;s color never gives its number away) or <strong>black &amp; white</strong>. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+          <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; write each number on a piece of paper, then type in what you wrote, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand beside the phone (not in your line of sight) and tap right or wrong at the bottom of the screen as you call out each number, left to right; or <strong>Say it</strong> (recommended) &mdash; say each number left to right and the phone marks each one &#10003; or &#10007; as you go (a wrong number is marked too, so there is no need to repeat it; the meter at the bottom shows how loud you are &mdash; reach the line, and if it says SPEAK UP, say it louder; Google or Apple turns your speech into text; nothing is saved). It works like a Snellen chart: 8 lines from 20/100 to 20/15, up to 5 numbers a line (digits 2&ndash;9), a line passed with more than half right, and a result such as <strong>20/40 &minus;1</strong>. Every line runs to the end and the result shows each number you got or missed. Balls can be <strong>colored</strong> (shuffled, so a ball&rsquo;s color never gives its number away) or <strong>black &amp; white</strong>. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -15830,7 +15950,7 @@ try {
 
 
   <div class="hub-mark">
-    <div class="lg">Curran Opticians <span class="sm">&middot; three generations, since 1952</span></div>
+    <div class="lg">Curran Opticians</div>
     <div class="hub-shop">
     <a class="site" href="https://www.billiardglasses.com" target="_blank" rel="noopener">www.billiardglasses.com &nbsp;&rarr;</a>
     <div class="hub-soc">
