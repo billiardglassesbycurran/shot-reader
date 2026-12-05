@@ -1378,6 +1378,23 @@ body.scan-simple #detections-box { display:none !important; }
   background:#0d2430; color:#9fe4ff; border:1px solid #2c4a63;
 }
 #step2-anchor .sub{ opacity:.6; font-weight:400; }
+/* ═══ CURRAN OPTICIANS (the hub's About row) ═══ */
+#about-panel{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#160d07;
+  color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
+#about-panel.show{ display:block; }
+#about-panel .ab-top{ display:flex; align-items:center; justify-content:space-between; max-width:460px; margin:0 auto;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px; }
+#about-panel .ab-h{ font-family:'Playfair Display',serif; font-weight:800; font-size:21px; color:#ffd35a; }
+#about-panel .ab-x{ width:44px; height:44px; background:none; border:1px solid #8a6a2c; border-radius:11px; color:#ffe08a; font-size:16px; cursor:pointer; }
+#about-panel section{ max-width:460px; margin:0 auto; }
+#about-panel .ab-crest{ font-family:'Playfair Display',serif; font-weight:700; font-size:18px; line-height:1.35; color:#f6efe2; margin:6px 0 10px; }
+#about-panel .ab-crest span{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:14px; letter-spacing:1px; color:#c8a96a; }
+#about-panel .ab-p{ font-size:15px; line-height:1.5; color:#eadfca; margin:0 0 10px; }
+#about-panel .ab-p b{ color:#fff; }
+#about-panel .ab-site{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:6px 0 18px;
+  border-radius:12px; border:1px solid #c8972e; background:linear-gradient(180deg,#3a2810,#22170a); color:#ffd35a;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; letter-spacing:.5px; text-decoration:none; }
+#about-panel .ab-copy{ font-size:12px; color:#8f7f63; letter-spacing:.5px; text-align:center; margin:14px 0 4px; }
 /* ═══ LIVE TRACKING (private beta) ═══ */
 #eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
   color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
@@ -2042,9 +2059,59 @@ body.table-mode #ls-split-btn { display: none !important; }
   body.table-mode #tm-banner { padding-top: 6px; padding-bottom: 6px; }
 }
 
+/* ══ TABLE MODE: THE CAMERA GETS THE SCREEN (Dec 5 2026, Adam: "not enough
+   viewing the table area"; sizes come from tmFit) ═════════════════════════
+   MEASURED at his S25's size. Portrait: a two-row header, then object-fit
+   cover cut the phone's tall picture to a 355x200 strip of its middle, with
+   157px of nothing under the readouts. Sideways: the readouts and the answer
+   panel covered 112 of the camera box's 304px.
+   Portrait now: one header row, and the camera box runs down to the answer
+   showing the WHOLE picture. Sideways on a phone (wider than 1.6:1): the
+   readouts and the answer stand in a column on the right (.tm-col) and the
+   camera has the full height with nothing over it. Tablets keep the overlay -
+   their picture is wider than the column would leave. */
+@media (orientation: portrait) {
+  body.table-mode .hdr { display: flex; align-items: center; gap: 8px; height: 56px; box-sizing: border-box;
+    padding: 2px 10px; border-bottom-width: 1px; }
+  body.table-mode #dest-bar { flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 0; gap: 8px; }
+  body.table-mode .hdr-inner { flex: 0 0 auto; flex-wrap: nowrap; height: 48px; align-items: center;
+    border-top: none !important; padding: 0 !important; margin: 0 !important; }
+  body.table-mode .hdr-inner > div:last-child { margin-top: 0 !important; align-self: center; }
+  body.table-mode .live-section,
+  body.table-mode #live-video { height: var(--tm-vh, 52vw); max-height: none; min-height: 0; }
+  body.table-mode #live-video { width: 100%; object-fit: contain; background: #05100a; }
+  /* the page ends where the answer starts: no scrolling (the reserves under
+     #app and .body are for the Scan page's bottom bar, hidden here) */
+  html body.table-mode { padding-bottom: var(--tm-bh, 128px); }
+  body.table-mode #app { padding-bottom: 0; }
+  body.table-mode .body { gap: 0; padding: 0; }
+}
+/* the screen's name goes on a phone (Live does the same); MENU and the
+   banner say where you are */
+@media (max-width: 519px) {
+  body.table-mode #page-title { display: none; }
+  body.table-mode #dest-bar { justify-content: space-between; }
+}
+body.table-mode.tm-col { padding-bottom: 0; }
+body.table-mode.tm-col #app { padding-bottom: 0; }
+body.table-mode.tm-col .live-section { width: calc(100% - var(--tm-col, 240px)); }
+body.table-mode.tm-col .live-section,
+body.table-mode.tm-col #live-video { height: calc(var(--app-h, 100dvh) - var(--tm-top, 52px)); }
+body.table-mode.tm-col #motion-bar-wrap,
+body.table-mode.tm-col #pos-bar { left: auto; right: 0; width: var(--tm-col, 240px); box-sizing: border-box;
+  background: rgb(8,20,13); border-left: 2px solid var(--gold); }
+body.table-mode.tm-col #motion-bar-wrap { top: var(--tm-top, 52px); padding: 7px 10px; gap: 7px; }
+body.table-mode.tm-col .motion-label { width: auto; letter-spacing: 1px; }
+body.table-mode.tm-col #pos-bar { top: var(--tm-pbtop, 87px); flex-wrap: wrap; row-gap: 0; column-gap: 8px; }
+body.table-mode.tm-col:not(.tm-read) #tm-banner { top: var(--tm-btop, 110px); left: auto; width: var(--tm-col, 240px);
+  box-sizing: border-box; overflow-y: auto; border-top: none; border-left: 2px solid var(--gold); box-shadow: none;
+  padding: 8px calc(10px + env(safe-area-inset-right, 0px)) calc(8px + var(--sab)) 10px; }
+body.table-mode.tm-col:not(.tm-read) #tm-row { flex-direction: column; align-items: stretch; gap: 6px; }
+body.table-mode.tm-col:not(.tm-read) #tm-side { display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 6px 10px; text-align: left; }
+
 body.table-mode #hdr-tour-btn,
 body.table-mode #hdr-guide-btn,
-body.table-mode #app-footer,
 body.table-mode #scan-steps,
 body.table-mode #sticky-action-bar { display: none !important; }
 
@@ -2760,7 +2827,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0239</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0432</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -3407,32 +3474,6 @@ body.hist-mode #history-panel {
          Advanced Tuning card below Quick Setup. Only this hidden state
          holder remains, because other code reads its checked value. -->
     <input type="checkbox" id="simplemode-toggle" checked style="display:none">
-
-    <!-- FOOTER -->
-    <div id="app-footer" style="text-align:center;padding:18px 14px 8px;border-top:1px solid var(--border);margin-top:8px">
-      <div style="font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px">Curran&rsquo;s Shot Reader</div>
-      <div style="font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.7">
-        Built by <strong style="color:var(--cream)">Adam &amp; Bill Curran</strong><br>
-        William J. Curran &amp; Son Opticians &middot; Est. 1952<br>
-        Crafting Custom Billiard Glasses For Over 70 Years<br>
-        <a href="https://www.billiardglasses.com" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;display:inline-block;padding:13px 0;min-height:44px">www.billiardglasses.com</a>
-      </div>
-      <div style="font-size:10.5px;color:var(--text-muted);margin-top:12px;line-height:1.65;max-width:440px;margin-left:auto;margin-right:auto;text-align:left;border-top:1px solid var(--border);padding-top:11px">
-        <strong style="color:var(--text-dim)">Before you use it</strong><br>
-        Shot Reader was built for fun and for learning the game. It reads a photo, so what it
-        gives you is a <strong>good starting point &mdash; never a guarantee</strong>. Lighting,
-        camera angle and the table you&rsquo;re standing at all get the last word. Trust your eyes
-        over the screen.<br><br>
-        <strong style="color:var(--text-dim)">Playing for something?</strong> Plenty of leagues and
-        tournaments limit electronic help during a match, and every organization writes its own
-        rules. <strong>Check yours before you use this in sanctioned play.</strong><br><br>
-        Offered free and as-is, with no warranty of any kind. Curran Opticians can&rsquo;t be held
-        responsible for a missed shot, a lost rack, or anything else that comes of using it.
-      </div>
-      <div style="font-size:10.5px;color:var(--text-muted);margin-top:12px;letter-spacing:.5px">
-        &copy; 2026 Curran Opticians &middot; All Rights Reserved
-      </div>
-    </div>
 
     <!-- STICKY ACTION BAR -->
     <div class="sticky-action-bar" id="sticky-action-bar" style="flex-direction:column;gap:6px">
@@ -4922,13 +4963,15 @@ function _paintScanner(t) {
 /* SEARCHING — reads as "actively looking", never as broken. */
 function _paintSearching(g, cw, ch, t) {
   var breathe = 0.45 + 0.3 * Math.sin(t / 460);
-  var inset = Math.min(cw, ch) * 0.10;
-  var armX  = cw * 0.09, armY = ch * 0.09;
+  var _vf = _vidFit(cw, ch), _x0 = Math.max(0, _vf.offX), _y0 = Math.max(0, _vf.offY);
+  var _pw = Math.min(cw, _vf.vw * _vf.s), _ph = Math.min(ch, _vf.vh * _vf.s);
+  var inset = Math.min(_pw, _ph) * 0.10;
+  var armX  = _pw * 0.09, armY = _ph * 0.09;
   g.save();
   g.strokeStyle = 'rgba(190,225,205,' + breathe.toFixed(3) + ')';
   g.lineWidth = 2.5; g.lineCap = 'round';
   g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 5;
-  var L = inset, R = cw - inset, T = inset, B = ch - inset;
+  var L = _x0 + inset, R = _x0 + _pw - inset, T = _y0 + inset, B = _y0 + _ph - inset;
   [[L,T,1,1],[R,T,-1,1],[R,B,-1,-1],[L,B,1,-1]].forEach(function(c){
     g.beginPath();
     g.moveTo(c[0] + c[2]*armX, c[1]);
@@ -4955,10 +4998,19 @@ function _paintSearching(g, cw, ch, t) {
 }
 
 /* LOCKED — confident, warm, and obviously different from searching. */
+/* Where the camera picture sits in the outline canvas. The Scan page draws
+   the video with object-fit cover (cropped), Table Mode with contain
+   (letterboxed); the outline used cover's numbers on both, so in Table Mode
+   sideways a table was drawn about 1.5x too big (785x298 box: cover scales a
+   1280x720 frame by 0.61, contain by 0.41). */
+function _vidFit(cw, ch) {
+  var vw = video.videoWidth || cw, vh = video.videoHeight || ch, con = false;
+  try { con = getComputedStyle(video).objectFit === 'contain'; } catch (_) {}
+  var s = con ? Math.min(cw / vw, ch / vh) : Math.max(cw / vw, ch / vh);
+  return { vw: vw, vh: vh, s: s, offX: (cw - vw * s) / 2, offY: (ch - vh * s) / 2 };
+}
 function _paintLocked(g, cw, ch, t, C) {
-  var vw = video.videoWidth, vh = video.videoHeight;
-  var s = Math.max(cw / vw, ch / vh);
-  var offX = (cw - vw * s) / 2, offY = (ch - vh * s) / 2;
+  var _vf = _vidFit(cw, ch), vw = _vf.vw, vh = _vf.vh, s = _vf.s, offX = _vf.offX, offY = _vf.offY;
   var pts = C.map(function(p){ return [p.fx*vw*s + offX, p.fy*vh*s + offY]; });
 
   // Snap-in flourish: brackets fly in over the first 420ms of a lock.
@@ -13260,6 +13312,8 @@ function hubGo(where) {
   if (where === 'diamonds') { openDiamondLesson(); return; }
   /* The eye check opens OVER the hub too: its X goes straight back to it. */
   if (where === 'eye') { if (EYE_CHECK_ON) eyeOpen(); return; }
+  /* Curran Opticians: the shop, over the hub as well. */
+  if (where === 'about') { aboutOpen(); return; }
   /* Live Tracking is a private beta: no code on this device, no entry. The
      hub stays open behind the code sheet. */
   if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
@@ -13282,6 +13336,9 @@ function hubGo(where) {
 /* The worked example already existed - buried behind a "?" inside a collapsed
    drawer, where almost nobody would find it. Surface it rather than write a
    second copy that could drift out of step with the first. */
+function aboutOpen() { var e = document.getElementById('about-panel'); if (e) { e.classList.add('show'); e.scrollTop = 0; } }
+function aboutClose() { var e = document.getElementById('about-panel'); if (e) e.classList.remove('show'); }
+
 function openDiamondLesson() {
   showDiamondLesson();   // full-screen modal now: no scrollIntoView needed
 }
@@ -14830,6 +14887,7 @@ function enterTableMode() {
     try { startCamera(); } catch (e) {}
   }
   updateTableBanner();
+  tmFit();
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0,0); }
 }
 
@@ -14846,6 +14904,7 @@ function leaveTableMode() {
   tableMode = false;
   document.body.classList.remove('table-mode');
   document.body.classList.remove('tm-read');   // class AND flag, or the next screen inherits it
+  document.body.classList.remove('tm-col');
   _tmLive = false;
   if (_prevAutoScan !== null) {
     autoScan = _prevAutoScan;
@@ -14861,6 +14920,49 @@ function leaveTableMode() {
   if (typeof cameraOn !== 'undefined' && cameraOn && typeof stopCamera === 'function') stopCamera();
   if (typeof syncStickyReserve === 'function') setTimeout(syncStickyReserve, 40);
 }
+
+/* Sizes for the layout above (see "THE CAMERA GETS THE SCREEN" in the CSS).
+   Portrait: the camera box is the height left between the header and the
+   readouts + answer (never taller than the picture is at full width).
+   Sideways, wider than 1.6:1: .tm-col, with a column as wide as the picture
+   leaves at full height (230-360px), and the answer starting under the
+   readouts, which change height with their words. */
+function tmFit() {
+  var b = document.body;
+  if (!tableMode) { b.classList.remove('tm-col'); return; }
+  var W = window.innerWidth, H = window.innerHeight, v = document.getElementById('live-video');
+  var a = (v && v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16 / 9;
+  var mb = document.getElementById('motion-bar-wrap'), pb = document.getElementById('pos-bar');
+  var mh = mb ? mb.offsetHeight : 0, ph = pb ? pb.offsetHeight : 0, st = b.style;
+  var col = W > H && W / H >= 1.6;
+  b.classList.toggle('tm-col', col);
+  if (col) {
+    var hd = document.querySelector('.hdr'), top = hd ? Math.round(hd.getBoundingClientRect().bottom) : 52;
+    st.setProperty('--tm-col', Math.round(Math.min(360, Math.max(230, W - (H - top) * a))) + 'px');
+    st.setProperty('--tm-top', top + 'px');
+    st.setProperty('--tm-pbtop', (top + mh) + 'px');
+    st.setProperty('--tm-btop', (top + mh + ph) + 'px');
+  } else if (H > W) {
+    var ls = document.getElementById('live-section'), bn = document.getElementById('tm-banner');
+    var lt = ls ? ls.getBoundingClientRect().top + (window.scrollY || 0) : 0, bh = bn ? bn.offsetHeight : 0;
+    st.setProperty('--tm-vh', Math.round(Math.max(160, Math.min(H - lt - mh - ph - bh, W / a))) + 'px');
+    st.setProperty('--tm-bh', bh + 'px');
+  }
+}
+(function () {
+  var q = false, go = function () {
+    if (q || !tableMode) return; q = true;
+    requestAnimationFrame(function () { q = false; tmFit(); });   // next frame: no ResizeObserver loop
+  };
+  window.addEventListener('resize', function () { setTimeout(go, 140); });
+  var bind = function () {
+    var v = document.getElementById('live-video');
+    if (v) { v.addEventListener('loadedmetadata', go); v.addEventListener('resize', go); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(go);
+      ['tm-banner', 'motion-bar-wrap', 'pos-bar'].forEach(function (id) { var e = document.getElementById(id); if (e) ro.observe(e); }); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
 
 function exitTableMode() {
   if (!tableMode) return;
@@ -15358,7 +15460,8 @@ var HUB_TOUR = [
   { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, built like a Snellen chart. Ball colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone up sideways where it can see the whole table. It waits for the balls to stop, reads the shot and says it out loud. You never touch the phone between shots.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap; START OVER asks before it clears the match.' },
-  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try. Every mode has a way back to this menu.' }
+  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
+  { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
   { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. Tap ‹ MENU any time to go back to the main menu and the other modes.' },
@@ -15692,7 +15795,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">👨‍👦</div>
-          <div><div class="help-item-title">A father-and-son project</div><div class="help-item-desc">Built by Adam &amp; Bill Curran, a third-generation family business — William J. Curran &amp; Son Opticians of Drexel Hill, PA. Since 1952.</div></div>
+          <div><div class="help-item-title">A father-and-son project</div><div class="help-item-desc">Built by Adam &amp; Bill Curran, a third-generation family business — William J. Curran &amp; Son Opticians of Drexel Hill, PA. Since 1952. Tap <strong>Curran Opticians</strong> at the bottom of the menu for our story and billiardglasses.com.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">👓</div>
@@ -16237,6 +16340,14 @@ try {
       <span class="hub-txt"><b>LEARN THE DIAMONDS</b><span>Kicks and kick-to-pot, off any rail</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
+    <!-- CURRAN OPTICIANS (Dec 5 2026, Adam): the shop used to be a long footer
+         on the Scan page. Opens over the hub. The fine print is in the Guide
+         only ("Fair use & league play"), by Adam's choice. -->
+    <button class="hub-row" id="hub-about" onclick="hubGo('about')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T7" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#7a3b22"/><stop offset=".6" stop-color="#46200f"/><stop offset="1" stop-color="#1f0d05"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T7)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="20" cy="29" r="9.5"/><circle cx="44" cy="29" r="9.5"/><path d="M29.5 28c1.6-2.4 3.4-2.4 5 0M10.5 27 6 23M53.5 27 58 23"/></g><path d="M15 25a6 6 0 0 1 5-3M39 25a6 6 0 0 1 5-3" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" fill="none" stroke-linecap="round"/><text x="32" y="53" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#f6efe2">EST. 1952</text></svg></span>
+      <span class="hub-txt"><b>CURRAN OPTICIANS</b><span>About us &middot; custom billiard glasses</span></span>
+      <span class="hub-go">&rsaquo;</span>
+    </button>
 
   </div>
 
@@ -16264,6 +16375,23 @@ try {
     </div>
     </div>
   </div>
+</div>
+
+<!-- ═══ CURRAN OPTICIANS ═══ the shop, moved off the Scan page (Adam, Dec 5
+     2026). Opens over the hub like the Eye Check. No fine print here (Adam):
+     it is the Guide's "Fair use & league play". -->
+<div id="about-panel" role="dialog" aria-label="About Curran Opticians">
+  <div class="ab-top">
+    <div class="ab-h">Curran Opticians</div>
+    <button type="button" class="ab-x" onclick="aboutClose()" aria-label="Back to the menu">&#10005;</button>
+  </div>
+  <section>
+    <div class="ab-crest">William J. Curran &amp; Son Opticians<br><span>DREXEL HILL, PA &middot; EST. 1952</span></div>
+    <p class="ab-p">Crafting custom billiard glasses for over 70 years.</p>
+    <p class="ab-p">Shot Reader is built by <b>Adam &amp; Bill Curran</b> &mdash; a father and son in a third-generation family business.</p>
+    <a class="ab-site" href="https://www.billiardglasses.com" target="_blank" rel="noopener">&#128083; www.billiardglasses.com &rarr;</a>
+    <div class="ab-copy">&copy; 2026 Curran Opticians &middot; All Rights Reserved</div>
+  </section>
 </div>
 
 <!-- ═══ EYE CHECK ═══ a phone-sized eye chart made of ball numbers -->
