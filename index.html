@@ -1543,10 +1543,19 @@ body.live-mode #live-mode{ display:flex; }
 #lv-video{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
 #lv-msg{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:86%; max-width:420px; text-align:center; color:var(--cream); font-size:16px; line-height:1.5; background:rgba(5,9,10,.72); border:1px solid var(--border); border-radius:14px; padding:14px 16px; pointer-events:none; }
 #lv-msg:empty{ display:none; }
+/* LANDSCAPE ONLY: the turn-your-phone screen (liveUpright). It covers the
+   picture, never the top bar - EXIT LIVE stays tappable. */
+#lv-turn{ display:none; position:absolute; inset:0; z-index:4; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:22px; text-align:center; background:#05090a; }
+#live-mode.upright #lv-turn{ display:flex; }
+#live-mode.upright #lv-bottom, #live-mode.upright #lv-score, #live-mode.upright #lv-overlays, #live-mode.upright #lv-ans, #live-mode.upright #lv-fps{ display:none; }
+#live-mode.upright #lv-msg{ top:auto; bottom:18px; transform:translateX(-50%); z-index:5; }
+#lv-turn svg{ width:min(52vw,210px); height:auto; }
+.lv-turn-h{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(26px,7.5vw,38px); line-height:1.1; color:var(--gold-lt); letter-spacing:.4px; }
+.lv-turn-p{ max-width:340px; font-size:16px; line-height:1.45; color:#cfe0d4; }
+.lv-turn-s{ max-width:340px; font-size:14px; line-height:1.4; color:#9db3a4; }
 #lv-overlays{ position:absolute; left:0; right:0; top:8px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 10px; pointer-events:none; }
 #lv-hint{ max-width:100%; font-size:14px; line-height:1.35; color:var(--cream); background:rgba(5,12,9,.82); border:1px solid #6e5420; border-radius:999px; padding:7px 14px; text-align:center; }
 #lv-hint:empty{ display:none; }
-#lv-half{ pointer-events:auto; min-height:44px; padding:0 16px; border-radius:999px; background:#1f3a2a; color:#d9ffe9; border:1px solid #5df0a5; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.3px; cursor:pointer; }
 #lv-aimtag{ display:none; max-width:100%; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(18px,4.6vw,26px); letter-spacing:.4px; line-height:1.15; padding:6px 14px; border-radius:12px; background:rgba(5,12,9,.85); border:1px solid #444; color:var(--cream); text-align:center; }
 #lv-aimtag.show{ display:block; }
 #lv-aimtag.good{ color:#5df0a5; border-color:#2f7a55; }
@@ -1583,16 +1592,34 @@ body.live-mode #live-mode{ display:flex; }
 #lv-read .lb{ color:#1b1405; }
 @media (max-width:520px){ #lv-title{ display:none; } #lv-top{ justify-content:space-between; } }
 @media (orientation:landscape) and (max-height:520px){
-  #lv-top{ padding-top:4px; padding-bottom:4px; }
-  #lv-exit{ min-height:40px; }
-  #lv-bottom{ flex-direction:row; align-items:center; padding-top:4px; }
-  #lv-counts{ flex:0 1 30%; text-align:left; white-space:normal; font-size:14px; }
-  #lv-tools{ flex:1; }
-  .lv-tool{ min-height:46px; }
+  /* SIDEWAYS IS HOW LIVE RUNS (Dec 5 2026): the picture gets the full
+     height, everything else is a column on the right (liveFit sets its
+     width). Stacked top bar / picture / bottom bar left the picture 38% of
+     an S25's screen with black either side. */
+  body.live-mode #live-mode{ display:grid; grid-template-columns:minmax(0,1fr) var(--lv-col,176px); grid-template-rows:auto auto minmax(0,1fr); padding-left:env(safe-area-inset-left); }
+  #lv-stage{ grid-column:1; grid-row:1 / 4; min-width:0; }
+  #lv-top{ grid-column:2; grid-row:1; flex-wrap:wrap; gap:6px; padding:6px 8px 4px; padding-top:max(6px, env(safe-area-inset-top)); padding-right:max(8px, env(safe-area-inset-right)); border-bottom:none; border-left:1px solid #6e5420; }
+  #lv-exit{ flex:1 0 100%; min-height:44px; }
+  #lv-title{ display:none; }
+  #lv-table{ flex:0 1 auto; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }   /* never squeezed: sharing the row with the reads/s line it was cut to "FIND..." on every phone (the column is 176px) */
+  #lv-fps{ flex:1 1 auto; }   /* beside the pill where both fit, else the next line */
+  #lv-score{ grid-column:2; grid-row:2; flex-wrap:wrap; gap:6px; padding:4px 8px; padding-right:max(8px, env(safe-area-inset-right)); border-top:none; border-left:1px solid #6e5420; }
+  #lv-sc-on{ flex:1 1 0; min-width:0; min-height:44px; padding:0 6px; font-size:13px; line-height:1.1; white-space:normal; }
+  #lv-sc-txt{ order:5; flex:1 0 100%; white-space:normal; overflow:visible; font-size:13px; line-height:1.2; }   /* its own line: beside the buttons it was cut to "Player 1 0..." */
+  #lv-score .lv-sc-b{ min-height:44px; }
+  #lv-bottom{ grid-column:2; grid-row:3; flex-direction:column; align-items:stretch; min-height:0; overflow-y:auto; padding:4px 8px; padding-right:max(8px, env(safe-area-inset-right)); padding-bottom:max(8px, var(--sab)); border-top:none; border-left:1px solid #6e5420; }
+  #lv-counts{ flex:0 0 auto; margin-top:auto; text-align:left; white-space:normal; font-size:13px; }   /* margin, not justify-content: a column too short must still scroll from its top */
+  #lv-tools{ flex:0 0 auto; flex-wrap:wrap; }
+  .lv-tool{ flex:1 1 calc(33.33% - 4px); min-width:44px; min-height:44px; }
+  .lv-tool .lb{ font-size:10.5px; letter-spacing:.3px; }
   #lv-ans{ right:auto; max-width:58%; padding:8px 12px; }
   #lv-ans-t{ font-size:clamp(20px,5.2vh,32px); }
   #lv-ans-a{ font-size:14px; }
   #lv-ans-d{ font-size:clamp(24px,7vh,38px); }
+}
+@media (orientation:landscape) and (max-height:340px){
+  #lv-fps{ display:none; }   /* a screen this short has no line to spare: with the readout on its own line the tools ran 21px off the bottom */
+  #lv-bottom{ padding-top:0; }   /* at 320px tall the full column was 1px too long - a sliver that scrolls */
 }
 #half-align-btn{
   width:100%; min-height:44px; font-size:13.5px; font-weight:600;
@@ -2827,7 +2854,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0432</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0721</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -8727,7 +8754,8 @@ function finishAlignHalf() {
 }
 /* Far-left corner, far-right corner, right side, left side (pixels) -> the
    four corners, near ones worked out; null when the taps are not a table.
-   Shared by the Scan page and Live Tracking. */
+   The Scan page's far-end lock. Live used it too until Dec 5 2026; Live now
+   needs all 6 pockets in the picture (Adam). */
 function halfAlignCorners(dst) {
   /* The four taps, in order, must go round a proper four-sided shape - taps
      out of order cross over themselves. Either way round is fine (mirror
@@ -11647,10 +11675,19 @@ function tryLiveCode() {
    POTS: a ball that was moving, vanished heading into a pocket, and is
    missing when the table settles was potted. */
 var _lvLock = null;            // { c: four corners {fx,fy}, manual }
+var LIVE_TRIM = true;          // THE ONE SWITCH for the hidden trim (liveTrimRect). false = Live reads the whole frame, as before Dec 5 2026
+var LIVE_TRIM_AR = [1.33, 2];  // the shape (width / height) the ball finder's copy is kept to - see liveTrimRect
+var _lvTrimOk = false;         // whole frames have shown balls ON the locked table, so the trim can be trusted (liveTrimCheck)
+var _lvTrimEmpty = 0;          // trimmed reads in a row with no ball at all
+var _lvTrimWas = false, _lvTrimFlip = -99;   // was the last read trimmed, and the read (_lvReads) at which that last changed
+var _lvTrimHold = false;       // the table was seen somewhere else: whole frames until a look agrees with the lock again
+var _lvTrimNow = null;         // what the last read gave the ball finder, in camera pixels { sx, sy, sw, sh }; null = the whole frame
 var _lvLockTry = [], _lvLockAt = 0, _lvDrift = 0, _lvOffFrame = false, _lvNoTableSince = 0;
 var _lvAligned = false;        // the shot reader holds this lock right now
 var _lvTap = null;             // corner taps while marking the table by hand
 var _lvGeom = null;            // where the video sits on the canvas (CSS px)
+var _lvUp = false;             // the phone is upright: Live shows "turn your phone sideways" and reads nothing
+var _lvFitKey = '', _lvVidKey = '';   // screen + camera sizes the sideways layout was last fitted to; the camera's frame size
 var _lvAns = null;             // the read for the still table
 var _lvSnap = null;            // the balls at the last still read
 var _lvEngBusy = false, _lvEngGen = 0;
@@ -12379,8 +12416,50 @@ function eyePick(line, rows) {
 
 function liveSay(t) { if (!t) return; _lastSpoken = ''; try { speakShot(t); } catch (_) {} }
 
+/* ── LANDSCAPE ONLY (Dec 5 2026, Adam: "it should always be landscape") ──
+   Live runs with the phone on its side and not otherwise.
+   WHY IT IS RIGHT: the ball finder learned on sideways frames. MEASURED on
+   79 unseen photos (1,001 balls) at one ball size: an upright phone's whole
+   frame squashes a ball 1.78 wide to 1 tall and the type is right 53% of
+   the time; sideways (0.56 : 1) it is 94%.
+   HOW: (1) entering Live asks the phone to lock the screen sideways - that
+   works in the installed app on Android, not in a browser tab and not on an
+   iPhone, and a refusal is silent; (2) whenever the screen is upright Live
+   shows #lv-turn ("Turn your phone sideways") over the picture and reads
+   NOTHING - no balls, no table, no shot; EXIT LIVE stays. Turning either
+   way throws away the table and the balls: the camera's frame changes shape.
+   A desk computer (no touch) is never "upright", whatever its window. */
+function liveUpright() {
+  if (!(navigator.maxTouchPoints > 0)) return false;
+  try { var o = screen.orientation; if (o && o.type) return o.type.indexOf('portrait') === 0; } catch (_) {}
+  return window.innerHeight > window.innerWidth;
+}
+function liveOrientLock() {
+  try { var o = screen.orientation; if (o && o.lock) { var pr = o.lock('landscape'); if (pr && pr.catch) pr.catch(function () {}); } } catch (_) {}
+}
+function liveOrientUnlock() { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {} }
+function liveSetUpright(up) {
+  _lvUp = !!up;
+  var lm = document.getElementById('live-mode'); if (lm) lm.classList.toggle('upright', _lvUp);
+}
+/* The view changed shape (the phone turned, the camera's frame changed):
+   what was learned about the old one goes. The camera choice is kept. */
+function liveViewChanged() { var k = _lvCamFix; liveResetView(); _lvCamFix = k; }
+/* SIDEWAYS LAYOUT: the picture gets the full height and everything else is a
+   column on the right (CSS, landscape phones). The column is what the
+   picture leaves over, 176 px at least (three 44 px buttons a row) and 260
+   at most. MEASURED on a 1280x720 camera: S25 sideways 785x350 the picture
+   went 430x242 (38% of the screen) -> 609x343 (76%); iPhone 15 43% -> 76%;
+   iPhone SE 51% -> 54%; 640x360 49% -> 53%. */
+function liveFit() {
+  var lm = document.getElementById('live-mode'), v = document.getElementById('lv-video'); if (!lm) return;
+  var a = (v && v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16 / 9;
+  if (!(a > 1)) a = 16 / 9;
+  lm.style.setProperty('--lv-col', Math.round(Math.max(176, Math.min(260, window.innerWidth - window.innerHeight * a))) + 'px');
+}
 async function enterLiveMode() {
   liveMode = true; document.body.classList.add('live-mode');
+  liveOrientLock(); liveSetUpright(liveUpright()); _lvFitKey = ''; _lvVidKey = ''; liveFit();
   try { unlockSpeech(); } catch (_) {}            // iOS speaks only after a tap - this is that tap
   _lvTracks = []; _lvTimes = []; _lvReads = 0; _lvStarts = []; _lvPotted = 0;
   liveResetView();
@@ -12394,6 +12473,7 @@ async function enterLiveMode() {
 function liveResetView() {
   _lvTracks = []; _lvAim = null; _lvMovedAt = performance.now();
   _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now();
+  _lvTrimHold = false; _lvTrimNow = null; _lvTrimOk = false; _lvTrimEmpty = 0; _lvTrimWas = false; _lvTrimFlip = -99;
   _lvAligned = false; _lvTap = null; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
   _lvEngGen++; _lvEngBusy = false;
 }
@@ -12458,6 +12538,7 @@ function stopLiveStream() {
    class gone wedges the screen. */
 function leaveLiveMode() {
   liveMode = false; document.body.classList.remove('live-mode');
+  liveOrientUnlock(); liveSetUpright(false);
   if (_lvRAF) cancelAnimationFrame(_lvRAF); _lvRAF = null;
   _lvEngGen++; _lvEngBusy = false; _lvTap = null;
   stopLiveStream();
@@ -12542,23 +12623,22 @@ function liveUI() {
   if (gb) gb.querySelector('.lb').textContent = gameMode === 'straight' ? '14.1' : gameMode === '9ball' ? '9-BALL' : '8-BALL';
   var pill = document.getElementById('lv-table');
   if (pill) {
-    pill.className = _lvLock ? 'ok' : '';
-    pill.textContent = _lvLock ? (_lvLock.manual ? 'TABLE SET' : 'TABLE LOCKED') : (_lvTap ? 'MARKING TABLE' : 'FINDING TABLE');
+    pill.className = (_lvLock && !_lvUp) ? 'ok' : '';
+    pill.textContent = _lvUp ? 'TURN PHONE SIDEWAYS' : _lvLock ? (_lvLock.manual ? 'TABLE SET' : 'TABLE LOCKED') : (_lvTap ? 'MARKING TABLE' : 'FINDING TABLE');
   }
   /* the hint strip: what to do next, only when there is something to do */
   var h = '', now = performance.now();
-  if (_lvTap) h = _lvTap.half ? 'Tap the ' + HALF_NAMES[Math.min(3, _lvTap.length)] + ' · ' + (_lvTap.length + 1) + ' of 4'
-                              : 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4';
+  /* ALL 6 POCKETS (Dec 5 2026, Adam): Live works on a whole table only. The
+     far-end lock ("near end out of view") is gone from Live - it stays on
+     the Scan page - so the hint says what Live needs, not a way round it. */
+  if (_lvTap) h = 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4';
   else if (!_lvLock && _lvStream && _lvReads > 3) {
-    if (_lvOffFrame) h = 'Part of the table is out of view — move the phone back or higher, or tap 📐 TABLE';
-    else if (now - _lvNoTableSince > 2500) h = _lvCams.length > 1
-      ? 'Get all four corners in view \u2014 try 🔄 CAMERA (one is usually wide-angle), or tap 📐 TABLE'
-      : 'Get all four corners in view, or tap 📐 TABLE to mark them';
+    var how = (_lvCams.length > 1 ? ' or try 🔄 CAMERA' : ' or higher') + '. All 6 showing? Tap 📐 TABLE';
+    if (_lvOffFrame) h = 'Table cut off — show all 6 pockets: move the phone back' + how;
+    else if (now - _lvNoTableSince > 2500) h = 'Show all 6 pockets — move the phone back' + how;
   }
   var he = document.getElementById('lv-hint');
   if (he && he.textContent !== h) he.textContent = h;
-  var hb = document.getElementById('lv-half');
-  if (hb) hb.style.display = (_lvTap && !_lvTap.half && !_lvTap.length) ? '' : 'none';
   /* the answer card */
   var card = document.getElementById('lv-ans');
   if (card) {
@@ -12637,8 +12717,14 @@ function liveLockTick(v) {
   var C = null, prev = window._tableOffFrame;
   try { C = _detectTableCorners(v, v.videoWidth, v.videoHeight); _lvOffFrame = !C && !!window._tableOffFrame; } catch (_) { C = null; }
   window._tableOffFrame = prev;                               // the Scan page's flag is not ours to change
+  var seen = C;                                               // as found, before the ball check
   if (C && !liveTableSane(C)) C = null;
   if (_lvLock) {
+    /* The trim follows the lock. A table SEEN somewhere else - even one the
+       ball check then refuses, because the balls it checks against came
+       from the old trim - puts Live back on whole frames until a look
+       agrees with the lock again, or it re-locks. */
+    if (seen) _lvTrimHold = liveCornerShift(seen, _lvLock.c) > 0.035;
     /* Locked: only a table found somewhere else, three times running, moves
        the lock - a player leaning over the table must not. */
     if (!C) return;
@@ -12658,9 +12744,9 @@ function liveLockTick(v) {
   liveSetLock(avg, false);
   liveToast('✓ Table locked', 'ok');
 }
-function liveSetLock(C, manual, half) {
-  _lvLock = { c: C.map(function (p) { return { fx: p.fx, fy: p.fy }; }), manual: !!manual, half: !!half };
-  _lvLockTry = []; _lvDrift = 0; _lvAligned = false; _lvSnap = null; _lvAns = null; _lvGone = [];
+function liveSetLock(C, manual) {
+  _lvLock = { c: C.map(function (p) { return { fx: p.fx, fy: p.fy }; }), manual: !!manual };
+  _lvLockTry = []; _lvDrift = 0; _lvAligned = false; _lvSnap = null; _lvAns = null; _lvGone = []; _lvTrimHold = false; _lvTrimOk = false; _lvTrimEmpty = 0;
   /* hand the lock to the shot reader now, so the aim line is table-true
      before the first still read */
   var v = document.getElementById('lv-video'), gen = ++_lvEngGen;
@@ -12675,13 +12761,9 @@ function liveSetLock(C, manual, half) {
 /* 📐 TABLE: mark the corners by hand. Tapping again cancels. */
 function liveTableTool() {
   if (_lvTap) { _lvTap = null; liveUI(); return; }
-  _lvTap = []; _lvTap.half = false;
+  _lvTap = [];
   liveUI();
 }
-/* A phone low or close to the table cannot see the near end. Then mark the
-   far end instead - two far corners and the two side pockets, a known
-   rectangle - and the near corners are worked out, as on the Scan page. */
-function liveTableHalf() { if (_lvTap && !_lvTap.length) { _lvTap.half = true; liveUI(); } }
 function liveCanvasTap(e) {
   if (!_lvTap || !_lvGeom) return;
   var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -12689,15 +12771,6 @@ function liveCanvasTap(e) {
   if (fx < -0.02 || fx > 1.02 || fy < -0.02 || fy > 1.02) return;
   _lvTap.push({ fx: Math.max(0, Math.min(1, fx)), fy: Math.max(0, Math.min(1, fy)) });
   if (_lvTap.length < 4) { liveUI(); return; }
-  if (_lvTap.half) {
-    var v = document.getElementById('lv-video'), VW = (v && v.videoWidth) || 16, VH = (v && v.videoHeight) || 9;
-    var q = halfAlignCorners(_lvTap.map(function (p) { return { x: p.fx * VW, y: p.fy * VH }; }));
-    _lvTap = null;
-    if (!q) { liveToast('Those four don\u2019t make the far end \u2014 tap \ud83d\udcd0 TABLE and go in the order shown', 'warn'); liveUI(); return; }
-    liveSetLock(q.map(function (p) { return { fx: p.x / VW, fy: p.y / VH }; }), true, true);
-    liveToast('\u2713 Table set from the far end', 'ok');
-    return;
-  }
   /* any tap order: go round the middle, starting top-left */
   var P = _lvTap, mx = 0, my = 0;
   P.forEach(function (p) { mx += p.fx / 4; my += p.fy / 4; });
@@ -12744,11 +12817,7 @@ function liveEngineLoad(img, balls) {
   placeholder.style.display = 'none'; canvas.style.display = 'block';
   hideSuggestion();
   renderCanvas();
-  if (_lvLock) {
-    rebuildFromCorners();
-    /* far-end lock: the far rail is a SHORT rail, as finishAlignHalf decides */
-    if (_lvLock.half && window._tCanonLong === 'x') { window._tLongFlip = true; rebuildFromCorners(); }
-  }
+  if (_lvLock) rebuildFromCorners();
   _lvAligned = !!(_lvLock && cbReady());
   try { syncScanChrome(); } catch (_) {}
 }
@@ -13094,7 +13163,15 @@ function liveLoop() {
   if (!liveMode) { _lvRAF = null; return; }
   _lvRAF = requestAnimationFrame(liveLoop);
   var v = document.getElementById('lv-video'), cv = document.getElementById('lv-canvas');
+  /* LANDSCAPE ONLY: upright, Live shows the turn-your-phone screen and does
+     nothing else - before the camera is even up. */
+  var up = liveUpright();
+  if (up !== _lvUp) { liveSetUpright(up); liveViewChanged(); liveUI(); }
+  if (up) return;
   if (!v || !cv || !v.videoWidth) return;
+  var vk = v.videoWidth + 'x' + v.videoHeight, fk = window.innerWidth + 'x' + window.innerHeight + 'x' + vk;
+  if (vk !== _lvVidKey) { if (_lvVidKey) { liveViewChanged(); liveUI(); } _lvVidKey = vk; }   // the frame changed shape: the old table and balls are not on it
+  if (fk !== _lvFitKey) { _lvFitKey = fk; liveFit(); }
   var box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   var W = Math.max(1, Math.round(box.width * dpr)), H = Math.max(1, Math.round(box.height * dpr));
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -13122,27 +13199,105 @@ function liveLoop() {
 }
 /* One frame at a time: the next read starts only when this one is done, so
    a slow phone reads less often instead of falling behind. */
+/* ── THE HIDDEN TRIM (Dec 5 2026) ──────────────────────────────────────
+   Live needs all 6 pockets in the picture (Adam), so on a tripod the table
+   is small in the frame and the balls smaller still - and the ball finder
+   only ever sees a 640 x 640 copy. Once the table is locked, that copy is
+   made from the table and a margin round it instead of the whole room.
+   NOTHING ON SCREEN CHANGES: the player still sees the whole picture, and
+   every box the finder returns is put back on it (liveUntrim), so tracking,
+   the aim line, pots and the shot read work in the same coordinates as
+   before. Turn it off with LIVE_TRIM = false.
+   MARGIN: 7% of the table's longer side, 24 px at least - a ball on the far
+   cushion shows above the cloth line, and the pockets stay in.
+   SHAPE: the copy is square, so the trim's shape is the ball's shape in it.
+   The model learned on 16:9 frames squashed square - balls 0.56 wide to 1
+   tall. MEASURED at one ball size (79 photos, 1,001 balls), type right:
+   0.56 -> 94%, 0.75 -> 92%, round -> 88%, 0.40 -> 88%, 1.33 -> 73%, and
+   1.78 (an upright phone's whole frame) -> 53%. So the trim is kept between
+   1.33 and 2 wide: first by taking more room at the sides (or top and
+   bottom), and where the frame has none to give - a table running away
+   from an upright phone - by drawing it narrower in the copy with plain
+   bars each side (dx, dy, dw, dh). Size matters less than shape: the same
+   balls at 23 px read 97% and at 17 px 95%.
+   NOT WORTH IT: a sideways frame the table already fills (under 8% saved,
+   shape already right) is read whole: null. */
+function liveTrimRect(C, VW, VH) {
+  if (!LIVE_TRIM || !C || C.length !== 4 || !(VW > 0) || !(VH > 0)) return null;
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, A0 = LIVE_TRIM_AR[0], A1 = LIVE_TRIM_AR[1];
+  C.forEach(function (c) { x0 = Math.min(x0, c.fx * VW); x1 = Math.max(x1, c.fx * VW); y0 = Math.min(y0, c.fy * VH); y1 = Math.max(y1, c.fy * VH); });
+  if (!(x1 - x0 > 8) || !(y1 - y0 > 8)) return null;
+  var m = Math.max(24, 0.07 * Math.max(x1 - x0, y1 - y0));
+  var w = x1 - x0 + 2 * m, h = y1 - y0 + 2 * m, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  if (w / h < A0) w = h * A0; else if (w / h > A1) h = w / A1;
+  w = Math.min(w, VW); h = Math.min(h, VH);
+  var sx = Math.floor(Math.max(0, Math.min(VW - w, cx - w / 2))), sy = Math.floor(Math.max(0, Math.min(VH - h, cy - h / 2)));
+  var sw = Math.min(VW - sx, Math.ceil(w)), sh = Math.min(VH - sy, Math.ceil(h)), ar = sw / sh, dw = 640, dh = 640;
+  if (ar < A0) dw = Math.max(8, Math.round(640 * ar / A0)); else if (ar > A1) dh = Math.max(8, Math.round(640 * A1 / ar));
+  if (dw === 640 && dh === 640 && sw * sh > 0.92 * VW * VH) return null;
+  return { sx: sx, sy: sy, sw: sw, sh: sh, dx: (640 - dw) >> 1, dy: (640 - dh) >> 1, dw: dw, dh: dh };
+}
+/* The ball finder's copy of a trim. */
+function liveTrimDraw(g, v, tr) {
+  if (tr.dw < 640 || tr.dh < 640) { g.fillStyle = '#444'; g.fillRect(0, 0, 640, 640); }
+  g.drawImage(v, tr.sx, tr.sy, tr.sw, tr.sh, tr.dx, tr.dy, tr.dw, tr.dh);
+}
+/* A box from the ball finder (fractions of its copy) -> fractions of the
+   whole frame. */
+function liveUntrim(b, tr, VW, VH) {
+  if (!tr) return b;
+  var kx = 640 / tr.dw * tr.sw, ky = 640 / tr.dh * tr.sh;
+  return [(tr.sx + (b[0] - tr.dx / 640) * kx) / VW, (tr.sy + (b[1] - tr.dy / 640) * ky) / VH, b[2] * kx / VW, b[3] * ky / VH];
+}
+/* WHEN THE TRIM MAY RUN. A lock can be wrong - the felt finder has outlined
+   a floor and a pair of jeans (Adam's Table Mode screenshot), and it can
+   lock before the first ball is read. Trimmed to a wrong lock, Live would
+   see no balls at all and never find out. So the trim starts only after
+   WHOLE frames have shown two or more balls on the locked table, and it
+   stops - back to whole frames, to look again - after ten trimmed reads in
+   a row with no ball. Called after every read's tracking. */
+function liveTrimCheck(wasTrimmed) {
+  if (!_lvLock) { _lvTrimOk = false; _lvTrimEmpty = 0; return; }
+  if (wasTrimmed) {
+    if (_lvTracks.some(function (t) { return t.hits >= 2; })) _lvTrimEmpty = 0;
+    else if (++_lvTrimEmpty >= 10) { _lvTrimOk = false; _lvTrimEmpty = 0; }
+    return;
+  }
+  _lvTrimEmpty = 0;
+  _lvTrimOk = _lvTracks.filter(function (t) { return t.hits >= 3 && liveInQuad(_lvLock.c, t.x, t.y); }).length >= 2;
+}
 async function liveRead(v) {
   _lvBusy = true;
   var t0 = performance.now();
   _lvLastStart = t0; _lvStarts.push(t0); if (_lvStarts.length > 10) _lvStarts.shift();
   try {
     if (!_lvInfer) { _lvInfer = document.createElement('canvas'); _lvInfer.width = 640; _lvInfer.height = 640; }
-    _lvInfer.getContext('2d').drawImage(v, 0, 0, 640, 640);        // same squash as a photo
     var VW = v.videoWidth, VH = v.videoHeight;
+    /* THE HIDDEN TRIM: once the table is locked the ball finder is given the
+       table, not the room (liveTrimRect). The screen still shows the whole
+       picture; every box is put back on it below (liveUntrim). */
+    var tr = (_lvLock && _lvTrimOk && !_lvTrimHold) ? liveTrimRect(_lvLock.c, VW, VH) : null;
+    if (tr) liveTrimDraw(_lvInfer.getContext('2d'), v, tr);
+    else _lvInfer.getContext('2d').drawImage(v, 0, 0, 640, 640);   // same squash as a photo
+    _lvTrimNow = tr;
+    if (!!tr !== _lvTrimWas) { _lvTrimWas = !!tr; _lvTrimFlip = _lvReads; }
     /* Two thresholds, as trackers do: read down to 0.2 so a ball already on
        screen is not lost to one borderline read (one solid flickered out at
        0.35), but only start a NEW outline at the player's own confidence. */
     var _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.2, _keepConf);
     var raw; try { raw = await runYOLOInference(_lvInfer); } finally { CONF_THRESHOLD = _keepConf; }
-    var dets = raw.filter(function (d) {
-      var w = d.bboxFrac[2] * VW, h = d.bboxFrac[3] * VH;
+    var dets = raw.map(function (d) {
+      return { b: liveUntrim(d.bboxFrac, tr, VW, VH), c: d.class, s: d.score };
+    }).filter(function (d) {
+      var w = d.b[2] * VW, h = d.b[3] * VH, mx = (d.b[0] + d.b[2] / 2) * VW, my = (d.b[1] + d.b[3] / 2) * VH;
+      if (tr && (mx < tr.sx || mx > tr.sx + tr.sw || my < tr.sy || my > tr.sy + tr.sh)) return false;            // "found" in the copy's plain bars
       return Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 1.6 && Math.max(w, h) <= 0.45 * Math.min(VW, VH);   // the photo's not-a-ball limits
     }).map(function (d) {
-      return { x: d.bboxFrac[0] + d.bboxFrac[2] / 2, y: d.bboxFrac[1] + d.bboxFrac[3] / 2, w: d.bboxFrac[2], h: d.bboxFrac[3], c: d.class, s: d.score };
+      return { x: d.b[0] + d.b[2] / 2, y: d.b[1] + d.b[3] / 2, w: d.b[2], h: d.b[3], c: d.c, s: d.s };
     });
     if (liveMode) {
       liveTrack(dets, VW, VH);
+      liveTrimCheck(!!tr);
       liveOneCue();
       var cueT = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cueT || t.votes[0] > cueT.votes[0])) cueT = t; });
       liveAimUpdate(cueT ? liveCueScan(v, cueT) : null);
@@ -13209,7 +13364,9 @@ function liveTrack(dets, VW, VH) {
     var keep = t.miss <= 4 && !(t.hits < 2 && t.miss > 0);
     /* a real ball that was moving and is now gone: a pot candidate. Its
        vanishing counts as movement, so the table is read after it settles. */
-    if (!keep && t.hits >= 3 && t.moved) {
+    /* ...but not one lost in the few reads after the trim switched: a small
+       ball the whole frame cannot make out was not potted. */
+    if (!keep && t.hits >= 3 && t.moved && _lvReads - _lvTrimFlip > 8) {
       _lvGone.push({ k: liveType(t), x: t.x, y: t.y, vx: t.vx || 0, vy: t.vy || 0, moved: true });
       if (_lvGone.length > 40) _lvGone.shift();
       _lvMovedAt = now;
@@ -13278,7 +13435,7 @@ function updateLiveStats() {
   if (n[1]) parts.push(n[1] + ' solid' + (n[1] === 1 ? '' : 's') + (n[1] > 7 ? '?' : ''));
   if (n[2]) parts.push(n[2] + ' stripe' + (n[2] === 1 ? '' : 's') + (n[2] > maxT ? '?' : ''));
   if (n[3]) parts.push(n[3] === 1 ? 'the 8' : n[3] + ' eight balls?');
-  document.getElementById('lv-counts').textContent = (parts.length ? parts.join(' \u00b7 ') : 'No balls yet \u2014 get the whole table in view.')
+  document.getElementById('lv-counts').textContent = (parts.length ? parts.join(' \u00b7 ') : _lvLock ? 'No balls seen yet.' : 'No balls yet \u2014 get all 6 pockets in view.')   /* locked = the pockets ARE in view: do not ask for them again */
     + (_lvPotted ? ' \u00b7 ' + _lvPotted + ' potted' : '');
   liveUI();
 }
@@ -15868,7 +16025,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
-          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Private beta: open by invitation only for now. Stand the phone where it sees the whole table; it locks onto the table by itself, or tap &#128208; TABLE to tap the corners. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Private beta: open by invitation only for now. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live needs the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
@@ -16586,8 +16743,20 @@ try {
     <video id="lv-video" playsinline muted autoplay></video>
     <div id="lv-overlays">
       <div id="lv-hint"></div>
-      <button type="button" id="lv-half" onclick="liveTableHalf()" style="display:none">Near end out of view? Tap the far end instead</button>
       <div id="lv-aimtag" aria-live="polite"></div>
+    </div>
+    <div id="lv-turn" role="status">
+      <svg viewBox="0 0 200 124" aria-hidden="true">
+        <rect x="26" y="18" width="46" height="88" rx="9" fill="none" stroke="#4a5f52" stroke-width="4" stroke-dasharray="7 6"/>
+        <path d="M84 30 Q124 14 146 46" fill="none" stroke="#f0c25a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M150 54 L136 46 L152 38 Z" fill="#f0c25a"/>
+        <rect x="100" y="62" width="90" height="48" rx="9" fill="rgba(93,240,165,.08)" stroke="#5df0a5" stroke-width="4"/>
+        <rect x="114" y="73" width="62" height="26" rx="3" fill="#0a7a5a" stroke="#6e5420" stroke-width="2"/>
+        <circle cx="134" cy="86" r="3" fill="#f4f1e6"/><circle cx="158" cy="82" r="3" fill="#e0b444"/>
+      </svg>
+      <div class="lv-turn-h">Turn your phone sideways</div>
+      <div class="lv-turn-p">Live Tracking works with the phone on its side &mdash; the whole table fits, and it reads the balls far better that way.</div>
+      <div class="lv-turn-s">Screen not turning? Switch on auto-rotate in your phone&rsquo;s settings.</div>
     </div>
     <div id="lv-msg">Starting the camera&hellip;</div>
     <div id="lv-toast" aria-live="assertive"></div>
