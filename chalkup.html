@@ -15,6 +15,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 input{font:inherit}
 .hidden{display:none!important}
 #cv,#cv3{position:fixed;left:0;top:0;display:block;touch-action:none}
+/* LOOK: the 3-D picture falls off a little toward the screen's edges, as a lens does. Never in Classic 2D, never over a menu's words. */
+#vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse 78% 78% at 50% 54%,rgba(0,0,0,0) 58%,rgba(0,0,0,.3) 100%)}
+body.g3 #vig{display:block}
+body.plainlook #vig{display:none}
 
 /* ---------- in-game chrome ---------- */
 #game{position:fixed;inset:0;pointer-events:none}
@@ -192,11 +196,68 @@ body.port .avwrap{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)
 .swatches.sm button{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 .seg.sm button{padding:7px 11px;min-height:36px;font-size:12.5px}
 
+/* ---------- VENUE EXTRAS: darts, and the bartender ---------- */
+.prow{display:flex;gap:10px}
+.prow .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px}
+#bar{align-items:flex-end;padding:12px}
+body.land #bar{align-items:center;justify-content:flex-end}
+body.g3 #bar{background:linear-gradient(rgba(0,0,0,0) 30%,rgba(0,0,0,.55))}
+body.land.g3 #bar{background:linear-gradient(90deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55))}
+#bar .card{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);max-height:92vh;overflow:auto}
+body.land #bar .card{width:min(320px,46vw)}
+#barWho{font-size:11px;letter-spacing:.14em;color:var(--gold2);font-weight:800}
+#barSay{font-size:16px;line-height:1.45;color:#f1e9d6}
+#barYes{flex:2}
+#barMenu{display:flex;flex-direction:column;gap:8px}
+body.land #barMenu{flex-direction:row;flex-wrap:wrap}
+body.land #barMenu .btn{flex:1 1 40%;padding-left:8px;padding-right:8px}
+@media (max-height:340px){#bar .card{gap:7px;padding:12px}}
+body.barcam #hud,body.barcam #power,body.barcam #side,body.barcam #think,body.barcam #toasts,body.barcam #banner{visibility:hidden}
+#darts{background:#17110d;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;touch-action:none}
+body.land #darts{flex-direction:row}
+#dartBox{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
+#dartCv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+#dartSide{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:rgba(0,0,0,.35);border-top:1px solid var(--line)}
+body.land #dartSide{width:220px;justify-content:center;border-top:0;border-left:1px solid var(--line)}
+body.land #dartSide .prow{flex-direction:column}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.14em}
+.dhead span{font-size:12px;letter-spacing:.04em;color:#b9ad95}
+#dartHits{font-size:18px;font-weight:800;text-align:center;min-height:24px;color:#f1e9d6;white-space:pre}
+.dsum{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.dsum b{font-size:24px;color:var(--gold2)}
+#dartBest{color:#b9ad95}
+#dartMsg{text-align:left;min-height:33px;font-size:12px}
+
+/* ---------- VENUE MEDIA: the player's own songs and video ---------- */
+#pause .card{display:flex;flex-direction:column;gap:10px;width:min(340px,92vw);max-height:90vh;overflow:auto}
+body.land #pause .card{width:min(480px,92vw)}
+#pVenue{flex-wrap:wrap}
+#pMedia{flex:1 1 100%}
+body.land #pMedia{flex:1}
+#media{position:fixed;inset:0;z-index:40;padding:10px}
+#media .card{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);max-height:100%;overflow:auto}
+body.land #media .card{width:min(620px,100%)}
+#mdCols{display:flex;flex-direction:column;gap:12px}
+body.land #mdCols{flex-direction:row;gap:16px}
+.mdcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mdk{font-size:11px;letter-spacing:.14em;color:var(--gold2);font-weight:800}
+.mdline{font-size:14px;line-height:20px;color:#f1e9d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px;min-width:0;flex:1}
+#mdTvRow{display:flex;gap:10px;align-items:center;min-height:20px}
+#mdTvBox{flex:none;width:80px;height:45px;border-radius:6px;background:#000;overflow:hidden;border:1px solid var(--line)}
+#mdTvBox video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#mdVolRow{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.08em;color:#b9ad95;text-transform:uppercase}
+#mdVol{flex:1;min-width:0;height:30px;accent-color:#e3b54a;touch-action:pan-y}
+#mdMsg{color:#ffc9c2;min-height:0}
+#mdMsg:empty{display:none}
+#mdMsg:not(:empty)+#mdNote{display:none}
+@media (max-height:380px){#media .card{gap:6px;padding:10px 14px}.mdcol{gap:6px}#media .btn{min-height:44px;padding-top:8px;padding-bottom:8px}}
+
 </style>
 </head>
 <body class="land">
 <canvas id="cv"></canvas>
 <canvas id="cv3" class="hidden"></canvas>
+<div id="vig"></div>
 <input type="file" id="photoIn" accept="image/*" class="hidden">
 
 <div id="game" class="hidden">
@@ -230,10 +291,11 @@ body.port .avwrap{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)
   </div>
 
   <div id="pause" class="sheet hidden">
-    <div class="card" style="display:flex;flex-direction:column;gap:10px;width:min(340px,92vw);max-height:90vh;overflow:auto">
+    <div class="card">
       <b style="text-align:center;letter-spacing:.14em">PAUSED</b>
       <button class="btn gold" id="pResume">Resume</button>
-      <button class="btn" id="pHelp">Controls</button>
+      <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button></div>
+      <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button></div>
       <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8">
         Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>
         In the shot view drag sideways to swing the cue and up or down to change your height. Use the Fine Aim strip for small corrections.<br>
@@ -241,11 +303,58 @@ body.port .avwrap{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)
         Tap the cue-ball button for spin.<br>
         Blue ring on the cue ball = ball in hand: drag it.
       </div>
-      <button class="btn" id="pSound">Sound: On</button>
       <button class="btn" id="pQuit">Quit to menu</button>
     </div>
   </div>
+
+  <!-- VENUE EXTRAS: the bartender (dive bar) and the dartboard (dive bar, basement) -->
+  <div id="bar" class="sheet hidden">
+    <div class="card">
+      <div id="barWho">GUS · BARTENDER</div>
+      <div id="barSay"></div>
+      <div id="barAsk" class="prow"><button class="btn gold" id="barYes">Yes, I’m 21 or over</button><button class="btn" id="barNo">No</button></div>
+      <div id="barMenu"><button class="btn" data-drink="beer">Draft beer</button><button class="btn" data-drink="whiskey">Whiskey, neat</button><button class="btn" data-drink="gt">Gin and tonic</button></div>
+      <div class="note" id="barNote">Just for show. A drink changes nothing about your game.</div>
+      <button class="btn" id="barBack">Back to the table</button>
+    </div>
+  </div>
+  <div id="darts" class="sheet hidden">
+    <div id="dartBox"><canvas id="dartCv"></canvas></div>
+    <div id="dartSide">
+      <div class="dhead"><b>DARTS</b><span id="dartRound"></span></div>
+      <div id="dartHits"></div>
+      <div class="dsum"><span>Score <b id="dartTotal">0</b></span><span id="dartBest"></span></div>
+      <div class="note" id="dartMsg"></div>
+      <div class="prow"><button class="btn gold hidden" id="dartAgain">Play again</button><button class="btn" id="dartBack">Back to the table</button></div>
+    </div>
+  </div>
 </div>
+
+<!-- VENUE MEDIA: the player's own songs and video, played from the device. Outside #game: it also opens from Settings. -->
+<div id="media" class="sheet hidden">
+  <div class="card">
+    <div id="mdCols">
+      <div class="mdcol">
+        <div class="mdk" id="mdMusicK">JUKEBOX</div>
+        <div class="prow"><button class="btn gold" id="mdAdd">Choose songs</button><button class="btn hidden" id="mdClear">Clear</button></div>
+        <div class="mdline" id="mdNow">No songs yet</div>
+        <div class="prow hidden" id="mdCtl"><button class="btn" id="mdPrev">‹ Back</button><button class="btn" id="mdPlay">Play</button><button class="btn" id="mdNext">Next ›</button></div>
+      </div>
+      <div class="mdcol">
+        <div class="mdk" id="mdTvK">TV</div>
+        <div class="prow"><button class="btn gold" id="mdPick">Choose a video</button><button class="btn hidden" id="mdTvOff">Turn off</button></div>
+        <div id="mdTvRow"><div id="mdTvBox" class="hidden"></div><div class="mdline" id="mdTvNow">Nothing on</div></div>
+        <div class="prow hidden" id="mdTvCtl"><button class="btn" id="mdTvPlay">Pause</button><button class="btn" id="mdTvSnd">TV sound: Off</button></div>
+      </div>
+    </div>
+    <label id="mdVolRow" class="hidden">Volume<input type="range" id="mdVol" min="0" max="100" value="80"></label>
+    <div class="note" id="mdMsg"></div>
+    <div class="note" id="mdNote"></div>
+    <button class="btn" id="mdBack">Back to the table</button>
+  </div>
+</div>
+<input type="file" id="songIn" accept="audio/*" multiple class="hidden">
+<input type="file" id="videoIn" accept="video/*" class="hidden">
 
 <div id="screen"></div>
 
@@ -677,7 +786,7 @@ const PROS = [
     stats: { pow: 97, acc: 93, spn: 91, pos: 90, str: 88, clu: 89 } },
   { id: 'dobson', name: 'Robin Dobson', rank: 4, tag: '', style: 'Tactician', game: '8', color: '#2b7bd6',
     stats: { pow: 80, acc: 92, spn: 86, pos: 93, str: 95, clu: 90 } },
-  { id: 'pauly', name: 'Brian Pauly', rank: 5, tag: '', style: 'Spin artist', game: '8', color: '#d69a2b',
+  { id: 'pauly', name: 'Brian Pauley', rank: 5, tag: 'Superman', style: 'Spin artist', game: '8', color: '#d69a2b',
     stats: { pow: 92, acc: 89, spn: 95, pos: 86, str: 85, clu: 86 } },
   { id: 'mstyer', name: 'Margaret Styer', rank: 6, tag: '', style: 'Steady shooter', game: '8', color: '#d62b8a',
     stats: { pow: 78, acc: 91, spn: 82, pos: 88, str: 87, clu: 88 } }
@@ -1433,7 +1542,28 @@ const Snd = {
   strike(p) { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(900, 260, 0.05, 0.2 + 0.3 * p, 'triangle'); this.burst(1800, 0.9, 0.03, 0.25 + 0.3 * p); },
   ui() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(880, 660, 0.05, 0.08, 'triangle'); },
   good() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(660, 660, 0.09, 0.1, 'triangle'); setTimeout(() => this.ctx && this.tone(990, 990, 0.14, 0.1, 'triangle'), 90); },
-  bad() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(220, 150, 0.22, 0.14, 'sawtooth'); }
+  bad() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(220, 150, 0.22, 0.14, 'sawtooth'); },
+  // VENUE EXTRAS: a drink poured and set down on the bar; a dart landing in the board
+  pour() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.burst(1500, 0.6, 0.55, 0.1); this.tone(520, 880, 0.5, 0.03); setTimeout(() => { if (this.on && this.ctx && this.ctx.state === 'running') { this.tone(2300, 2100, 0.09, 0.09, 'triangle'); this.burst(300, 0.8, 0.05, 0.25, 'lowpass'); } }, 620); },
+  thunk() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.burst(320, 0.9, 0.07, 0.5, 'lowpass'); this.tone(180, 85, 0.07, 0.2); },
+  // VENUES: a round of applause - a soft bed of noise with many separate hand claps over it (k: 0.5 polite, 1 a rack won)
+  crowd(k) {
+    if (!this.on || !this.ctx || this.ctx.state !== 'running' || !this.noise) return;
+    const c = this.ctx, t = c.currentTime + 0.05, dur = 0.8 + 1.2 * k, out = c.createGain(), n = Math.round(22 + 46 * k);
+    const top = 1 + 1.1 * k;   // measured: peaks near 0.13 (polite) and 0.20 (a rack won), under the pocket's 0.45
+    out.gain.setValueAtTime(0.0008, t); out.gain.exponentialRampToValueAtTime(top, t + 0.14);
+    out.gain.setValueAtTime(top, t + dur * 0.55); out.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.4);
+    out.connect(c.destination);
+    const bed = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain();
+    bed.buffer = this.noise; bed.loop = true; bf.type = 'bandpass'; bf.frequency.value = 2100; bf.Q.value = 0.5; bg.gain.value = 0.05 + 0.05 * k;
+    bed.connect(bf); bf.connect(bg); bg.connect(out); bed.start(t); bed.stop(t + dur + 0.45);
+    for (let i = 0; i < n; i++) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), at = t + Math.random() * dur;
+      s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 1100 + Math.random() * 1900; f.Q.value = 1.1;
+      g.gain.setValueAtTime(0.05 + Math.random() * 0.07, at); g.gain.exponentialRampToValueAtTime(0.0008, at + 0.035);
+      s.connect(f); f.connect(g); g.connect(out); s.start(at, Math.random() * 0.3, 0.05);
+    }
+  }
 };
 
 // ============================================================
@@ -1483,7 +1613,8 @@ const View = {
     this.screen(g);
     // room
     const rg = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, Math.max(W, H) * 0.75);
-    rg.addColorStop(0, '#2a2622'); rg.addColorStop(1, '#0c0b0a');
+    const vb = { bar: ['#33211a', '#0d0706'], basement: ['#2d3034', '#0b0c0d'], arena: ['#1a2a4c', '#04060b'] }[this.venue] || ['#2a2622', '#0c0b0a'];   // VENUES
+    rg.addColorStop(0, vb[0]); rg.addColorStop(1, vb[1]);
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
     this.world(g);
     const cl = CLOTHS[this.cloth] || CLOTHS.green;
@@ -1894,8 +2025,8 @@ const R3 = (function () {
       noise(c, w, h, 26);
     }, true, [10, 5]);
     const clothB = clothT.clone(); clothB.encoding = THREE.LinearEncoding; clothB.needsUpdate = true;
-    M.cloth = std({ map: clothT, bumpMap: clothB, bumpScale: 0.06, roughness: 0.96, metalness: 0, envMapIntensity: 0.12 });
-    M.cush = std({ map: clothT, roughness: 0.94, envMapIntensity: 0.12 });
+    M.cloth = std({ map: clothT, bumpMap: clothB, bumpScale: 0.06, roughness: 0.96, metalness: 0, envMapIntensity: 0.06 });
+    M.cush = std({ map: clothT, roughness: 0.94, envMapIntensity: 0.06 });
     const railT = tex(1024, 256, woodDraw('#5a2c14', '#200b02', '#b8743a'), true, [1 / 110, 1 / 46]);
     M.rail = std({ map: railT, roughness: 0.32, metalness: 0.0, envMapIntensity: 0.55 });
     M.dark = std({ color: 0x24140b, map: railT, roughness: 0.45, envMapIntensity: 0.4 });
@@ -1953,6 +2084,10 @@ const R3 = (function () {
       const leg = mesh(lg, M.dark, true, true); leg.position.set(sx * (TW / 2 - 12), FLOOR + 29, sz * (TH / 2 - 8)); g.add(leg);
       const foot = mesh(new THREE.CylinderGeometry(7.5, 8.5, 3, 12), M.liner, false, true); foot.position.set(sx * (TW / 2 - 12), FLOOR + 1.5, sz * (TH / 2 - 8)); g.add(foot);
     }
+    // LOOK: with shadow maps off (3D Low) nothing tied the table to the floor
+    const fsT = tex(128, 64, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,0.62)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.translate(w / 2, h / 2); c.scale(1, h / w); c.translate(-w / 2, -h / 2); c.fillStyle = gr; c.fillRect(0, -h, w, h * 3); c.restore(); });
+    fsT.wrapS = fsT.wrapT = THREE.ClampToEdgeWrapping;
+    const fs2 = mesh(new THREE.PlaneGeometry(TW + 150, TH + 130), new THREE.MeshBasicMaterial({ map: fsT, transparent: true, depthWrite: false })); fs2.rotation.x = -Math.PI / 2; fs2.position.y = FLOOR + 0.9; fs2.renderOrder = 1; fs2.visible = false; g.add(fs2); S.floorShade = fs2;
     S.tableG = g;
   }
 
@@ -2018,13 +2153,424 @@ const R3 = (function () {
     const tp = mesh(new THREE.CylinderGeometry(3.5, 3.5, 102, 10), steel, true); tp.position.set(0, FLOOR + 51, ROOM.z - 55); g.add(tp);
     const tb = mesh(new THREE.CylinderGeometry(24, 26, 3, 20), steel, false, true); tb.position.set(0, FLOOR + 1.5, ROOM.z - 55); g.add(tb);
     const chalk = mesh(new THREE.BoxGeometry(2.6, 2.6, 2.6), std({ color: 0x2f6fb0, roughness: 0.9 })); chalk.position.set(8, FLOOR + 107.3, ROOM.z - 50); g.add(chalk);
+    // VENUE MEDIA: a set on the right wall and a jukebox in the corner
+    vTV(g, 160, 3, 0, 78); vJuke(g, 430, ROOM.z - 26);
+    return g;
   }
 
+  // ============================================================
+  // VENUES - the other rooms a match can be played in (added Dec 6 2026 in
+  // the Shot Reader copy of the game; they change what is seen and heard,
+  // never how the game plays). Each is built the first time it is used and
+  // then kept. The pool hall above is still the first room and the one
+  // behind the menus. Nothing taller than the camera's lowest walk-around
+  // height stands where a camera can go (|x| < 400, |z| < 335).
+  // ============================================================
+  const VLIGHT = {
+    hall: { bg: 0x0b0908, sky: 0xffe7c2, gnd: 0x1a120c, hemi: 0.32, fill: 0xffd9a0, fillI: 0.34, back: 0xffc98a, backI: 0.42, neon: 0xff5fa0, neonI: 0.5, neonP: [0, 90, -ROOM.z + 60], shade: 0x0f4a34 },
+    bar: { bg: 0x090605, sky: 0xffd2a0, gnd: 0x140a06, hemi: 0.25, fill: 0xffb870, fillI: 0.3, back: 0xff9a50, backI: 0.34, neon: 0xff5a30, neonI: 0.6, neonP: [0, 70, -ROOM.z + 130], shade: 0x5a1410 },
+    basement: { bg: 0x08090a, sky: 0xe6ecff, gnd: 0x16140f, hemi: 0.3, fill: 0xe4eaff, fillI: 0.3, back: 0xffd9a8, backI: 0.34, neon: 0x7f9dff, neonI: 0.22, neonP: [-ROOM.x + 80, 110, -120], shade: 0x0f4a34 },
+    arena: { bg: 0x04060b, sky: 0xd4e2ff, gnd: 0x0a0d14, hemi: 0.3, fill: 0xeaf1ff, fillI: 0.4, back: 0xeaf1ff, backI: 0.4, neon: 0x4f8dff, neonI: 0.55, neonP: [0, 150, -ROOM.z + 40], shade: 0x0f4a34 }
+  };
+  const vBox = (g, w, h, d, m, x, y, z, cast) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, !!cast, true); b.position.set(x, y, z); g.add(b); return b; };
+  const vCyl = (g, r0, r1, h, m, x, y, z, seg, cast) => { const c = mesh(new THREE.CylinderGeometry(r0, r1, h, seg || 16), m, !!cast, true); c.position.set(x, y, z); g.add(c); return c; };
+  // something that gives off its own light (a sign, a screen, a lamp)
+  const vLit = (t, o) => new THREE.MeshBasicMaterial(Object.assign({ map: t, toneMapped: false }, o || {}));
+  const vClamp = t => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+  // a flat thing on a wall. side: 0 back (z = -ROOM.z), 1 front, 2 left (x = -ROOM.x), 3 right; u runs along the wall, y is its height
+  function vWall(g, side, u, y, w, h, mat, off) {
+    const p = mesh(new THREE.PlaneGeometry(w, h), mat), o = off || 3;
+    if (side === 0) p.position.set(u, y, -ROOM.z + o);
+    else if (side === 1) { p.position.set(u, y, ROOM.z - o); p.rotation.y = Math.PI; }
+    else if (side === 2) { p.position.set(-ROOM.x + o, y, u); p.rotation.y = Math.PI / 2; }
+    else { p.position.set(ROOM.x - o, y, u); p.rotation.y = -Math.PI / 2; }
+    g.add(p); return p;
+  }
+  // lines: [text, y, size, colour]
+  function vNeon(w, h, lines) {
+    return vLit(vClamp(tex(w, h, c => {
+      c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (const [txt, y, size, col] of lines) {
+        c.font = '900 ' + size + 'px Arial, Helvetica, sans-serif'; c.shadowColor = col;
+        for (const b of [34, 18, 8]) { c.shadowBlur = b; c.strokeStyle = col; c.lineWidth = 5; c.strokeText(txt, w / 2, y); }
+        c.shadowBlur = 0; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.strokeText(txt, w / 2, y);
+      }
+    })), { transparent: true, depthWrite: false });
+  }
+  // many copies of one shape in a single draw. list: [x, y, z, sx, sy, sz, colour] (colour for all of them or for none)
+  function vMany(geo, mat, list) {
+    const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(), col = new THREE.Color();
+    list.forEach((p, i) => {
+      o.position.set(p[0], p[1], p[2]); o.scale.set(p[3] || 1, p[4] || 1, p[5] || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+      if (p[6] !== undefined) m.setColorAt(i, col.setHex(p[6]).convertSRGBToLinear());
+    });
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.frustumCulled = false; return m;
+  }
+  // floor, four walls and a ceiling of a plain box room (one-sided, facing in, like the pool hall's)
+  function vShell(g, o) {
+    const top = o.top || ROOM.top, H = top - FLOOR, lowH = o.lowH || 0;
+    const floor = mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), o.floor, false, true); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; g.add(floor);
+    [[ROOM.x * 2, 0, -ROOM.z, 0], [ROOM.x * 2, 0, ROOM.z, Math.PI], [ROOM.z * 2, -ROOM.x, 0, Math.PI / 2], [ROOM.z * 2, ROOM.x, 0, -Math.PI / 2]].forEach(([wd, x, z, ry], i) => {
+      const up = mesh(new THREE.PlaneGeometry(wd, H - lowH), o.wall(i), false, true); up.position.set(x, FLOOR + lowH + (H - lowH) / 2, z); up.rotation.y = ry; g.add(up);
+      if (lowH) {
+        const pn = mesh(new THREE.PlaneGeometry(wd, lowH), o.low, false, true); pn.position.set(x, FLOOR + lowH / 2, z); pn.rotation.y = ry; g.add(pn);
+        const tr = mesh(new THREE.BoxGeometry(wd, 5, 4), S.mats.dark); tr.position.set(x, FLOOR + lowH, z); tr.rotation.y = ry; g.add(tr);
+      }
+    });
+    const ceil = mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), std({ color: o.ceil, roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.y = top; g.add(ceil);
+  }
+  function vStool(g, x, z, seatM, steel, h) { vCyl(g, 19, 19, 7, seatM, x, FLOOR + h, z, 20, true); vCyl(g, 2.4, 2.4, h - 4, steel, x, FLOOR + (h - 4) / 2, z, 10, true); vCyl(g, 21, 23, 3, steel, x, FLOOR + 1.5, z, 20); }
+  // VENUE MEDIA: a jukebox (the dive bar's, now also the pool hall's). Its front glows; while the player's
+  // own music is on it pulses. JUKES holds the fronts so the frame can find them.
+  const JUKES = [];
+  function vJuke(g, x, z) {
+    const jukeT = S.jukeT || (S.jukeT = vClamp(tex(128, 256, (c, w, h) => {
+      c.fillStyle = '#2a1408'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 5; i++) { c.strokeStyle = ['#ffd24a', '#ff9a2a', '#ff5a2a', '#ff3b6b', '#b04aff'][i]; c.lineWidth = 7; c.beginPath(); c.arc(w / 2, 70, 56 - i * 8, Math.PI, 0); c.lineTo(w / 2 + 56 - i * 8, 150); c.moveTo(w / 2 - 56 + i * 8, 70); c.lineTo(w / 2 - 56 + i * 8, 150); c.stroke(); }
+      c.fillStyle = '#fff3cf'; c.fillRect(34, 84, 60, 50); c.fillStyle = '#7a4a1c'; for (let r = 0; r < 4; r++) c.fillRect(38, 89 + r * 11, 52, 6);
+      c.fillStyle = '#120a05'; c.fillRect(14, 162, 100, 80); c.strokeStyle = 'rgba(255,190,90,0.6)'; c.lineWidth = 2; for (let x = 22; x < 110; x += 9) { c.beginPath(); c.moveTo(x, 168); c.lineTo(x, 236); c.stroke(); }
+    })));
+    vBox(g, 72, 138, 44, std({ color: 0x2a1408, roughness: 0.4 }), x, FLOOR + 69, z);
+    const m = vLit(jukeT, { color: 0xc8c8c8 }), jf = mesh(new THREE.PlaneGeometry(64, 128), m); jf.position.set(x, FLOOR + 71, z - 22.4); jf.rotation.y = Math.PI; g.add(jf);
+    JUKES.push(m);
+  }
+  // VENUE MEDIA: a television. Every set in every room shows the same picture: the player's own video
+  // when one is playing (S.tvOn), dark glass when not. TVS holds every screen: pic is the picture (kept
+  // in the video's own shape inside the w x h screen), shade a backing shown only while a video is on.
+  const TVS = [];
+  function tvMats() {
+    const M = S.mats;
+    if (!M.tvPic) {
+      M.tvCase = std({ color: 0x0c0c0e, roughness: 0.45, envMapIntensity: 0.4 });
+      M.tvOff = new THREE.MeshBasicMaterial({ color: 0x010203 });
+      M.tvPic = new THREE.MeshBasicMaterial({ color: 0xe6e6e6, toneMapped: false });
+      M.tvShade = new THREE.MeshBasicMaterial({ color: 0x020308 });
+    }
+    return M;
+  }
+  // a 16:9 set w wide on a wall (sides as vWall), or anywhere with ry given
+  function vTV(g, w, side, u, y) {
+    const M = tvMats(), h = w * 9 / 16, t = new THREE.Group();
+    if (side === 0) t.position.set(u, y, -ROOM.z + 3.5);
+    else if (side === 1) { t.position.set(u, y, ROOM.z - 3.5); t.rotation.y = Math.PI; }
+    else if (side === 2) { t.position.set(-ROOM.x + 3.5, y, u); t.rotation.y = Math.PI / 2; }
+    else { t.position.set(ROOM.x - 3.5, y, u); t.rotation.y = -Math.PI / 2; }
+    t.add(mesh(new THREE.BoxGeometry(w + 7, h + 7, 6), M.tvCase));
+    const glass = mesh(new THREE.PlaneGeometry(w, h), M.tvOff); glass.position.z = 3.1; t.add(glass);
+    const pic = mesh(new THREE.PlaneGeometry(1, 1), M.tvPic); pic.position.z = 3.25; pic.visible = false; t.add(pic);
+    const led = mesh(new THREE.CircleGeometry(0.8, 8), new THREE.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false })); led.position.set(w / 2 - 3, -h / 2 - 1.8, 3.1); t.add(led);
+    TVS.push({ pic, w, h, shade: null, led });
+    g.add(t); return t;
+  }
+  function vDartTex() {
+    return vClamp(tex(256, 256, (c, w, h) => {
+      c.fillStyle = '#17120e'; c.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2;
+      for (let i = 0; i < 20; i++) {
+        const a0 = (i - 0.5) / 20 * Math.PI * 2, a1 = (i + 0.5) / 20 * Math.PI * 2;
+        const seg = (r0, r1, col) => { c.fillStyle = col; c.beginPath(); c.arc(cx, cy, r1, a0, a1); c.arc(cx, cy, r0, a1, a0, true); c.closePath(); c.fill(); };
+        seg(0, 104, i % 2 ? '#e9dfc4' : '#141414'); seg(58, 66, i % 2 ? '#1f7a3f' : '#b3261e'); seg(96, 104, i % 2 ? '#1f7a3f' : '#b3261e');
+      }
+      c.fillStyle = '#1f7a3f'; c.beginPath(); c.arc(cx, cy, 10, 0, 7); c.fill(); c.fillStyle = '#b3261e'; c.beginPath(); c.arc(cx, cy, 4.5, 0, 7); c.fill();
+    }));
+  }
+
+  // ---------- the dive bar ----------
+  // VENUE EXTRAS: where the bartender stands (behind the counter, which runs from z = -ROOM.z + 73 to
+  // -ROOM.z + 131 with its top 110 above the floor) and where a drink ends up on it
+  const BARMAN = { x: 0, z: -ROOM.z + 37, glassZ: -ROOM.z + 106 };
+  function buildBar() {
+    const M = S.mats, g = new THREE.Group();
+    const floorT = tex(1024, 512, (c, w, h) => {
+      woodDraw('#2c1e15', '#0a0502', '#5b4630', 8)(c, w, h);
+      for (let i = 0; i < 26; i++) { c.fillStyle = 'rgba(0,0,0,' + (0.08 + rnd() * 0.16) + ')'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 70, 10 + rnd() * 30, rnd() * 3, 0, 7); c.fill(); }
+    }, true, [5, 5]);
+    const brickT = tex(256, 256, (c, w, h) => {
+      c.fillStyle = '#1a1210'; c.fillRect(0, 0, w, h);
+      for (let r = 0; r < 8; r++) for (let k = -1; k < 4; k++) { const v = rnd(); c.fillStyle = 'rgb(' + Math.round(70 + v * 36) + ',' + Math.round(32 + v * 16) + ',' + Math.round(26 + v * 12) + ')'; c.fillRect(k * 64 + (r % 2 ? 32 : 0) + 2, r * 32 + 2, 60, 28); }
+      noise(c, w, h, 22);
+    }, true, [9, 3]);
+    const boardT = tex(512, 256, (c, w, h) => { woodDraw('#3d2414', '#120702', '#7a5030')(c, w, h); c.fillStyle = 'rgba(0,0,0,0.5)'; for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 2, h); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(0, h - 26, w, 26); }, true, [10, 1]);
+    const brickM = std({ map: brickT, roughness: 0.95, envMapIntensity: 0.08 }), boardM = std({ map: boardT, roughness: 0.6, envMapIntensity: 0.25 });
+    vShell(g, { floor: std({ map: floorT, roughness: 0.6, envMapIntensity: 0.3 }), wall: () => brickM, low: boardM, lowH: 105, ceil: 0x0d0a08 });
+    const steel = std({ color: 0x8c8c8c, roughness: 0.35, metalness: 0.9 }), brass = std({ color: 0xa8843a, roughness: 0.3, metalness: 0.95 }), seatM = std({ color: 0x4a1216, roughness: 0.6 });
+    // the bar along the back wall, a brass foot rail and four stools
+    vBox(g, 440, 104, 46, boardM, 0, FLOOR + 52, -ROOM.z + 96, true);
+    vBox(g, 456, 6, 62, M.rail, 0, FLOOR + 107, -ROOM.z + 100, true);
+    vCyl(g, 2.2, 2.2, 430, brass, 0, FLOOR + 17, -ROOM.z + 126, 10).rotation.z = Math.PI / 2;
+    for (const x of [-195, -65, 65, 195]) vStool(g, x, -ROOM.z + 152, seatM, steel, 78);
+    // bottles on a lit shelf behind it
+    const shelfT = vClamp(tex(512, 160, (c, w, h) => {
+      c.fillStyle = '#0f0a07'; c.fillRect(0, 0, w, h);
+      for (let r = 0; r < 2; r++) {
+        const y0 = 8 + r * 78, gr = c.createLinearGradient(0, y0, 0, y0 + 64); gr.addColorStop(0, 'rgba(255,170,80,0.08)'); gr.addColorStop(1, 'rgba(255,170,80,0.5)'); c.fillStyle = gr; c.fillRect(6, y0, w - 12, 64);
+        for (let x = 14; x < w - 22; x += 13 + rnd() * 9) {
+          const bh = 30 + rnd() * 26, bw = 7 + rnd() * 4;
+          c.fillStyle = ['#3d7a3a', '#7a4a1c', '#b8862a', '#2a4f7a', '#8a2a2a', '#d9d2bc', '#4a2a12'][Math.floor(rnd() * 7)];
+          c.fillRect(x, y0 + 64 - bh, bw, bh); c.fillRect(x + bw * 0.3, y0 + 55 - bh, bw * 0.4, 10);
+          c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 1, y0 + 66 - bh, 1.5, bh - 6);
+        }
+        c.fillStyle = '#2a170c'; c.fillRect(0, y0 + 64, w, 7);
+      }
+    }));
+    vWall(g, 0, 0, 98, 400, 125, vLit(shelfT, { color: 0xb0b0b0 }));
+    vWall(g, 0, -385, 104, 150, 75, vNeon(384, 192, [['OPEN', 100, 104, '#ff3b30']]), 4);
+    vWall(g, 0, 385, 104, 150, 75, vNeon(384, 192, [['POOL', 100, 104, '#35e0d2']]), 4);
+    // darts and the house rules on the right wall
+    vBox(g, 3, 68, 68, M.dark, ROOM.x - 1.5, 92, -170);
+    vWall(g, 3, -170, 92, 52, 52, std({ map: vDartTex(), roughness: 0.8, envMapIntensity: 0.1 }), 3.4);
+    const chalkT = vClamp(tex(384, 256, (c, w, h) => {
+      c.fillStyle = '#3a2412'; c.fillRect(0, 0, w, h); c.fillStyle = '#16211c'; c.fillRect(12, 12, w - 24, h - 24);
+      for (let i = 0; i < 50; i++) { c.fillStyle = 'rgba(255,255,255,0.03)'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 50, 8 + rnd() * 16, rnd() * 3, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(240,238,225,0.92)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = 'italic 800 44px Arial, Helvetica, sans-serif'; c.fillText('WINNER STAYS', w / 2, 74);
+      c.font = 'italic 600 25px Arial, Helvetica, sans-serif'; c.fillText('Quarters on the rail', w / 2, 132); c.fillText('Call the 8', w / 2, 174);
+      c.strokeStyle = 'rgba(240,238,225,0.85)'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(150 + i * 14, 198); c.lineTo(150 + i * 14, 228); c.stroke(); } c.beginPath(); c.moveTo(142, 224); c.lineTo(202, 202); c.stroke();
+    }));
+    vWall(g, 3, 120, 88, 132, 88, std({ map: chalkT, roughness: 0.9, envMapIntensity: 0.05 }));
+    vTV(g, 124, 3, -46, 76);   // VENUE MEDIA: the bar's television, between the dartboard and the house rules
+    // cue rack on the left wall
+    for (const y of [40, -40]) vBox(g, 4, 16, 130, M.dark, -ROOM.x + 3, y, -120);
+    for (let i = 0; i < 5; i++) vCyl(g, 0.7, 1.5, 146, std({ color: [0xe8cf9a, 0x7a1f1f, 0x2b2b2b, 0xe8cf9a, 0x1f4f7a][i], roughness: 0.4 }), -ROOM.x + 7, -3, -170 + i * 24, 8);
+    // a high table and two stools by the front wall, the jukebox in the corner, the way out
+    for (const x of [-170, 170]) vStool(g, x, ROOM.z - 60, seatM, steel, 74);
+    vCyl(g, 34, 34, 4, M.rail, 0, FLOOR + 104, ROOM.z - 55, 24, true); vCyl(g, 3.5, 3.5, 102, steel, 0, FLOOR + 51, ROOM.z - 55, 10, true); vCyl(g, 24, 26, 3, steel, 0, FLOOR + 1.5, ROOM.z - 55, 20);
+    vJuke(g, 430, ROOM.z - 26);
+    const doorT = vClamp(tex(128, 256, (c, w, h) => {
+      c.fillStyle = '#1b0f08'; c.fillRect(0, 0, w, h); woodDraw('#3a2212', '#120702', '#6b4424')(c, w, h); c.strokeStyle = 'rgba(0,0,0,0.75)'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6);
+      c.lineWidth = 3; c.strokeRect(20, 22, w - 40, 92); c.strokeRect(20, 134, w - 40, 100); c.fillStyle = '#c9a24a'; c.beginPath(); c.arc(w - 16, 128, 5, 0, 7); c.fill();
+    }));
+    vWall(g, 1, -380, FLOOR + 106, 96, 212, std({ map: doorT, roughness: 0.55, envMapIntensity: 0.2 }), 2);
+    const exitT = vClamp(tex(128, 48, (c, w, h) => { c.fillStyle = '#0c2413'; c.fillRect(0, 0, w, h); c.fillStyle = '#58ff86'; c.font = '900 36px Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('EXIT', w / 2, h / 2 + 2); }));
+    vWall(g, 1, -380, FLOOR + 232, 48, 18, vLit(exitT), 2.6);
+    // VENUE EXTRAS: the drinks the bartender can set on the bar. Hidden until one is ordered; they are
+    // looks only and change nothing about the pool game.
+    const glassM = new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.08, envMapIntensity: 0.9, transparent: true, opacity: 0.3, depthWrite: false });
+    const liq = (col, op) => std(Object.assign({ color: col, roughness: 0.25, envMapIntensity: 0.6 }, op ? { transparent: true, opacity: op } : {}));
+    const drinks = {}, put = (name, make) => { const d = new THREE.Group(); make(d); d.position.set(BARMAN.x + 24, FLOOR + 110, BARMAN.glassZ); d.visible = false; g.add(d); drinks[name] = d; };
+    put('beer', d => { vCyl(d, 3.9, 3.2, 11.5, liq(0xd08a1a), 0, 6.2, 0, 16); vCyl(d, 4.0, 3.9, 2.4, liq(0xf4ead2), 0, 13.1, 0, 16); vCyl(d, 4.3, 3.5, 15, glassM, 0, 7.5, 0, 16); });
+    put('whiskey', d => { vCyl(d, 3.6, 3.3, 3.2, liq(0x9a5412), 0, 2.2, 0, 16); vCyl(d, 4.1, 3.7, 8.5, glassM, 0, 4.25, 0, 16); });
+    put('gt', d => { vCyl(d, 3.1, 2.9, 11, liq(0xdcefe6, 0.55), 0, 6, 0, 16); vCyl(d, 1.9, 1.9, 0.9, liq(0x6fae2e), 1.2, 12.2, 0, 10); vCyl(d, 3.5, 3.3, 14.5, glassM, 0, 7.25, 0, 16); });
+    g.userData.drinks = drinks;
+    return g;
+  }
+
+  // ---------- someone's basement ----------
+  function buildBasement() {
+    const g = new THREE.Group(), TOP = 168;
+    const concT = tex(512, 512, (c, w, h) => {
+      c.fillStyle = '#6f6d69'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '0,0,0' : '255,255,255') + ',' + (0.03 + rnd() * 0.07) + ')'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 90, 14 + rnd() * 50, rnd() * 3, 0, 7); c.fill(); }
+      c.strokeStyle = 'rgba(20,18,16,0.5)'; c.lineWidth = 1.2;
+      for (let i = 0; i < 5; i++) { let x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (rnd() - 0.5) * 70; y += (rnd() - 0.3) * 50; c.lineTo(x, y); } c.stroke(); }
+      noise(c, w, h, 26);
+    }, true, [3, 3]);
+    const blockT = tex(256, 256, (c, w, h) => {
+      c.fillStyle = '#8f8c84'; c.fillRect(0, 0, w, h);
+      for (let r = 0; r < 4; r++) for (let k = -1; k < 2; k++) { const v = Math.round(rnd() * 16); c.fillStyle = 'rgb(' + (168 + v) + ',' + (163 + v) + ',' + (150 + v) + ')'; c.fillRect(k * 128 + (r % 2 ? 64 : 0) + 2, r * 64 + 2, 124, 60); }
+      noise(c, w, h, 16);
+    }, true, [14, 3]);
+    const panelT = tex(512, 256, (c, w, h) => {
+      const t = document.createElement('canvas'); t.width = h; t.height = w; woodDraw('#6b4526', '#2a1608', '#a87a48')(t.getContext('2d'), h, w);
+      c.save(); c.translate(w, 0); c.rotate(Math.PI / 2); c.drawImage(t, 0, 0); c.restore();   // the grain runs up the wall
+      c.fillStyle = 'rgba(0,0,0,0.45)'; for (let i = 0; i < 12; i++) c.fillRect(i * w / 12, 0, 2.5, h);
+    }, true, [6, 1]);
+    const blockM = std({ map: blockT, roughness: 0.92, envMapIntensity: 0.08 }), panelM = std({ map: panelT, roughness: 0.6, envMapIntensity: 0.2 });
+    vShell(g, { floor: std({ map: concT, roughness: 0.85, envMapIntensity: 0.12 }), wall: i => i === 0 ? panelM : blockM, top: TOP, ceil: 0x191613 });
+    const rugT = vClamp(tex(512, 320, (c, w, h) => {
+      c.fillStyle = '#39424a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#5b6770'; c.lineWidth = 10; c.strokeRect(16, 16, w - 32, h - 32);
+      for (let i = 0; i < 900; i++) { c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '0,0,0') + ',0.05)'; c.fillRect(rnd() * w, rnd() * h, 3, 1); }
+      noise(c, w, h, 26);
+    }));
+    const rug = mesh(new THREE.PlaneGeometry(TW + 250, TH + 210), std({ map: rugT, roughness: 1, envMapIntensity: 0.04 }), false, true); rug.rotation.x = -Math.PI / 2; rug.position.y = FLOOR + 0.4; g.add(rug);
+    const steel = std({ color: 0x8c8c8c, roughness: 0.35, metalness: 0.9 });
+    // open joists and a heating duct under the floor above (hidden when the camera is higher than they are)
+    const top = new THREE.Group(); g.add(top);
+    const joists = []; for (let x = -480; x <= 480; x += 80) joists.push([x, TOP - 8, 0]);
+    top.add(vMany(new THREE.BoxGeometry(5, 16, ROOM.z * 2), std({ color: 0x7a5e3c, roughness: 0.9 }), joists));
+    const duct = mesh(new THREE.CylinderGeometry(15, 15, ROOM.x * 2 - 80, 14), steel); duct.rotation.z = Math.PI / 2; duct.position.set(0, TOP - 34, -ROOM.z + 150); top.add(duct);
+    // two shop lights on chains over the table
+    const lamp = new THREE.Group(); g.add(lamp);
+    const white = std({ color: 0xd9d9d4, roughness: 0.5 }), tubeM = new THREE.MeshBasicMaterial({ color: 0xf6fbff, toneMapped: false });
+    for (const x of [-66, 66]) {
+      vBox(lamp, 118, 5, 26, white, x, 121, 0);
+      for (const z of [-6.5, 6.5]) vCyl(lamp, 1.7, 1.7, 110, tubeM, x, 116.6, z, 8).rotation.z = Math.PI / 2;
+      for (const dx of [-50, 50]) vCyl(lamp, 0.4, 0.4, TOP - 123, steel, x + dx, 123 + (TOP - 123) / 2, 0, 5);
+    }
+    // washer, dryer and a laundry basket
+    const appl = std({ color: 0xe6e6e0, roughness: 0.35, envMapIntensity: 0.4 }), glass = std({ color: 0x1a2026, roughness: 0.15, envMapIntensity: 0.9 });
+    for (const x of [-462, -390]) {
+      vBox(g, 68, 92, 62, appl, x, FLOOR + 46, -ROOM.z + 34);
+      const door = mesh(new THREE.CircleGeometry(19, 22), glass); door.position.set(x, FLOOR + 50, -ROOM.z + 65.4); g.add(door);
+      vBox(g, 68, 12, 8, appl, x, FLOOR + 98, -ROOM.z + 7);
+    }
+    vCyl(g, 25, 21, 38, std({ color: 0x6f93b8, roughness: 0.8 }), -318, FLOOR + 19, -ROOM.z + 40, 14);
+    // water heater
+    vCyl(g, 27, 27, 150, std({ color: 0xd8d4c6, roughness: 0.45 }), 468, FLOOR + 83, -ROOM.z + 42, 18);
+    vCyl(g, 2.2, 2.2, TOP - FLOOR - 158, std({ color: 0xb06a3a, roughness: 0.35, metalness: 0.8 }), 468, (FLOOR + 158 + TOP) / 2, -ROOM.z + 42, 8);
+    // every plain box in the room in one draw: shelves and what is on them, moving boxes, the stairs up, the couch
+    const bx = [], B = (w, h, d, x, y, z, col) => bx.push([x, y, z, w, h, d, col]);
+    for (const z of [-112, 112]) for (const x of [ROOM.x - 44, ROOM.x - 6]) B(3, 190, 3, x, FLOOR + 95, z, 0x4d5258);
+    for (let i = 0; i < 4; i++) B(42, 2.5, 228, ROOM.x - 25, FLOOR + 14 + i * 56, 0, 0x4d5258);
+    [[0x2f5f9e, 40, 30, 56, -78, 0], [0x9e3b2f, 40, 30, 56, -14, 0], [0xa07a4a, 36, 34, 44, 62, 0], [0x3f7a4f, 40, 26, 50, -70, 1], [0xa07a4a, 38, 38, 50, 0, 1], [0xc9c4b4, 30, 22, 30, 70, 1], [0x9e8a2f, 40, 30, 60, -50, 2], [0x5a5f66, 36, 28, 40, 40, 2], [0xa07a4a, 40, 30, 46, 80, 3], [0x2f5f9e, 40, 24, 50, -40, 3]]
+      .forEach(([col, w, h, d, z, lv]) => B(w, h, d, ROOM.x - 25, FLOOR + 15.25 + lv * 56 + h / 2, z, col));
+    B(60, 44, 50, -ROOM.x + 34, FLOOR + 22, -250, 0xa07a4a); B(56, 40, 48, -ROOM.x + 34, FLOOR + 64, -246, 0x94703f); B(50, 36, 46, -ROOM.x + 32, FLOOR + 18, -190, 0xa88252);
+    for (let i = 0; i < 10; i++) B(100, (i + 1) * 24.7, 28, 480, FLOOR + (i + 1) * 12.35, 174 + i * 28, 0x6b5133);
+    B(196, 40, 78, 0, FLOOR + 20, ROOM.z - 54, 0x5b3d2b); B(196, 48, 20, 0, FLOOR + 64, ROOM.z - 25, 0x5b3d2b);
+    for (const x of [-107, 107]) B(20, 58, 78, x, FLOOR + 29, ROOM.z - 54, 0x4f3425);
+    for (const x of [-48, 48]) B(88, 12, 60, x, FLOOR + 46, ROOM.z - 60, 0x6e4c37);
+    g.add(vMany(new THREE.BoxGeometry(1, 1, 1), std({ color: 0xffffff, roughness: 0.85, envMapIntensity: 0.1 }), bx));
+    const labelT = vClamp(tex(128, 64, (c, w, h) => { c.fillStyle = '#a07a4a'; c.fillRect(0, 0, w, h); c.fillStyle = '#1c1c1c'; c.font = 'italic 800 34px Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('XMAS', w / 2, h / 2 + 2); }));
+    const label = mesh(new THREE.PlaneGeometry(40, 20), std({ map: labelT, roughness: 0.9 })); label.rotation.y = Math.PI / 2; label.position.set(-ROOM.x + 64.3, FLOOR + 24, -250); g.add(label);
+    // a floor lamp by the couch, small windows up at ground level, a string of lights, a dartboard
+    vCyl(g, 1.6, 1.6, 150, steel, 140, FLOOR + 75, ROOM.z - 30, 8); vCyl(g, 14, 16, 3, steel, 140, FLOOR + 1.5, ROOM.z - 30, 14);
+    vCyl(g, 13, 20, 26, new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }), 140, FLOOR + 158, ROOM.z - 30, 16);
+    const winT = vClamp(tex(128, 48, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#31466e'); gr.addColorStop(1, '#16203a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#d7d2c4'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4); c.fillRect(0, 0, 4, h); c.fillRect(w - 4, 0, 4, h); c.fillRect(w / 2 - 2, 0, 4, h); }));
+    for (const u of [-250, 60, 320]) vWall(g, 2, u, TOP - 30, 84, 32, vLit(winT));
+    const stringT = tex(256, 16, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(20,20,20,0.9)'; c.lineWidth = 1; c.beginPath(); for (let x = 0; x <= w; x += 4) { const y = 4 + Math.sin(x / w * Math.PI * 8) * 2; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); for (let i = 0; i < 8; i++) { c.fillStyle = ['#ff5a4a', '#ffd24a', '#5aff8a', '#5ab4ff'][i % 4]; c.shadowColor = c.fillStyle; c.shadowBlur = 5; c.beginPath(); c.arc(16 + i * 32, 9, 3, 0, 7); c.fill(); } }, true, [5, 1]);
+    vWall(g, 0, 0, TOP - 24, ROOM.x * 2, 14, vLit(stringT, { transparent: true, depthWrite: false }), 3.5);
+    vBox(g, 3, 66, 66, std({ color: 0x3b2a1a, roughness: 0.7 }), ROOM.x - 1.5, 80, -250);
+    vWall(g, 3, -250, 80, 52, 52, std({ map: vDartTex(), roughness: 0.8, envMapIntensity: 0.1 }), 3.4);
+    // VENUE MEDIA: across from the couch - a television on the panelled wall, a stereo on a low cabinet
+    // under it and a speaker either side. All of it is against the wall, outside where a camera can go.
+    vTV(g, 150, 0, 110, 34);
+    const cab = std({ color: 0x2b2018, roughness: 0.6, envMapIntensity: 0.2 }), spk = std({ color: 0x121214, roughness: 0.7, envMapIntensity: 0.15 });
+    vBox(g, 176, 44, 40, cab, 110, FLOOR + 22, -ROOM.z + 22);
+    vBox(g, 62, 12, 30, spk, 110, FLOOR + 50, -ROOM.z + 22);
+    const dialT = vClamp(tex(128, 24, (c, w, h) => {
+      c.fillStyle = '#0a0d0c'; c.fillRect(0, 0, w, h); c.fillStyle = '#7dffb0'; c.font = '700 15px Arial, Helvetica, sans-serif'; c.textBaseline = 'middle'; c.fillText('STEREO', 6, h / 2 + 1);
+      for (let i = 0; i < 9; i++) { c.fillStyle = i < 6 ? '#7dffb0' : '#ffb347'; c.fillRect(74 + i * 5.5, h - 5 - (3 + ((i * 5) % 9)), 3.5, 3 + ((i * 5) % 9)); }
+    }));
+    const dialM = vLit(dialT, { color: 0xc8c8c8 }), dial = mesh(new THREE.PlaneGeometry(54, 8), dialM); dial.position.set(110, FLOOR + 50, -ROOM.z + 37.2); g.add(dial); JUKES.push(dialM);
+    g.add(vMany(new THREE.BoxGeometry(1, 1, 1), spk, [[0, FLOOR + 36, -ROOM.z + 18, 30, 72, 28], [220, FLOOR + 36, -ROOM.z + 18, 30, 72, 28]]));
+    g.add(vMany(new THREE.CylinderGeometry(9, 9, 1, 16).rotateX(Math.PI / 2), std({ color: 0x2a2a2e, roughness: 0.5 }), [[0, FLOOR + 26, -ROOM.z + 32.2], [220, FLOOR + 26, -ROOM.z + 32.2], [0, FLOOR + 54, -ROOM.z + 32.2, 0.55, 0.55, 1], [220, FLOOR + 54, -ROOM.z + 32.2, 0.55, 0.55, 1]]));
+    g.userData = { lamp, top, topY: TOP - 14 };
+    return g;
+  }
+
+  // ---------- the arena: a show table with a crowd in the stands ----------
+  // each panel: its two lines, its width in the 2048-wide picture, background, lettering
+  const SPONSOR = [[['CURRAN', 'OPTICIANS'], 600, '#0a1c4c', '#ffffff'], [['BILLIARD', 'GLASSES'], 600, '#f2ecdd', '#0a1c4c'], [['VISIT', 'www.billiardglasses.com'], 848, '#0a1c4c', '#e8c56a']];
+  function buildArena() {
+    const g = new THREE.Group(), lam = o => new THREE.MeshLambertMaterial(o);
+    const floor = mesh(new THREE.PlaneGeometry(3200, 3000), lam({ color: 0x0c0f16 })); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; g.add(floor);
+    const hall = mesh(new THREE.BoxGeometry(3000, 1100, 2800), new THREE.MeshBasicMaterial({ color: 0x04060a, side: THREE.BackSide })); hall.position.y = FLOOR + 548; g.add(hall);
+    const carpetT = vClamp(tex(1024, 800, (c, w, h) => {
+      c.fillStyle = '#0c2152'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 5000; i++) { c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '0,0,0') + ',0.05)'; c.fillRect(rnd() * w, rnd() * h, 2, 2); }
+      c.strokeStyle = '#e8c56a'; c.lineWidth = 8; c.strokeRect(36, 36, w - 72, h - 72); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2; c.strokeRect(52, 52, w - 104, h - 104);
+    }));
+    const carpet = mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), std({ map: carpetT, roughness: 1, envMapIntensity: 0.04 }), false, true); carpet.rotation.x = -Math.PI / 2; carpet.position.y = FLOOR + 0.4; g.add(carpet);
+    // SPONSOR PANELS (Adam, Dec 6 2026: "have sponsor panels say curran opticians, billiard glasses,
+    // visit www.billiardglasses.com only"). The boards round the floor carry these three panels and
+    // nothing else - the run of three twice on each side, so a whole panel fits the shot view (one run
+    // a side cut the words in half there). Painted words: nothing here is a link.
+    // The boards are 96 high: at 62 the far rail of the table hid all but their top edge from the
+    // shot view (seen in a picture). One run is 540 x 96 on the long sides and the picture 2048 x 256,
+    // so the letters stand 0.7 as wide as drawn - a condensed look, and they fill the panel.
+    const boardT = tex(2048, 256, (c, w, h) => {
+      let x = 0; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const fit = (txt, px, room) => { c.font = '900 ' + px + 'px Arial, Helvetica, sans-serif'; const tw = c.measureText(txt).width; return tw > room ? Math.floor(px * room / tw) : px; };
+      for (const [lines, pw, bg, fg] of SPONSOR) {
+        c.fillStyle = bg; c.fillRect(x, 0, pw, h);
+        const small = lines[0] === 'VISIT', p1 = small ? 60 : Math.min(fit(lines[0], 92, pw - 76), fit(lines[1], 92, pw - 76)), p2 = small ? fit(lines[1], 92, pw - 76) : p1;
+        c.fillStyle = fg;
+        c.font = '900 ' + p1 + 'px Arial, Helvetica, sans-serif'; c.fillText(lines[0], x + pw / 2, small ? 86 : h / 2 - p1 * 0.52 + 4);
+        c.font = '900 ' + p2 + 'px Arial, Helvetica, sans-serif'; c.fillText(lines[1], x + pw / 2, small ? 160 : h / 2 + p2 * 0.52 + 4);
+        c.fillStyle = '#e8c56a'; c.fillRect(x, 0, 7, h);
+        x += pw;
+      }
+      c.fillStyle = '#e8c56a'; c.fillRect(0, 0, w, 9); c.fillRect(0, h - 9, w, 9);
+    }, true, [2, 1]);
+    const boardM = vLit(boardT, { color: 0xb4b4b4 }), BH = 96;
+    [[ROOM.x * 2, 0, -ROOM.z, 0], [ROOM.x * 2, 0, ROOM.z, Math.PI], [ROOM.z * 2, -ROOM.x, 0, Math.PI / 2], [ROOM.z * 2, ROOM.x, 0, -Math.PI / 2]].forEach(([wd, x, z, ry]) => {
+      const b = mesh(new THREE.PlaneGeometry(wd, BH), boardM); b.position.set(x, FLOOR + BH / 2, z); b.rotation.y = ry; g.add(b);
+    });
+    // four stands of five rows, and the people in them (the first row sits above the boards)
+    const steps = [], seats = [], ROWS = 5, DEEP = 58, RISE = 34, GAP = 40, ROW0 = 84;
+    const shirts = [0x8a2f2f, 0x2f4f8a, 0x2f7a4f, 0xb89a3a, 0x5a5f66, 0xc9c4b4, 0x7a3f8a, 0x1f1f24, 0xb85a2a, 0x3a7f9a, 0xd0d0d6, 0x8a6a4a];
+    const skins = [0xf0cfb4, 0xe0b48c, 0xc99870, 0xa87448, 0x7f5232, 0x553420], hairs = [0x1a1410, 0x3a2a1a, 0x6b4a2a, 0xb8a070, 0x8a8a8a, 0x101010, 0x7a3a1a];
+    for (let s = 0; s < 4; s++) {
+      const alongX = s < 2, sign = s % 2 ? 1 : -1, half = (alongX ? ROOM.x : ROOM.z) - 20, base = (alongX ? ROOM.z : ROOM.x) + 36;
+      for (let r = 0; r < ROWS; r++) {
+        const d = sign * (base + r * DEEP + DEEP / 2), hgt = ROW0 + r * RISE, y = FLOOR + hgt / 2;
+        steps.push(alongX ? [0, y, d, half * 2, hgt, DEEP] : [d, y, 0, DEEP, hgt, half * 2]);
+        for (let u = -half + GAP / 2 + (r % 2 ? GAP / 2 : 0); u < half - 10; u += GAP) {
+          if (rnd() < 0.08) continue;
+          const j = (rnd() - 0.5) * 8, k = sign * (rnd() * 6 - 8), sc = 0.9 + rnd() * 0.2;
+          seats.push({ x: alongX ? u + j : d + k, z: alongX ? d + k : u + j, y: FLOOR + hgt, sc, wx: sc * (alongX ? 1.2 : 0.75), wz: sc * (alongX ? 0.75 : 1.2), bx: alongX ? 0 : sign * 1.9, bz: alongX ? sign * 1.9 : 0,
+            shirt: shirts[Math.floor(rnd() * shirts.length)], skin: skins[Math.floor(rnd() * skins.length)], hair: hairs[Math.floor(rnd() * hairs.length)] });
+        }
+      }
+    }
+    g.add(vMany(new THREE.BoxGeometry(1, 1, 1), lam({ color: 0x1b1f29 }), steps));
+    const bodyG = new THREE.CylinderGeometry(10.5, 8.5, 30, 6), headG = new THREE.SphereGeometry(7, 7, 4), white = lam({ color: 0xffffff });
+    const crowd = [new THREE.Group(), new THREE.Group()];
+    crowd.forEach((cg, n) => {
+      const mine = seats.filter((p, i) => i % 2 === n);
+      cg.add(vMany(bodyG, white, mine.map(p => [p.x, p.y + 15 * p.sc, p.z, p.wx, p.sc, p.wz, p.shirt])));     // shoulders along the row
+      cg.add(vMany(headG, white, mine.map(p => [p.x, p.y + 36.5 * p.sc, p.z, p.sc, p.sc, p.sc, p.skin])));
+      cg.add(vMany(headG, white, mine.map(p => [p.x + p.bx, p.y + 38.3 * p.sc, p.z + p.bz, p.sc * 1.05, p.sc * 1.02, p.sc * 1.05, p.hair])));   // hair: over the top and the back of the head
+      g.add(cg);
+    });
+    // camera flashes in the crowd after a big moment
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(10 * 3), 3)); fg.setDrawRange(0, 0);
+    const flash = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xffffff, size: 26, sizeAttenuation: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    flash.frustumCulled = false; flash.visible = false; g.add(flash);
+    // a big screen behind each long stand
+    const screenT = vClamp(tex(512, 160, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b1f55'); gr.addColorStop(1, '#06102e'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#e8c56a'; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.font = '900 62px Arial, Helvetica, sans-serif'; c.fillText('CHALK UP TOUR', w / 2, 64);
+      c.fillStyle = '#e8c56a'; c.font = '800 30px Arial, Helvetica, sans-serif'; c.fillText('C H A M P I O N S H I P', w / 2, 118);
+    }));
+    const far = ROOM.z + 36 + ROWS * DEEP + 30;
+    for (const sg of [-1, 1]) {
+      const sc = mesh(new THREE.PlaneGeometry(560, 175), vLit(screenT, { color: 0xc0c0c0 })); sc.position.set(0, FLOOR + ROW0 + ROWS * RISE + 150, sg * far); if (sg > 0) sc.rotation.y = Math.PI; g.add(sc);
+      // VENUE MEDIA: the player's video goes up on the big screens, in its own shape on a dark screen
+      const M = tvMats(), shade = mesh(new THREE.PlaneGeometry(560, 175), M.tvShade), pic = mesh(new THREE.PlaneGeometry(1, 1), M.tvPic);
+      shade.position.z = 0.6; pic.position.z = 1.2; shade.visible = pic.visible = false; sc.add(shade); sc.add(pic);
+      TVS.push({ pic, w: 560, h: 175, shade, led: null });
+    }
+    // ...and on a screen at each end of the floor, just above the boards: the big screens are behind the
+    // long stands, where a player looking down the table never sees them (seen in pictures)
+    const endM = vLit(vClamp(tex(384, 216, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b1f55'); gr.addColorStop(1, '#06102e'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#e8c56a'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.font = '900 64px Arial, Helvetica, sans-serif'; c.fillText('CHALK UP', w / 2, 76); c.fillText('TOUR', w / 2, 140);
+      c.fillStyle = '#e8c56a'; c.font = '800 19px Arial, Helvetica, sans-serif'; c.fillText('C H A M P I O N S H I P', w / 2, 186);
+    })), { color: 0xc0c0c0 });
+    for (const sg of [-1, 1]) {
+      const M = tvMats(), e = new THREE.Group(); e.position.set(sg * (ROOM.x + 14), FLOOR + BH + 74, 0); e.rotation.y = -sg * Math.PI / 2; g.add(e);
+      e.add(mesh(new THREE.BoxGeometry(228, 132, 8), M.tvCase));
+      const idle = mesh(new THREE.PlaneGeometry(220, 124), endM); idle.position.z = 4.2; e.add(idle);
+      const shade = mesh(new THREE.PlaneGeometry(220, 124), M.tvShade), pic = mesh(new THREE.PlaneGeometry(1, 1), M.tvPic);
+      shade.position.z = 4.4; pic.position.z = 4.6; shade.visible = pic.visible = false; e.add(shade); e.add(pic);
+      TVS.push({ pic, w: 220, h: 124, shade, led: null });
+    }
+    // a lighting rig high over the floor (hidden when the camera is higher than it is)
+    const top = new THREE.Group(), black = lam({ color: 0x0c0c0e }), RY = 236; g.add(top);
+    for (const z of [-250, 250]) vBox(top, 700, 7, 7, black, 0, RY, z);
+    for (const x of [-350, 350]) vBox(top, 7, 7, 500, black, x, RY, 0);
+    const heads = []; for (let i = 0; i < 7; i++) { heads.push([-300 + i * 100, RY - 8, -250], [-300 + i * 100, RY - 8, 250]); }
+    for (let i = 0; i < 4; i++) heads.push([-350, RY - 8, -150 + i * 100], [350, RY - 8, -150 + i * 100]);
+    top.add(vMany(new THREE.CylinderGeometry(7, 9, 9, 10), new THREE.MeshBasicMaterial({ color: 0xfff1d0, toneMapped: false }), heads));
+    // the light box over the table
+    const lamp = new THREE.Group(); g.add(lamp);
+    vBox(lamp, 268, 9, 126, black, 0, 124, 0);
+    const glow = mesh(new THREE.PlaneGeometry(256, 114), new THREE.MeshBasicMaterial({ color: 0xfff4da, toneMapped: false })); glow.rotation.x = Math.PI / 2; glow.position.y = 119.3; lamp.add(glow);
+    for (const x of [-128, 128]) for (const z of [-58, 58]) vCyl(lamp, 0.5, 0.5, RY - 128, black, x, 128 + (RY - 128) / 2, z, 5);
+    g.userData = { lamp, top, topY: RY - 16, crowd, flash, seats };
+    return g;
+  }
+  const VBUILD = { bar: buildBar, basement: buildBasement, arena: buildArena };
+  S.SPONSOR = SPONSOR;
+
   function buildLamp(scene) {
-    const g = new THREE.Group(); scene.add(g); S.lamp = g;
+    const g = new THREE.Group(); scene.add(g); S.lamp = S.lampStd = g;
     const brass = std({ color: 0xb08a3c, roughness: 0.28, metalness: 0.95, envMapIntensity: 1.2 });
     const bar = mesh(new THREE.CylinderGeometry(1.6, 1.6, 190, 12), brass); bar.rotation.z = Math.PI / 2; bar.position.y = 128; g.add(bar);
-    const shadeO = std({ color: 0x0f4a34, roughness: 0.25, envMapIntensity: 0.9, side: THREE.FrontSide });
+    const shadeO = S.shadeM = std({ color: 0x0f4a34, roughness: 0.25, envMapIntensity: 0.9, side: THREE.FrontSide });
     const shadeI = new THREE.MeshBasicMaterial({ color: 0xfff0cc, side: THREE.BackSide, toneMapped: false });
     const coneT = tex(8, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,240,205,0.55)'); gr.addColorStop(1, 'rgba(255,240,205,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
     for (const x of [-78, 0, 78]) {
@@ -2040,30 +2586,133 @@ const R3 = (function () {
   }
 
   function buildLights(scene) {
-    scene.add(new THREE.HemisphereLight(0xffe7c2, 0x1a120c, 0.32));
+    S.hemi = new THREE.HemisphereLight(0xffe7c2, 0x1a120c, 0.32); scene.add(S.hemi);
     const sp = new THREE.SpotLight(0xfff0d2, 1.55, 0, 1.12, 0.55, 0); sp.position.set(0, 150, 0); sp.target.position.set(0, 0, 0); scene.add(sp); scene.add(sp.target);
     sp.shadow.camera.near = 60; sp.shadow.camera.far = 420; sp.shadow.bias = -0.0006; sp.shadow.normalBias = 0.35;
     S.spot = sp;
     S.fills = [];
     for (const x of [-190, 190]) { const p = new THREE.PointLight(0xffd9a0, 0.34, 900, 1.2); p.position.set(x, 110, 60); scene.add(p); S.fills.push(p); }
-    const n = new THREE.PointLight(0xff5fa0, 0.5, 620, 1.4); n.position.set(0, 90, -ROOM.z + 60); scene.add(n);
+    const n = new THREE.PointLight(0xff5fa0, 0.5, 620, 1.4); n.position.set(0, 90, -ROOM.z + 60); scene.add(n); S.neonL = n;
     const back = new THREE.PointLight(0xffc98a, 0.42, 800, 1.2); back.position.set(0, 120, ROOM.z - 120); scene.add(back); S.fills.push(back);
     // key light for the character on the avatar screen
     const pv = new THREE.SpotLight(0xfff1dc, 1.5, 700, 0.6, 0.7, 1); pv.visible = false; scene.add(pv); scene.add(pv.target); S.pvLight = pv;
   }
-  function buildEnv() {
-    const es = new THREE.Scene();
-    es.add(new THREE.Mesh(new THREE.BoxGeometry(900, 500, 800), new THREE.MeshBasicMaterial({ color: 0x241a12, side: THREE.BackSide })));
-    const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 12.5, 10) });
-    for (const x of [-78, 0, 78]) { const p = new THREE.Mesh(new THREE.CircleGeometry(22, 20), lm); p.rotation.x = Math.PI / 2; p.position.set(x, 112, 0); es.add(p); }
-    const wm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.36, 0.24) });
-    const w1 = new THREE.Mesh(new THREE.PlaneGeometry(700, 120), wm); w1.position.set(0, 40, -390); es.add(w1);
-    const w2 = w1.clone(); w2.position.z = 390; w2.rotation.y = Math.PI; es.add(w2);
-    const np = new THREE.Mesh(new THREE.PlaneGeometry(240, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.6, 1.4) })); np.position.set(0, 90, -395); es.add(np);
-    const pm = new THREE.PMREMGenerator(S.renderer);
-    const rt = pm.fromScene(es, 0.03); pm.dispose();
-    return rt.texture;
+  // ============================================================
+  // LOOK (added Dec 6 2026 in the Shot Reader copy of the game. Adam: "lighting, textures and shaders.
+  // Improve"). Looks only: nothing here touches how the game plays. S.look(false) puts the game back
+  // to the look it had, and the game does that by itself if a phone cannot build the cloth's shader.
+  //
+  // 1. WHAT THE ROOM REFLECTS. MEASURED: the reflection map the game came with was black. It is
+  //    photographed from the middle of the table by a camera that sees 100 units, and every lamp and
+  //    wall in it stood further off than that, so no ball, rail or brass fitting reflected anything.
+  //    It is now taken with the whole room in range, once for each room: that room's lamps as bright
+  //    shapes, its walls and signs as dim ones, and the lit cloth underneath - which is what puts a
+  //    green underside on the balls and a green cast inside the rails (bounce light; the idea is from
+  //    Dan Greenheck's Tidewater, MIT, where sunlit sand lights the underside of the pier).
+  // ============================================================
+  const ENVC = {
+    hall: { room: 0x241a12, lamp: [11, 9.8, 7.8], wall: [0.5, 0.36, 0.24] },
+    bar: { room: 0x1c110b, lamp: [11, 8.7, 6], wall: [0.34, 0.17, 0.12] },
+    basement: { room: 0x2c2c2d, lamp: [7.4, 8, 8.7], wall: [0.46, 0.45, 0.43] },
+    arena: { room: 0x05070c, lamp: [2.7, 2.6, 2.4], wall: [0.1, 0.11, 0.15] }
+  };
+  // The lamps in the map are drawn SMALL and bright (the bulb, not the shade): what shows on a ball is how bright a
+  // source is, what it adds to the light on everything is brightness x size - and the game's own lamp already lights
+  // the table. MEASURED the first time round with the shades at their real size: every room came out flat and pale.
+  function buildEnv(name) {
+    const E = ENVC[name] || ENVC.hall, es = new THREE.Scene(), bm = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
+    const flat = (w, h, m, x, y, z, rx, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); if (rx) p.rotation.x = rx; if (ry) p.rotation.y = ry; es.add(p); return p; };
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(1080, 500, 880), new THREE.MeshBasicMaterial({ color: E.room, side: THREE.BackSide })));
+    const lm = bm(E.lamp[0], E.lamp[1], E.lamp[2]), wm = bm(E.wall[0], E.wall[1], E.wall[2]);
+    for (const [z, ry] of [[-430, 0], [430, Math.PI]]) flat(1000, 130, wm, 0, 30, z, 0, ry);
+    for (const [x, ry] of [[-530, Math.PI / 2], [530, -Math.PI / 2]]) flat(800, 130, wm, x, 30, 0, 0, ry);
+    if (name === 'basement') { for (const x of [-66, 66]) flat(110, 8, lm, x, 116, 0, Math.PI / 2); }                   // two shop lights
+    else if (name === 'arena') {
+      flat(110, 44, lm, 0, 119, 0, Math.PI / 2);                                                                             // the light box: one soft rectangle on every ball, as on television
+      const hd = bm(8, 7.3, 5.6); for (let i = 0; i < 7; i++) for (const z of [-250, 250]) flat(18, 18, hd, -300 + i * 100, 228, z, Math.PI / 2);   // the rig's lamps
+      for (let i = 0; i < 4; i++) for (const x of [-350, 350]) flat(18, 18, hd, x, 228, -150 + i * 100, Math.PI / 2);
+      const bd = bm(0.5, 0.52, 0.62); for (const [z, ry] of [[-436, 0], [436, Math.PI]]) flat(1060, 90, bd, 0, -34, z, 0, ry);   // the sponsor boards
+      for (const [x, ry] of [[-536, Math.PI / 2], [536, -Math.PI / 2]]) flat(860, 90, bd, x, -34, 0, 0, ry);
+    } else { for (const x of [-78, 0, 78]) { const p = new THREE.Mesh(new THREE.CircleGeometry(10, 16), lm); p.rotation.x = Math.PI / 2; p.position.set(x, 112, 0); es.add(p); } }   // three bulbs
+    if (name === 'bar') { flat(400, 125, bm(1.3, 0.72, 0.28), 0, 98, -428); flat(150, 75, bm(2.6, 0.45, 0.3), -385, 104, -428); flat(150, 75, bm(0.35, 2.1, 1.9), 385, 104, -428); }   // the lit shelf, OPEN, POOL
+    else if (name !== 'basement' && name !== 'arena') flat(240, 60, bm(3, 0.6, 1.4), 0, 90, -428);                                            // the hall's sign
+    // the lit cloth, right under the camera
+    const c = S.mats.cloth.color, bed = flat(TW, TH, bm(c.r * 0.35, c.g * 0.35, c.b * 0.35), 0, -6, 0, -Math.PI / 2);
+    const pm = new THREE.PMREMGenerator(S.renderer), rt = pm.fromScene(es, 0.03, 1, 2000); pm.dispose();
+    es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    return rt;
   }
+  // the map for the room being shown and the cloth on the table. ONE is held at a time (each is about 6 MB on the
+  // graphics card): made again when the room or the cloth changes, which takes a few thousandths of a second.
+  S.envSet = function () {
+    if (!S.renderer || !S.scene) return;
+    const key = S.lookOn ? (S.venue || 'hall') + '|' + S.mats.cloth.color.getHexString() : '';
+    if (S.envKey === key) return;
+    if (S.envRT) { S.envRT.dispose(); S.envRT = null; }
+    S.envKey = key; S.scene.environment = null;
+    if (!key) return;
+    try { S.envRT = buildEnv(S.venue || 'hall'); S.scene.environment = S.envRT.texture; } catch (x) { S.envErr = x; }
+  };
+
+  // 2. THE CLOTH. Three things a real cloth does that a flat green does not, added to the standard
+  //    material's own shader (onBeforeCompile), a few sums a pixel:
+  //    - the nap catches light at a low angle, so the far end of the table lifts a little in the shot view;
+  //    - the cushion keeps light off the strip of cloth beside it (in full on the room's soft light, less on
+  //      the lamp's - shade must not look like dirt; the rule is Tidewater's for its ambient occlusion);
+  //    - wear: where the rack is set, where breaks start, chalk by the rails. One small picture laid
+  //      over the bed; how much of it shows depends on the room (a dive bar's table has had a life, an
+  //      arena's is new) - WEAR.
+  const WEAR = { hall: 0.45, bar: 1, basement: 0.8, arena: 0.12 };
+  function wearTex() {
+    const t = tex(512, 256, (c, w, h) => {
+      let ws = 4201; const rnd = () => (ws = (ws * 16807) % 2147483647) / 2147483647;   // its own numbers: the same marks every time, and the rooms' numbers are left alone
+      c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
+      const blot = (x, y, rx, ry, v, a) => { const gr = c.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry)); gr.addColorStop(0, 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + v + ',' + v + ',' + v + ',0)'); c.save(); c.translate(x, y); c.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); c.translate(-x, -y); c.fillStyle = gr; c.beginPath(); c.arc(x, y, Math.max(rx, ry), 0, 7); c.fill(); c.restore(); };
+      for (let i = 0; i < 26; i++) blot(rnd() * w, rnd() * h, 30 + rnd() * 80, 20 + rnd() * 50, rnd() < 0.5 ? 255 : 0, 0.05);   // uneven all over
+      const fx = FOOT_X / TW * w, hx = (TW - FOOT_X) / TW * w, my = h / 2;
+      blot(fx + 14, my, 46, 40, 255, 0.34); blot(fx, my, 9, 9, 255, 0.3);                                                       // where the rack sits
+      for (let i = 0; i < 14; i++) blot(hx + (rnd() - 0.5) * 50, my + (rnd() - 0.5) * 120, 5 + rnd() * 6, 5 + rnd() * 6, 255, 0.2);   // where breaks start
+      c.lineCap = 'round';
+      for (let i = 0; i < 16; i++) { c.strokeStyle = 'rgba(255,255,255,' + (0.035 + rnd() * 0.05) + ')'; c.lineWidth = 2 + rnd() * 2.5; c.beginPath(); c.moveTo(hx + (rnd() - 0.5) * 40, my + (rnd() - 0.5) * 70); c.lineTo(fx + (rnd() - 0.5) * 30, my + (rnd() - 0.5) * 60); c.stroke(); }   // the line of the break
+      for (let i = 0; i < 40; i++) { const e = Math.floor(rnd() * 4), u = rnd(); blot(e < 2 ? u * w : e === 2 ? 5 : w - 5, e === 0 ? 5 : e === 1 ? h - 5 : u * h, 4 + rnd() * 9, 4 + rnd() * 9, 255, 0.16); }   // chalk by the rails
+      for (let i = 0; i < 9; i++) blot(rnd() * w, rnd() * h, 3 + rnd() * 5, 3 + rnd() * 5, 0, 0.14);                                 // a mark here and there
+    }, false);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 1; return t;
+  }
+  const FELT_V = 'varying vec2 vTbl;\n', FELT_F = 'varying vec2 vTbl;\nuniform sampler2D uWearMap;\nuniform float uWear;\nuniform vec2 uHalf;\n';
+  function felt(mat, bed) {
+    mat.userData.plain = mat.onBeforeCompile;
+    mat.userData.felt = sh => {
+      sh.uniforms.uWearMap = { value: S.wearT || (S.wearT = wearTex()) }; sh.uniforms.uWear = S.uWear; sh.uniforms.uHalf = { value: new THREE.Vector2(TW / 2, TH / 2) };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + FELT_V).replace('#include <project_vertex>', '#include <project_vertex>\n\tvTbl = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FELT_F)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (bed ? '\tdiffuseColor.rgb *= 1.0 + ( texture2D( uWearMap, vTbl / ( uHalf * 2.0 ) + 0.5 ).r - 0.502 ) * uWear;\n' : ''))
+        .replace('#include <aomap_fragment>', '\t{\n\t\tfloat feltNap = pow( 1.0 - saturate( dot( geometry.normal, geometry.viewDir ) ), 4.0 );\n\t\treflectedLight.directDiffuse *= 1.0 + 0.4 * feltNap;\n\t\treflectedLight.indirectDiffuse *= 1.0 + 0.4 * feltNap;\n' +
+          (bed ? '\t\tvec2 feltEdge = uHalf - abs( vTbl );\n\t\tfloat feltShade = 1.0 - 0.44 * exp( - max( min( feltEdge.x, feltEdge.y ), 0.0 ) / 3.2 );\n\t\treflectedLight.indirectDiffuse *= feltShade;\n\t\treflectedLight.directDiffuse *= mix( 1.0, feltShade, 0.4 );\n' : '') + '\t}\n\t#include <aomap_fragment>');
+    };
+  }
+  S.uWear = { value: 0.45 }; S.lookOn = true;
+  // everything above on or off (off = the look the game came with). Also the way out if a shader will not build.
+  // 3. THE RAILS. Lacquered wood is deep in colour with small sharp reflections; the rails were a dull shine, which with
+  //    reflections working turned the wood milky (seen in a picture). Smoother, so a lamp shows as a lamp.
+  const LOOKM = { rail: { roughness: 0.17, envMapIntensity: 0.45 }, dark: { roughness: 0.3, envMapIntensity: 0.35 } };
+  function lookMats(on) {
+    const M = S.mats;
+    for (const m of [M.cloth, M.cush]) if (m && m.userData.felt) { m.onBeforeCompile = on ? m.userData.felt : m.userData.plain; m.needsUpdate = true; }
+    for (const k in LOOKM) { const m = M[k]; if (!m) continue; if (!m.userData.was) { m.userData.was = {}; for (const p in LOOKM[k]) m.userData.was[p] = m[p]; } const v = on ? LOOKM[k] : m.userData.was; for (const p in v) m[p] = v[p]; }
+  }
+  S.look = function (on) {
+    S.lookOn = !!on; lookMats(S.lookOn);
+    if (S.floorShade) S.floorShade.visible = S.lookOn && !QUAL[S.quality].shadow;
+    try { document.body.classList.toggle('plainlook', !S.lookOn); } catch (e) { }   // 4. the darkening toward the screen's edges (#vig) goes with it
+    S.envSet();
+  };
+  // a phone that cannot build the cloth's shader draws no cloth at all: seen, the game goes back to the look it had
+  S.lookCheck = function () {
+    if (!S.lookOn || !S.renderer) return;
+    const bad = (S.renderer.info.programs || []).some(p => p.diagnostics && !p.diagnostics.runnable);
+    if (bad) { S.lookFailed = true; S.look(false); }
+  };
 
   function buildBalls() {
     const geo = new THREE.SphereGeometry(R, 36, 24);
@@ -2074,9 +2723,11 @@ const R3 = (function () {
     }
     // soft contact shadows (used when shadow maps are off)
     const st = tex(64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
-    S.blobs = [];
-    const bm = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false });
-    for (let i = 0; i < 16; i++) { const b = mesh(new THREE.PlaneGeometry(R * 3.4, R * 3.4), bm); b.rotation.x = -Math.PI / 2; b.position.y = 0.04; b.visible = false; S.scene.add(b); S.blobs.push(b); }
+    // LOOK: all sixteen in one draw (they were a draw each)
+    const bm = S.blobM = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false });
+    const bg = new THREE.PlaneGeometry(R * 3.4, R * 3.4); bg.rotateX(-Math.PI / 2);
+    const bi = S.blobI = new THREE.InstancedMesh(bg, bm, 16); bi.count = 0; bi.visible = false; bi.frustumCulled = false; S.scene.add(bi);
+    S.blobX = new THREE.Matrix4();
   }
   function buildCue() {
     const g = new THREE.Group();
@@ -2170,6 +2821,10 @@ const R3 = (function () {
       const d = Math.max(205 * S.h / rh, 120 * S.h / rw) / (2 * f), P = S.PV;
       tmpP.set(P.x + Math.sin(P.yaw) * d, FLOOR + 108, P.z + Math.cos(P.yaw) * d); tmpL.set(P.x, FLOOR + 100, P.z); return;
     }
+    if (S.focus && S.venue === 'bar') { // VENUE EXTRAS: across the bar at the bartender while a drink is ordered
+      const land = S.w > S.h * 1.02, sx = BARMAN.x + (land ? 52 : 0);
+      tmpP.set(sx + 10, FLOOR + 140, -ROOM.z + 212); tmpL.set(sx, FLOOR + (land ? 134 : 120), BARMAN.z); return;
+    }
     if (!playing) { // slow drift around the room behind the menus
       S.menuSpin += dt * 0.07; const a = S.menuSpin;
       tmpP.set(Math.cos(a) * 330, 95, Math.sin(a) * 270); tmpL.set(0, 0, 0); return;
@@ -2211,6 +2866,7 @@ const R3 = (function () {
     if (ox !== S.vox || oy !== S.voy) { S.vox = ox; S.voy = oy; if (ox || oy) S.camera.setViewOffset(S.w, S.h, ox, oy, S.w, S.h); else S.camera.clearViewOffset(); }
     // the lamp would block a view from above
     const hide = c.pos.y > 96; if (S.lamp.visible === hide) S.lamp.visible = !hide;
+    if (S.vtop) { const over = c.pos.y > S.vtopY; if (S.vtop.visible === over) S.vtop.visible = !over; }
   }
 
   // ---------- public ----------
@@ -2224,13 +2880,18 @@ const R3 = (function () {
       S.scene = new THREE.Scene(); S.scene.background = new THREE.Color(0x0b0908);
       S.camera = new THREE.PerspectiveCamera(42, 1, 4, 2600);
       S.raycaster = new THREE.Raycaster();
-      buildTable(S.scene); buildRoom(S.scene); buildLamp(S.scene); buildLights(S.scene); buildBalls(); buildCue(); buildMarkers();
-      S.scene.environment = buildEnv();
+      buildTable(S.scene); S.venueG = { hall: buildRoom(S.scene) }; S.venue = 'hall'; buildLamp(S.scene); buildLights(S.scene); buildBalls(); buildCue(); buildMarkers();
+      felt(S.mats.cloth, true); felt(S.mats.cush, false); lookMats(true);   // LOOK (the reflections are made when the cloth gets its colour, just below)
       S.setQuality(quality || 'med'); S.setCloth(View.cloth);
       S.pvLight.position.set(S.PV.x + Math.sin(S.PV.yaw + 0.5) * 230, 150, S.PV.z + Math.cos(S.PV.yaw + 0.5) * 230); S.pvLight.target.position.set(S.PV.x, -10, S.PV.z);
       S.ready = true;
       canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); S.lost = true; });
-      canvas.addEventListener('webglcontextrestored', () => { S.lost = false; });
+      // LOOK / VENUE MEDIA: the reflections and the TV's picture went with the old context. They are DROPPED, not disposed:
+      // disposing asks the new context to delete the old one's things (MEASURED in Safari's engine: three warnings).
+      canvas.addEventListener('webglcontextrestored', () => {
+        S.lost = false; S.lookT = 0;
+        try { S.envRT = null; S.envKey = null; S.envSet(); if (S.tvTex) { S.tvTex = null; S.mats.tvPic.map = null; S.mats.tvPic.needsUpdate = true; S.tvOn(S.tvV || null); } } catch (e) { }
+      });
       return true;
     } catch (e) { S.ready = false; S.err = e; return false; }
   };
@@ -2240,6 +2901,8 @@ const R3 = (function () {
     r.shadowMap.enabled = !!Q.shadow; S.spot.castShadow = !!Q.shadow;
     if (Q.shadow) { S.spot.shadow.mapSize.set(Q.shadow, Q.shadow); if (S.spot.shadow.map) { S.spot.shadow.map.dispose(); S.spot.shadow.map = null; } }
     for (const f of S.fills) f.visible = Q.fill;
+    if (S.floorShade) S.floorShade.visible = S.lookOn && !Q.shadow;
+    S.lookT = 0;   // LOOK: the shaders are rebuilt for the new detail - look at them again in a moment
     S.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
     if (S.w > 1) r.setSize(S.w, S.h, false);
   };
@@ -2247,7 +2910,47 @@ const R3 = (function () {
     const c = CLOTHS[name] || CLOTHS.green;
     S.mats.cloth.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255).convertSRGBToLinear();
     S.mats.cush.color.copy(S.mats.cloth.color).multiplyScalar(0.82);
+    S.envSet();   // LOOK: the cloth is in the room's reflections
   };
+  // VENUES: show one room. A room that cannot be built leaves the pool hall up.
+  S.setVenue = function (name) {
+    if (!S.ready) return;
+    if (name !== 'hall' && !VBUILD[name]) name = 'hall';
+    if (!S.venueG[name]) { try { const g = VBUILD[name](); S.scene.add(g); S.venueG[name] = g; } catch (e) { S.venueErr = e; name = 'hall'; } }
+    for (const k in S.venueG) { const g = S.venueG[k], l = g.userData.lamp; g.visible = k === name; if (l) l.visible = false; }
+    const u = S.venueG[name].userData, L = VLIGHT[name];
+    S.venue = name; S.cheerT = 0;
+    S.lampStd.visible = false; S.lamp = u.lamp || S.lampStd; S.lamp.visible = S.cam.pos.y <= 96;
+    S.vtop = u.top || null; S.vtopY = u.topY || 0; if (S.vtop) S.vtop.visible = S.cam.pos.y <= S.vtopY;
+    const ar = S.venueG.arena && S.venueG.arena.userData; if (ar) { ar.crowd[0].position.y = ar.crowd[1].position.y = 0; ar.flash.visible = false; }   // the crowd sits down whichever room comes next
+    S.focus = false; S.serve(null);
+    S.tvOn(S.tvV || null);   // VENUE MEDIA: a room built just now gets the picture the others have
+    S.uWear.value = WEAR[name] === undefined ? 0.45 : WEAR[name]; S.envSet();   // LOOK: this room's reflections, and how worn its table is
+    S.shadeM.color.setHex(L.shade); S.scene.background.setHex(L.bg);
+    S.hemi.color.setHex(L.sky); S.hemi.groundColor.setHex(L.gnd); S.hemi.intensity = L.hemi;
+    S.fills[0].color.setHex(L.fill); S.fills[1].color.setHex(L.fill); S.fills[0].intensity = S.fills[1].intensity = L.fillI;
+    S.fills[2].color.setHex(L.back); S.fills[2].intensity = L.backI;
+    S.neonL.color.setHex(L.neon); S.neonL.intensity = L.neonI; S.neonL.position.set(L.neonP[0], L.neonP[1], L.neonP[2]);
+  };
+  // VENUES: the arena crowd gets to its feet for a moment (k: 0.5 a good shot, 1 a rack won)
+  // VENUE EXTRAS: the drink the bartender sets down (nothing = a clear bar)
+  S.serve = function (kind) {
+    const b = S.venueG && S.venueG.bar, d = b && b.userData.drinks; S.serveT = 0; if (!d) return;
+    for (const k in d) { d[k].visible = k === kind; d[k].position.z = BARMAN.glassZ; }
+    if (d[kind]) S.serveT = 0.45;
+  };
+  // VENUE MEDIA: put the player's video on every screen (null = off). The picture keeps its own shape.
+  S.tvOn = function (v) {
+    const M = tvMats(); S.tvV = v || null;
+    if (S.tvTex && (!v || S.tvTex.image !== v)) { S.tvTex.dispose(); S.tvTex = null; M.tvPic.map = null; M.tvPic.needsUpdate = true; }
+    if (v && !S.tvTex) { const t = new THREE.VideoTexture(v); t.encoding = THREE.sRGBEncoding; S.tvTex = t; M.tvPic.map = t; M.tvPic.needsUpdate = true; }
+    const a = v && v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 16 / 9;
+    for (const s of TVS) {
+      s.pic.visible = !!v; if (s.shade) s.shade.visible = !!v; if (s.led) s.led.visible = !v;
+      if (v) { const k = Math.min(s.w / a, s.h); s.pic.scale.set(k * a, k, 1); }
+    }
+  };
+  S.cheer = function (k) { if (S.ready && S.venue === 'arena') { S.cheerK = Math.max(0.3, Math.min(1, k || 0.5)); S.cheerT = 0.9 + 1.3 * S.cheerK; S.flashN = 4; } };
   S.resize = function (w, h, area) {
     // the picture fills the window; 'area' is the part not covered by controls
     const c = S.canvas; w = Math.max(50, w); h = Math.max(50, h);
@@ -2287,16 +2990,19 @@ const R3 = (function () {
     if (!S.ready || S.lost) return;
     const sim = G.sim, mode = G.mode, playing = G.state !== 'off' && sim;
     // balls
-    const blobs = !QUAL[S.quality].shadow;
+    // LOOK: a ball's own shadow falls straight under it from the lamp, so with shadow maps on it still seemed to sit
+    // a hair above the cloth. A small dark contact under each ball at every detail level (the full blob when maps are off).
+    const noMap = !QUAL[S.quality].shadow, blobs = noMap || S.lookOn, bk = noMap ? 1 : 0.5;
+    if (S.blobM.opacity !== (noMap ? 1 : 0.7)) S.blobM.opacity = noMap ? 1 : 0.7;
+    if (S.lookT !== undefined && S.lookT < 40 && ++S.lookT === 40) S.lookCheck();
     for (let n = 0; n <= 15; n++) S.balls[n].visible = false;
-    for (const b of S.blobs) b.visible = false;
+    let bi = 0;
     if (playing) {
-      let bi = 0;
       for (const b of sim.balls) {
         const m = S.balls[b.n]; if (!m) continue;
         if (b.on) {
           m.visible = true; m.position.set(b.x - CXc, R, b.y - CZc); m.scale.setScalar(1);
-          if (blobs) { const s = S.blobs[bi++]; s.visible = true; s.position.set(b.x - CXc, 0.04, b.y - CZc); }
+          if (blobs && bi < 16) { S.blobX.makeScale(bk, 1, bk).setPosition(b.x - CXc, 0.04, b.y - CZc); S.blobI.setMatrixAt(bi++, S.blobX); }
         } else if (b.sink && b.sink.t < 0.3) {
           const k = b.sink.t / 0.3, P = PK[b.sink.p], e = Math.min(1, k * 1.5);
           m.visible = true; m.position.set(b.sink.x + (P.x - b.sink.x) * e - CXc, R - k * k * 13, b.sink.y + (P.z - b.sink.y) * e - CZc);
@@ -2309,6 +3015,7 @@ const R3 = (function () {
         }
       }
     }
+    if (bi || S.blobI.count) { S.blobI.count = bi; S.blobI.visible = bi > 0; S.blobI.instanceMatrix.needsUpdate = true; }
     // cue
     const cue = S.cue;
     if (playing && G.cueVis > 0.02 && (G.human || Actors.shooterEngaged)) {
@@ -2340,6 +3047,25 @@ const R3 = (function () {
     const showG = playing && G.guide && (G.state === 'aim' || G.state === 'aiaim');
     if (!showG) { if (S.lastGuide) { S.lastGuide = null; while (S.guideG.children.length) { const c = S.guideG.children.pop(); c.geometry.dispose(); } S.ghost.visible = false; } }
     else if (G.guide !== S.lastGuide || S.lastGuideCamT !== S.cam.mode + (S.cam.t > 0.5 ? 'h' : 'l')) rebuildGuide(G);
+    // VENUES: the arena crowd, for a moment after a good shot
+    if (S.cheerT > 0 && S.venue === 'arena' && S.venueG.arena) {
+      const u = S.venueG.arena.userData; S.cheerT = Math.max(0, S.cheerT - dt);   // game time, like everything else in the frame
+      const k = Math.min(1, S.cheerT / 0.5) * S.cheerK;
+      u.crowd[0].position.y = Math.abs(Math.sin(time * 11)) * 6 * k; u.crowd[1].position.y = Math.abs(Math.sin(time * 11 + 1.3)) * 6 * k;
+      const big = S.cheerK > 0.7 && S.cheerT > 0.3; u.flash.visible = big;
+      if (big && (S.flashN = (S.flashN || 0) + 1) % 5 === 0) {
+        const a = u.flash.geometry.attributes.position, n = 3 + Math.floor(Math.random() * 7);
+        for (let i = 0; i < n; i++) { const p = u.seats[Math.floor(Math.random() * u.seats.length)]; a.setXYZ(i, p.x, p.y + 50, p.z); }
+        a.needsUpdate = true; u.flash.geometry.setDrawRange(0, n);
+      }
+    }
+    // VENUE MEDIA: the jukebox and the stereo glow in time while the player's music is on
+    if (S.musicOn || S.jukeLit) { S.jukeLit = !!S.musicOn; const k = S.musicOn ? 0.8 + 0.2 * Math.sin(time * 5.2) * Math.sin(time * 1.3) : 0.784; for (const m of JUKES) m.color.setScalar(k); }
+    // VENUE EXTRAS: a drink slides out from the bartender's hands to its place on the bar
+    if (S.serveT > 0 && S.venueG.bar) {
+      S.serveT = Math.max(0, S.serveT - dt); const d = S.venueG.bar.userData.drinks, e = S.serveT / 0.45;
+      for (const k in d) if (d[k].visible) d[k].position.z = BARMAN.glassZ - 28 * e * e;
+    }
     S.renderer.render(S.scene, S.camera);
     // watch the frame rate and step quality down if the device struggles
     if (playing && dt > 0) {
@@ -2349,7 +3075,7 @@ const R3 = (function () {
   };
   S.PV = { x: -390, z: 285, yaw: Math.PI / 2 };
   S.area = { l: 0, t: 0, r: 1, b: 1 };
-  S.V = V; S.CX = CXc; S.CZ = CZc; S.FLOOR = FLOOR; S.ROOM = ROOM; S.tex = tex; S.std = std; S.mesh = mesh;
+  S.V = V; S.CX = CXc; S.CZ = CZc; S.FLOOR = FLOOR; S.ROOM = ROOM; S.tex = tex; S.std = std; S.mesh = mesh; S.BARMAN = BARMAN;
   return S;
 })();
 
@@ -2423,7 +3149,7 @@ const Actors = (function () {
   const NONE = { list: [], shooterEngaged: true, preview: null, setup() { }, clear() { }, update() { }, busy() { return false; }, setPreview() { }, refreshPlates() { } };
   if (typeof THREE === 'undefined') return NONE;
   const V3 = THREE.Vector3, BED = 79, HX = TW / 2 + OUT, HZ = TH / 2 + OUT;
-  const A = { list: [], shooterEngaged: true, preview: null };
+  const A = { list: [], shooterEngaged: true, preview: null, npc: null };
   const tv = () => new V3();
   const hipC = tv(), shC = tv(), spine = tv(), sx = tv(), shL = tv(), shR = tv(), hipL = tv(), hipR = tv(), mid = tv(), end = tv(), t1 = tv(), t2 = tv(), t3 = tv(), pole = tv(),
     X = tv(), Y = tv(), Z = tv(), UP = new V3(0, 1, 0), mtx = new THREE.Matrix4(), fL = tv(), fR = tv(), wL = tv(), wR = tv(), cA = tv(), cB = tv(), cD = tv(), headW = tv(), chestW = tv();
@@ -2567,6 +3293,25 @@ const Actors = (function () {
     const a = A.preview = makeActor(p, 0); a.x = R3.PV.x; a.z = R3.PV.z; R3.scene.add(a.g);
   };
 
+  // VENUE EXTRAS: the dive bar's bartender. One of the game's own characters with a fixed look and an
+  // INVENTED name - nobody real. Built the first time the bar is shown and kept inside the bar's own
+  // group, so he is drawn with that room and with no other. He never leaves the back of the counter:
+  // one hand rests on the bar, the other wipes it; while a drink is being ordered he looks up and stops.
+  const NPC = { id: 'npc-bartender', name: 'Gus', kind: 'npc', color: '#3a3f46', look: { skin: SKINS[2], hair: 'short', hairC: '#3b2516', top: 'vest', topC: '#1b1b1f', pantC: '#15161a', build: 2, height: 1 } };
+  const NPCO = {};
+  function barkeep(S) {
+    const a = makeActor(NPC, 5); a.noCarry = true; a.talk = 0; a.x = S.BARMAN.x; a.z = S.BARMAN.z;
+    const m = new THREE.MeshStandardMaterial({ color: '#e9e4d6', roughness: 0.95 }); a.mats.push(m);
+    const rag = new THREE.Mesh(new THREE.BoxGeometry(12, 1.4, 9), m); a.g.add(rag);
+    a.hands = (wL, wR, time) => {
+      const y = 112.4 / a.hs, z = 42 / a.hs, w = 1 - sm(a.talk);   // the bar top is 110 up and starts 36 in front of him; the hands rest ON it
+      wL.set(18, y, z);
+      wR.set(-20 + Math.sin(time * 2.3) * 11 * w, y + 1, z + 2 + Math.cos(time * 2.3) * 4 * w);
+      rag.position.set(wR.x - 1, y - 1.9, wR.z + 2);
+    };
+    return a;
+  }
+
   // ---------- pose ----------
   function gait(out, side, ph, amt, bw) {
     const p = (ph + (side > 0 ? 0 : 0.5)) % 1, Am = 27;
@@ -2624,6 +3369,7 @@ const Actors = (function () {
       if (cB.distanceTo(shL) > 54) { t2.subVectors(shL, o.cueTip); const ub = Math.max(22, Math.min(74, t2.dot(o.cueDir) / o.cueDir.lengthSq())); cB.copy(o.cueTip).addScaledVector(o.cueDir, ub); cB.y = o.bridge.y; }
       wL.lerp(cB, e);
     }
+    if (a.hands) a.hands(wL, wR, time);   // VENUE EXTRAS: the bartender's hands are on the bar
     t1.set(0.7, -0.35 * e, -0.6 + 0.4 * e); limb(P.uaL, P.faL, shL, wL, 29, 27, t1);
     P.hL.position.copy(end); P.hL.scale.set(1, 1 - 0.35 * e, 1 + 0.25 * e);
     t1.set(-0.35, 0.9 * a.onCue, -1); limb(P.uaR, P.faR, shR, wR, 29, 27, t1);
@@ -2697,6 +3443,12 @@ const Actors = (function () {
   const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null }, ballW = tv();
 
   A.update = function (G, time, dt, S) {
+    const bar = S.venue === 'bar' && S.venueG && S.venueG.bar;
+    if (bar) {   // VENUE EXTRAS: the bartender, in the dive bar and nowhere else
+      if (!A.npc) { A.npc = barkeep(S); bar.add(A.npc.g); }
+      const a = A.npc; a.talk += ((S.focus ? 1 : 0) - a.talk) * Math.min(1, dt * 5);
+      a.g.position.set(a.x, S.FLOOR, a.z); a.g.rotation.y = 0; pose(a, time, S.focus ? NPCO : null);
+    }
     if (A.preview) {
       const a = A.preview; a.g.visible = !!S.preview; a.rx = a.x; a.rz = a.z; a.hand = 1; a.onCue = 0; a.bend = 0; a.walk = 0;
       a.yaw = S.PV.yaw + Math.sin(time * 0.55) * 0.55; a.g.position.set(a.x, S.FLOOR, a.z); a.g.rotation.y = a.yaw; a.g.scale.set(a.hs, a.hs, a.hs);
@@ -2784,12 +3536,14 @@ const Game = {
   start(mode, onEnd) {
     this.mode = mode; this.onEnd = onEnd; this.sim = new Sim(true);
     this.state = 'off'; this.paused = false; this.cueVis = 0;
+    Venue.refresh();
     Actors.setup(mode.players || (mode.player ? [mode.player] : []));
     if (R3.active) { R3.cam.snap = true; R3.cam.oa = 1.15; }
     UI.showGame(true);
     this.nextRack();
+    Darts.hint();
   },
-  stop() { this.state = 'off'; this.mode = null; this.sim = null; this.guide = null; Actors.clear(); UI.showGame(false); },
+  stop() { this.state = 'off'; this.mode = null; this.sim = null; this.guide = null; Actors.clear(); Venue.refresh(); UI.showGame(false); },
   // screen point -> table coordinates (null when a 3D ray misses the table plane)
   pt(x, y) { return R3.active ? R3.tablePoint(x, y) : View.s2w(x, y); },
   pxs() { return R3.active ? R3.pxPerCm() : View.s; },
@@ -2944,6 +3698,7 @@ const Game = {
     res.msgs.forEach((m, i) => UI.toast(m, res.foul && i === 0 ? 'bad' : (res.good ? 'good' : 'info')));
     if (res.msgs.length) wait = 1.25;
     if (res.foul) Snd.bad();
+    if (res.rackWinner !== undefined) Venue.cheer(1); else if (res.good && !res.foul) Venue.cheer(0.5);
     if (res.rackWinner !== undefined) {
       const m = mode, w = m.players[res.rackWinner];
       UI.banner(m.over ? w.name + ' wins!' : 'Rack to ' + w.name, m.score[0] + ' – ' + m.score[1], 2.2);
@@ -3077,13 +3832,14 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 
 const Save = {
   KEY: 'chalkup-billiards-v1', data: null, mem: false,
-  blank() { return { v: 1, career: null, pros: {}, photos: {}, settings: { sound: true, cloth: 'green', gfx: 'med' }, flags: {} }; },
+  blank() { return { v: 1, career: null, pros: {}, photos: {}, settings: { sound: true, cloth: 'green', gfx: 'med', venue: 'auto' }, flags: {} }; },
   load() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { this.mem = true; }
     this.data = Object.assign(this.blank(), d || {});
-    this.data.settings = Object.assign({ sound: true, cloth: 'green', gfx: 'med' }, this.data.settings || {}); this.data.photos = this.data.photos || {};
+    this.data.settings = Object.assign({ sound: true, cloth: 'green', gfx: 'med', venue: 'auto' }, this.data.settings || {}); this.data.photos = this.data.photos || {};
     this.data.pros = this.data.pros || {}; this.data.flags = this.data.flags || {};
+    const db = this.data.darts && this.data.darts.best; this.data.darts = { best: Number.isInteger(db) && db >= 0 && db <= 540 ? db : 0 };   // VENUE EXTRAS
   },
   store() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { this.mem = true; } }
 };
@@ -3109,7 +3865,355 @@ function ava(o, cls) {
 }
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
 
+// VENUES (added Dec 6 2026 in the Shot Reader copy of the game): where a match is
+// played. Looks and sound only - the table, the balls and the rules are the same
+// in every room. Picked in Settings; on Auto the room suits the match.
+const VENUES = { hall: 'Pool Hall', bar: 'Dive Bar', basement: 'Basement', arena: 'Arena' };
+const Venue = {
+  now: 'hall',
+  setting() { const v = Save.data && Save.data.settings && Save.data.settings.venue; return typeof v === 'string' && VENUES.hasOwnProperty(v) ? v : 'auto'; },
+  // Auto: practice at home, friends and the first club players at the bar, the stronger club players in the hall, a pro in the arena
+  auto(mode) {
+    if (!mode || mode.kind !== 'match') return 'basement';
+    const ai = (mode.players || []).find(p => p.kind === 'ai');
+    if (!ai) return 'bar';
+    if (proById(ai.id)) return 'arena';
+    const i = CLUB.findIndex(c => c.id === ai.id);
+    return i >= 0 && i < 3 ? 'bar' : 'hall';
+  },
+  pick(mode) { const s = this.setting(); return s === 'auto' ? this.auto(mode) : s; },
+  // the room for what is on now: the match being played, else the one behind the menus
+  refresh() {
+    const s = this.setting();
+    this.now = Game.mode ? this.pick(Game.mode) : s === 'auto' ? 'hall' : s;
+    View.venue = this.now;
+    if (R3.ready && R3.setVenue) R3.setVenue(this.now);
+  },
+  // the arena's crowd, after a good shot (k 0.5) or a rack won (k 1)
+  cheer(k) { if (this.now !== 'arena') return; Snd.crowd(k); if (R3.active && R3.cheer) R3.cheer(k); }
+};
+
+// VENUE EXTRAS (added Dec 6 2026 in the Shot Reader copy of the game. Adam: "Create a side game of
+// darts in certain venues. Also create a bartender in dive bar, with a real bartender npc. When
+// getting a drink create a are you 21 or over. If they click no then they can't get a drink").
+// Both are reached from the pause menu, and only in a room that has them. Neither changes the pool
+// game: the match waits, paused, and comes back exactly as it was.
+const Bar = {
+  on: false,
+  age: 0,        // 0 not asked yet, 1 said yes, -1 said no. For this visit only: it is never saved.
+  drink: null,
+  DRINKS: { beer: 'draft beer', whiskey: 'whiskey, neat', gt: 'gin and tonic' },
+  SAY: { ask: '“Before I pour anything: are you 21 or over?”', no: '“Then I can’t serve you. House rules.”', no2: '“Can’t serve you. You told me you’re under 21.”', menu: '“What’ll it be?”' },
+  here() { return Venue.now === 'bar' && Game.state !== 'off'; },
+  show(step) {
+    this.step = step;
+    $('barSay').textContent = step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
+    $('barAsk').classList.toggle('hidden', step !== 'ask');
+    $('barMenu').classList.toggle('hidden', step !== 'menu');
+    $('barNote').classList.toggle('hidden', step !== 'menu' && step !== 'served');
+  },
+  open() {
+    if (!this.here()) return;
+    this.on = true; Game.paused = true; $('pause').classList.add('hidden'); $('bar').classList.remove('hidden');
+    R3.focus = true; document.body.classList.toggle('barcam', !!R3.active);
+    this.show(this.age > 0 ? 'menu' : this.age < 0 ? 'no2' : 'ask');
+  },
+  // the one question. No means no drink for the rest of the visit - the question is not asked again.
+  answer(yes) { if (!this.on || this.age) return; this.age = yes ? 1 : -1; this.show(yes ? 'menu' : 'no'); },
+  order(k) {
+    if (!this.on || this.age !== 1 || !this.DRINKS.hasOwnProperty(k)) return;
+    this.drink = k; Snd.pour(); if (R3.active && R3.serve) R3.serve(k); this.show('served');
+  },
+  close(resume) {
+    if (!this.on) return;
+    this.on = false; $('bar').classList.add('hidden'); R3.focus = false; document.body.classList.remove('barcam');
+    if (resume) Game.paused = false;
+  }
+};
+
+// A dartboard as it really is: 20 at the top and the numbers clockwise from it; sizes in mm from the
+// centre, as fractions of the outer edge of the double ring (170 mm).
+const DART_NUMS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const DART_R = { bull: 6.35 / 170, outer: 15.9 / 170, t0: 99 / 170, t1: 107 / 170, d0: 162 / 170 };
+// x to the right and y DOWN, both in board units (1 = the outer edge of the double ring)
+function dartScore(x, y) {
+  const r = Math.hypot(x, y);
+  if (!(r <= 1)) return { n: 0, m: 0, pts: 0 };
+  if (r <= DART_R.bull) return { n: 25, m: 2, pts: 50 };
+  if (r <= DART_R.outer) return { n: 25, m: 1, pts: 25 };
+  let a = Math.atan2(x, -y); if (a < 0) a += Math.PI * 2;                    // 0 at the top, clockwise
+  const n = DART_NUMS[Math.floor((a + Math.PI / 20) / (Math.PI / 10)) % 20];
+  const m = r >= DART_R.d0 ? 2 : r >= DART_R.t0 && r <= DART_R.t1 ? 3 : 1;
+  return { n, m, pts: n * m };
+}
+// Nine darts, three a round, highest score wins; the best is kept with the rest of the game's progress.
+// Hold a finger on the board: the sight is where the dart will go, and it sways like a hand does - wide
+// at first, steadier after a moment. Let go to throw.
+const Darts = {
+  on: false, rooms: { bar: 1, basement: 1 }, told: {}, ROUNDS: 3, PER: 3,
+  st: 'aim', round: 1, total: 0, hits: [], aim: null, fly: null, pop: null, wait: 0, pid: null, t: 0, lastTs: 0, w: 0, face: null, newBest: false,
+  here() { return this.rooms.hasOwnProperty(Venue.now) && Game.state !== 'off'; },
+  best() { const b = Save.data && Save.data.darts && Save.data.darts.best; return Number.isInteger(b) && b >= 0 && b <= 540 ? b : 0; },
+  // one line, once a visit for each room, so the board on the wall is not a secret
+  hint() {
+    const v = Venue.now; if (!this.rooms.hasOwnProperty(v) || this.told[v]) return; this.told[v] = 1;
+    setTimeout(() => { if (Game.state !== 'off' && Venue.now === v) UI.toast(v === 'bar' ? 'Dive bar: ☰ for darts or a drink' : 'Basement: ☰ for darts', 'info'); }, 2800);
+  },
+  open() {
+    if (!this.here()) return;
+    this.on = true; Game.paused = true; $('pause').classList.add('hidden'); $('darts').classList.remove('hidden');
+    this.lastTs = 0; this.reset(); this.fit();
+  },
+  close(resume) {
+    if (!this.on) return;
+    this.on = false; this.aim = null; this.fly = null; this.pid = null; $('darts').classList.add('hidden');
+    if (resume) Game.paused = false;
+  },
+  reset() { this.st = 'aim'; this.round = 1; this.total = 0; this.hits = []; this.aim = null; this.fly = null; this.pop = null; this.wait = 0; this.pid = null; this.newBest = false; this.sync(); },
+  fit() {
+    const box = $('dartBox'), cv = $('dartCv'), w = box.clientWidth, h = box.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    if (w < 20 || h < 20) { this.w = 0; return; }
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    this.w = w; this.h = h; this.d = d; this.cx = w / 2; this.cy = h / 2; this.R = Math.min(w, h) * 0.352; this.face = null;
+  },
+  // the board itself is painted once for a size and then only copied
+  paint() {
+    const R = this.R, d = this.d, m = Math.ceil(R * 1.38), c = document.createElement('canvas'); c.width = c.height = Math.round(m * 2 * d);
+    const g = c.getContext('2d'); g.scale(d, d);
+    const disc = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(m, m, r * R, 0, 7); g.fill(); };
+    const seg = (r0, r1, i, col) => { const a0 = (i - 0.5) * Math.PI / 10 - Math.PI / 2, a1 = a0 + Math.PI / 10; g.fillStyle = col; g.beginPath(); g.arc(m, m, r1 * R, a0, a1); g.arc(m, m, r0 * R, a1, a0, true); g.closePath(); g.fill(); };
+    disc(1.34, '#0c0c0c');
+    for (let i = 0; i < 20; i++) {
+      const dark = i % 2 === 0, single = dark ? '#161616' : '#ead9b0', ring = dark ? '#c0281f' : '#1c8a45';
+      seg(DART_R.outer, DART_R.t0, i, single); seg(DART_R.t1, DART_R.d0, i, single); seg(DART_R.t0, DART_R.t1, i, ring); seg(DART_R.d0, 1, i, ring);
+    }
+    disc(DART_R.outer, '#1c8a45'); disc(DART_R.bull, '#c0281f');
+    g.strokeStyle = 'rgba(210,210,210,0.8)'; g.lineWidth = Math.max(0.8, R * 0.006);
+    for (const r of [DART_R.bull, DART_R.outer, DART_R.t0, DART_R.t1, DART_R.d0, 1]) { g.beginPath(); g.arc(m, m, r * R, 0, 7); g.stroke(); }
+    for (let i = 0; i < 20; i++) { const a = (i + 0.5) * Math.PI / 10 - Math.PI / 2, cs = Math.cos(a), sn = Math.sin(a); g.beginPath(); g.moveTo(m + cs * DART_R.outer * R, m + sn * DART_R.outer * R); g.lineTo(m + cs * R, m + sn * R); g.stroke(); }
+    g.fillStyle = '#ece6d6'; g.font = '700 ' + Math.round(R * 0.15) + 'px system-ui, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10 - Math.PI / 2; g.fillText(String(DART_NUMS[i]), m + Math.cos(a) * R * 1.17, m + Math.sin(a) * R * 1.17 + 1); }
+    this.face = c; this.faceM = m;
+  },
+  label(s) { return !s.pts ? 'Miss' : s.n === 25 ? (s.m === 2 ? 'Bull' : '25') : (s.m === 3 ? 'T' : s.m === 2 ? 'D' : '') + s.n; },
+  sync() {
+    const over = this.st === 'over';
+    $('dartRound').textContent = over ? 'Nine darts thrown' : 'Round ' + this.round + ' of ' + this.ROUNDS;
+    $('dartHits').textContent = [0, 1, 2].map(i => this.hits[i] ? this.label(this.hits[i].s) : '·').join('     ');
+    $('dartTotal').textContent = String(this.total);
+    $('dartBest').textContent = 'Best ' + this.best();
+    $('dartMsg').textContent = over ? (this.newBest ? 'A new best!' : 'Beat your best?') : 'Hold on the board to aim. The sight sways with your hand. Let go to throw.';
+    $('dartAgain').classList.toggle('hidden', !over);
+  },
+  // where the sight is now: the steady point plus the hand's sway. A is the ring the sight stays inside
+  // (each way gets A / root 2, so the two together never leave it): wide at first, 0.18 of the board once
+  // the hand settles. MEASURED with a dart let go at a random moment: at 0.075 a way, 36% of darts aimed
+  // at the triple 20 hit it and a dart was worth 34 - a professional's average for no skill at all.
+  sight() {
+    const a = this.aim, A = 0.18 + 0.16 * Math.exp(-a.held / 0.5), t = a.held, k = A * Math.SQRT1_2;
+    return { A, x: a.x + k * (0.62 * Math.sin(3.1 * t + a.p[0]) + 0.38 * Math.sin(5.3 * t + a.p[1])), y: a.y + k * (0.62 * Math.sin(3.7 * t + a.p[2]) + 0.38 * Math.sin(6.1 * t + a.p[3])) };
+  },
+  // a finger hides what is under it, so on a touch screen the sight rides a little above the finger
+  pt(e) {
+    const r = $('dartCv').getBoundingClientRect(), lim = v => Math.max(-1.6, Math.min(1.6, v));
+    return { x: lim((e.clientX - r.left - this.cx) / this.R), y: lim((e.clientY - r.top - this.cy) / this.R - (e.pointerType === 'mouse' ? 0 : 0.3)) };
+  },
+  down(e) {
+    if (!this.on || this.st !== 'aim' || this.pid !== null || !this.w) return;
+    const p = this.pt(e); this.pid = e.pointerId;
+    this.aim = { x: p.x, y: p.y, held: 0, p: [0, 1, 2, 3].map(() => Math.random() * 6.283) };
+  },
+  move(e) { if (e.pointerId !== this.pid || !this.aim) return; const p = this.pt(e); this.aim.x = p.x; this.aim.y = p.y; },
+  up(e) {
+    if (e.pointerId !== this.pid) return;
+    this.pid = null; const a = this.aim; if (!a || this.st !== 'aim') { this.aim = null; return; }
+    if (a.held < 0.12) { this.aim = null; return; }                       // a stray tap is not a throw
+    const s = this.sight(), g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.014;
+    this.aim = null; this.st = 'fly'; this.fly = { x: s.x + g(), y: s.y + g(), t: 0 };
+  },
+  cancel(e) { if (e.pointerId === this.pid) { this.pid = null; this.aim = null; } },
+  // a dart arrives at (x, y) in board units
+  land(x, y) {
+    if (!this.on || this.st === 'over' || this.st === 'gap' || this.hits.length >= this.PER) return null;
+    const s = dartScore(x, y); this.hits.push({ x, y, s }); this.total += s.pts;
+    this.pop = { x, y, t: 0, txt: !s.pts ? 'Miss' : s.m > 1 && s.n !== 25 ? this.label(s) + ' = ' + s.pts : s.n === 25 && s.m === 2 ? 'Bull 50' : String(s.pts) };
+    Snd.thunk();
+    if (this.hits.length >= this.PER) { this.st = 'gap'; this.wait = 1.2; } else this.st = 'aim';
+    this.sync(); return s;
+  },
+  next() {
+    if (this.round >= this.ROUNDS) {
+      this.st = 'over';
+      if (this.total > this.best()) { Save.data.darts = { best: this.total }; Save.store(); this.newBest = true; Snd.good(); }
+    } else { this.round++; this.hits = []; this.st = 'aim'; }
+    this.sync();
+  },
+  frame(ts) {
+    const dt = this.lastTs ? Math.min(0.05, Math.max(0, (ts - this.lastTs) / 1000)) : 0.016; this.lastTs = ts; this.t += dt;
+    if (!this.w) this.fit(); if (!this.w) return;
+    if (!this.face) this.paint();
+    if (this.aim) this.aim.held += dt;
+    if (this.fly) { this.fly.t += dt / 0.2; if (this.fly.t >= 1) { const f = this.fly; this.fly = null; this.st = 'aim'; this.land(f.x, f.y); } }
+    if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) { this.wait = 0; this.next(); } }
+    if (this.pop) { this.pop.t += dt; if (this.pop.t > 1.2) this.pop = null; }
+    this.draw();
+  },
+  dart(g, x, y, k) {
+    const L = this.R * 0.21 * k, ux = 0.5, uy = 0.866, at = f => [x + ux * L * f, y + uy * L * f];   // the dart leans down and to the right of its point
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 3.6 * k; g.beginPath(); g.moveTo(x + 2, y + 2.5); g.lineTo(at(1)[0] + 2, at(1)[1] + 2.5); g.stroke();
+    g.strokeStyle = '#d5d8de'; g.lineWidth = 1.5 * k; g.beginPath(); g.moveTo(x, y); g.lineTo(at(0.34)[0], at(0.34)[1]); g.stroke();
+    g.strokeStyle = '#9a8038'; g.lineWidth = 3.6 * k; g.beginPath(); g.moveTo(at(0.34)[0], at(0.34)[1]); g.lineTo(at(0.68)[0], at(0.68)[1]); g.stroke();
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 1.6 * k; g.beginPath(); g.moveTo(at(0.68)[0], at(0.68)[1]); g.lineTo(at(1)[0], at(1)[1]); g.stroke();
+    const f = at(0.9), w = 5.5 * k; g.fillStyle = '#e3b54a'; g.beginPath(); g.moveTo(f[0] - uy * w, f[1] + ux * w); g.lineTo(f[0] + ux * w * 0.9, f[1] + uy * w * 0.9); g.lineTo(f[0] + uy * w, f[1] - ux * w); g.lineTo(f[0] - ux * w * 0.9, f[1] - uy * w * 0.9); g.closePath(); g.fill();
+  },
+  draw() {
+    const cv = $('dartCv'), g = cv.getContext('2d'), R = this.R, cx = this.cx, cy = this.cy, w = this.w, h = this.h;
+    g.setTransform(this.d, 0, 0, this.d, 0, 0);
+    g.fillStyle = Venue.now === 'basement' ? '#2b2824' : '#2a1712'; g.fillRect(0, 0, w, h);
+    const lg = g.createRadialGradient(cx, cy - R * 0.4, R * 0.4, cx, cy, Math.max(w, h) * 0.75); lg.addColorStop(0, 'rgba(255,225,170,0.2)'); lg.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    g.drawImage(this.face, cx - this.faceM, cy - this.faceM, this.faceM * 2, this.faceM * 2);
+    for (const k of this.hits) this.dart(g, cx + k.x * R, cy + k.y * R, 1);
+    if (this.fly) { const f = this.fly, e = f.t * f.t, tx = cx + f.x * R, ty = cy + f.y * R; this.dart(g, tx + (cx - tx) * 0.25 * (1 - e), ty + (h + 40 - ty) * (1 - e), 2.4 - 1.4 * e); }
+    if (this.aim) {
+      const s = this.sight(), x = cx + s.x * R, y = cy + s.y * R, q = Math.max(7, R * 0.055);
+      g.strokeStyle = 'rgba(255,255,255,0.4)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.arc(cx + this.aim.x * R, cy + this.aim.y * R, s.A * R, 0, 7); g.stroke(); g.setLineDash([]);
+      for (const [col, lw] of [['rgba(0,0,0,0.75)', 4.5], ['#ffd866', 2]]) {
+        g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'butt'; g.beginPath(); g.arc(x, y, q, 0, 7);
+        g.moveTo(x - q * 2.2, y); g.lineTo(x - q * 0.4, y); g.moveTo(x + q * 0.4, y); g.lineTo(x + q * 2.2, y); g.moveTo(x, y - q * 2.2); g.lineTo(x, y - q * 0.4); g.moveTo(x, y + q * 0.4); g.lineTo(x, y + q * 2.2); g.stroke();
+      }
+    }
+    if (this.pop) {
+      const p = this.pop, a = Math.max(0, 1 - Math.max(0, p.t - 0.7) / 0.5), px = Math.max(60, Math.min(w - 60, cx + p.x * R)), py = Math.max(26, cy + p.y * R - R * 0.2 - p.t * 14);
+      g.globalAlpha = a; g.font = '800 ' + Math.round(Math.max(18, R * 0.16)) + 'px system-ui, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineJoin = 'round'; g.strokeText(p.txt, px, py); g.fillStyle = '#ffe9a8'; g.fillText(p.txt, px, py); g.globalAlpha = 1;
+    }
+  }
+};
+
 // 3D or classic 2D drawing, chosen in Settings
+// VENUE MEDIA (added Dec 6 2026 in the Shot Reader copy of the game. Adam: "Add TV and any jukebox or
+// music devices can play songs mp3 files based on what is on your device. Same thing for TV and mp4
+// files"). The player picks files that are already on the phone and they are played from where they
+// are: nothing is uploaded, nothing is copied and nothing is saved - the list lasts for this visit.
+// Every room has something that plays music and a screen (DEV). Music and the TV's sound are never
+// heard together. The game's own Sound switch is for the game's sounds; these have their own buttons.
+// A file's name is only ever written as text.
+const Media = {
+  on: false, inGame: false, songs: [], at: -1, audio: null, video: null, vname: '', vurl: '', tvSound: false, vol: 0.8, volOk: true,
+  wasA: false, wasV: false, msgT: 0, MAX: 200,
+  DEV: { hall: ['JUKEBOX', 'TV'], bar: ['JUKEBOX', 'TV'], basement: ['STEREO', 'TV'], arena: ['SOUND SYSTEM', 'BIG SCREENS'] },
+  AUDIO: /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, VIDEO: /\.(mp4|m4v|mov|webm)$/i,
+  NOTE: 'Plays files that are already on this device. Nothing is uploaded or saved.',
+  isAudio(f) { return !!f && typeof f.name === 'string' && (/^audio\//.test(f.type || '') || this.AUDIO.test(f.name)); },
+  isVideo(f) { return !!f && typeof f.name === 'string' && (/^video\//.test(f.type || '') || this.VIDEO.test(f.name)); },
+  title(f) { return f.name.replace(/\.[A-Za-z0-9]{1,5}$/, '').slice(0, 80) || 'Untitled'; },
+  playing() { return !!this.audio && this.at >= 0 && !this.audio.paused && !this.audio.ended; },
+  tvPlaying() { return !!this.video && !!this.vurl && !this.video.paused; },
+  start(m) { try { const p = m.play(); if (p && p.catch) p.catch(() => this.sync()); } catch (e) { } },
+  say(msg) {
+    if (!this.on) { UI.toast(msg, 'bad'); return; }
+    $('mdMsg').textContent = msg; clearTimeout(this.msgT); this.msgT = setTimeout(() => { $('mdMsg').textContent = ''; }, 5000);
+  },
+  el() {
+    if (this.audio) return this.audio;
+    const a = this.audio = new Audio(); a.preload = 'auto';
+    try { a.volume = 0.5; this.volOk = Math.abs(a.volume - 0.5) < 0.01; a.volume = this.vol; } catch (e) { this.volOk = false; }   // an iPhone keeps the volume to its own buttons
+    a.addEventListener('ended', () => this.step(1));
+    a.addEventListener('playing', () => this.sync());
+    a.addEventListener('pause', () => this.sync());
+    a.addEventListener('error', () => this.fail());
+    return a;
+  },
+  addSongs(list) {
+    const was = this.songs.length, all = Array.from(list || []); let n = 0;
+    for (const f of all) {
+      if (this.songs.length >= this.MAX) break;
+      if (!this.isAudio(f)) continue;
+      const key = f.name + '|' + f.size + '|' + f.lastModified;
+      if (this.songs.some(s => s.key === key)) continue;
+      let url; try { url = URL.createObjectURL(f); } catch (e) { continue; }
+      this.songs.push({ name: this.title(f), key, url }); n++;
+    }
+    if (!n) { if (all.length) this.say(all.some(f => this.isAudio(f)) ? (this.songs.length >= this.MAX ? 'The list is full.' : 'Those are already on the list.') : 'No music files in what you chose.'); this.sync(); return; }
+    if (this.playing()) this.sync(); else this.play(was);   // nothing on: start with the first new song
+  },
+  play(i) {
+    const n = this.songs.length; if (!n) return;
+    this.at = ((i % n) + n) % n; this.el().src = this.songs[this.at].url; this.go();
+  },
+  go() { if (this.tvSound) this.tvSoundSet(false); this.start(this.el()); this.sync(); },   // music on: the TV goes quiet
+  toggle() { if (!this.songs.length) return; const a = this.el(); if (this.at < 0) this.play(0); else if (a.paused) this.go(); else a.pause(); },
+  step(d) { if (this.songs.length) this.play(this.at + d); },
+  // a file the phone cannot play comes off the list and the next one starts
+  fail() {
+    if (this.at < 0 || !this.songs[this.at]) return;
+    const s = this.songs.splice(this.at, 1)[0]; try { URL.revokeObjectURL(s.url); } catch (e) { }
+    this.say('A file could not be played and was taken off the list.');
+    if (this.songs.length) this.play(this.at); else { this.at = -1; this.stop(); this.sync(); }
+  },
+  stop() { const a = this.audio; if (a) { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) { } } },
+  clear() { this.at = -1; this.stop(); for (const s of this.songs) { try { URL.revokeObjectURL(s.url); } catch (e) { } } this.songs = []; this.sync(); },
+  setVol(v) { v = +v; this.vol = v >= 0 && v <= 1 ? v : 0.8; if (this.audio) this.audio.volume = this.vol; if (this.video) this.video.volume = this.vol; },
+  vel() {
+    if (this.video) return this.video;
+    const v = this.video = document.createElement('video'); v.loop = true; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
+    v.addEventListener('playing', () => { this.show(); this.sync(); });
+    v.addEventListener('pause', () => this.sync());
+    v.addEventListener('error', () => { if (!this.vurl) return; this.tvOff(); this.say('That video could not be played.'); });
+    $('mdTvBox').appendChild(v);
+    return v;
+  },
+  // the picture goes up on the room's screens once it is really playing
+  show() { if (R3.ready && R3.tvOn) R3.tvOn(this.vurl && this.video && this.video.readyState >= 2 ? this.video : null); },
+  setVideo(f) {
+    if (!this.isVideo(f)) { this.say('That is not a video file.'); return; }
+    let url; try { url = URL.createObjectURL(f); } catch (e) { return; }
+    const v = this.vel(); this.drop(); this.vurl = url; this.vname = this.title(f);
+    v.muted = !this.tvSound; try { v.volume = this.vol; } catch (e) { } v.src = url; this.tvGo();
+  },
+  tvGo() { if (this.video && this.vurl) this.start(this.video); this.sync(); },
+  tvToggle() { const v = this.video; if (!v || !this.vurl) return; if (v.paused) this.tvGo(); else v.pause(); },
+  drop() {
+    const v = this.video, u = this.vurl; this.vurl = ''; this.vname = '';
+    if (u) { if (v) { v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) { } } try { URL.revokeObjectURL(u); } catch (e) { } }
+    if (R3.ready && R3.tvOn) R3.tvOn(null);
+  },
+  tvOff() { this.drop(); this.tvSound = false; this.sync(); },
+  tvSoundSet(on) {
+    this.tvSound = !!on && !!this.vurl; const v = this.video; if (v) v.muted = !this.tvSound;
+    if (this.tvSound) { if (this.audio && !this.audio.paused) this.audio.pause(); this.tvGo(); }   // TV sound on: the music stops
+    this.sync();
+  },
+  // the page is put away: both stop, and carry on when it comes back
+  hide(h) {
+    if (h) { this.wasA = this.playing(); this.wasV = this.tvPlaying(); if (this.wasA) this.audio.pause(); if (this.wasV) this.video.pause(); }
+    else { if (this.wasA) this.start(this.audio); if (this.wasV) this.start(this.video); this.wasA = this.wasV = false; }
+  },
+  open() {
+    if (this.on) return; this.on = true; this.inGame = Game.state !== 'off'; this.el();
+    if (this.inGame) { Game.paused = true; $('pause').classList.add('hidden'); }
+    $('mdMsg').textContent = ''; $('media').classList.remove('hidden'); this.sync();
+  },
+  close(resume) { if (!this.on) return; this.on = false; $('media').classList.add('hidden'); if (resume && this.inGame) Game.paused = false; },
+  sync() {
+    const d = this.DEV[Venue.now] || this.DEV.hall, n = this.songs.length, s = this.songs[this.at], on = this.playing();
+    if (R3.ready) R3.musicOn = on;
+    if (!this.on) return;
+    $('mdMusicK').textContent = d[0]; $('mdTvK').textContent = d[1];
+    $('mdAdd').textContent = n ? 'Add more' : 'Choose songs'; $('mdClear').classList.toggle('hidden', !n);
+    $('mdNow').textContent = !n ? 'No songs yet' : s ? (this.at + 1) + ' of ' + n + ' · ' + s.name : n + (n === 1 ? ' song' : ' songs');
+    $('mdCtl').classList.toggle('hidden', !n); $('mdPlay').textContent = on ? 'Pause' : 'Play';
+    $('mdPick').textContent = this.vurl ? 'Change video' : 'Choose a video'; $('mdTvOff').classList.toggle('hidden', !this.vurl);
+    $('mdTvNow').textContent = this.vurl ? this.vname : 'Nothing on';
+    $('mdTvBox').classList.toggle('hidden', !this.vurl); $('mdTvCtl').classList.toggle('hidden', !this.vurl);
+    $('mdTvPlay').textContent = this.tvPlaying() ? 'Pause' : 'Play'; $('mdTvSnd').textContent = 'TV sound: ' + (this.tvSound ? 'On' : 'Off');
+    $('mdVolRow').classList.toggle('hidden', !this.volOk || !(n || this.vurl));
+    $('mdNote').textContent = this.NOTE + (R3.active ? '' : ' In Classic 2D the TV picture shows only here.');
+    $('mdBack').textContent = this.inGame ? 'Back to the table' : 'Done';
+  }
+};
+
 const Gfx = {
   failed: false,
   apply() {
@@ -3120,6 +4224,8 @@ const Gfx = {
     document.body.classList.toggle('g3', R3.active);
     if (R3.active) { R3.setCloth(s.cloth); R3.onSlow = q => { s.gfx = q; Save.store(); R3.setQuality(q); UI.toast('Graphics detail lowered to keep play smooth', 'info'); }; }
     UI.viewLabel();
+    Venue.refresh();
+    Media.show(); Media.sync();
   }
 };
 function gameName(g) { return g === '8' ? '8-Ball' : '9-Ball'; }
@@ -3141,10 +4247,12 @@ const UI = {
     View.cloth = Save.data.settings.cloth;
     View.layout(w, h, area);
     if (R3.active) { R3.resize(w, h, area); R3.setCloth(View.cloth); }
+    if (Darts.on) Darts.fit();   // VENUE EXTRAS: the board is drawn again at the new size
     this.previewSync();
     if (Game.sim) for (const b of Game.sim.balls) b.dirty = true;
   },
   showGame(on) {
+    if (Darts.on || Bar.on || (Media.on && Media.inGame)) { Darts.close(); Bar.close(); Media.close(); Game.paused = false; }   // VENUE EXTRAS: none of them outlives the match it was opened from
     $('game').classList.toggle('hidden', !on);
     $('coachTx').innerHTML = R3.active ?
       '<b>1. Look</b> — drag sideways to swing the cue, drag up or down to stand tall or get down on the shot. <b>Tap</b> the table to point the cue at a spot.<br><b>2. View</b> — the <b>View</b> button switches between your shot view, a walk-around view (drag to circle the table) and overhead.<br><b>3. Spin</b> — tap the white ball button to hit high, low or to the side.<br><b>4. Shoot</b> — pull the <b>power bar</b> down and let go.<br><br>White line: cue ball. Gold line: object ball. Dashed line: where the cue ball goes afterwards.' :
@@ -3271,6 +4379,7 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and a video that are on your device.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -3282,6 +4391,9 @@ const UI = {
       (Gfx.failed ? '<div class="note" style="text-align:left;margin-top:6px;color:#ffc9c2">3D graphics could not start in this browser, so the game is using Classic 2D.</div>' : '<div class="note" style="text-align:left;margin-top:6px">If play feels slow, the game steps the detail down by itself. Classic 2D is the lightest.</div>') + '</div>' +
       '<div>' + lab + 'SOUND</div><div class="seg"><button data-act="setSound" data-v="1" class="' + (s.sound ? 'on' : '') + '">On</button><button data-act="setSound" data-v="0" class="' + (!s.sound ? 'on' : '') + '">Off</button></div></div>' +
       '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join('') + '</div></div>' +
+      '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
+      '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall, the pros in the arena.' + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
+      '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and a video from this device</button></div>' +
       '<div>' + lab + 'SAVE DATA</div><button class="btn sm" data-act="askReset">Erase all progress</button></div></div>' +
       '<div class="card list">' + lab.replace('margin-bottom:6px', 'margin:0') + 'PHOTO CREDITS</div>' + (cr || '<div class="note" style="text-align:left">No built-in photos.</div>') +
       '<div class="note" style="text-align:left">Built-in photos are freely licensed images from Wikimedia Commons, cropped to fit. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>');
@@ -3394,7 +4506,7 @@ const UI = {
     this.vsGo = go;
     const keys = STAT_KEYS;
     const side = p => '<div class="side">' + ava(p) + '<b>' + esc(p.name) + '</b><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div>' + keys.map(k => '<div class="st"><span>' + k.toUpperCase() + '</span><div class="bar"><i style="width:' + p.stats[k] + '%"></i></div><b>' + p.stats[k] + '</b></div>').join('') + '</div>';
-    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">BOSS FIGHT</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · RACE TO ' + race + '</div>' +
+    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">BOSS FIGHT</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · RACE TO ' + race + ' · ' + VENUES[Venue.pick({ kind: 'match', players: [me, opp] })].toUpperCase() + '</div>' +
       '<div class="card vs">' + side(me) + '<div class="mid">VS</div>' + side(opp) + '</div>' +
       '<div class="row"><button class="btn" data-act="vsBack">Back</button><button class="btn gold" data-act="vsGo">Break!</button></div><div style="flex:1"></div>');
   },
@@ -3525,6 +4637,8 @@ Object.assign(UI.acts, {
   resAgain: () => UI.resAgain && UI.resAgain(),
   setSound: d => { Save.data.settings.sound = d.v === '1'; Snd.on = Save.data.settings.sound; Save.store(); UI.settings(); },
   setCloth: d => { Save.data.settings.cloth = d.v; Save.store(); UI.layout(); UI.settings(); },
+  media: () => Media.open(),
+  setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings(); },
   askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, pro tour progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
   doReset: () => { Save.data = Save.blank(); Save.store(); Gfx.apply(); UI.layout(); UI.home(); }
 });
@@ -3613,7 +4727,41 @@ function boot() {
 
   $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; });
   // pause menu
-  const pause = on => { Game.paused = on; $('pause').classList.toggle('hidden', !on); };
+  // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
+  const pause = on => {
+    Game.paused = on; $('pause').classList.toggle('hidden', !on);
+    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); }
+    else { Darts.close(); Bar.close(); Media.close(); }
+  };
+  // VENUE MEDIA: the player's songs and video
+  $('pMedia').addEventListener('click', () => { Snd.ui(); Media.open(); });
+  $('mdAdd').addEventListener('click', () => { const f = $('songIn'); f.value = ''; f.click(); });
+  $('songIn').addEventListener('change', e => Media.addSongs(e.target.files));
+  $('mdClear').addEventListener('click', () => Media.clear());
+  $('mdPrev').addEventListener('click', () => Media.step(-1));
+  $('mdNext').addEventListener('click', () => Media.step(1));
+  $('mdPlay').addEventListener('click', () => Media.toggle());
+  $('mdVol').addEventListener('input', e => Media.setVol(e.target.value / 100));
+  $('mdPick').addEventListener('click', () => { const f = $('videoIn'); f.value = ''; f.click(); });
+  $('videoIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) Media.setVideo(f); });
+  $('mdTvOff').addEventListener('click', () => Media.tvOff());
+  $('mdTvPlay').addEventListener('click', () => Media.tvToggle());
+  $('mdTvSnd').addEventListener('click', () => Media.tvSoundSet(!Media.tvSound));
+  $('mdBack').addEventListener('click', () => { Snd.ui(); Media.close(true); });
+  document.addEventListener('visibilitychange', () => Media.hide(document.hidden));
+  $('pDarts').addEventListener('click', () => { Snd.ui(); Darts.open(); });
+  $('pDrink').addEventListener('click', () => { Snd.ui(); Bar.open(); });
+  $('barYes').addEventListener('click', () => { Snd.ui(); Bar.answer(true); });
+  $('barNo').addEventListener('click', () => { Snd.ui(); Bar.answer(false); });
+  $('barMenu').addEventListener('click', e => { const b = e.target.closest ? e.target.closest('[data-drink]') : null; if (b) Bar.order(b.dataset.drink); });
+  $('barBack').addEventListener('click', () => { Snd.ui(); Bar.close(true); });
+  $('dartBack').addEventListener('click', () => { Snd.ui(); Darts.close(true); });
+  $('dartAgain').addEventListener('click', () => { Snd.ui(); Darts.reset(); });
+  const dcv = $('dartCv');
+  dcv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.resume(); Darts.down(e); try { dcv.setPointerCapture(e.pointerId); } catch (x) { } });
+  dcv.addEventListener('pointermove', e => Darts.move(e));
+  dcv.addEventListener('pointerup', e => Darts.up(e));
+  dcv.addEventListener('pointercancel', e => Darts.cancel(e));
   $('btnMenu').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') pause(true); });
   $('pResume').addEventListener('click', () => pause(false));
   $('pHelp').addEventListener('click', () => { $('pauseHelp').classList.toggle('hidden'); });
@@ -3640,7 +4788,8 @@ function boot() {
   function loop(ts) {
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts; t += dt;
     for (let i = 0; i < (Game.timeScale || 1); i++) Game.update(dt);
-    if (R3.active) R3.frame(Game, t, dt); else Render.frame(Game, t);
+    if (Darts.on) Darts.frame(ts);   // VENUE EXTRAS: the board covers the table, so the table is not drawn under it
+    else if (R3.active) R3.frame(Game, t, dt); else Render.frame(Game, t);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
