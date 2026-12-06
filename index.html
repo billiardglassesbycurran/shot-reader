@@ -1419,7 +1419,7 @@ body.scan-simple #detections-box { display:none !important; }
    under small headings - he reads less-is-more. EVERY fact here is stated on
    billiardglasses.com; prices and opening hours are left out on purpose
    (prices change and this page is cached on phones; hours are not on the
-   site). No fine print here either - that stays in the Guide. */
+   site). A short disclaimer closes the screen (.ab-fine, Dec 6 2026). */
 #about-panel .ab-k{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:13.5px; letter-spacing:1.6px; color:#c8a96a;
   margin:18px 0 6px; padding-top:14px; border-top:1px solid #3a2a17; }
 #about-panel .ab-steps{ margin:0 0 8px; padding:0 0 0 22px; font-size:15px; line-height:1.5; color:#eadfca; }
@@ -1442,6 +1442,10 @@ body.scan-simple #detections-box { display:none !important; }
   font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; letter-spacing:.5px; text-decoration:none; }
 #about-panel .ab-addr{ display:block; min-height:44px; padding:6px 0; font-size:14.5px; line-height:1.45; color:#eadfca; text-align:center; text-decoration:none; }
 #about-panel .ab-addr u{ color:#ffd35a; text-decoration:none; font-weight:600; }
+/* The disclaimer (Dec 6 2026, Adam asked for it back, at the END of this
+   screen): three short sentences in his words. The fuller version stays in
+   the Guide's "Fair use & league play". */
+#about-panel .ab-fine{ font-size:13.5px; line-height:1.5; color:#b9a98a; margin:0 0 6px; }
 /* ═══ LIVE TRACKING (private beta) ═══ */
 #eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
   color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
@@ -2909,7 +2913,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.1023</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.6.0646</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -16244,7 +16248,7 @@ try {
 
         <div class="help-item">
           <div class="help-icon">&#8505;&#65039;</div>
-          <div><div class="help-item-title">Fair use &amp; league play</div><div class="help-item-desc">A free tool built <strong>for fun and for learning</strong> the game. Its advice is a <strong>starting point, not a guarantee</strong> &mdash; it reads a photo, so angles, lighting and your own table always have the final say. <strong>Playing competitively?</strong> Many leagues and tournaments restrict electronic assistance during a match and the rules differ between organizations, so <strong>check your league or tournament rules first</strong>. Provided as-is with no warranty &mdash; Curran Opticians isn&rsquo;t responsible for missed shots or lost games.</div></div>
+          <div><div class="help-item-title">Fair use &amp; league play</div><div class="help-item-desc">A free tool built <strong>for fun and for learning</strong> the game. Its advice is a <strong>starting point, not a guarantee</strong> &mdash; it reads a photo, so angles, lighting and your own table always have the final say. <strong>Playing competitively?</strong> Many leagues and tournaments restrict electronic assistance during a match and the rules differ between organizations, so <strong>check your league or tournament rules first</strong>. Provided as-is with no warranty &mdash; Curran Opticians isn&rsquo;t responsible for missed shots, lost games or disqualification.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
@@ -16721,8 +16725,9 @@ try {
       <span class="hub-go">&rsaquo;</span>
     </button>
     <!-- CURRAN OPTICIANS (Dec 5 2026, Adam): the shop used to be a long footer
-         on the Scan page. Opens over the hub. The fine print is in the Guide
-         only ("Fair use & league play"), by Adam's choice. -->
+         on the Scan page. Opens over the hub. A short disclaimer closes it
+         (Adam, Dec 6 2026); the fuller one is the Guide's "Fair use & league
+         play". -->
     <button class="hub-row" id="hub-about" onclick="hubGo('about')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T7" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#7a3b22"/><stop offset=".6" stop-color="#46200f"/><stop offset="1" stop-color="#1f0d05"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T7)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="20" cy="29" r="9.5"/><circle cx="44" cy="29" r="9.5"/><path d="M29.5 28c1.6-2.4 3.4-2.4 5 0M10.5 27 6 23M53.5 27 58 23"/></g><path d="M15 25a6 6 0 0 1 5-3M39 25a6 6 0 0 1 5-3" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" fill="none" stroke-linecap="round"/><text x="32" y="53" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#f6efe2">EST. 1952</text></svg></span>
       <span class="hub-txt"><b>CURRAN OPTICIANS</b><span>About us &middot; custom billiard glasses</span></span>
@@ -16764,8 +16769,10 @@ try {
 </div>
 
 <!-- ═══ CURRAN OPTICIANS ═══ the shop, moved off the Scan page (Adam, Dec 5
-     2026). Opens over the hub like the Eye Check. No fine print here (Adam):
-     it is the Guide's "Fair use & league play". -->
+     2026). Opens over the hub like the Eye Check. HOW TO ORDER names the
+     three things the shop needs (form, face photos, Rx) and a short
+     disclaimer closes the screen - both Adam, Dec 6 2026. The fuller fine
+     print is the Guide's "Fair use & league play". -->
 <div id="about-panel" role="dialog" aria-label="About Curran Opticians">
   <div class="ab-top">
     <div class="ab-h">Curran Opticians</div>
@@ -16780,11 +16787,13 @@ try {
     <p class="ab-p">Each pair is made for one player: your stance, your dominant eye and your prescription decide where the lenses are centered. The frames are rimless.</p>
 
     <div class="ab-k">HOW TO ORDER</div>
+    <p class="ab-p">Pick a frame and a lens shape, then send us three things:</p>
     <ol class="ab-steps">
-      <li>Pick a frame and a lens shape.</li>
-      <li>Send the order form with a few photos &mdash; no office visit needed.</li>
-      <li>We call or email to go over it with you.</li>
+      <li>The completed online form</li>
+      <li>Photos of your face</li>
+      <li>Your prescription (Rx)</li>
     </ol>
+    <p class="ab-p">No office visit needed &mdash; we call or email to go over it with you.</p>
     <ul class="ab-facts">
       <li>Ready in 5&ndash;10 days</li>
       <li>Free US shipping</li>
@@ -16800,6 +16809,9 @@ try {
     <a class="ab-site" href="https://www.billiardglasses.com" target="_blank" rel="noopener">&#128083; www.billiardglasses.com &rarr;</a>
     <a class="ab-call" href="tel:+16106234129">&#128222; Call (610) 623-4129</a>
     <a class="ab-addr" href="https://www.google.com/maps/search/?api=1&amp;query=3025+Garrett+Road%2C+Drexel+Hill%2C+PA+19026" target="_blank" rel="noopener">3025 Garrett Road, Drexel Hill, PA 19026<br><u>&#128205; Directions &rarr;</u></a>
+
+    <div class="ab-k">DISCLAIMER</div>
+    <p class="ab-fine">Shot Reader is a project built for fun. Using it may or may not be allowed in matches and tournaments &mdash; check the rules first. Curran Opticians will not be held responsible for missed shots or disqualification.</p>
     <div class="ab-copy">&copy; 2026 Curran Opticians &middot; All Rights Reserved</div>
   </section>
 </div>
