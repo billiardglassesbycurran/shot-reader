@@ -1612,6 +1612,13 @@ body.live-mode #live-mode{ display:flex; }
   #lv-tools{ flex:0 0 auto; flex-wrap:wrap; }
   .lv-tool{ flex:1 1 calc(33.33% - 4px); min-width:44px; min-height:44px; }
   .lv-tool .lb{ font-size:10.5px; letter-spacing:.3px; }
+  /* Slim column (liveFit, under 150px): tools two a row, tighter sides, and
+     the status pill may take two lines rather than ever be cut. */
+  #live-mode.slim #lv-top, #live-mode.slim #lv-bottom{ padding-left:6px; padding-right:max(6px, env(safe-area-inset-right)); }
+  #live-mode.slim #lv-exit{ padding:0 4px; }
+  #live-mode.slim #lv-table{ white-space:normal; letter-spacing:.3px; padding:4px 7px 4px 19px; line-height:1.15; }
+  #live-mode.slim #lv-fps{ white-space:normal; }
+  #live-mode.slim .lv-tool{ flex:1 1 calc(50% - 4px); }
   #lv-ans{ right:auto; max-width:58%; padding:8px 12px; }
   #lv-ans-t{ font-size:clamp(20px,5.2vh,32px); }
   #lv-ans-a{ font-size:14px; }
@@ -2854,7 +2861,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0721</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0755</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -12455,7 +12462,19 @@ function liveFit() {
   var lm = document.getElementById('live-mode'), v = document.getElementById('lv-video'); if (!lm) return;
   var a = (v && v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16 / 9;
   if (!(a > 1)) a = 16 / 9;
-  lm.style.setProperty('--lv-col', Math.round(Math.max(176, Math.min(260, window.innerWidth - window.innerHeight * a))) + 'px');
+  /* The column is what the picture leaves over at full height, and no wider
+     than its controls need. MEASURED on Adam's S25 Ultra screenshot (Dec 5
+     2026, "still a lot of wasted space on the side bar"): 750x354 to work
+     with, the picture leaves 121px, and a 176px column took the other 55
+     from the PICTURE (574x323, black above and below) and stood a third
+     empty. 120 holds the tools two a row; Straight Pool's score bar needs
+     176. The width to share starts after the cutout padding, and a notch
+     or bar on the right eats into the column, so it is added on. */
+  var top = document.getElementById('lv-top'), W = (lm.clientWidth || window.innerWidth) - (parseFloat(getComputedStyle(lm).paddingLeft) || 0), H = lm.clientHeight || window.innerHeight;
+  var edge = top ? Math.max(0, (parseFloat(getComputedStyle(top).paddingRight) || 0) - 8) : 0;
+  var col = Math.round(Math.max((gameMode === 'straight' ? 176 : 120) + edge, Math.min(260, W - H * a)));
+  lm.style.setProperty('--lv-col', col + 'px');
+  lm.classList.toggle('slim', col - edge < 150);
 }
 async function enterLiveMode() {
   liveMode = true; document.body.classList.add('live-mode');
@@ -13169,7 +13188,7 @@ function liveLoop() {
   if (up !== _lvUp) { liveSetUpright(up); liveViewChanged(); liveUI(); }
   if (up) return;
   if (!v || !cv || !v.videoWidth) return;
-  var vk = v.videoWidth + 'x' + v.videoHeight, fk = window.innerWidth + 'x' + window.innerHeight + 'x' + vk;
+  var vk = v.videoWidth + 'x' + v.videoHeight, fk = window.innerWidth + 'x' + window.innerHeight + 'x' + vk + (gameMode === 'straight' ? 's' : '');
   if (vk !== _lvVidKey) { if (_lvVidKey) { liveViewChanged(); liveUI(); } _lvVidKey = vk; }   // the frame changed shape: the old table and balls are not on it
   if (fk !== _lvFitKey) { _lvFitKey = fk; liveFit(); }
   var box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
