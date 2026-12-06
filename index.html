@@ -1447,6 +1447,23 @@ body.scan-simple #detections-box { display:none !important; }
    the Guide's "Fair use & league play". */
 #about-panel .ab-fine{ font-size:13.5px; line-height:1.5; color:#b9a98a; margin:0 0 6px; }
 /* ═══ LIVE TRACKING (beta) ═══ */
+/* CHALK UP BILLIARDS (Dec 6 2026): Adam's pool game is a file of its own
+   (chalkup.html) shown in a frame over the hub. The frame is kept inside the
+   screen's safe edges HERE, because the game knows nothing about notches. The
+   bar with the way back is up until the game says it is running, and stays
+   if it never does. */
+#game-panel{ display:none; position:fixed; left:0; right:0; top:0; height:var(--app-h,100%); z-index:10070;
+  background:#0c0b0a; flex-direction:column; box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) var(--sab) env(safe-area-inset-left,0px); }
+#game-panel.show{ display:flex; }
+#gm-bar{ display:flex; align-items:center; gap:12px; padding:8px 10px; }
+#game-panel.ready #gm-bar{ display:none; }
+#gm-exit{ min-height:44px; padding:0 14px; border-radius:10px; background:#1f1811; color:#f2ece0; border:1px solid #8a6a2c;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.5px; cursor:pointer; flex-shrink:0; }
+#gm-msg{ flex:1; min-width:0; font-size:14.5px; line-height:1.4; color:#eadfca; }
+#gm-box{ flex:1 1 auto; min-height:0; position:relative; }
+#gm-box iframe{ position:absolute; left:0; top:0; width:100%; height:100%; border:0; background:#0c0b0a; visibility:hidden; }
+#game-panel.ready #gm-box iframe{ visibility:visible; }
 #eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
   color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
 #eye-check.show{ display:block; }
@@ -2665,7 +2682,13 @@ body.hub-mode #modes-hub { display:flex; flex-direction:column; }
 .hub-rack { padding:10px 10px 0; }
 /* The rows SHARE the screen's height: each grows equally to fill it, and
    shrinks back to its content on short screens - no gap, no guessing. */
-.hub-rack { flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+/* The rack GROWS to share the height but never shrinks under its rows
+   (Dec 6 2026). It could (min-height:0), and on a short screen with the
+   "Add to home screen" card up the last row slid UNDER the card - MEASURED
+   22px at 320x568 with seven rows, 63px with eight, the shop row covered.
+   The menu's own scrollHeight never showed it, so "fits" was a false yes.
+   Now a menu that does not fit scrolls, as it does on a phone on its side. */
+.hub-rack { flex:1 0 auto; display:flex; flex-direction:column; }
 .hub-row { padding:8px 10px; gap:12px; flex:1 1 auto; }
 /* MEASURED on Adam's phone: a height cap left a gap under Live Tracking on a
    tall screen - so no cap anywhere: the rows always fill. */
@@ -2713,6 +2736,74 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-util { padding-top:6px; }
   .hub-mark { padding-top:6px; }
 }
+/* THE MENU TIGHTENS ITSELF TO FIT (hubFitCheck, Dec 6 2026 - the eighth
+   row). The sizes above are picked by the screen's height alone, for seven
+   rows and no "Add to home screen" card. MEASURED with eight rows and the
+   card up: a 724px-tall page needed 775. So when the menu does not fit, it
+   takes these steps one at a time and stops at the first that fits: s1 =
+   50px icons, s2 = the short-screen sizes, s3 = the smallest, s4 = a last
+   squeeze, s5 = the install card as a small button in the header.
+   s1-s3 are the same numbers as the two blocks above, so nothing
+   new is on screen - a phone only gets a smaller size EARLIER than its
+   height alone would say.
+   The #modes-hub in front is what lets them win over the tall-phone and
+   tablet rules below, whatever the order. */
+/* ORDER MATTERS HERE: a later step must win over an earlier one and they
+   weigh the same, so every rule of s1 comes before any of s2, and so on. */
+#modes-hub.hub-s1 .hub-badge, #modes-hub.hub-s1 .hub-badge svg { width:50px; height:50px; }
+#modes-hub.hub-s1 .hub-badge { border-radius:13px; }
+#modes-hub.hub-s1 .hub-row:not(:last-child):after { left:70px; }
+@media (max-width: 599px) {
+  #modes-hub.hub-s1 .hub-txt b { font-size:clamp(15px,4.4vw,17px); }
+  #modes-hub.hub-s1 .hub-txt > span { font-size:12.5px; }
+}
+@media (min-width: 600px) {
+  /* a tablet on its side keeps 50px icons: its first step also trims the rows */
+  #modes-hub.hub-s1 .hub-row { padding-top:5px; padding-bottom:5px; }
+  #modes-hub.hub-s1 .hub-row:not(:last-child):after { left:84px; }
+  #modes-hub.hub-s1 .hub-txt b { font-size:20px; }
+  #modes-hub.hub-s1 .hub-txt > span { font-size:14.5px; margin-top:2px; }
+}
+#modes-hub.hub-s2 .hub-row { padding-top:5px; padding-bottom:5px; }
+#modes-hub.hub-s2 .hub-badge, #modes-hub.hub-s2 .hub-badge svg { width:42px; height:42px; }
+#modes-hub.hub-s2 .hub-txt > span { margin-top:1px; }
+#modes-hub.hub-s2 #hub-rail { padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:7px; }
+#modes-hub.hub-s2 .hub-8 { width:30px; height:30px; }
+@media (min-width: 600px) {
+  #modes-hub.hub-s2 .hub-row:not(:last-child):after { left:76px; }
+  #modes-hub.hub-s2 .hub-txt b { font-size:19px; }
+  #modes-hub.hub-s2 .hub-txt > span { font-size:14px; }
+}
+#modes-hub.hub-s3 .hub-row { padding-top:4px; padding-bottom:4px; gap:10px; }
+#modes-hub.hub-s3 .hub-badge, #modes-hub.hub-s3 .hub-badge svg { width:38px; height:38px; }
+#modes-hub.hub-s3 .hub-row:not(:last-child):after { left:56px; }
+#modes-hub.hub-s3 .hub-txt > span { -webkit-line-clamp:1; font-size:12px; }
+#modes-hub.hub-s3 .hub-util { padding-top:6px; }
+#modes-hub.hub-s3 .hub-mark { padding-top:6px; }
+@media (max-width: 599px) {
+  #modes-hub.hub-s3 .hub-row { padding-left:8px; padding-right:8px; }
+}
+@media (min-width: 600px) {
+  #modes-hub.hub-s3 .hub-row:not(:last-child):after { left:64px; }
+  #modes-hub.hub-s3 .hub-txt b { font-size:18px; }
+  #modes-hub.hub-s3 .hub-txt > span { font-size:13px; }
+}
+/* s4, the last squeeze: 44px rows - the smallest a finger can still tap.
+   MEASURED: a first iPhone SE's installed app (320x548) with START HERE on
+   its own line was 12px short without it. */
+#modes-hub.hub-s4 .hub-badge, #modes-hub.hub-s4 .hub-badge svg { width:36px; height:36px; }
+#modes-hub.hub-s4 .hub-util { margin-bottom:6px; }
+/* s5, when the "Add to home screen" card is the thing that does not fit: the
+   card becomes a small INSTALL button in the header, where there is room to
+   spare (Dec 6 2026, Adam: "Please fix screen layout"). MEASURED: a small
+   iPhone in Safari (375x553) was still 28px short with every other step
+   taken, and the shop's link sat below the screen. On an iPhone a tap opens
+   the card out again (promptInstall): there the card's words ARE the how-to. */
+#modes-hub.hub-s5 #install-btn { position:absolute; z-index:2; top:calc(1px + env(safe-area-inset-top,0px)); right:8px; width:auto;
+  min-width:64px; min-height:44px; margin:0; padding:0 11px; gap:0; justify-content:center; border-radius:11px; font-size:0; line-height:0; }
+#modes-hub.hub-s5 #install-btn span:first-child, #modes-hub.hub-s5 #install-btn br { display:none; }
+#modes-hub.hub-s5 #install-btn b { font-size:0; }
+#modes-hub.hub-s5 #install-btn:after { content:"INSTALL"; font:700 12.5px/1 'Barlow Condensed',sans-serif; letter-spacing:1.2px; color:#dff0ff; }
 /* tall phones (Adam's S25 Ultra): the spare height goes into bigger icons and words */
 @media (min-height: 820px) and (max-width: 599px) {
   .hub-badge, .hub-badge svg { width:58px; height:58px; }
@@ -2916,7 +3007,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.6.0928</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.6.1225</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11168,17 +11259,37 @@ function navInsetInfo() {
   if (android && standalone && envB < 1 && portrait && gap >= 0 && gap < 56) inset = 48;
   return { envB: envB, android: android, standalone: standalone, portrait: portrait, screenH: sh, innerH: window.innerHeight, gap: gap, inset: inset };
 }
-/* the menu fits (within 2px of rounding)? then it must not scroll */
+/* The menu fits (within 2px of rounding)? Then it must not scroll.
+   AND IT TIGHTENS ITSELF TO FIT (Dec 6 2026, the eighth row): when it does
+   not fit it takes HUB_STEPS one at a time (the sizes are in the CSS, by
+   "THE MENU TIGHTENS ITSELF") and stops at the first that fits. None fits -
+   a phone on its side - and the steps come off again: it scrolls at its
+   usual size, as before. */
+var HUB_STEPS = ['hub-s1', 'hub-s2', 'hub-s3', 'hub-s4', 'hub-s5'];
+var _hubCardOpen = false;   // the player tapped INSTALL in the header: the card stays opened out for this visit
 function hubFitCheck() {
   var h = document.getElementById('modes-hub'); if (!h) return;
-  h.classList.remove('hub-fits');
-  if (h.scrollHeight <= h.clientHeight + 2) { h.classList.add('hub-fits'); h.scrollTop = 0; }
+  var cl = h.classList, fits = function () { return h.scrollHeight <= h.clientHeight + 2; };
+  var n = _hubCardOpen ? HUB_STEPS.length - 1 : HUB_STEPS.length;   // the last step is the card in the header
+  cl.remove('hub-fits'); HUB_STEPS.forEach(function (c) { cl.remove(c); });
+  for (var i = 0; i < n && !fits(); i++) cl.add(HUB_STEPS[i]);
+  if (fits()) { cl.add('hub-fits'); h.scrollTop = 0; }
+  else HUB_STEPS.forEach(function (c) { cl.remove(c); });
+}
+/* From the size watcher the check waits for the next frame: it changes the
+   very sizes being watched, and doing that inside the watcher's own call
+   makes the browser report a loop. */
+var _hubFitRAF = 0;
+function hubFitSoon() {
+  if (_hubFitRAF) return;
+  _hubFitRAF = requestAnimationFrame(function () { _hubFitRAF = 0; hubFitCheck(); });
 }
 /* re-check whenever anything in the menu changes size (install banner,
    a tag shown or hidden, rotation) */
 (function () {
   var watch = function () { var h = document.getElementById('modes-hub'); if (!h || !window.ResizeObserver) return;
-    var ro = new ResizeObserver(function () { hubFitCheck(); }); ro.observe(h); [].forEach.call(h.children, function (c) { ro.observe(c); }); };
+    var ro = new ResizeObserver(function () { hubFitSoon(); }); ro.observe(h); [].forEach.call(h.children, function (c) { ro.observe(c); });
+    hubFitCheck(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
 function navInsetCheck() {
@@ -11218,6 +11329,7 @@ function screenInfoShow() {
 
 var _shopImg = null, _shopShut = false;
 function afterShotRead(found) {
+  try { if (found && !_sampleMode) statsEvent('read', true); } catch (_) {}
   try { localStorage.setItem('rr_read_once', '1'); } catch (_) {}
   var t = document.getElementById('hub-start'); if (t) t.hidden = true;
   if (!_shopImg && !_shopShut && found && sourceImg && !_sampleMode && !liveMode) _shopImg = sourceImg;
@@ -11594,11 +11706,15 @@ function openHub() {
      with scoreMode left true and the class gone, enterScoreboard() would early
      -return forever and the scoreboard could never be opened again. */
   scoreMode = false;
+  /* Any way back to the menu ends the game too: its frame must never be
+     left running under (or over) the menu. */
+  if (typeof _gameOpen !== 'undefined' && _gameOpen) { try { gameClose(); } catch (_) {} }
   hubOpen = true;
   document.body.classList.add('hub-mode');
   releaseCameraIfIdle();     // no live feed running behind the menu
   refreshHubState();
   try { syncLiveRow(); } catch (_) {}
+  try { hubFitCheck(); } catch (_) {}   // sized before it is seen, not a frame later
   var h = document.getElementById('modes-hub');
   if (h) h.scrollTop = 0;
 }
@@ -11614,12 +11730,13 @@ function closeHub() {
    screen is not a mode, and a Live row that is locked again (or an Eye Check
    that is switched off) cannot be "where you were": those fall back to Scan,
    as does anything unknown in storage. */
-var HUB_MODES = ['live', 'scan', 'eye', 'table', 'score', 'diamonds'];
+var HUB_MODES = ['live', 'scan', 'eye', 'table', 'score', 'diamonds', 'game'];
 function hubLastMode() {
   var m = ''; try { m = localStorage.getItem('rr_last_mode') || ''; } catch (_) {}
   if (HUB_MODES.indexOf(m) < 0) m = 'scan';
   try { if (m === 'live' && !liveUnlocked()) m = 'scan'; } catch (_) { m = 'scan'; }
   if (m === 'eye' && typeof EYE_CHECK_ON !== 'undefined' && !EYE_CHECK_ON) m = 'scan';
+  if (m === 'game' && typeof GAME_ON !== 'undefined' && !GAME_ON) m = 'scan';
   return m;
 }
 function hubMarkLast() {
@@ -11716,6 +11833,105 @@ function setPageTitle(t) {
   var el = document.getElementById('page-title');
   if (el) el.textContent = t;
 }
+
+/* ═══ OWNER STATS ═══════════════════════════════════════════════════════
+   Dec 6 2026, Adam: "As the admin/owner I want free stats/knowledge on
+   this." Anonymous counts for him alone, on Umami Cloud's free plan (100K
+   events a month, 6 months kept; its terms allow business use): visitors,
+   visits, time per visit, which menu rows get opened, whether a visit got a
+   shot read, and taps on the shop's links.
+
+   WHAT IS SENT: one small note per event, to STATS_URL and nowhere else -
+   the site's name, a page from STATS_PAGES or an event from STATS_EVENTS,
+   the phone's language and screen size, and on the first note only the SITE
+   the visitor came from (never its full address). NEVER a photo, a player's
+   name, a score, anything from storage or anything typed. No cookie, and
+   nothing is saved on the phone. None of Umami's code runs here: this is
+   the app's own request, in the shape their tracker sends.
+
+   IT STAYS OFF until STATS_ID holds the Website ID from Adam's Umami account
+   (public by nature - it is not a secret); anywhere but the real site
+   (STATS_HOST), so local copies and test runs never count; for a browser
+   driving itself (statsRobot: tests, most bots); and for a visitor whose
+   browser asks not to be tracked. STATS_MAX notes a visit at most, so a bug
+   cannot burn the month's allowance. A note that fails is dropped: the app
+   never waits on one. STATS_ID = '' switches it all off. */
+var STATS_ID = '';
+var STATS_URL = 'https://gateway.umami.is/api/send';
+var STATS_HOST = 'billiardglassesbycurran.github.io';
+var STATS_MAX = 40;
+var STATS_PAGES = { home: '/', scan: '/scan', table: '/table', score: '/score', live: '/live', eye: '/eye', diamonds: '/diamonds', game: '/game', about: '/shop' };
+var STATS_EVENTS = { read: 1, site: 1, call: 1, map: 1, social: 1, away: 1 };
+var _statsSent = 0, _statsPage = '/', _statsOnce = {}, _statsLast = 0, _statsAway = 0, _statsCache = '', _statsDead = false;
+function statsRobot() { try { return !!navigator.webdriver; } catch (_) { return true; } }
+function statsReady() { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(STATS_ID); }
+function statsOn() {
+  try {
+    if (_statsDead || !statsReady() || location.hostname !== STATS_HOST || statsRobot()) return false;
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return false;
+    return _statsSent < STATS_MAX && typeof fetch === 'function';
+  } catch (_) { return false; }
+}
+/* page and ev come from the two fixed lists above, or nothing is sent. */
+function statsSend(page, ev) {
+  try {
+    var okPage = false, k;
+    for (k in STATS_PAGES) if (STATS_PAGES.hasOwnProperty(k) && STATS_PAGES[k] === page) okPage = true;
+    if (!okPage || (ev && !STATS_EVENTS.hasOwnProperty(ev)) || !statsOn()) return false;
+    var p = { website: STATS_ID, hostname: STATS_HOST, language: String(navigator.language || '').slice(0, 12),
+              screen: (screen.width | 0) + 'x' + (screen.height | 0), title: 'Shot Reader', url: page };
+    if (ev) p.name = ev;
+    if (!_statsSent) {   /* where the visitor came from: the site only */
+      try { var r = document.referrer ? new URL(document.referrer) : null; if (r && /^https?:$/.test(r.protocol) && r.hostname !== STATS_HOST) p.referrer = r.origin; } catch (_) {}
+    }
+    var h = { 'Content-Type': 'application/json', 'x-umami-website-id': STATS_ID, 'x-umami-hostname': STATS_HOST };
+    if (_statsCache) h['x-umami-cache'] = _statsCache;   // their own token back, so one visit stays one visit
+    _statsSent++; _statsLast = Date.now();
+    fetch(STATS_URL, { method: 'POST', headers: h, body: JSON.stringify({ type: 'event', payload: p }), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (res) { return res && res.ok ? res.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        if (d.disabled) _statsDead = true;
+        if (typeof d.cache === 'string' && d.cache.length < 4000 && /^[\x21-\x7e]+$/.test(d.cache)) _statsCache = d.cache;
+      }).catch(function () {});
+    return true;
+  } catch (_) { return false; }
+}
+/* A screen opened: the menu ("home") or one of its rows. */
+function statsView(where) {
+  if (!STATS_PAGES.hasOwnProperty(where)) return;
+  _statsPage = STATS_PAGES[where]; statsSend(_statsPage);
+}
+/* Something happened on the screen that is open. once = one time a screen a
+   visit (a shot read: the question is whether the visit got an answer, not
+   how many it got). */
+function statsEvent(name, once, page) {
+  if (!STATS_EVENTS.hasOwnProperty(name)) return;
+  var pg = page || _statsPage;
+  if (once) { var k = name + ' ' + pg; if (_statsOnce[k]) return; _statsOnce[k] = 1; }
+  statsSend(pg, name);
+}
+/* The Guide says visits are counted only while they are. */
+function statsGuide() { var s = document.getElementById('help-stats'); if (s) s.hidden = !statsReady(); }
+function statsStart() { statsGuide(); statsView('home'); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { statsStart(); } catch (_) {} });
+else setTimeout(function () { try { statsStart(); } catch (_) {} }, 0);
+/* Taps on the shop's links - the number that says whether the app sends the
+   shop anyone. One listener for every link, so a new link is counted too. */
+document.addEventListener('click', function (e) {
+  try {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+    var u = a.getAttribute('href') || '';
+    var n = /^https:\/\/(www\.)?billiardglasses\.com(\/|$)/i.test(u) ? 'site' : /^tel:/i.test(u) ? 'call'
+          : /^https:\/\/(www\.)?google\.com\/maps/i.test(u) ? 'map' : /^https:\/\/(www\.)?(facebook|instagram|youtube)\.com\//i.test(u) ? 'social' : '';
+    if (n) statsEvent(n, false, a.closest('#about-panel') ? '/shop' : a.closest('#modes-hub') ? '/' : _statsPage);
+  } catch (_) {}
+}, true);
+/* Leaving (the app switched away, the screen locked): the note that gives a
+   visit its length. */
+document.addEventListener('visibilitychange', function () {
+  try { if (document.visibilityState === 'hidden' && _statsSent && _statsAway < 6 && Date.now() - _statsLast > 15000) { _statsAway++; statsEvent('away'); } } catch (_) {}
+});
 
 /* ═══ LIVE TRACKING — beta, open to everyone ═══════════════════════════
    The ball detector run continuously on the camera, with the balls outlined
@@ -13653,16 +13869,19 @@ function hubGo(where) {
   /* The diamond lesson is a modal that sits ABOVE the hub (z-index 10050 vs 95),
      so the hub deliberately stays open underneath it: closing the lesson then
      returns you to the menu, like every other destination. */
-  if (where === 'diamonds') { hubRemember(where); openDiamondLesson(); return; }
+  if (where === 'diamonds') { hubRemember(where); statsView(where); openDiamondLesson(); return; }
   /* The eye check opens OVER the hub too: its X goes straight back to it. */
-  if (where === 'eye') { if (EYE_CHECK_ON) { hubRemember(where); eyeOpen(); } return; }
+  if (where === 'eye') { if (EYE_CHECK_ON) { hubRemember(where); statsView(where); eyeOpen(); } return; }
   /* Curran Opticians: the shop, over the hub as well. */
-  if (where === 'about') { aboutOpen(); return; }
+  if (where === 'about') { statsView(where); aboutOpen(); return; }
+  /* Chalk Up Billiards: the game, over the hub like the three above. */
+  if (where === 'game') { if (GAME_ON) { hubRemember(where); statsView(where); gameOpen(); } return; }
   /* Live Tracking is open to everyone (LIVE_OPEN). Switched back to a
      private beta: no code on this device, no entry, and the hub stays open
      behind the code sheet. */
   if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
   hubRemember(where);
+  statsView(where);
   closeHub();
   setTimeout(function(){
     if (hubOpen) return;   // the menu is up again: nothing may start underneath it (it left a camera running there)
@@ -13685,6 +13904,72 @@ function hubGo(where) {
    second copy that could drift out of step with the first. */
 function aboutOpen() { var e = document.getElementById('about-panel'); if (e) { e.classList.add('show'); e.scrollTop = 0; } }
 function aboutClose() { var e = document.getElementById('about-panel'); if (e) e.classList.remove('show'); }
+
+/* ═══ CHALK UP BILLIARDS - Adam's pool game, "something fun" (Dec 6 2026) ═══
+   The game is a FILE OF ITS OWN, chalkup.html, beside this page. Pasted in
+   here it would have added 860 KB (its 3-D library) to every first load,
+   restyled the app (its CSS is page-wide: *, button, .btn, .card) and left a
+   loop running for good. MEASURED before choosing: 96 top-level names in the
+   game, 716 here, none shared - names were never the problem.
+   It runs in a frame made when the row is tapped and REMOVED on the way
+   out, so its loop, its sound and its 3-D picture go with it. The game says
+   two fixed words to the app - 'chalkup:ready' and 'chalkup:exit' - and they
+   are only heard from OUR frame. Nothing else passes between the two.
+   The bar with the way back stays up until the game says it is ready:
+   offline with no saved copy the service worker hands a frame THIS page
+   instead, and that must never be shown as the game or trap the player.
+   THE SWITCH: false = no row, no tour step, no Guide entry, and
+   hubGo('game') does nothing. */
+var GAME_ON = true;
+var GAME_URL = 'chalkup.html';
+var _gameOpen = false, _gameReady = false, _gameT = 0;
+function gameApplySwitch() {
+  ['hub-game', 'help-game'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = !GAME_ON; });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gameApplySwitch); else gameApplySwitch();
+function gameFrame() { var b = document.getElementById('gm-box'); return b ? b.querySelector('iframe') : null; }
+function gameSay(t) { var m = document.getElementById('gm-msg'); if (m) m.textContent = t; }
+function gameDrop() { var f = gameFrame(); if (f && f.parentNode) f.parentNode.removeChild(f); }
+function gameOpen() {
+  var p = document.getElementById('game-panel'), box = document.getElementById('gm-box');
+  if (!GAME_ON || !p || !box || _gameOpen) return;
+  _gameOpen = true; _gameReady = false;
+  clearTimeout(_gameT); gameDrop();
+  p.classList.remove('ready'); p.classList.add('show');
+  gameSay('Loading the game\u2026');
+  var f = document.createElement('iframe');
+  f.title = 'Chalk Up Billiards';
+  f.addEventListener('load', function () {
+    /* Something loaded - but is it the game? The game says so itself as it
+       starts. Silence means it is not (or it could not start). */
+    clearTimeout(_gameT);
+    _gameT = setTimeout(function () { if (_gameOpen && !_gameReady && gameFrame() === f) gameMissing(); }, 1500);
+  });
+  f.src = GAME_URL;
+  box.appendChild(f);
+}
+function gameMissing() {
+  gameDrop();   // whatever came instead of the game is taken out again
+  gameSay(navigator.onLine === false
+    ? 'You\u2019re offline. The game needs a connection the first time you open it.'
+    : 'The game didn\u2019t open. Check your connection and try again.');
+}
+function gameClose() {
+  clearTimeout(_gameT); gameDrop();
+  var p = document.getElementById('game-panel'); if (p) p.classList.remove('show', 'ready');
+  _gameOpen = false; _gameReady = false;
+}
+window.addEventListener('message', function (e) {
+  var f = gameFrame();
+  if (!_gameOpen || !f || e.source !== f.contentWindow) return;
+  if (e.data === 'chalkup:ready') {
+    _gameReady = true; clearTimeout(_gameT);
+    var p = document.getElementById('game-panel'); if (p) p.classList.add('ready');
+    try { f.focus(); } catch (_) {}
+  } else if (e.data === 'chalkup:exit') {
+    gameClose();
+  }
+});
 
 function openDiamondLesson() {
   showDiamondLesson();   // full-screen modal now: no scrollIntoView needed
@@ -15826,6 +16111,16 @@ function promptInstall() {
   /* iOS gives no install API at all - the Share sheet is the only route, so
      say so rather than doing nothing when the button is tapped. */
   if (!_deferredInstall && window._iosInstall) {
+    /* As the small INSTALL button in the header (hub-s5) the card has no
+       room for its how-to, and the status line below is not on the menu: a
+       tap opens the card out, and it stays out for this visit. */
+    var hubEl = document.getElementById('modes-hub');
+    if (hubEl && hubEl.classList.contains('hub-s5')) {
+      _hubCardOpen = true; hubFitCheck();
+      var ib = document.getElementById('install-btn');
+      try { if (ib) ib.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      return;
+    }
     setStatus('\ud83d\udcf2 Tap the Share button in Safari, then \u201cAdd to Home Screen\u201d', 'gold');
     return;
   }
@@ -15861,6 +16156,7 @@ var HUB_TOUR = [
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone sideways where it sees the whole table. It waits for the balls to stop, reads the shot and says it out loud — hands-free.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap.' },
   { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
+  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A pool game to play, just for fun.' },
   { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
@@ -16209,7 +16505,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🔒</div>
-          <div><div class="help-item-title">Private and free</div><div class="help-item-desc">Everything runs right on your phone — your photos are never uploaded to a server. No account, no sign-up, and it&rsquo;s free to use.</div></div>
+          <div><div class="help-item-title">Private and free</div><div class="help-item-desc">Everything runs right on your phone — your photos are never uploaded to a server. No account, no sign-up, and it&rsquo;s free to use.<span id="help-stats" hidden> We count visits anonymously to see how much the app is used &mdash; no cookies, and nothing that says who you are.</span></div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🛠️</div>
@@ -16275,6 +16571,10 @@ try {
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
           <div><div class="help-item-title">Eye Check (on the menu)</div><div class="help-item-desc">Turns your phone into an eye chart made of ball numbers. <strong>Size the screen once</strong> with your driver&rsquo;s license &mdash; or a US quarter on a small phone. Take care with it: phones are all different sizes, and an eye chart only works when each number is an exact size. If the box is a little too wide, the numbers come out too big and your result looks better than it should. Then say what you&rsquo;re wearing (glasses, contacts or nothing) and how far you&rsquo;ll stand. <strong>Stand the phone on the cloth at the far end, leaning back on the cushion</strong> &mdash; not on top of the rail, where it tips over. Tap Start and walk to the other end. Then answer one of three ways: <strong>Solo</strong> &mdash; write each number on a piece of paper, then type in what you wrote, so the answers are never shown first; <strong>With a friend</strong> &mdash; they stand beside the phone (not in your line of sight) and tap right or wrong at the bottom of the screen as you call out each number, left to right; or <strong>Say it</strong> (recommended) &mdash; say each number left to right and the phone marks each one &#10003; or &#10007; as you go (a wrong number is marked too, so there is no need to repeat it; the meter at the bottom shows how loud you are &mdash; reach the line, and if it says SPEAK UP, say it louder; Google or Apple turns your speech into text; nothing is saved). It works like a Snellen chart: 8 lines from 20/100 to 20/15, up to 5 numbers a line (digits 2&ndash;9), a line passed with more than half right, and a result such as <strong>20/40 &minus;1</strong>. Every line runs to the end and the result shows each number you got or missed. Balls can be <strong>colored</strong> (shuffled, so a ball&rsquo;s color never gives its number away) or <strong>black &amp; white</strong>. The sizes follow a real eye chart for your distance, and the result says what it means for you &mdash; in glasses or contacts a weak result can mean your prescription needs updating. It is a quick check, <strong>not an eye exam</strong>.</div></div>
+        </div>
+        <div class="help-item" id="help-game">
+          <div class="help-icon">&#127921;</div>
+          <div><div class="help-item-title">Chalk Up Billiards (the game)</div><div class="help-item-desc">A pool game on the menu, just for fun: a career, a pro tour, two players on one phone, or a free table. It needs a connection the first time you open it; after that it opens offline too. <strong>&lsaquo; Shot Reader</strong> on the game&rsquo;s home screen brings you back here, and its own <strong>How to Play</strong> covers the controls. Your progress is saved on this phone only. The players&rsquo; ratings in the game are invented, not real statistics.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🌐</div>
@@ -16742,6 +17042,14 @@ try {
       <span class="hub-txt"><b>LEARN THE DIAMONDS</b><span>Kicks and kick-to-pot, off any rail</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
+    <!-- CHALK UP BILLIARDS (Dec 6 2026, Adam: "a new mode. Something fun"):
+         his pool game. A file of its own (chalkup.html) shown in a frame
+         over the hub - see gameOpen. GAME_ON = false takes the row away. -->
+    <button class="hub-row" id="hub-game" data-hub="game" onclick="hubGo('game')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T8" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#4a5568"/><stop offset=".6" stop-color="#262d3a"/><stop offset="1" stop-color="#10141c"/></radialGradient><linearGradient id="hb3K8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a0"/><stop offset="1" stop-color="#c8944a"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T8)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="28" cy="56" rx="19" ry="3.6" fill="#000" opacity=".4"/><path d="M9 32 27 40V58L9 50Z" fill="#1f63ad"/><path d="M27 40 45 32V50L27 58Z" fill="#2f86dc"/><path d="M9 32 27 24 45 32 27 40Z" fill="#7fc8ff"/><ellipse cx="27" cy="32" rx="9.5" ry="4.2" fill="#2f7fc8"/><ellipse cx="27" cy="32.8" rx="6.2" ry="2.5" fill="#1d5f9e"/><path d="M9 32 27 40 45 32" fill="none" stroke="#bfe4ff" stroke-opacity=".7" stroke-width="1"/><path d="M12 38.5 24 43.8v9L12 47.5Z" fill="#f6efe2" opacity=".2"/><path d="M55.5 6.5 33.5 28.5" stroke="url(#hb3K8)" stroke-width="5.4" stroke-linecap="round"/><path d="M37.6 24.4 33.9 28.1" stroke="#f6efe2" stroke-width="5.4" stroke-linecap="butt"/><path d="M33.9 28.1 32.4 29.6" stroke="#3b82c8" stroke-width="5.4" stroke-linecap="round"/></svg></span>
+      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>Play a few racks, just for fun</span></span>
+      <span class="hub-go">&rsaquo;</span>
+    </button>
     <!-- CURRAN OPTICIANS (Dec 5 2026, Adam): the shop used to be a long footer
          on the Scan page. Opens over the hub. A short disclaimer closes it
          (Adam, Dec 6 2026); the fuller one is the Guide's "Fair use & league
@@ -16832,6 +17140,16 @@ try {
     <p class="ab-fine">Shot Reader is a project built for fun. Using it may or may not be allowed in matches and tournaments &mdash; check the rules first. Curran Opticians will not be held responsible for missed shots or disqualification.</p>
     <div class="ab-copy">&copy; 2026 Curran Opticians &middot; All Rights Reserved</div>
   </section>
+</div>
+
+<!-- ═══ CHALK UP BILLIARDS ═══ the game is chalkup.html; its frame is put in
+     #gm-box only while this is open (gameOpen / gameClose) -->
+<div id="game-panel" role="dialog" aria-label="Chalk Up Billiards">
+  <div id="gm-bar">
+    <button type="button" id="gm-exit" onclick="gameClose()">&lsaquo; MENU</button>
+    <span id="gm-msg" role="status">Loading the game&hellip;</span>
+  </div>
+  <div id="gm-box"></div>
 </div>
 
 <!-- ═══ EYE CHECK ═══ a phone-sized eye chart made of ball numbers -->
