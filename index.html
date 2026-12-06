@@ -754,9 +754,22 @@ input[type=range]::-moz-range-thumb {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 16px 18px 12px;
   border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 3; background: var(--felt);   /* search and close stay in reach */
 }
+#help-search {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 16px;
+  border-radius: 22px; border: 1px solid var(--border-mid); background: var(--surface2);
+  color: var(--text); font: 500 16px 'Barlow', sans-serif;   /* 16px: an iPhone zooms the page on anything smaller */
+  -webkit-appearance: none; appearance: none; outline: none;
+}
+#help-search::placeholder { color: var(--text-dim); opacity: .8; }
+#help-search:focus { border-color: var(--gold-dim); }
+#help-modal .hs-miss { display: none !important; }
+#help-none { padding: 18px; color: var(--text-dim); font-size: 15px; line-height: 1.45; }
+#help-none[hidden] { display: none; }
 
 
 
@@ -1172,6 +1185,13 @@ input[type=range]::-moz-range-thumb {
   font-size:26px; color:var(--cream); line-height:1.1; }
 .sb-step .val small{ display:block; font-size:12px; letter-spacing:1px; color:var(--text-muted); }
 .sb-note{ font-size:12px; color:var(--text-muted); line-height:1.4; margin-top:8px; }
+/* RULES sits in the sheet's heading row: a row of its own pushed DONE off a
+   sideways phone (measured: the sheet needs 338px and an S25 on its side has
+   324). A 44px tap box with no frame, pulled into the spacing round it. */
+.sb-rn-card .sb-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
+.sb-rn-card .sb-h h4{ margin:0; }
+.sb-rn-card .sb-rules{ flex:none; min-height:44px; min-width:44px; margin:-11px -6px -11px 0; padding:0 6px; background:none; border:none;
+  color:#e8c07a; font:700 15px 'Barlow Condensed',sans-serif; letter-spacing:.6px; cursor:pointer; }
 .sb-rn-card{ max-height:92vh; max-height:92dvh; overflow-y:auto; }
 /* WINNER */
 .sb-win .sb-rn-card{ text-align:center; }
@@ -1405,6 +1425,15 @@ body.scan-simple #detections-box { display:none !important; }
 #about-panel .ab-steps{ margin:0 0 8px; padding:0 0 0 22px; font-size:15px; line-height:1.5; color:#eadfca; }
 #about-panel .ab-steps li{ margin:0 0 3px; padding-left:2px; }
 #about-panel .ab-steps li::marker{ color:#ffd35a; font-weight:700; }
+/* RULES: one drawer a game */
+#rules-overlay .rl{ border-top:1px solid #1f3a2a; }
+#rules-overlay .rl > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  min-height:48px; font-family:'Playfair Display',serif; font-weight:700; color:#eadfc8; font-size:17px; }
+#rules-overlay .rl > summary::-webkit-details-marker{ display:none; }
+#rules-overlay .rl > summary::after{ content:"+"; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:24px; color:#c8963e; flex:none; width:26px; text-align:center; }
+#rules-overlay .rl[open] > summary::after{ content:"\2212"; }
+#rules-overlay .rl > div{ font-size:15px; color:#b6c8b8; line-height:1.5; padding:0 0 14px; }
+#rules-overlay .rl strong{ color:#eadfc8; }
 #about-panel .ab-facts{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 4px; padding:0; list-style:none; }
 #about-panel .ab-facts li{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:14px; letter-spacing:.4px; color:#f6efe2;
   border:1px solid #5a4424; background:#221509; border-radius:999px; padding:4px 11px; }
@@ -2646,6 +2675,9 @@ body.hub-mode #modes-hub { display:flex; flex-direction:column; }
 .hub-util { padding:10px 10px 0; margin-bottom:12px; }
 .hub-mark { margin:auto 10px 0; padding:10px 4px calc(6px + var(--sab)); text-align:left; }
 .hub-mark .lg { font-size:17px; }
+/* phones: the shop's name is already in the header and on its own row - a
+   third time in the footer only took height from the rows (Dec 5 2026) */
+@media (max-width: 599px) { .hub-mark .lg { display:none; } .hub-shop { margin-top:0; } }
 .hub-mark .lg .sm { display:inline; font-family:'Barlow',sans-serif; font-weight:400; font-size:12px; color:#8a7a66; }
 .hub-shop { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
 .hub-mark a.site { margin-top:0; padding:12px 0 10px; font-size:13.5px; }
@@ -2877,7 +2909,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.0844</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.5.1023</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11375,14 +11407,21 @@ function autoReread() {
 }
 /* SAVE FROM THE ANSWER. Same save as Saved reads; the button says it worked,
    because the status strip is usually scrolled out of view by now. */
-function sugSave() {
-  var n = shotHistory.length;
-  saveCurrentShot();
+/* Dec 5 2026, two faults: (1) it said "see Saved reads" - but that door is in
+   the empty photo box, which is not on screen while a photo is; (2) it knew a
+   save had worked by the list getting LONGER, so once the list was full
+   (HIST_MAX) the button said nothing at all. Now a save is the newest entry
+   changing, and after it the button IS the door, until the next read. */
+var _sugSaved = false;
+function sugSaveLabel() {
   var b = document.getElementById('sug-save');
-  if (b && shotHistory.length > n) {
-    b.innerHTML = '&#10003; Saved &mdash; see Saved reads';
-    setTimeout(function(){ b.innerHTML = '&#128190; Save this read'; }, 2600);
-  }
+  if (b) b.innerHTML = _sugSaved ? '&#10003; Saved &middot; see saved reads &rsaquo;' : '&#128190; Save this read';
+}
+function sugSave() {
+  if (_sugSaved) { openHistory(); return; }
+  var first = shotHistory[0];
+  saveCurrentShot();
+  if (shotHistory[0] && shotHistory[0] !== first) { _sugSaved = true; sugSaveLabel(); }
 }
 
 function timeAgo(ts) {
@@ -11955,6 +11994,25 @@ function eyeDigits(g, x, y, h, s) {
 }
 /* opt: sub = the instruction line, left = seconds left, frac = time left
    (0..1) for the bar, big = a countdown number in the middle (walk-back). */
+/* WHICH BALL TO READ: a pointing hand under it (Dec 5 2026, Adam: the yellow
+   triangle that was here "looks like a cautious sign"). Fingertip at (x, y),
+   pointing UP, 2u tall. An INDEX finger: thumb on one side, three curled
+   fingers on the other - never a lone finger on a fist (see the notes on
+   hands in drawings). Balls are read left to right, so the curled fingers
+   sit on the side where nothing is marked yet. */
+function eyeHand(g, x, y, u) {
+  var rr = function (a, b, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(a + r, b); g.arcTo(a + w, b, a + w, b + h, r); g.arcTo(a + w, b + h, a, b + h, r); g.arcTo(a, b + h, a, b, r); g.arcTo(a, b, a + w, b, r); g.closePath(); };
+  /* index, three curled fingers, palm: [x, y, w, h, corner] in u */
+  var S = [[-.21, 0, .42, 1.5, .21], [.21, .84, .33, .8, .165], [.54, .9, .31, .8, .155], [.85, .99, .28, .7, .14], [-.21, 1.12, 1.34, .88, .3]];
+  var each = function (fn) { S.forEach(function (s) { rr(s[0] * u, s[1] * u, s[2] * u, s[3] * u, s[4] * u); fn(); });
+    g.save(); g.translate(-.12 * u, 1.62 * u); g.rotate(-.72); rr(-.19 * u, -.78 * u, .38 * u, .95 * u, .19 * u); g.restore(); fn(); };   /* the thumb */
+  g.save(); g.translate(x, y); g.lineJoin = 'round'; g.lineCap = 'round';
+  g.strokeStyle = '#1b3460'; g.lineWidth = u * .2; each(function () { g.stroke(); });   /* one outline round the lot */
+  g.fillStyle = '#f6bd3f'; each(function () { g.fill(); });
+  g.lineWidth = u * .085; g.beginPath();   /* the lines between the fingers */
+  [[.21, .98], [.54, 1.04], [.85, 1.1]].forEach(function (l) { g.moveTo(l[0] * u, l[1] * u); g.lineTo(l[0] * u, 1.36 * u); });
+  g.stroke(); g.restore();
+}
 function eyeDraw(text, line, opt) {
   opt = opt || {};
   _eyeView = { text: text, line: line, opt: opt };
@@ -12013,8 +12071,21 @@ function eyeDraw(text, line, opt) {
     }
   }
   if (opt.big !== undefined) {
-    var bs = Math.round(Math.min(W, H) * .42); g.font = '700 ' + bs + 'px "Barlow Condensed", Arial, sans-serif';
-    g.fillStyle = '#1b3460'; g.textBaseline = 'middle'; g.fillText(String(opt.big), W / 2, H * .5); g.textBaseline = 'top';
+    /* THE WALK COUNTDOWN IS NOT A NUMBER TO READ (Dec 5 2026, Adam: a lone big
+       digit under "say each number" looked like the first number of the
+       test). It wears its words - STARTS IN above, SECONDS below - with the
+       time bar draining under it, and sits between the instructions and the
+       bar, shrunk to fit a phone on its side. */
+    var lb = fs, lh = lb * 1.25, la = opt.bigTop ? lh : 0, lz = opt.bigBot ? lh : 0;
+    var bs = Math.round(Math.max(36, Math.min(Math.min(W, H) * .42, (zoneBot - zoneTop - la - lz) / .86)));
+    var bcy = (zoneTop + zoneBot) / 2 + (la - lz) / 2 + bs * .02;   /* the block, words and all, centred in the gap */
+    g.font = '700 ' + bs + 'px "Barlow Condensed", Arial, sans-serif';
+    g.fillStyle = '#1b3460'; g.textBaseline = 'middle'; g.fillText(String(opt.big), W / 2, bcy);
+    g.font = '700 ' + lb + 'px "Barlow Condensed", Arial, sans-serif'; g.fillStyle = '#2b4c86';
+    if (opt.bigTop) { g.textBaseline = 'bottom'; g.fillText(opt.bigTop, W / 2, bcy - bs * .45); }
+    if (opt.bigBot) { g.textBaseline = 'top'; g.fillText(opt.bigBot, W / 2, bcy + bs * .41); }
+    g.textBaseline = 'top';
+    _eyeView.big = { top: bcy - bs * .45 - la, bot: bcy + bs * .41 + lz, zoneTop: zoneTop, zoneBot: zoneBot };
   }
   if (opt.padBottom) zoneBot = Math.min(zoneBot, H - opt.padBottom);
   if (line < 0) return;
@@ -12023,7 +12094,19 @@ function eyeDraw(text, line, opt) {
   var x0 = W / 2 - (n * D + (n - 1) * gap) / 2 + D / 2;
   var cy = (zoneTop + zoneBot) / 2; _eyeView.fit = D <= zoneBot - zoneTop && n * D + (n - 1) * gap <= W;
   var markR = Math.max(22, Math.min(D * .42, 42));   /* big enough to see from the far end */
-  if (opt.marks) cy = Math.min(cy, zoneBot - D / 2 - markR * 2.4);   /* room for the marks underneath */
+  if (opt.marks) {   /* room for the marks underneath */
+    /* The marks used to keep their full size (up to 100px under the ball) and
+       the ball was pushed UP to make that room. MEASURED Dec 5 2026 on 861
+       screens (7 phones x 6 distances x 3 ways to answer): 210 had the ball
+       over the words, 60 had it cut off by the top of the screen and 28 of
+       those cut the NUMBER. Now the marks give way first and the ball never
+       goes above the words: 0 cut off, 98 still tight - all on a phone on its
+       side, where the ball is taller than the room left for it and runs down
+       over the voice meter instead (the app says to stand the phone up). */
+    markR = Math.max(12, Math.min(markR, (zoneBot - zoneTop - D) / 2.4));
+    cy = Math.max(zoneTop + D / 2, Math.min(cy, zoneBot - D / 2 - markR * 2.4));
+  }
+  _eyeView.zone = { top: zoneTop, bot: zoneBot, ballTop: cy - D / 2 };
   nums.forEach(function (num, i) {
     var bx = x0 + i * (D + gap);
     eyeBall(g, bx, cy, h, num, st[i]);
@@ -12035,10 +12118,7 @@ function eyeDraw(text, line, opt) {
       if (m) { g.moveTo(bx - markR * .45, my); g.lineTo(bx - markR * .1, my + markR * .38); g.lineTo(bx + markR * .5, my - markR * .4); }
       else { g.moveTo(bx - markR * .38, my - markR * .38); g.lineTo(bx + markR * .38, my + markR * .38); g.moveTo(bx + markR * .38, my - markR * .38); g.lineTo(bx - markR * .38, my + markR * .38); }
       g.stroke();
-    } else if (i === opt.cur) {
-      g.beginPath(); g.moveTo(bx, my - markR * .6); g.lineTo(bx - markR * .55, my + markR * .4); g.lineTo(bx + markR * .55, my + markR * .4); g.closePath();
-      g.fillStyle = '#e0a020'; g.fill();
-    }
+    } else if (i === opt.cur) { eyeHand(g, bx, my - markR, markR); _eyeView.cur = { x: bx, y: my - markR, u: markR }; }   /* as tall as the marks, fingertip just under the ball */
   });
 }
 var _eyeView = null, _eyeCut = false;
@@ -12127,15 +12207,18 @@ function eyeStart() {
   document.getElementById('eye-check').classList.remove('judging');
   if (_eyeMode === 'voice') { eyeListen(true); eyeMeterOn(); }   /* from the tap: the microphone prompt needs it */
   _eyeT0 = Date.now(); _eyeLineT0 = 0;
-  eyeSay(_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out each number for your friend.'
-       : _eyeMode === 'voice' ? 'Walk to the other end of the table, then say each number out loud.'
-       : 'Walk to the other end of the table, and write down each number as you see it.');
+  eyeSay(_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out the number on each ball for your friend.'
+       : _eyeMode === 'voice' ? 'Walk to the other end of the table, then say the number on each ball out loud.'
+       : 'Walk to the other end of the table, and write down the number on each ball.');
   var lastSay = -1;
   var tick = function () {
     var s = (Date.now() - _eyeT0) / 1000;
     if (s < EYE_WALK) {
-      eyeDraw('Walk to the other end', -1, { big: Math.ceil(EYE_WALK - s),
-        sub: _eyeMode === 'solo' ? 'Pen ready — write each number down' : _eyeMode === 'friend' ? 'Then call out each number, left to right' : 'Then say each number, left to right' });
+      /* "the number on each ball", never just "each number": the only number
+         on this screen is the countdown (Adam) */
+      var wl = Math.ceil(EYE_WALK - s);
+      eyeDraw('Walk to the other end', -1, { big: wl, bigTop: 'STARTS IN', bigBot: wl === 1 ? 'SECOND' : 'SECONDS', frac: 1 - s / EYE_WALK,
+        sub: _eyeMode === 'solo' ? 'Pen ready — write down each ball’s number' : _eyeMode === 'friend' ? 'Then call out the number on each ball' : 'Then say the number on each ball' });
     } else if (_eyeMode === 'solo') {
       var k = Math.floor((s - EYE_WALK) / EYE_SECS), inS = (s - EYE_WALK) - k * EYE_SECS;
       if (k >= _eyeScreens.length) { eyeStop('done'); eyeSay('Done. Walk back and type in what you wrote.'); eyeQuizStart(); return; }
@@ -13787,7 +13870,7 @@ function sbRenderSetup() {
   var again = !!w.firstChild;     // re-render after a tap: do not replay the pop-in
   w.innerHTML =
     '<div class="sb-rn-card" role="dialog" aria-label="Game and match"' + (again ? ' style="animation:none"' : '') + '>' +
-      '<h4>&#127921; Game &amp; match</h4>' +
+      '<div class="sb-h"><h4>&#127921; Game &amp; match</h4><button class="sb-rules" onclick="sbRules()" aria-label="Rules of ' + d.name + '">&#128220; RULES &rsaquo;</button></div>' +
       '<div class="sb-games">' + games + '</div>' +
       '<div class="sb-note">Changing the game starts a new match. Names are kept.</div>' +
       '<div class="sb-lbl">' + (d.kind === 'racks' || sbGame === 'straight' ? 'RACE TO' : 'FIRST TO') + '</div>' +
@@ -13802,6 +13885,9 @@ function sbRenderSetup() {
       '</div>' +
     '</div>';
 }
+/* The rules of the game on the board, one tap from where the game is picked
+   (Dec 5 2026: the scoreboard offered six games and no way to their rules). */
+function sbRules() { _sbCloseOverlays(); toggleRules(); }
 function sbPickGame(k) {
   if (!SB_GAMES[k] || k === sbGame) return;
   var started = players.some(function (x) { return x.score || x.racks || x.fouls || (x.group && x.group !== 'all'); });
@@ -14258,9 +14344,17 @@ function startSampleShot() {
   };
   img.src = buildSampleTableImage();
 }
+/* One drawer a game (Dec 5 2026): six games is two screens of text, and a
+   player wants the one they are playing - so it opens on that one (the
+   scoreboard's game on the scoreboard, the reader's game anywhere else). */
 function toggleRules() {
-  var o = document.getElementById('rules-overlay');
-  if (o) o.style.display = (o.style.display === 'flex') ? 'none' : 'flex';
+  var o = document.getElementById('rules-overlay'); if (!o) return;
+  var show = o.style.display !== 'flex';
+  o.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  var g = (scoreMode && sbGame) ? sbGame : gameMode;
+  [].forEach.call(o.querySelectorAll('details.rl'), function (d) { d.open = d.getAttribute('data-g') === g; });
+  o.scrollTop = 0;
 }
 /* One sheet for changing the game, opened from the answer and from Table
    Mode. Re-reads the table straight away, so the answer always matches it. */
@@ -14528,6 +14622,7 @@ function discardFrame() {
 }
 
 function hideSuggestion() { document.getElementById('suggestion').classList.remove('show'); window._kickShot = null; window._cueRead = null; window._shotRead = false;
+  if (_sugSaved) { _sugSaved = false; sugSaveLabel(); }   /* a new read can be saved again */
   /* Don't wipe the shot selection when suggestShot() is REGENERATING the
      panel for an arrow press — suggestShot calls hideSuggestion on entry,
      which zeroed _focusRank before the new shot could be drawn, so the
@@ -14789,6 +14884,32 @@ function toggleHelpSection(head) {
   } catch (_) {}
 }
 
+/* GUIDE SEARCH (Dec 5 2026): 84 entries and about 5,500 words with no way
+   to find one. Typing keeps the entries that hold every word typed (in the
+   entry or its section's name), opens their sections and hides the rest.
+   Only classes are switched - nothing typed is ever written into the page. */
+function helpSearch(q) {
+  var root = document.getElementById('help-modal'); if (!root) return;
+  var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean), on = !!words.length, total = 0;
+  var secs = root.querySelectorAll('.help-section');
+  for (var i = 0; i < secs.length; i++) {
+    var sec = secs[i], n = 0, kids = sec.querySelectorAll('.help-item, .help-tip');
+    var ttl = sec.querySelector('.help-section-title'), st = ttl ? ttl.textContent.toLowerCase() : '';
+    for (var j = 0; j < kids.length; j++) {
+      var it = kids[j], hit = false;
+      if (on && !it.hidden) { var t = st + ' ' + it.textContent.toLowerCase(); hit = words.every(function (w) { return t.indexOf(w) >= 0; }); }
+      it.classList.toggle('hs-miss', on && !hit);
+      if (hit) n++;
+    }
+    sec.classList.toggle('hs-miss', on && !n);
+    if (on) sec.classList.toggle('open', n > 0);
+    total += n;
+  }
+  var none = document.getElementById('help-none'); if (none) none.hidden = !on || total > 0;
+  if (!on) collapseHelpSections();
+  root.scrollTop = 0;
+}
+
 /* Every drawer shut, back to the list of headings. */
 function collapseHelpSections() {
   try {
@@ -14797,18 +14918,22 @@ function collapseHelpSections() {
   } catch (_) {}
 }
 
+var _helpFromHub = false;   /* the Guide was opened from the menu: closing it goes back there */
+function hubGuide() { closeHub(); _helpFromHub = true; setTimeout(toggleHelp, 220); }
 function toggleHelp() {
   var el = document.getElementById('help-overlay');
   if (!el) { alert('Help not found'); return; }
   if (el.style.display === 'flex') {
     el.style.display = 'none';
     document.body.style.overflow = '';
+    if (_helpFromHub) { _helpFromHub = false; openHub(); }
   } else {
     el.style.display = 'flex';
     el.style.alignItems = 'flex-end';
     el.style.justifyContent = 'center';
     document.body.style.overflow = 'hidden';
-    collapseHelpSections();          // always reopen as a short list of headings
+    var hs = document.getElementById('help-search'); if (hs) hs.value = '';
+    helpSearch('');                  // always reopen as a short list of headings, nothing filtered
     document.getElementById('help-modal').scrollTop = 0;
   }
 }
@@ -15708,25 +15833,25 @@ window.addEventListener('appinstalled', function () {
    landed on whatever hub row happened to be in the same place while the text
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
-  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. Open by invitation only for now, to a small group of testers. It uses more battery than the rest of the app.' },
-  { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap a photo of the table or upload one, and it tells you which ball, which pocket and how hard. The best place to start. It has its own 👋 Tour once you are in.' },
-  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, built like a Snellen chart. Ball colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
-  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone up sideways where it can see the whole table. It waits for the balls to stop, reads the shot and says it out loud. You never touch the phone between shots.' },
-  { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap; START OVER asks before it clears the match.' },
+  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. By invitation only for now. It uses more battery than the rest of the app.' },
+  { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo of the table and it tells you which ball, which pocket and how hard. Start here — it has its own 👋 Tour inside.' },
+  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers. Colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
+  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone sideways where it sees the whole table. It waits for the balls to stop, reads the shot and says it out loud — hands-free.' },
+  { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap.' },
   { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
   { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
-  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. Tap ‹ MENU any time to go back to the main menu and the other modes.' },
-  { sel:'#mini-view', n:'Simple vs Advanced', d:'SIMPLE keeps it to the essentials: which ball, which pocket, how hard. ADV adds the diamond system, spin, aiming aids and tuning.' },
-  { sel:'#view-mode-card', n:'Perspective Mode', d:'Tell it how you’re holding the phone: Player View for a normal standing angle, Overhead if it is above the table. Advanced only — skipped in Simple.' },
-  { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size live here, folded away. The closed row still shows what is set. Game can also be changed from the 🎱 button on any answer.' },
-  { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera (it never turns on by itself). From there it finds the table, finds the balls and reads the shot on its own. If a photo is blurry or very dark, a note above the answer says so.' },
-  { sel:'#sug-verdict', n:'The answer', d:'Which ball, which pocket and how hard, with the full read one tap away. 📐 True angles lines the photo up for exact angles. 💾 Save keeps the read for later.' },
-  { sel:'#main-canvas', n:'Fix a ball', d:'If the AI marks a ball wrong, tap it right here on the photo to change it. The read updates by itself.' },
-  { sel:'#unfold-btn', n:'Change something', d:'The table, the balls or the game: this opens the steps again — ✨ AUTO to find the table, the ball types, and the rest.' },
-  { sel:'#auto-align-btn', n:'Line up the table', d:'✨ AUTO finds the table for you — the normal path. 📐 by hand is only for when Auto cannot see the corners.' },
-  { sel:'.sticky-action-bar', n:'Read again, or tune the AI', d:'Advanced only — Simple reads by itself. 🔍 Suggest Best Shot reads the table again any time. 🎚️ opens the AI Confidence slider — slide left if balls were missed, right if it marked things that aren’t balls.' }
+  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. ‹ MENU goes back to the main menu.' },
+  { sel:'#mini-view', n:'Simple vs Advanced', d:'SIMPLE: which ball, which pocket, how hard. ADV adds the diamond system, spin, aiming aids and tuning.' },
+  { sel:'#view-mode-card', n:'Perspective Mode', d:'Player View for a normal standing angle, Overhead if the phone is above the table. Advanced only.' },
+  { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size, folded away. The 🎱 button on any answer changes the game too.' },
+  { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera — it never turns on by itself. Then it finds the table and the balls and reads the shot.' },
+  { sel:'#sug-verdict', n:'The answer', d:'Which ball, which pocket and how hard. 📐 True angles lines the photo up for exact angles; 💾 Save keeps the read.' },
+  { sel:'#main-canvas', n:'Fix a ball', d:'AI marked a ball wrong? Tap it on the photo to change it. The read updates by itself.' },
+  { sel:'#unfold-btn', n:'Change something', d:'Table, balls or game: this opens the steps again.' },
+  { sel:'#auto-align-btn', n:'Line up the table', d:'✨ AUTO finds the table for you. 📐 by hand is for when Auto cannot see the corners.' },
+  { sel:'.sticky-action-bar', n:'Read again, or tune the AI', d:'Advanced only. 🔍 Suggest Best Shot reads the table again. 🎚️ opens AI Confidence: slide left if balls were missed, right if it marked things that aren’t balls.' }
 ];
 var TOUR_STEPS = SCAN_TOUR;
 var _tourIdx = 0;
@@ -16009,8 +16134,10 @@ try {
     <div class="help-modal" id="help-modal">
       <div class="help-handle"></div>
       <div class="help-header">
-        <button class="help-close" onclick="toggleHelp()">✕</button>
+        <input id="help-search" type="search" placeholder="Search the Guide" aria-label="Search the Guide" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="helpSearch(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        <button class="help-close" onclick="toggleHelp()" aria-label="Close the Guide">✕</button>
       </div>
+      <div id="help-none" hidden>Nothing in the Guide matches that. Try one word, like &ldquo;pocket&rdquo; or &ldquo;camera&rdquo;.</div>
 
       <div class="help-section open">
         <div class="help-sec-head" onclick="toggleHelpSection(this)" role="button" tabindex="0">
@@ -16161,7 +16288,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#128208;</div>
-          <div><div class="help-item-title">Photos From Behind The Cue</div><div class="help-item-desc">A photo taken low, from where you stand to shoot, squashes the far end of the table &mdash; angles measured straight off that picture can be 25&deg; out. The app undoes most of that by itself: every ball is the same size, so how big each one looks tells it how far away it is. With two or more balls the AI found, that usually gets the angle within a few degrees &mdash; still an estimate, because the camera&rsquo;s lens is a guess. Lining the table up removes the squash exactly. When all four corners are in the photo, <strong>&#10024; Auto</strong> or <strong>&#128208; Align Table by hand</strong> does it. When the near end is out of the picture, tap <strong>&#128208; Near end out of the photo?</strong> &mdash; then the two far corner pockets and the two side pockets. Those four always make the same shape on any table, so the app can work out the rest. Until the table is lined up, every angle is an estimate, and the read says so.</div></div>
+          <div><div class="help-item-title">Photos From Behind The Cue</div><div class="help-item-desc">A photo taken low, from where you stand to shoot, squashes the far end of the table &mdash; angles measured straight off that picture can be 25&deg; out. The app undoes most of that by itself: every ball is the same size, so how big each one looks tells it how far away it is. With two or more balls the AI found, that usually gets the angle within a few degrees &mdash; still an estimate, because the camera&rsquo;s lens is a guess. Lining the table up removes the squash exactly. When all four corners are in the photo, <strong>&#10024; Auto</strong> or <strong>&#128208; Align Table by hand</strong> does it. When the near end is out of the picture, tap <strong>&#128208; Near end out of the photo?</strong> &mdash; then the two far corner pockets and the two side pockets. Those four always make the same shape on any table, so the app can work out the rest. Until the table is lined up, every angle is an estimate, and the read says so &mdash; the <strong>&#128208; True angles</strong> button under the answer starts the line-up for you.</div></div>
         </div>
         </div>
 
@@ -16612,8 +16739,14 @@ try {
   <div class="hub-util">
     <!-- Every Tour button opens the welcome card first; its own button starts the tour. -->
     <button onclick="showWelcome()">TOUR</button>
-    <button onclick="closeHub(); setTimeout(toggleRules,220)">RULES</button>
-    <button onclick="closeHub(); setTimeout(toggleHelp,220)">GUIDE</button>
+    <!-- RULES and GUIDE come back to the menu (Dec 5 2026). Both used to
+         close it first - from the days before the menu was home - so closing
+         either left the player on the Scan page, which they never asked for.
+         Rules opens over the menu. The Guide cannot (it lives inside the page
+         the menu hides, and the menu's rows took its taps - measured), so it
+         opens as before and closing it brings the menu back: hubGuide. -->
+    <button onclick="toggleRules()">RULES</button>
+    <button onclick="hubGuide()">GUIDE</button>
   </div>
 
 
@@ -16919,18 +17052,34 @@ try {
       <div style="font-family:'Playfair Display',serif;font-weight:800;color:#c8963e;font-size:21px">📜 Game Rules</div>
       <button onclick="toggleRules()" style="background:rgba(200,151,46,.15);border:1.5px solid #9c7a34;color:#e8c07a;border-radius:16px;padding:5px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Barlow Condensed';min-height:44px;display:inline-flex;align-items:center;justify-content:center">✕ Close</button>
     </div>
-    <div style="font-size:12px;color:#8ba394;margin-bottom:14px">Quick summaries based on WPA World Standardized Rules — house rules vary, so agree before you break.</div>
+    <div style="font-size:12px;color:#8ba394;margin-bottom:14px">Quick summaries. Tap a game. 8-, 9-, 10-Ball and Straight Pool follow the WPA world rules; One-Pocket and Bank Pool follow the usual U.S. rules. House rules vary, so agree before you break.</div>
 
-    <div style="font-family:'Playfair Display',serif;font-weight:700;color:#eadfc8;font-size:16px;margin:12px 0 5px">🎱 8-Ball</div>
-    <div style="font-size:13.5px;color:#b6c8b8;line-height:1.55">Fifteen balls: one player pockets the <strong style="color:#eadfc8">solids (1&ndash;7)</strong>, the other the <strong style="color:#eadfc8">stripes (9&ndash;15)</strong>. After the break the <strong style="color:#eadfc8">table is &ldquo;open&rdquo;</strong> &mdash; groups are not yours until someone legally pockets a called ball, and while it is open you may hit <strong style="color:#eadfc8">any ball first except the 8</strong>. Pocket your whole group, then legally pocket the <strong style="color:#eadfc8">8-ball in a called pocket</strong> to win. Pocketing the 8 early, sinking it in the wrong pocket, or fouling on the 8 loses the game &mdash; but the <strong style="color:#eadfc8">8 on the break is not a loss</strong>: the breaker may re-rack or have it spotted. On each shot you must hit a legal ball first, then drive any ball to a rail or pocket one; otherwise it is a foul and your opponent gets <strong style="color:#eadfc8">ball in hand anywhere on the table</strong>.</div>
+    <details class="rl" data-g="8ball">
+      <summary>🎱 8-Ball</summary>
+      <div>Fifteen balls: one player pockets the <strong>solids (1&ndash;7)</strong>, the other the <strong>stripes (9&ndash;15)</strong>. After the break the <strong>table is &ldquo;open&rdquo;</strong> &mdash; groups are not yours until someone legally pockets a called ball, and while it is open you may hit <strong>any ball first except the 8</strong>. Pocket your whole group, then legally pocket the <strong>8-ball in a called pocket</strong> to win. Pocketing the 8 early, sinking it in the wrong pocket, or fouling on the 8 loses the game &mdash; but the <strong>8 on the break is not a loss</strong>: the breaker may re-rack or have it spotted. On each shot you must hit a legal ball first, then drive any ball to a rail or pocket one; otherwise it is a foul and your opponent gets <strong>ball in hand anywhere on the table</strong>.</div>
+    </details>
+    <details class="rl" data-g="9ball">
+      <summary>🔢 9-Ball</summary>
+      <div>Played with balls <strong>1&ndash;9</strong>. On every shot the cue ball must contact the <strong>lowest-numbered ball on the table first</strong> &mdash; that is the whole game. Balls need not drop in order: a combo off the lowest ball counts, and <strong>pocketing the 9 legally at any time wins</strong>. Fouls (wrong ball first, no rail after contact, scratch) give your opponent <strong>ball in hand anywhere</strong>. <strong>Three consecutive fouls lose the game</strong> &mdash; and you must be warned after the second, or the third does not count. Straight after the break the incoming player may also <strong>push out</strong>: roll the cue ball anywhere without having to hit a ball, and the opponent then chooses who shoots.</div>
+    </details>
+    <details class="rl" data-g="10ball">
+      <summary>🔟 10-Ball</summary>
+      <div>Balls <strong>1&ndash;10</strong>, lowest ball first, like 9-Ball &mdash; but <strong>every shot is called</strong>: ball and pocket (not the break). A lucky ball does not keep you shooting: pocket one without making the shot you called and your <strong>opponent chooses who shoots next</strong>. Under the current WPA rules <strong>the 10 wins only when it is the last ball on the table</strong>; pocketed any earlier it goes back on the spot. Many rooms still let a called early 10 win &mdash; agree first. Push out, ball in hand after a foul and three fouls in a row are as in 9-Ball.</div>
+    </details>
+    <details class="rl" data-g="straight">
+      <summary>💯 Straight Pool (14.1)</summary>
+      <div>Every ball counts <strong>one point</strong>; first to the agreed score (often 100) wins. You must <strong>call ball and pocket</strong> on every shot. After 14 balls are pocketed, those 14 are re-racked while <strong>the cue ball and the 15th ball stay exactly where they are</strong>, so the shooter can pot it and break open the new rack to continue the run. Standard fouls cost 1 point; <strong>three consecutive fouls</strong> cost that foul&rsquo;s point plus a 15-point penalty (<strong>16 total</strong>), reset the foul count, and force a full re-rack with the offending player breaking again.</div>
+    </details>
+    <details class="rl" data-g="onepocket">
+      <summary>1️⃣ One-Pocket</summary>
+      <div>Each player owns <strong>one corner pocket at the foot of the table</strong> (the end the balls are racked); the breaker picks. First to pocket <strong>8 balls in their own pocket</strong> wins &mdash; any ball, and nothing has to be called. A ball that drops in <strong>your opponent&rsquo;s pocket counts for them</strong>. A ball in any of the other four pockets goes back on the table. A <strong>foul costs you one ball</strong>: put one back, or owe one if you have none. After a scratch the next player has the cue ball in hand behind the head string. <strong>Three fouls in a row lose the game.</strong></div>
+    </details>
+    <details class="rl" data-g="bank">
+      <summary>↩️ Bank Pool</summary>
+      <div><strong>Only banked balls count</strong>: the ball must go off at least one cushion and into the pocket you called. Call the <strong>ball, the cushion(s) and the pocket</strong>. The bank has to be <strong>clean</strong> &mdash; no kiss off another ball, no combination, and no kick (cue ball to the cushion first). <strong>Full rack: first to 8.</strong> Nine-ball rack: first to 5. A ball that goes in any other way comes back on the table. A <strong>foul costs you one ball</strong>; after a scratch the cue ball is played from behind the head string.</div>
+    </details>
 
-    <div style="font-family:'Playfair Display',serif;font-weight:700;color:#eadfc8;font-size:16px;margin:14px 0 5px">🔢 9-Ball</div>
-    <div style="font-size:13.5px;color:#b6c8b8;line-height:1.55">Played with balls <strong style="color:#eadfc8">1&ndash;9</strong>. On every shot the cue ball must contact the <strong style="color:#eadfc8">lowest-numbered ball on the table first</strong> &mdash; that is the whole game. Balls need not drop in order: a combo off the lowest ball counts, and <strong style="color:#eadfc8">pocketing the 9 legally at any time wins</strong>. Fouls (wrong ball first, no rail after contact, scratch) give your opponent <strong style="color:#eadfc8">ball in hand anywhere</strong>. <strong style="color:#eadfc8">Three consecutive fouls lose the game</strong> &mdash; and you must be warned after the second, or the third does not count. Straight after the break the incoming player may also <strong style="color:#eadfc8">push out</strong>: roll the cue ball anywhere without having to hit a ball, and the opponent then chooses who shoots.</div>
-
-    <div style="font-family:'Playfair Display',serif;font-weight:700;color:#eadfc8;font-size:16px;margin:14px 0 5px">1️⃣4️⃣.1️⃣ Straight Pool (14.1 Continuous)</div>
-    <div style="font-size:13.5px;color:#b6c8b8;line-height:1.55">Every ball counts <strong style="color:#eadfc8">one point</strong>; first to the agreed score (often 100) wins. You must <strong style="color:#eadfc8">call ball and pocket</strong> on every shot. After 14 balls are pocketed, those 14 are re-racked while <strong style="color:#eadfc8">the cue ball and the 15th ball stay exactly where they are</strong>, so the shooter can pot it and break open the new rack to continue the run. Standard fouls cost 1 point; <strong style="color:#eadfc8">three consecutive fouls</strong> cost that foul&rsquo;s point plus a 15-point penalty (<strong style="color:#eadfc8">16 total</strong>), reset the foul count, and force a full re-rack with the offending player breaking again.</div>
-
-    <div style="font-size:11.5px;color:#8ba394;margin-top:16px;border-top:1px solid #1f3a2a;padding-top:10px">Shot Reader tip: pick your game in Quick Setup first — the rules change which ball you should be shooting at.</div>
+    <div style="font-size:11.5px;color:#8ba394;border-top:1px solid #1f3a2a;padding-top:10px">Shot Reader tip: the &#127921; button under any answer changes the game &mdash; the rules change which ball you should be shooting at.</div>
   </div>
 </div>
 <!-- SW UPDATE TOAST -->
