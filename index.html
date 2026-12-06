@@ -1446,7 +1446,7 @@ body.scan-simple #detections-box { display:none !important; }
    screen): three short sentences in his words. The fuller version stays in
    the Guide's "Fair use & league play". */
 #about-panel .ab-fine{ font-size:13.5px; line-height:1.5; color:#b9a98a; margin:0 0 6px; }
-/* ═══ LIVE TRACKING (private beta) ═══ */
+/* ═══ LIVE TRACKING (beta) ═══ */
 #eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
   color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
 #eye-check.show{ display:block; }
@@ -1600,6 +1600,9 @@ body.live-mode #live-mode{ display:flex; }
 #live-mode.upright #lv-turn{ display:flex; }
 #live-mode.upright #lv-bottom, #live-mode.upright #lv-score, #live-mode.upright #lv-overlays, #live-mode.upright #lv-ans, #live-mode.upright #lv-fps{ display:none; }
 #live-mode.upright #lv-msg{ top:auto; bottom:18px; transform:translateX(-50%); z-index:5; }
+/* A short upright phone with the camera refused: the reason ran 8px into the
+   turn-your-phone words (measured at 320x568, Dec 6 2026). */
+@media (max-height:640px){ #live-mode.upright #lv-msg{ font-size:14px; line-height:1.45; padding:10px 12px; bottom:10px; } }
 #lv-turn svg{ width:min(52vw,210px); height:auto; }
 .lv-turn-h{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(26px,7.5vw,38px); line-height:1.1; color:var(--gold-lt); letter-spacing:.4px; }
 .lv-turn-p{ max-width:340px; font-size:16px; line-height:1.45; color:#cfe0d4; }
@@ -2913,7 +2916,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.6.0646</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.6.0928</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11714,7 +11717,7 @@ function setPageTitle(t) {
   if (el) el.textContent = t;
 }
 
-/* ═══ LIVE TRACKING — private beta ══════════════════════════════════════
+/* ═══ LIVE TRACKING — beta, open to everyone ═══════════════════════════
    The ball detector run continuously on the camera, with the balls outlined
    as they are found. Everything here is the app's own code: the same model,
    the same decoding (runYOLOInference) and the same not-a-ball limits as a
@@ -11724,13 +11727,20 @@ function setPageTitle(t) {
    THE LOCK is a beta gate, not security: the page is public, so anyone who
    reads its source can get past it. The code is stored only as a scrambled
    value (FNV-1a with a salt), never in plain text, and an unlock is
-   remembered on that device. Releasing it = making liveUnlocked() return
-   true; selling it needs a real payment check outside the page.
+   remembered on that device. Selling it needs a real payment check outside
+   the page.
+
+   OPEN TO EVERYONE since Dec 6 2026 (Adam: "Let's make live mode free
+   access to all"): LIVE_OPEN = true and nobody is asked for a code. The
+   lock is kept, switched off - LIVE_OPEN = false brings back the code
+   sheet, the lock on the menu row and its PRIVATE BETA tag (the tour and
+   the Guide would need their wording put back by hand).
 
    POWER: it reads the camera nonstop, so the hub row says it drains devices
    faster. It reads one frame at a time (never queues them), pauses when the
    page is hidden, and stops the camera the moment you leave. */
 var LIVE_CODE_HASH = 'b807a5ee';
+var LIVE_OPEN = true;
 var liveMode = false;
 var _lvStream = null, _lvRAF = null, _lvBusy = false, _lvTracks = [], _lvNextId = 1, _lvTimes = [], _lvInfer = null, _lvReads = 0;
 var _lvLastStart = 0, _lvMovedAt = 0, _lvStarts = [];
@@ -11739,10 +11749,12 @@ function liveHash(code) {
   for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) & 255; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16);
 }
-function liveUnlocked() { try { return localStorage.getItem('rr_live_ok') === LIVE_CODE_HASH; } catch (_) { return false; } }
+function liveUnlocked() { if (LIVE_OPEN) return true; try { return localStorage.getItem('rr_live_ok') === LIVE_CODE_HASH; } catch (_) { return false; } }
 function syncLiveRow() {
   var g = document.querySelector('#hub-live .hub-go');
   if (g) g.innerHTML = liveUnlocked() ? '&rsaquo;' : '&#128274;';
+  var t = document.querySelector('#hub-live .hub-tag');
+  if (t) t.textContent = LIVE_OPEN ? 'BETA' : 'PRIVATE BETA';
 }
 function openLiveLock() {
   var l = document.getElementById('live-lock'), i = document.getElementById('lv-code');
@@ -12623,6 +12635,11 @@ async function enterLiveMode() {
   document.getElementById('lv-fps').textContent = '–';
   try { acquireWakeLock(); } catch (_) {}
   liveUI();
+  /* The loop starts HERE, not when the camera comes up (Dec 6 2026, found the
+     day Live opened to everyone): it is what notices the phone being turned.
+     With the camera refused or missing it never started, so "Turn your phone
+     sideways" stayed up after the phone was turned, over the reason. */
+  if (!_lvRAF) liveLoop();
   await liveStartCamera();
 }
 /* Anything that changes the view throws away what was learned about it. */
@@ -13641,8 +13658,9 @@ function hubGo(where) {
   if (where === 'eye') { if (EYE_CHECK_ON) { hubRemember(where); eyeOpen(); } return; }
   /* Curran Opticians: the shop, over the hub as well. */
   if (where === 'about') { aboutOpen(); return; }
-  /* Live Tracking is a private beta: no code on this device, no entry. The
-     hub stays open behind the code sheet. */
+  /* Live Tracking is open to everyone (LIVE_OPEN). Switched back to a
+     private beta: no code on this device, no entry, and the hub stays open
+     behind the code sheet. */
   if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
   hubRemember(where);
   closeHub();
@@ -15837,7 +15855,7 @@ window.addEventListener('appinstalled', function () {
    landed on whatever hub row happened to be in the same place while the text
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
-  { sel:'#hub-live', n:'Live Tracking — private beta', d:'Follows every ball live on camera. By invitation only for now. It uses more battery than the rest of the app.' },
+  { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live on camera. Phone sideways, all 6 pockets in view. It uses more battery than the rest of the app.' },
   { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo of the table and it tells you which ball, which pocket and how hard. Start here — it has its own 👋 Tour inside.' },
   { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers. Colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone sideways where it sees the whole table. It waits for the balls to stop, reads the shot and says it out loud — hands-free.' },
@@ -16252,7 +16270,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
-          <div><div class="help-item-title">Live Tracking (private beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Private beta: open by invitation only for now. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live needs the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">Live Tracking (beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Beta: new, and still being tested at real tables. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live needs the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
@@ -16691,8 +16709,8 @@ try {
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">PRIVATE BETA</span></b><span>Every ball, live &middot; drains devices faster</span></span>
-      <span class="hub-go">&#128274;</span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span></b><span>Every ball, live &middot; drains devices faster</span></span>
+      <span class="hub-go">&rsaquo;</span>
     </button>
 
     <button class="hub-row last" data-hub="scan" onclick="hubGo('scan')">
@@ -16983,7 +17001,7 @@ try {
   </section>
 </div>
 
-<!-- ═══ LIVE TRACKING (private beta) ═══ -->
+<!-- ═══ LIVE TRACKING: the code sheet. Only shown when LIVE_OPEN is false. ═══ -->
 <div id="live-lock" role="dialog" aria-label="Live Tracking code">
   <div class="lv-card">
     <div class="lv-h">&#128274; Live Tracking</div>
