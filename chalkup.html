@@ -257,15 +257,25 @@ body.walking #hud,body.walking #power,body.walking #side,body.walking #think{vis
 body.walking #toasts{top:104px}
 #walk{position:absolute;inset:0;z-index:15;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #wkTop{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-#wkTop .btn,#wkSit{pointer-events:auto;background:rgba(15,12,9,.74);padding:9px 14px}
+#wkTop .btn,#wkAct .btn{pointer-events:auto;background:rgba(15,12,9,.74);padding:9px 14px}
 #wkSay{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:max-content;max-width:min(92%,460px);text-align:center;font-size:13px;line-height:1.4;color:#f1e9d6;background:rgba(15,12,9,.78);padding:6px 12px;border-radius:12px;pointer-events:none}
 #wkSay:empty{display:none}
 #wkPad{position:absolute;left:16px;bottom:16px;width:128px;height:128px;border-radius:50%;background:rgba(15,12,9,.38);border:2px solid rgba(255,235,190,.4);touch-action:none;cursor:default}
 #wkKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f8e3a0,#c9993a);box-shadow:0 2px 8px rgba(0,0,0,.55);pointer-events:none}
-#wkSit{position:absolute;right:16px;bottom:58px}
+#wkAct{position:absolute;right:16px;bottom:58px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#wkAct .btn.gold{background:linear-gradient(#e6c062,#b98a2c);color:#1b1208}
 #wkSit.dim{opacity:.55}
-body.wk-seated #wkPad,body.remote #wkPad,body.remote #wkSit{display:none}
-@media (max-height:420px){#wkPad{width:104px;height:104px;left:12px;bottom:12px}#wkKnob{width:46px;height:46px;margin:-23px 0 0 -23px}#wkSit{bottom:42px;right:12px}}
+body.wk-seated #wkPad,body.remote #wkPad,body.remote #wkAct,body.lights #wkPad,body.lights #wkAct,body.wk-knock #wkPad,body.wk-knock #wkAct{display:none}
+@media (max-height:420px){#wkPad{width:104px;height:104px;left:12px;bottom:12px}#wkKnob{width:46px;height:46px;margin:-23px 0 0 -23px}#wkAct{bottom:42px;right:12px;gap:6px}}
+/* LIGHTS: the two dimmers */
+#lights{position:absolute;width:248px;padding:12px 14px;border-radius:18px;background:rgba(20,16,12,.93);border:1px solid rgba(255,235,190,.22);box-shadow:0 12px 32px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px;cursor:default;touch-action:pan-y}
+body:not(.land) #lights{left:50%;bottom:14px;transform:translateX(-50%)}
+body.land #lights{right:12px;bottom:12px}   /* in the corner: centred, it covered the caption on a small phone on its side */
+#lights .lt-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#f1e9d6;margin-top:4px}
+#lights .lt-row b{color:#e3b54a}
+#lights input{width:100%;height:30px;margin:0;accent-color:#e3b54a;touch-action:pan-x}
+#lights .lt-b{display:flex;gap:8px;margin-top:6px}
+#lights .lt-b .btn{flex:1;padding-left:8px;padding-right:8px}
 #remote{position:absolute;width:236px;padding:10px;border-radius:22px;background:linear-gradient(#2c2c31,#141416);border:1px solid #44444c;box-shadow:0 12px 32px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:7px;touch-action:manipulation;cursor:default}
 body:not(.land) #remote{left:50%;bottom:14px;transform:translateX(-50%)}
 body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
@@ -366,7 +376,12 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkRemote">Remote</button></div>
     <div id="wkSay"></div>
     <div id="wkPad"><div id="wkKnob"></div></div>
-    <button class="btn" id="wkSit">Sit down</button>
+    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
+    <div id="lights" class="hidden">
+      <label class="lt-row" for="ltT"><span>Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
+      <label class="lt-row" for="ltR"><span>Room lights</span><b id="ltRv">100%</b></label><input type="range" id="ltR" min="0" max="150" step="5" value="100">
+      <div class="lt-b"><button class="btn" id="ltReset">Reset</button><button class="btn gold" id="ltDone">Done</button></div>
+    </div>
     <div id="remote" class="hidden">
       <div id="rmDev"><button id="rmMusic" data-k="music" class="on">JUKEBOX</button><button id="rmTv" data-k="tv">TV</button></div>
       <div id="rmLcd"><div id="rmL1"></div><div id="rmL2"></div><div id="rmL3"></div></div>
@@ -1602,6 +1617,8 @@ const Snd = {
   // VENUE EXTRAS: a drink poured and set down on the bar; a dart landing in the board
   pour() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.burst(1500, 0.6, 0.55, 0.1); this.tone(520, 880, 0.5, 0.03); setTimeout(() => { if (this.on && this.ctx && this.ctx.state === 'running') { this.tone(2300, 2100, 0.09, 0.09, 'triangle'); this.burst(300, 0.8, 0.05, 0.25, 'lowpass'); } }, 620); },
   thunk() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.burst(320, 0.9, 0.07, 0.5, 'lowpass'); this.tone(180, 85, 0.07, 0.2); },
+  // DOOR: a knuckle on a wooden door
+  knock() { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.burst(230, 1.3, 0.08, 0.6, 'lowpass'); this.tone(160, 100, 0.07, 0.3, 'triangle'); },
   // VENUES: a round of applause - a soft bed of noise with many separate hand claps over it (k: 0.5 polite, 1 a rack won)
   crowd(k) {
     if (!this.on || !this.ctx || this.ctx.state !== 'running' || !this.noise) return;
@@ -2304,7 +2321,10 @@ const R3 = (function () {
         const tr = mesh(new THREE.BoxGeometry(wd, 5, 4), S.mats.dark); tr.position.set(x, FLOOR + lowH, z); tr.rotation.y = ry; g.add(tr);
       }
     });
-    const ceil = mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), std({ color: o.ceil, roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.y = top; g.add(ceil);
+    const ceilM = std({ color: o.ceil, roughness: 1 }), cp = (x0, x1, z0, z1) => { if (x1 - x0 < 0.5 || z1 - z0 < 0.5) return; const c = mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), ceilM); c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, top, (z0 + z1) / 2); g.add(c); };
+    const hl = o.hole;   // DOOR: an opening in the ceiling [x0, x1, z0, z1] - the basement's stairwell
+    if (!hl) cp(-ROOM.x, ROOM.x, -ROOM.z, ROOM.z);
+    else { cp(-ROOM.x, hl[0], -ROOM.z, ROOM.z); cp(hl[1], ROOM.x, -ROOM.z, ROOM.z); cp(hl[0], hl[1], -ROOM.z, hl[2]); cp(hl[0], hl[1], hl[3], ROOM.z); }
   }
   function vStool(g, x, z, seatM, steel, h) { vCyl(g, 19, 19, 7, seatM, x, FLOOR + h, z, 20, true); vCyl(g, 2.4, 2.4, h - 4, steel, x, FLOOR + (h - 4) / 2, z, 10, true); vCyl(g, 21, 23, 3, steel, x, FLOOR + 1.5, z, 20); }
   // VENUE MEDIA: a jukebox (the dive bar's, now also the pool hall's). Its front glows; while the player's
@@ -2444,8 +2464,10 @@ const R3 = (function () {
   }
 
   // ---------- someone's basement ----------
+  // DOOR: the stairwell over the basement steps [x0, x1, z0, z1] and the middle of the door at the top [x, height, z]
+  const DOORW = { hole: [430, ROOM.x, 196, ROOM.z], door: [480, 347, ROOM.z] };
   function buildBasement() {
-    const g = new THREE.Group(), TOP = 168;
+    const g = new THREE.Group(), TOP = 168, SW = DOORW.hole;
     const concT = tex(512, 512, (c, w, h) => {
       c.fillStyle = '#6f6d69'; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '0,0,0' : '255,255,255') + ',' + (0.03 + rnd() * 0.07) + ')'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 90, 14 + rnd() * 50, rnd() * 3, 0, 7); c.fill(); }
@@ -2465,7 +2487,7 @@ const R3 = (function () {
       c.fillStyle = 'rgba(0,0,0,0.45)'; for (let i = 0; i < 12; i++) c.fillRect(i * w / 12, 0, 2.5, h);
     }, true, [6, 1]);
     const blockM = std({ map: blockT, roughness: 0.92, envMapIntensity: 0.08 }), panelM = std({ map: panelT, roughness: 0.6, envMapIntensity: 0.2 });
-    vShell(g, { floor: photoNor('concrete_floor_worn_001', std({ map: concT, roughness: 0.85, envMapIntensity: 0.12 }), 0.6), wall: i => i === 0 ? panelM : blockM, top: TOP, ceil: 0x191613 });
+    vShell(g, { floor: photoNor('concrete_floor_worn_001', std({ map: concT, roughness: 0.85, envMapIntensity: 0.12 }), 0.6), wall: i => i === 0 ? panelM : blockM, top: TOP, ceil: 0x191613, hole: SW });
     const rugT = vClamp(tex(512, 320, (c, w, h) => {
       c.fillStyle = '#39424a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#5b6770'; c.lineWidth = 10; c.strokeRect(16, 16, w - 32, h - 32);
       for (let i = 0; i < 900; i++) { c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '0,0,0') + ',0.05)'; c.fillRect(rnd() * w, rnd() * h, 3, 1); }
@@ -2475,7 +2497,7 @@ const R3 = (function () {
     const steel = std({ color: 0x8c8c8c, roughness: 0.35, metalness: 0.9 });
     // open joists and a heating duct under the floor above (hidden when the camera is higher than they are)
     const top = new THREE.Group(); g.add(top);
-    const joists = []; for (let x = -480; x <= 480; x += 80) joists.push([x, TOP - 8, 0]);
+    const joists = []; for (let x = -480; x <= 480; x += 80) joists.push(x > SW[0] ? [x, TOP - 8, (SW[2] - ROOM.z) / 2, 1, 1, (SW[2] + ROOM.z) / (ROOM.z * 2)] : [x, TOP - 8, 0]);   // the one over the stairwell stops at it
     top.add(vMany(new THREE.BoxGeometry(5, 16, ROOM.z * 2), std({ color: 0x7a5e3c, roughness: 0.9 }), joists));
     const duct = mesh(new THREE.CylinderGeometry(15, 15, ROOM.x * 2 - 80, 14), steel); duct.rotation.z = Math.PI / 2; duct.position.set(0, TOP - 34, -ROOM.z + 150); top.add(duct);
     // two shop lights on chains over the table
@@ -2509,6 +2531,32 @@ const R3 = (function () {
     for (const x of [-107, 107]) B(20, 58, 78, x, FLOOR + 29, ROOM.z - 54, 0x4f3425);
     for (const x of [-48, 48]) B(88, 12, 60, x, FLOOR + 46, ROOM.z - 60, 0x6e4c37);
     g.add(vMany(new THREE.BoxGeometry(1, 1, 1), std({ color: 0xffffff, roughness: 0.85, envMapIntensity: 0.1 }), bx));
+    // DOOR (Dec 6 2026, Adam: "a door at the top of the steps and ability to knock on it"): the steps go up through an
+    // opening in the ceiling (SW) to a door at the top. The short stairwell stands above the room, so it is shown only
+    // while walking or to a camera under the ceiling (S.vshaft) - from above it would stand over the room like a box.
+    // It is all higher than anyone walking, so none of it is in the way (walkBoxes).
+    const shaft = new THREE.Group(); g.add(shaft);
+    const H2 = 236, cy = TOP + H2 / 2, sx = (SW[0] + SW[1]) / 2, sz = (SW[2] + SW[3]) / 2, dry = std({ color: 0xb9ae9a, roughness: 0.95, envMapIntensity: 0.05, emissive: 0x2a2116 });
+    const sp = (w, h, x, y, z, ry) => { const p = mesh(new THREE.PlaneGeometry(w, h), dry); p.position.set(x, y, z); p.rotation.y = ry; shaft.add(p); return p; };
+    sp(SW[1] - SW[0], H2, sx, cy, SW[3] - 0.5, Math.PI); sp(SW[1] - SW[0], H2, sx, cy, SW[2], 0);
+    sp(SW[3] - SW[2], H2, SW[0], cy, sz, Math.PI / 2); sp(SW[3] - SW[2], H2, SW[1] - 0.5, cy, sz, -Math.PI / 2);
+    const lid = mesh(new THREE.PlaneGeometry(SW[1] - SW[0], SW[3] - SW[2]), dry); lid.rotation.x = Math.PI / 2; lid.position.set(sx, TOP + H2, sz); shaft.add(lid);
+    const dT = vClamp(tex(256, 512, (c, w, h) => {
+      c.fillStyle = '#d8d0bf'; c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(60,50,36,0.5)'; c.lineWidth = 6; c.strokeRect(36, 40, w - 72, 192); c.strokeRect(36, 272, w - 72, 200);
+      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 3; c.strokeRect(44, 48, w - 88, 176); c.strokeRect(44, 280, w - 88, 184);
+      noise(c, w, h, 10);
+    }));
+    const door = new THREE.Group(); door.position.set(DOORW.door[0], TOP + 101.8, SW[3] - 2.2); shaft.add(door);
+    const slab = mesh(new THREE.PlaneGeometry(80, 200), std({ map: dT, roughness: 0.6, envMapIntensity: 0.15, emissive: 0x241d14 })); slab.rotation.y = Math.PI; door.add(slab);
+    const knob = mesh(new THREE.SphereGeometry(3.2, 12, 8), std({ color: 0xc9a24a, roughness: 0.3, metalness: 0.9, emissive: 0x2a1e08 })); knob.position.set(-31, -6, -3.4); door.add(knob);
+    const trim = std({ color: 0xe9e3d6, roughness: 0.5, emissive: 0x2a2620 });
+    for (const dx of [-44, 44]) vBox(shaft, 7, 208, 3, trim, DOORW.door[0] + dx, TOP + 104, SW[3] - 1.6);
+    vBox(shaft, 95, 7, 3, trim, DOORW.door[0], TOP + 205.5, SW[3] - 1.6);
+    const lit = new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false });   // light from upstairs under the door, and a bare bulb
+    const gap = mesh(new THREE.PlaneGeometry(78, 1.8), lit); gap.rotation.y = Math.PI; gap.position.set(DOORW.door[0], TOP + 0.9, SW[3] - 0.9); shaft.add(gap);
+    const bulb = mesh(new THREE.SphereGeometry(3.6, 12, 8), lit); bulb.position.set(sx, TOP + H2 - 14, SW[3] - 70); shaft.add(bulb);
+    vCyl(shaft, 0.4, 0.4, 10, std({ color: 0x222222 }), sx, TOP + H2 - 5, SW[3] - 70, 5);
     const labelT = vClamp(tex(128, 64, (c, w, h) => { c.fillStyle = '#a07a4a'; c.fillRect(0, 0, w, h); c.fillStyle = '#1c1c1c'; c.font = 'italic 800 34px Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('XMAS', w / 2, h / 2 + 2); }));
     const label = mesh(new THREE.PlaneGeometry(40, 20), std({ map: labelT, roughness: 0.9 })); label.rotation.y = Math.PI / 2; label.position.set(-ROOM.x + 64.3, FLOOR + 24, -250); g.add(label);
     // a floor lamp by the couch, small windows up at ground level, a string of lights, a dartboard
@@ -2533,7 +2581,7 @@ const R3 = (function () {
     const dialM = vLit(dialT, { color: 0xc8c8c8 }), dial = mesh(new THREE.PlaneGeometry(54, 8), dialM); dial.position.set(110, FLOOR + 50, -ROOM.z + 37.2); g.add(dial); JUKES.push(dialM);
     g.add(vMany(new THREE.BoxGeometry(1, 1, 1), spk, [[0, FLOOR + 36, -ROOM.z + 18, 30, 72, 28], [220, FLOOR + 36, -ROOM.z + 18, 30, 72, 28]]));
     g.add(vMany(new THREE.CylinderGeometry(9, 9, 1, 16).rotateX(Math.PI / 2), std({ color: 0x2a2a2e, roughness: 0.5 }), [[0, FLOOR + 26, -ROOM.z + 32.2], [220, FLOOR + 26, -ROOM.z + 32.2], [0, FLOOR + 54, -ROOM.z + 32.2, 0.55, 0.55, 1], [220, FLOOR + 54, -ROOM.z + 32.2, 0.55, 0.55, 1]]));
-    g.userData = { lamp, top, topY: TOP - 14 };
+    g.userData = { lamp, top, topY: TOP - 14, shaft, shaftY: TOP, door };
     return g;
   }
 
@@ -2710,24 +2758,24 @@ const R3 = (function () {
   // source is, what it adds to the light on everything is brightness x size - and the game's own lamp already lights
   // the table. MEASURED the first time round with the shades at their real size: every room came out flat and pale.
   function buildEnv(name) {
-    const E = ENVC[name] || ENVC.hall, es = new THREE.Scene(), bm = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
+    const E = ENVC[name] || ENVC.hall, es = new THREE.Scene(), lv = lightLv(name), T = lv[0], R = lv[1], bm = (r, g, b, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r * k, g * k, b * k) });   // LIGHTS: k = the dimmer
     const flat = (w, h, m, x, y, z, rx, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); if (rx) p.rotation.x = rx; if (ry) p.rotation.y = ry; es.add(p); return p; };
-    es.add(new THREE.Mesh(new THREE.BoxGeometry(1080, 500, 880), new THREE.MeshBasicMaterial({ color: E.room, side: THREE.BackSide })));
-    const lm = bm(E.lamp[0], E.lamp[1], E.lamp[2]), wm = bm(E.wall[0], E.wall[1], E.wall[2]);
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(1080, 500, 880), new THREE.MeshBasicMaterial({ color: new THREE.Color(E.room).multiplyScalar(R), side: THREE.BackSide })));
+    const lm = bm(E.lamp[0], E.lamp[1], E.lamp[2], T), wm = bm(E.wall[0], E.wall[1], E.wall[2], R);
     for (const [z, ry] of [[-430, 0], [430, Math.PI]]) flat(1000, 130, wm, 0, 30, z, 0, ry);
     for (const [x, ry] of [[-530, Math.PI / 2], [530, -Math.PI / 2]]) flat(800, 130, wm, x, 30, 0, 0, ry);
     if (name === 'basement') { for (const x of [-66, 66]) flat(110, 8, lm, x, 116, 0, Math.PI / 2); }                   // two shop lights
     else if (name === 'arena') {
       flat(110, 44, lm, 0, 119, 0, Math.PI / 2);                                                                             // the light box: one soft rectangle on every ball, as on television
-      const hd = bm(8, 7.3, 5.6); for (let i = 0; i < 7; i++) for (const z of [-250, 250]) flat(18, 18, hd, -300 + i * 100, 228, z, Math.PI / 2);   // the rig's lamps
+      const hd = bm(8, 7.3, 5.6, R); for (let i = 0; i < 7; i++) for (const z of [-250, 250]) flat(18, 18, hd, -300 + i * 100, 228, z, Math.PI / 2);   // the rig's lamps
       for (let i = 0; i < 4; i++) for (const x of [-350, 350]) flat(18, 18, hd, x, 228, -150 + i * 100, Math.PI / 2);
-      const bd = bm(0.5, 0.52, 0.62); for (const [z, ry] of [[-436, 0], [436, Math.PI]]) flat(1060, 90, bd, 0, -34, z, 0, ry);   // the sponsor boards
+      const bd = bm(0.5, 0.52, 0.62, R); for (const [z, ry] of [[-436, 0], [436, Math.PI]]) flat(1060, 90, bd, 0, -34, z, 0, ry);   // the sponsor boards
       for (const [x, ry] of [[-536, Math.PI / 2], [536, -Math.PI / 2]]) flat(860, 90, bd, x, -34, 0, 0, ry);
     } else { for (const x of [-78, 0, 78]) { const p = new THREE.Mesh(new THREE.CircleGeometry(10, 16), lm); p.rotation.x = Math.PI / 2; p.position.set(x, 112, 0); es.add(p); } }   // three bulbs
-    if (name === 'bar') { flat(400, 125, bm(1.3, 0.72, 0.28), 0, 98, -428); flat(150, 75, bm(2.6, 0.45, 0.3), -385, 104, -428); flat(150, 75, bm(0.35, 2.1, 1.9), 385, 104, -428); }   // the lit shelf, OPEN, POOL
-    else if (name !== 'basement' && name !== 'arena') flat(240, 60, bm(3, 0.6, 1.4), 0, 90, -428);                                            // the hall's sign
+    if (name === 'bar') { flat(400, 125, bm(1.3, 0.72, 0.28, 1), 0, 98, -428); flat(150, 75, bm(2.6, 0.45, 0.3, 1), -385, 104, -428); flat(150, 75, bm(0.35, 2.1, 1.9, 1), 385, 104, -428); }   // the lit shelf, OPEN, POOL
+    else if (name !== 'basement' && name !== 'arena') flat(240, 60, bm(3, 0.6, 1.4, 1), 0, 90, -428);                                            // the hall's sign
     // the lit cloth, right under the camera
-    const c = S.mats.cloth.color, bed = flat(TW, TH, bm(c.r * 0.35, c.g * 0.35, c.b * 0.35), 0, -6, 0, -Math.PI / 2);
+    const c = S.mats.cloth.color, bed = flat(TW, TH, bm(c.r * 0.35, c.g * 0.35, c.b * 0.35, T), 0, -6, 0, -Math.PI / 2);
     const pm = new THREE.PMREMGenerator(S.renderer), rt = pm.fromScene(es, 0.03, 1, 2000); pm.dispose();
     es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     return rt;
@@ -2736,7 +2784,7 @@ const R3 = (function () {
   // graphics card): made again when the room or the cloth changes, which takes a few thousandths of a second.
   S.envSet = function () {
     if (!S.renderer || !S.scene) return;
-    const key = S.lookOn ? (S.venue || 'hall') + '|' + S.mats.cloth.color.getHexString() : '';
+    const key = S.lookOn ? (S.venue || 'hall') + '|' + S.mats.cloth.color.getHexString() + '|' + lightLv(S.venue || 'hall').join() : '';
     if (S.envKey === key) return;
     if (S.envRT) { S.envRT.dispose(); S.envRT = null; }
     S.envKey = key; S.scene.environment = null;
@@ -2961,6 +3009,7 @@ const R3 = (function () {
     // the lamp would block a view from above
     const hide = c.pos.y > 96; if (S.lamp.visible === hide) S.lamp.visible = !hide;
     if (S.vtop) { const over = c.pos.y > S.vtopY; if (S.vtop.visible === over) S.vtop.visible = !over; }
+    if (S.vshaft) { const v = !!S.walk || c.pos.y <= S.vshaftY; if (S.vshaft.visible !== v) S.vshaft.visible = v; }   // DOOR
   }
 
   // ---------- public ----------
@@ -3016,6 +3065,7 @@ const R3 = (function () {
     S.venue = name; S.cheerT = 0;
     S.lampStd.visible = false; S.lamp = u.lamp || S.lampStd; S.lamp.visible = S.cam.pos.y <= 96;
     S.vtop = u.top || null; S.vtopY = u.topY || 0; if (S.vtop) S.vtop.visible = S.cam.pos.y <= S.vtopY;
+    S.vshaft = u.shaft || null; S.vshaftY = u.shaftY || 0; if (S.vshaft) S.vshaft.visible = !!S.walk || S.cam.pos.y <= S.vshaftY;
     const ar = S.venueG.arena && S.venueG.arena.userData; if (ar) { ar.crowd[0].position.y = ar.crowd[1].position.y = 0; ar.flash.visible = false; }   // the crowd sits down whichever room comes next
     S.focus = false; S.serve(null);
     S.tvOn(S.tvV || null);   // VENUE MEDIA: a room built just now gets the picture the others have
@@ -3025,7 +3075,26 @@ const R3 = (function () {
     S.fills[0].color.setHex(L.fill); S.fills[1].color.setHex(L.fill); S.fills[0].intensity = S.fills[1].intensity = L.fillI;
     S.fills[2].color.setHex(L.back); S.fills[2].intensity = L.backI;
     S.neonL.color.setHex(L.neon); S.neonL.intensity = L.neonI; S.neonL.position.set(L.neonP[0], L.neonP[1], L.neonP[2]);
+    lightApply();
   };
+  // LIGHTS (Dec 6 2026, Adam: "ability to adjust the lamp/lights"): two dimmers for each room - the lamp over the table
+  // (t) and the room's own lights (r), 1 = the room as it was made. S.lightFor(room) -> [t, r] is the game's. Only light
+  // strengths and the lamp's glowing parts change, never how many lights there are, so no shader is built again; the
+  // reflections are made again a moment after the last change (S.envSet), with the lamp and the walls at the new strength.
+  const LAMP0 = new WeakMap();
+  const lightLv = v => { const a = S.lightFor && S.lightFor(v); return Array.isArray(a) && a.length === 2 && isFinite(a[0]) && isFinite(a[1]) ? a : [1, 1]; };
+  function lightApply() {
+    const v = S.venue || 'hall', L = VLIGHT[v] || VLIGHT.hall, lv = lightLv(v), t = lv[0], r = lv[1];
+    S.lightNow = [t, r];
+    S.spot.intensity = 1.55 * t;
+    S.hemi.intensity = L.hemi * r; S.fills[0].intensity = S.fills[1].intensity = L.fillI * r; S.fills[2].intensity = L.backI * r;
+    if (S.lamp) S.lamp.traverse(o => {
+      const m = o.material; if (!m || !m.isMeshBasicMaterial) return;
+      let b = LAMP0.get(m); if (!b) { b = { c: m.color.clone(), o: m.opacity }; LAMP0.set(m, b); }
+      if (m.blending === THREE.AdditiveBlending) m.opacity = b.o * t; else m.color.copy(b.c).multiplyScalar(Math.min(1, 0.25 + 0.75 * t));
+    });
+  }
+  S.lightSet = function () { if (!S.ready) return; lightApply(); clearTimeout(S.envT); S.envT = setTimeout(() => S.envSet(), 160); };
   // VENUES: the arena crowd gets to its feet for a moment (k: 0.5 a good shot, 1 a rack won)
   // VENUE EXTRAS: the drink the bartender sets down (nothing = a clear bar)
   S.serve = function (kind) {
@@ -3067,6 +3136,9 @@ const R3 = (function () {
     arena: []
   };
   for (const u of WALK_FREE) for (const z of [-505, 505]) SEATS.arena.push([u, z, 84, 40, 130]);   // eyes level with the crowd's
+  // DOOR: where Knock shows (near the foot of the basement steps), the foot, and the step you knock from - the fourth,
+  // 1.8 m from the door, so all of it is in the picture upright and sideways (from the sixth it filled an upright screen)
+  const KNOCK = { basement: { x: 450, z: 130, r: 120, foot: [480, 132], up: [480, 258, 98.8 + WALK.eye] } };
   const WBOX = {}, wb3 = new THREE.Box3(), wm1 = new THREE.Matrix4(), wm2 = new THREE.Matrix4(), angD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   function walkBoxes(name) {
     if (WBOX[name]) return WBOX[name];
@@ -3124,19 +3196,47 @@ const R3 = (function () {
   function walkStep(dt) {
     const w = S.walk;
     if (w.turn) w.yaw += w.turn * 1.9 * dt;
-    if (w.g < 1) {   // sitting down or getting up: a short glide
-      w.g = Math.min(1, w.g + dt / 0.5); const e = w.g * w.g * (3 - 2 * w.g), A = w.ga, B = w.gb;
+    if (w.knock) knockStep(w, dt);
+    if (w.g < 1) {   // sitting down or getting up, or the steps to the door: a glide
+      w.g = Math.min(1, w.g + dt / (w.gd || 0.5)); const e = w.g * w.g * (3 - 2 * w.g), A = w.ga, B = w.gb;
       w.x = A.x + (B.x - A.x) * e; w.z = A.z + (B.z - A.z) * e; w.eye = A.eye + (B.eye - A.eye) * e;
       if (B.yaw !== undefined) { w.yaw = A.yaw + angD(B.yaw, A.yaw) * e; w.pitch = A.pitch + (B.pitch - A.pitch) * e; }
-    } else if (!w.seat) {
+    } else if (!w.seat && !w.knock) {
       const f = Math.hypot(w.mx, w.mz);
       if (f > 0.04) { const s = WALK.speed * dt * Math.min(1, f) / f, c = Math.cos(w.yaw), n = Math.sin(w.yaw); w.x += (c * w.mz - n * w.mx) * s; w.z += (n * w.mz + c * w.mx) * s; }
       walkPush(w);   // every frame: the other players move too
     }
     let best = -1, bd = 1e9; const L = SEATS[S.venue] || [];
-    if (!w.seat) for (let i = 0; i < L.length; i++) { const s = L[i], d = Math.hypot(s[0] - w.x, s[1] - w.z); if (d < s[4] && d < bd) { bd = d; best = i; } }
+    if (!w.seat && !w.knock) for (let i = 0; i < L.length; i++) { const s = L[i], d = Math.hypot(s[0] - w.x, s[1] - w.z); if (d < s[4] && d < bd) { bd = d; best = i; } }
     w.near = best;
+    const K = KNOCK[S.venue]; w.knockNear = !!(K && !w.seat && !w.knock && w.g >= 1 && Math.hypot(K.x - w.x, K.z - w.z) < K.r);
   }
+  // DOOR: one step of the knock trip. A list of legs: glide to the foot of the steps, glide up, knock three times, the
+  // answer, turn and come down, back to where you were. The game hears 'knock', 'reply' and 'end' (S.onKnock).
+  const tellK = k => { try { if (S.onKnock) S.onKnock(k); } catch (e) { } };
+  function knockStep(w, dt) {
+    const k = w.knock, d = S.venueG.basement && S.venueG.basement.userData.door;
+    if (k.shake > 0) k.shake = Math.max(0, k.shake - dt);
+    if (d) d.rotation.y = k.shake > 0 ? Math.sin(k.shake * 140) * 0.01 * k.shake / 0.14 : 0;   // the door rattles in its frame
+    if (w.g < 1) return;
+    if (k.wait > 0) { k.wait -= dt; return; }
+    const s = k.q.shift(); if (!s) return;
+    if (s[0] === 'go') { w.ga = { x: w.x, z: w.z, eye: w.eye, yaw: w.yaw, pitch: w.pitch }; w.gb = s[1]; w.g = 0; w.gd = s[2]; }
+    else if (s[0] === 'wait') k.wait = s[1];
+    else if (s[0] === 'knock') { k.n++; k.shake = 0.14; tellK('knock'); }
+    else if (s[0] === 'reply') tellK('reply');
+    else { w.knock = null; w.gd = 0.5; S.knocks = (S.knocks || 0) + k.n; tellK('end'); }
+  }
+  S.walkKnock = function () {
+    const w = S.walk, K = KNOCK[S.venue]; if (!w || !K || !w.knockNear) return false;
+    const D = DOORW.door, f = K.foot, u = K.up, back = { x: w.x, z: w.z, eye: w.eye, yaw: w.yaw, pitch: w.pitch };
+    const yawUp = Math.atan2(D[2] - u[1], D[0] - u[0]), toFoot = Math.max(0.3, Math.min(1.6, Math.hypot(f[0] - w.x, f[1] - w.z) / WALK.speed));
+    const foot = { x: f[0], z: f[1], eye: WALK.eye, yaw: yawUp, pitch: 0.2 }, top = { x: u[0], z: u[1], eye: u[2], yaw: yawUp, pitch: Math.atan2(D[1] - u[2], Math.hypot(D[2] - u[1], D[0] - u[0])) };
+    const down = { x: f[0], z: f[1], eye: WALK.eye, yaw: yawUp + Math.PI, pitch: -0.25 };
+    w.knock = { n: 0, shake: 0, wait: 0, q: [['go', foot, toFoot], ['go', top, 1.5], ['wait', 0.35], ['knock'], ['wait', 0.24], ['knock'], ['wait', 0.24], ['knock'], ['wait', 0.8], ['reply'], ['wait', 2.4], ['go', down, 1.4], ['go', back, toFoot], ['end']] };
+    w.knockNear = false; return true;
+  };
+  S.KNOCK = KNOCK; S.DOORW = DOORW;   // for the tests
   function fovNow() { return S.walk ? (S.portrait ? 72 : 60) : S.portrait ? 62 : S.w / S.h < 1.5 ? 50 : 42; }
   function fovSet() { S.camera.fov = fovNow(); S.camera.updateProjectionMatrix(); }
   const lookAtTable = (x, z, eye) => -Math.atan2(eye - 82, Math.max(60, Math.hypot(x, z)));
@@ -4057,6 +4157,9 @@ const Save = {
     this.data = Object.assign(this.blank(), d || {});
     this.data.settings = Object.assign({ sound: true, cloth: 'green', gfx: 'med', venue: 'auto' }, this.data.settings || {}); this.data.photos = this.data.photos || {};
     this.data.settings.surf = this.data.settings.surf === 'drawn' ? 'drawn' : 'photo';   // POLY HAVEN: anything else is Photo
+    { const L = this.data.settings.lights, ok = {}, n = (x, lo) => Number.isInteger(x) && x >= lo && x <= 150 && x % 5 === 0;   // LIGHTS: [lamp %, room %] a room, or nothing
+      if (L && typeof L === 'object' && !Array.isArray(L)) for (const v of ['hall', 'bar', 'basement', 'arena']) { const a = Object.prototype.hasOwnProperty.call(L, v) && L[v]; if (Array.isArray(a) && a.length === 2 && n(a[0], 20) && n(a[1], 0)) ok[v] = [a[0], a[1]]; }
+      this.data.settings.lights = ok; }
     this.data.pros = this.data.pros || {}; this.data.flags = this.data.flags || {};
     const db = this.data.darts && this.data.darts.best; this.data.darts = { best: Number.isInteger(db) && db >= 0 && db <= 540 ? db : 0 };   // VENUE EXTRAS
   },
@@ -4181,6 +4284,7 @@ const Darts = {
   open() {
     if (!this.here()) return;
     this.on = true; Game.paused = true; $('pause').classList.add('hidden'); $('darts').classList.remove('hidden');
+    $('dartBack').textContent = Walk.on ? '‹ Back' : 'Back to the table';   // WALK: from the room, back to the room
     this.lastTs = 0; this.reset(); this.fit();
   },
   close(resume) {
@@ -4483,7 +4587,7 @@ const Media = {
 // the table waits for you (Game.hold). Your own figure is not drawn - you are the camera.
 const Remote = {
   on: false, dev: 'music', msg: '', msgT: 0,
-  open() { if (this.on) return; this.on = true; Media.el(); if (!Media.songs.length && Media.vids.length) this.dev = 'tv'; $('remote').classList.remove('hidden'); document.body.classList.add('remote'); this.sync(); },
+  open() { if (this.on) return; Lights.close(); this.on = true; Media.el(); if (!Media.songs.length && Media.vids.length) this.dev = 'tv'; $('remote').classList.remove('hidden'); document.body.classList.add('remote'); this.sync(); },
   close() { if (!this.on) return; this.on = false; clearTimeout(this.msgT); this.msg = ''; $('remote').classList.add('hidden'); document.body.classList.remove('remote'); },
   flash(m) { this.msg = m; clearTimeout(this.msgT); this.msgT = setTimeout(() => { this.msg = ''; this.sync(); }, 4000); this.sync(); },
   press(k) {
@@ -4533,13 +4637,14 @@ const Walk = {
     this.on = true; Game.hold = true; Game.paused = false; Game.charging = false; Game.keys = {};
     R3.walkStart(me, sp[0], sp[1]);
     document.body.classList.add('walking'); $('walk').classList.remove('hidden');
-    this.near = -2; this.seat = -1; this.mine = null; this.keys = {};
+    this.near = -2; this.seat = -1; this.mine = null; this.keys = {}; this.kn = null; this.dv = null;
+    R3.onKnock = k => this.knocked(k);
     this.say(matchMedia('(pointer: coarse)').matches ? 'Drag to look round. The stick walks.' : 'Drag to look round. Arrow keys or W A S D walk.', 5);
   },
   close() {
-    if (!this.on) return; this.on = false; Game.hold = false; Remote.close(); this.padEnd(); this.look = null; this.keys = {};
+    if (!this.on) return; this.on = false; Game.hold = false; Remote.close(); Lights.close(); this.padEnd(); this.look = null; this.keys = {};
     if (R3.walkEnd) R3.walkEnd();
-    document.body.classList.remove('walking', 'wk-seated'); $('walk').classList.add('hidden'); this.say('');
+    document.body.classList.remove('walking', 'wk-seated', 'wk-knock'); $('walk').classList.add('hidden'); this.say('');
   },
   say(m, sec) {
     const e = $('wkSay'); e.textContent = m; clearTimeout(this.sayT); this.sayT = 0;
@@ -4557,9 +4662,24 @@ const Walk = {
       document.body.classList.toggle('wk-seated', !!seat);
       if (seat) this.padEnd();
     }
+    const kn = !!w.knockNear, dv = Darts.rooms.hasOwnProperty(R3.venue);   // DOOR: Knock at the foot of the basement steps; WALK: Darts where there is a board
+    if (kn !== this.kn) { this.kn = kn; $('wkKnock').classList.toggle('hidden', !kn); }
+    if (dv !== this.dv) { this.dv = dv; $('wkDarts').classList.toggle('hidden', !dv); }
     const mine = Game.state === 'aim' && Game.human;
     if (!this.sayT && mine !== this.mine) { this.mine = mine; this.say(mine ? 'Your shot. The table waits for you.' : ''); }
   },
+  // DOOR (Dec 6 2026, Adam: "Have a knock button and then text caption says 'keep practicing'"): up the steps, three
+  // knocks, the answer from upstairs, and back down to where you stood. Nothing else is in reach on the way.
+  knock() {
+    if (!R3.walkKnock || !R3.walkKnock()) return;
+    Remote.close(); Lights.close(); this.padEnd(); this.look = null; document.body.classList.add('wk-knock'); this.say('');
+  },
+  knocked(k) {
+    if (k === 'knock') Snd.knock();
+    else if (k === 'reply') this.say('“Keep practicing!”', 3.4);
+    else if (k === 'end') document.body.classList.remove('wk-knock');
+  },
+  darts() { Remote.close(); Lights.close(); Darts.open(); },
   sit() {
     const w = R3.walk; if (!w) return;
     if (w.seat) { R3.walkSit(false); return; }
@@ -4582,11 +4702,35 @@ const Walk = {
   lookEnd(e) { if (this.look && e.pointerId === this.look.id) this.look = null; },
   key(e, down) {
     const m = { w: 'w', W: 'w', s: 's', S: 's', a: 'a', A: 'a', d: 'd', D: 'd', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (Darts.on) { if (down && e.key === 'Escape') Darts.close(true); return; }   // the board is open over the room
     if (m) { this.keys[m] = down; e.preventDefault(); return; }
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); return; }
-    if (down && e.key === 'Escape') { if (Remote.on) Remote.close(); else this.close(); }
+    if (down && e.key === 'Escape') { if (Remote.on) Remote.close(); else if (Lights.on) Lights.close(); else this.close(); }
   }
 };
+
+// LIGHTS (Dec 6 2026, Adam: "ability to adjust the lamp/lights"): while walking, two dimmers for the room you are in - the
+// lamp over the table (20-150%: never so dark the table cannot be played) and the room's own lights (off-150%). Kept for
+// each room in the save as whole percents; 100/100 is not kept. 3-D only.
+const Lights = {
+  on: false,
+  get(v) { const L = Save.data && Save.data.settings && Save.data.settings.lights, a = L && Object.prototype.hasOwnProperty.call(L, v) && L[v]; return Array.isArray(a) ? [a[0] / 100, a[1] / 100] : [1, 1]; },
+  open() {
+    if (this.on || !R3.active) return; Remote.close(); this.on = true;
+    const lv = this.get(R3.venue); $('ltT').value = Math.round(lv[0] * 100); $('ltR').value = Math.round(lv[1] * 100); this.label();
+    $('lights').classList.remove('hidden'); document.body.classList.add('lights');
+  },
+  close() { if (!this.on) return; this.on = false; $('lights').classList.add('hidden'); document.body.classList.remove('lights'); },
+  label() { const t = +$('ltT').value, r = +$('ltR').value; $('ltTv').textContent = t + '%'; $('ltRv').textContent = r ? r + '%' : 'Off'; },
+  input(save) {
+    const f = (x, lo) => Math.max(lo, Math.min(150, Math.round((+x || 0) / 5) * 5)), t = f($('ltT').value, 20), r = f($('ltR').value, 0), v = R3.venue, L = Save.data.settings.lights;
+    if (!Object.prototype.hasOwnProperty.call(VENUES, v)) return;
+    if (t === 100 && r === 100) delete L[v]; else L[v] = [t, r];
+    this.label(); if (R3.lightSet) R3.lightSet(); if (save) Save.store();
+  },
+  reset() { $('ltT').value = 100; $('ltR').value = 100; this.input(true); }
+};
+R3.lightFor = v => Lights.get(v);
 
 const Gfx = {
   failed: false,
@@ -4754,7 +4898,7 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the lamp and the room, and <b>Darts</b> is there in the bar and the basement. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -5141,6 +5285,12 @@ function boot() {
   $('wkBack').addEventListener('click', () => { Snd.ui(); Walk.close(); });
   $('wkSit').addEventListener('click', () => { Snd.ui(); Walk.sit(); });
   $('wkRemote').addEventListener('click', () => { Snd.ui(); if (Remote.on) Remote.close(); else Remote.open(); });
+  $('wkKnock').addEventListener('click', () => { Snd.ui(); Walk.knock(); });
+  $('wkDarts').addEventListener('click', () => { Snd.ui(); Walk.darts(); });
+  $('wkLights').addEventListener('click', () => { Snd.ui(); if (Lights.on) Lights.close(); else Lights.open(); });
+  for (const id of ['ltT', 'ltR']) { $(id).addEventListener('input', () => Lights.input(false)); $(id).addEventListener('change', () => Lights.input(true)); }
+  $('ltReset').addEventListener('click', () => { Snd.ui(); Lights.reset(); });
+  $('ltDone').addEventListener('click', () => { Snd.ui(); Lights.close(); });
   $('remote').addEventListener('click', e => { const b = e.target.closest ? e.target.closest('[data-k]') : null; if (b) { Snd.ui(); Remote.press(b.dataset.k); } });
   window.addEventListener('blur', () => { Walk.keys = {}; Walk.padEnd(); });
   $('pDrink').addEventListener('click', () => { Snd.ui(); Bar.open(); });
