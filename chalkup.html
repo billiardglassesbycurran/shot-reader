@@ -135,6 +135,7 @@ body.port #think{top:64px}
 .item .tx b{display:block;font-size:15px}
 .item .tx small{display:block;color:#b9ad95;font-size:12px;line-height:1.35;margin-top:2px}
 .item.locked{opacity:.45}
+.procard.locked{opacity:.45}
 .item.boss{border-color:rgba(226,88,76,.55);background:linear-gradient(135deg,rgba(226,88,76,.16),rgba(22,18,14,.9) 55%)}
 .item.done{border-color:rgba(88,201,138,.45)}
 .tag{font-size:9px;font-weight:800;letter-spacing:.12em;padding:2px 6px;border-radius:5px;background:var(--bad);color:#fff;vertical-align:middle;margin-left:6px}
@@ -376,9 +377,9 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkRemote">Remote</button></div>
     <div id="wkSay"></div>
     <div id="wkPad"><div id="wkKnob"></div></div>
-    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
+    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
     <div id="lights" class="hidden">
-      <label class="lt-row" for="ltT"><span>Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
+      <label class="lt-row" for="ltT"><span id="ltTn">Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
       <label class="lt-row" for="ltR"><span>Room lights</span><b id="ltRv">100%</b></label><input type="range" id="ltR" min="0" max="150" step="5" value="100">
       <div class="lt-b"><button class="btn" id="ltReset">Reset</button><button class="btn gold" id="ltDone">Done</button></div>
     </div>
@@ -863,6 +864,12 @@ const PROS = [
     stats: { pow: 78, acc: 91, spn: 82, pos: 88, str: 87, clu: 88 } }
 ];
 function proById(id) { return PROS.find(p => p.id === id); }
+// UNLOCK (Dec 7 2026, Adam: "for the boss. Lets make them unlockable. So you need to progress to access them"): a pro
+// is played in Pro Mode only once beaten in Career. A pro with Pro Tour wins from before this rule stays open.
+function proOpen(id) {
+  const d = Save.data, c = d && d.career, i = careerTour().findIndex(o => o.boss && o.id === id);
+  return i >= 0 && ((!!c && Number.isFinite(c.tour) && c.tour > i) || (d && d.pros && Number.isFinite(d.pros[id]) && d.pros[id] > 0) === true);
+}
 
 // Fictional club players for the early career ladder.
 const CLUB = [
@@ -1607,7 +1614,15 @@ const Snd = {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     s.connect(f); f.connect(g); g.connect(c.destination); s.start(t, Math.random() * 0.2, dur + 0.02);
   },
-  ball(s) { if (!this.ok()) return; const v = Math.min(1, s / 420); if (v < 0.01) return; this.tone(2600 + Math.random() * 500, 1500, 0.035, 0.22 * v + 0.02, 'triangle'); this.burst(4200, 1.2, 0.02, 0.3 * v); },
+  ball(s) { if (!this.ok()) return; const v = Math.min(1, s / 420); if (v < 0.01) return; 
+    // CLICK (Dec 7 2026, Adam: "make the balls hitting each other sound better"): a hard ball's clack is a very short
+    // bright snap, a ring that dies in a few hundredths of a second and a little knock under it; a harder hit is
+    // brighter as well as louder, and no two are quite the same pitch
+    const k = 0.94 + Math.random() * 0.12, h = 0.35 + 0.65 * v;
+    this.burst(3000, 0.7, 0.007, 0.3 * v * h + 0.015, 'highpass');
+    this.tone(3300 * k, 3100 * k, 0.028 + 0.02 * v, 0.13 * v + 0.012);
+    this.tone(5600 * k, 5300 * k, 0.016, 0.07 * v * h);
+    this.tone(900 * k, 520, 0.02, 0.1 * v); },
   cushion(s) { if (!this.ok()) return; const v = Math.min(1, s / 500); if (v < 0.02) return; this.burst(240, 0.8, 0.09, 0.5 * v + 0.03, 'lowpass'); this.tone(120, 60, 0.07, 0.18 * v); },
   pocket(s) { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(150, 55, 0.22, 0.45); this.burst(700, 0.7, 0.16, 0.22); setTimeout(() => { if (this.ctx) { this.tone(110, 50, 0.18, 0.25); this.burst(500, 0.8, 0.1, 0.12); } }, 110); },
   strike(p) { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; this.tone(900, 260, 0.05, 0.2 + 0.3 * p, 'triangle'); this.burst(1800, 0.9, 0.03, 0.25 + 0.3 * p); },
@@ -2258,6 +2273,7 @@ const R3 = (function () {
     const chalk = mesh(new THREE.BoxGeometry(2.6, 2.6, 2.6), std({ color: 0x2f6fb0, roughness: 0.9 })); chalk.position.set(8, FLOOR + 107.3, ROOM.z - 50); g.add(chalk);
     // VENUE MEDIA: a set on the right wall and a jukebox in the corner
     vTV(g, 160, 3, 0, 78); vJuke(g, 430, ROOM.z - 26);
+    vPoster(g, 1, -300, 82, 76, 95, 'league'); vPoster(g, 1, 300, 82, 76, 95, 'rules');   // POSTERS: the club's own notices
     return g;
   }
 
@@ -2288,6 +2304,42 @@ const R3 = (function () {
     else if (side === 2) { p.position.set(-ROOM.x + o, y, u); p.rotation.y = Math.PI / 2; }
     else { p.position.set(ROOM.x - o, y, u); p.rotation.y = -Math.PI / 2; }
     g.add(p); return p;
+  }
+  // POSTERS (Dec 7 2026, Adam: "add some posters around the rooms that go well with each theme venue"). Paper on a wall,
+  // drawn here: invented bands, teams and events - no real name, brand or person. k = how much it shows in the dark.
+  const PT = (c, t, x, y, size, col, font) => { c.font = (font || '900') + ' ' + size + 'px Arial, Helvetica, sans-serif'; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); };
+  const PBALL = (c, x, y, r, col, n) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#f6f1e2'; c.beginPath(); c.arc(x, y, r * 0.45, 0, 7); c.fill(); PT(c, n, x, y + r * 0.04, r * 0.6, '#111'); };
+  const POSTERS = {
+    league(c, w, h) { c.fillStyle = '#efe3c4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7a1f1f'; c.lineWidth = 8; c.strokeRect(12, 12, w - 24, h - 24); c.lineWidth = 2; c.strokeRect(24, 24, w - 48, h - 48);
+      PT(c, '9-BALL', w / 2, 66, 50, '#7a1f1f'); PT(c, 'TOURNAMENT', w / 2, 108, 30, '#1c1c1c'); PBALL(c, w / 2, 180, 44, '#f2c413', '9');
+      PT(c, 'EVERY FRIDAY · 8 PM', w / 2, 254, 20, '#1c1c1c', '800'); PT(c, 'RACE TO 5 · ALL WELCOME', w / 2, 284, 15, '#7a1f1f', '700'); },
+    rules(c, w, h) { c.fillStyle = '#1f3d2e'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9a24a'; c.lineWidth = 6; c.strokeRect(12, 12, w - 24, h - 24);
+      PT(c, 'HOUSE RULES', w / 2, 58, 30, '#e8cf8a'); c.fillStyle = '#c9a24a'; c.fillRect(50, 84, w - 100, 2);
+      ['Call your pocket', 'Chalk your cue', 'No drinks on the rail', 'Loser racks', 'Be a good sport'].forEach((t, i) => PT(c, t, w / 2, 122 + i * 40, 19, '#f1ead6', '700')); },
+    gig(c, w, h) { c.fillStyle = '#121016'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { c.strokeStyle = ['#ff3b6b', '#ffd24a'][i % 2]; c.lineWidth = 3; c.beginPath(); c.arc(w / 2, 150, 20 + i * 14, 0, 7); c.stroke(); }
+      c.fillStyle = '#121016'; c.fillRect(0, 118, w, 64); PT(c, 'THE BANK SHOTS', w / 2, 150, 28, '#ffd24a'); PT(c, 'LIVE!', w / 2, 52, 50, '#ff3b6b'); PT(c, 'SATURDAY NIGHT', w / 2, 250, 22, '#f4f1e6', '800'); PT(c, 'NO COVER · 9 PM', w / 2, 284, 16, '#ff3b6b', '700'); },
+    beer(c, w, h) { c.fillStyle = '#a3241c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f1e2b8'; c.fillRect(14, 14, w - 28, h - 28); c.fillStyle = '#a3241c'; c.fillRect(22, 22, w - 44, h - 44);
+      PT(c, 'ICE COLD', w / 2, 62, 40, '#f1e2b8'); PT(c, 'BEER', w / 2, 112, 56, '#ffd24a');
+      c.fillStyle = '#f1e2b8'; c.fillRect(92, 150, 62, 96); c.fillStyle = '#e8a41e'; c.fillRect(98, 172, 50, 68); c.strokeStyle = '#f1e2b8'; c.lineWidth = 9; c.beginPath(); c.arc(158, 198, 22, -1.2, 1.2); c.stroke();
+      c.fillStyle = '#fffaf0'; for (const [x, r] of [[100, 14], [122, 17], [146, 13]]) { c.beginPath(); c.arc(x, 152, r, 0, 7); c.fill(); }
+      PT(c, 'ON TAP', w / 2, 284, 22, '#f1e2b8', '800'); },
+    night(c, w, h) { c.fillStyle = '#16203a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#4fd8e8'; c.lineWidth = 5; c.strokeRect(12, 12, w - 24, h - 24);
+      PT(c, 'POOL LEAGUE', w / 2, 60, 30, '#4fd8e8'); PT(c, 'TUESDAYS', w / 2, 104, 36, '#f4f1e6'); PBALL(c, 88, 180, 34, '#111', '8'); PBALL(c, 168, 180, 34, '#f2c413', '9');
+      PT(c, 'TEAMS OF FOUR', w / 2, 248, 19, '#f4f1e6', '800'); PT(c, 'SIGN UP AT THE BAR', w / 2, 282, 16, '#4fd8e8', '700'); },
+    band(c, w, h) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a1466'); g.addColorStop(0.6, '#c2410c'); g.addColorStop(1, '#f2b01e'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(0,0,0,0.75)'; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 16) c.lineTo(x, 236 - Math.abs(Math.sin(x * 0.11)) * 30); c.lineTo(w, h); c.fill();
+      c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(w / 2, 150, 44, 0, 7); c.fill(); PT(c, 'THE CUE TIPS', w / 2, 56, 32, '#ffe9a8'); PT(c, 'WORLD TOUR ’87', w / 2, 284, 22, '#ffe9a8', '800'); },
+    movie(c, w, h) { c.fillStyle = '#0d1a14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d6402b'; c.fillRect(0, 0, w, 12); c.fillRect(0, h - 12, w, 12);
+      PT(c, 'ATTACK OF THE', w / 2, 48, 24, '#f4e04a', '900 italic'); PT(c, '8-BALL', w / 2, 92, 54, '#d6402b', '900 italic'); PBALL(c, w / 2, 196, 66, '#111', '8');
+      c.strokeStyle = '#f4e04a'; c.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 76, 196 + Math.sin(a) * 76); c.lineTo(w / 2 + Math.cos(a) * 96, 196 + Math.sin(a) * 96); c.stroke(); }
+      PT(c, 'IT CAME FROM THE CORNER POCKET', w / 2, 292, 11, '#f4f1e6', '700'); },
+    champs(c, w, h) { c.clearRect(0, 0, w, h); c.fillStyle = '#1f6a3f'; c.beginPath(); c.moveTo(4, 40); c.lineTo(w - 4, h / 2); c.lineTo(4, h - 40); c.closePath(); c.fill(); c.fillStyle = '#e8c24a'; c.fillRect(4, 40, 14, h - 80);
+      c.font = '900 34px Arial, Helvetica, sans-serif'; c.fillStyle = '#e8c24a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('CHAMPS ’94', 30, h / 2 + 2); }
+  };
+  function vPoster(g, side, u, y, w, h, kind, k) {
+    const land = w > h, t = vClamp(tex(land ? 320 : 256, land ? 160 : 320, (c, cw, ch) => { POSTERS[kind](c, cw, ch); if (kind !== 'champs') noise(c, cw, ch, 10); }));
+    const p = vWall(g, side, u, y, w, h, std({ map: t, roughness: 0.8, envMapIntensity: 0.06, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k || 0.12, transparent: kind === 'champs' }), 3.3);
+    p.userData.poster = kind; return p;
   }
   // lines: [text, y, size, colour]
   function vNeon(w, h, lines) {
@@ -2451,6 +2503,7 @@ const R3 = (function () {
     vWall(g, 1, -380, FLOOR + 106, 96, 212, std({ map: doorT, roughness: 0.55, envMapIntensity: 0.2 }), 2);
     const exitT = vClamp(tex(128, 48, (c, w, h) => { c.fillStyle = '#0c2413'; c.fillRect(0, 0, w, h); c.fillStyle = '#58ff86'; c.font = '900 36px Arial, Helvetica, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('EXIT', w / 2, h / 2 + 2); }));
     vWall(g, 1, -380, FLOOR + 232, 48, 18, vLit(exitT), 2.6);
+    vPoster(g, 2, 70, 86, 70, 88, 'gig', 0.3); vPoster(g, 2, 190, 86, 70, 88, 'beer', 0.3); vPoster(g, 1, 210, 90, 70, 88, 'night', 0.3);   // POSTERS: what a dive bar pins up
     // VENUE EXTRAS: the drinks the bartender can set on the bar. Hidden until one is ordered; they are
     // looks only and change nothing about the pool game.
     const glassM = new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.08, envMapIntensity: 0.9, transparent: true, opacity: 0.3, depthWrite: false });
@@ -2531,6 +2584,25 @@ const R3 = (function () {
     for (const x of [-107, 107]) B(20, 58, 78, x, FLOOR + 29, ROOM.z - 54, 0x4f3425);
     for (const x of [-48, 48]) B(88, 12, 60, x, FLOOR + 46, ROOM.z - 60, 0x6e4c37);
     g.add(vMany(new THREE.BoxGeometry(1, 1, 1), std({ color: 0xffffff, roughness: 0.85, envMapIntensity: 0.1 }), bx));
+    // COOLER (Dec 7 2026, Adam: "a cooler next to the sofa that has beers in it"): open, on the floor beside the couch
+    { const cx0 = -166, cz0 = ROOM.z - 44, red = std({ color: 0xb3261e, roughness: 0.5, envMapIntensity: 0.25 }), wht = std({ color: 0xecebe6, roughness: 0.5, envMapIntensity: 0.25 });
+      vBox(g, 64, 34, 40, red, cx0, FLOOR + 17, cz0); vBox(g, 60, 2, 36, std({ map: tex(256, 160, (c, w, h) => { c.fillStyle = '#cfe3ee'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, q = 9 + rnd() * 9; c.fillStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255,' : '150,190,215,') + (0.35 + rnd() * 0.4) + ')'; c.save(); c.translate(x, y); c.rotate(rnd() * 3); c.fillRect(-q / 2, -q / 2, q, q); c.strokeStyle = 'rgba(110,150,180,0.5)'; c.lineWidth = 1; c.strokeRect(-q / 2, -q / 2, q, q); c.restore(); } }), roughness: 0.2, envMapIntensity: 0.6 }), cx0, FLOOR + 33.6, cz0);
+      const lid = vBox(g, 64, 5, 40, wht, cx0, FLOOR + 52, cz0 + 21); lid.rotation.x = -1.35;
+      for (const sx of [-33.5, 33.5]) vBox(g, 3, 5, 18, wht, cx0 + sx, FLOOR + 26, cz0);
+      // the bottles (Adam: "have beer bottles look better"): a turned bottle shape - body, shoulder, long neck, a lip - with a
+      // paper label, a foil neck and a cap. Five stand in the ice and two lie on it. Three draws for all of them.
+      const glassB = std({ color: 0x321804, roughness: 0.2, envMapIntensity: 0.55 }), cap = std({ color: 0xd9b23a, roughness: 0.35, metalness: 0.8 });
+      const lblT = vClamp(tex(256, 64, (c, w, h) => { c.fillStyle = '#efe6cf'; c.fillRect(0, 0, w, h); c.fillStyle = '#a3241c'; c.fillRect(0, 0, w, 7); c.fillRect(0, h - 7, w, 7);
+        for (const x of [43, 128, 213]) { PT(c, 'CURRAN', x, 24, 17, '#a3241c'); PT(c, 'BEER', x, 44, 15, '#1c1c1c', '900'); } }));   // Adam: "have the beer bottle/cans say Curran Beer on them"
+      const botG = new THREE.LatheGeometry([[0, 0], [2.9, 0], [3.05, 0.7], [3.05, 10.4], [2.85, 12], [2.1, 14], [1.45, 16], [1.2, 18], [1.15, 21.6], [1.45, 21.9], [1.45, 22.5], [0, 22.6]].map(p => new THREE.Vector2(p[0], p[1])), 16);
+      const lblG = new THREE.CylinderGeometry(3.1, 3.1, 5.4, 16, 1, true); lblG.translate(0, 6.2, 0);
+      const capG = new THREE.CylinderGeometry(1.55, 1.55, 3.4, 12); capG.translate(0, 21.4, 0);
+      const bots = [[-22, 21, -10, 0.14, 0.08, 0], [-7, 22, 9, -0.12, 0.12, 2], [7, 20.5, -11, 0.16, -0.12, 4], [23, 21.5, 9, -0.08, -0.16, 1], [-19, 21, 10, 0.2, 0.1, 3], [14, 37.4, 0, Math.PI / 2, 0, 0.4], [-6, 37.4, -3, Math.PI / 2, 0, -0.7]];
+      const bm = [[botG, glassB], [lblG, std({ map: lblT, roughness: 0.7, envMapIntensity: 0.1 })], [capG, cap]].map(([geo, mat]) => { const m = new THREE.InstancedMesh(geo, mat, bots.length); m.frustumCulled = false; g.add(m); return m; }), ob = new THREE.Object3D();
+      bots.forEach((p, i) => { ob.position.set(cx0 + p[0], FLOOR + p[1], cz0 + p[2]); ob.rotation.set(p[3], p[5], p[4], 'YXZ'); ob.scale.setScalar(1.15); ob.updateMatrix(); for (const m of bm) m.setMatrixAt(i, ob.matrix); });
+      for (const m of bm) m.instanceMatrix.needsUpdate = true;
+      S.cooler = [cx0, cz0]; }
+    vPoster(g, 1, 56, 108, 72, 90, 'band', 0.05); vPoster(g, 1, -56, 108, 72, 90, 'movie', 0.05); vPoster(g, 2, 150, 86, 170, 85, 'champs', 0.05);   // POSTERS: what hangs in a basement
     // DOOR (Dec 6 2026, Adam: "a door at the top of the steps and ability to knock on it"): the steps go up through an
     // opening in the ceiling (SW) to a door at the top. The short stairwell stands above the room, so it is shown only
     // while walking or to a camera under the ceiling (S.vshaft) - from above it would stand over the room like a box.
@@ -3889,6 +3961,16 @@ const Actors = (function () {
     out.set(side * 9.5 * bw, 7 + (y - 7) * amt, z * amt);
   }
   function limb(u, l, a, t, l1, l2, pl) { ik(a, t, l1, l2, pl); span(u, a, mid); span(l, mid, end); }
+  // ARMS: turns an arm's pole (pl) so its elbow is at least `lim` high: up round the line from shoulder to wrist, k = how much
+  function armUp(sh, w, pl, lim, k) {
+    ik(sh, w, 29, 27, pl);
+    const want = mid.y + (lim - mid.y) * k; if (!(mid.y < want)) return;
+    cD.subVectors(mid, sh); cD.addScaledVector(t3, -cD.dot(t3)); const hh = cD.length(), by = mid.y - cD.y;
+    t2.copy(UP).addScaledVector(t3, -t3.y); const ul = t2.length(); if (hh < 0.5 || ul < 0.05) return;
+    t2.multiplyScalar(1 / ul); const s = Math.max(-1, Math.min(1, (want - by) / (hh * ul)));
+    cD.addScaledVector(t2, -cD.dot(t2)); if (cD.lengthSq() < 1e-6) cD.set(1, 0, 0).addScaledVector(t3, -t3.x).addScaledVector(t2, -t2.x); cD.normalize();
+    pl.copy(cD).multiplyScalar(Math.sqrt(1 - s * s)).addScaledVector(t2, s);
+  }
   // o: { cueTip, cueDir (local, per cm from the tip), bridge (local) } or nothing when the character is not at the table
   function pose(a, time, o) {
     const P = a.parts, bw = a.bw, e = sm(a.bend), wk = a.walk, lean = e * Math.max(0, a.lat - 10) * 0.75;
@@ -3939,16 +4021,21 @@ const Actors = (function () {
       cB.copy(o.bridge);
       if (cB.distanceTo(shL) > 54) { t2.subVectors(shL, o.cueTip); const ub = Math.max(22, Math.min(74, t2.dot(o.cueDir) / o.cueDir.lengthSq())); cB.copy(o.cueTip).addScaledVector(o.cueDir, ub); cB.y = o.bridge.y; }
       t2.set(-cU.x, 0, -cU.z).normalize();
-      cB.addScaledVector(t2, -HAND.by); cB.x += t2.z * HAND.bx; cB.z -= t2.x * HAND.bx; cB.y -= HAND.bd / a.hs;
+      cB.addScaledVector(t2, -HAND.by); cB.x += t2.z * HAND.bx; cB.z -= t2.x * HAND.bx; cB.y -= HAND.bd / a.hs; if (o.rest) cB.y += o.rest(cB);
       wL.lerp(cB, e);
     }
     if (a.hands) a.hands(wL, wR, time);   // VENUE EXTRAS: the bartender's hands are on the bar
     // AVATARS 2: each hand is turned to what it is doing and wears the shape for it
-    t1.set(0.7, -0.35 * e, -0.6 + 0.4 * e); limb(P.uaL, P.faL, shL, wL, 29, 27, t1);
+    t1.set(0.7, -0.35 * e, -0.6 + 0.4 * e);
+    // ARMS (Dec 7 2026, Adam: the players' arms go through the table). Down on a shot the elbow of the bridge arm hung
+    // as much as 10 cm under the cloth. It is turned up round the line from shoulder to wrist until it clears the rail.
+    if (shot && e > 0.01) armUp(shL, wL, t1, (BED + ELBOW) / a.hs, e);
+    limb(P.uaL, P.faL, shL, wL, 29, 27, t1);
     hF.subVectors(end, mid).normalize();
     if (a.flat || (shot && e > 0.5)) { if (shot) t2.set(-cU.x, 0, -cU.z).normalize(); else t2.set(0, 0, 1); cD.crossVectors(t2, UP); handAt(P.hL, end, cD, t2, false, 'flat'); }
     else { cD.set(0, 0, 1); handAt(P.hL, end, cD, hF, false, 'relax'); }
-    t1.set(-0.35, 0.9 * a.onCue, -1); limb(P.uaR, P.faR, shR, wR, 29, 27, t1);
+    t1.set(-0.35, 0.9 * a.onCue, -1); if (shot && e > 0.01) armUp(shR, wR, t1, (BED + 3.8 + 6) / a.hs, e * a.onCue);
+    limb(P.uaR, P.faR, shR, wR, 29, 27, t1);
     hF.subVectors(end, mid).normalize();
     // carried cue: upright, through the closed right hand
     const carry = a.onCue < 0.5;
@@ -3965,7 +4052,7 @@ const Actors = (function () {
   }
   // where a hand's working points are from its wrist: the cue in a closed hand (gy down the fingers, gz off
   // the palm), and the groove of a bridge (by along the fingers, bx toward the thumb, bd how far the wrist drops)
-  const HAND = { gy: 4.9, gz: 2.5, by: 6.6, bx: 3.55, bd: 3.05 }, cU = tv(), hF = tv();
+  const HAND = { gy: 4.9, gz: 2.5, by: 6.6, bx: 3.55, bd: 3.05 }, cU = tv(), hF = tv(), ELBOW = 3.8 + 11;   // ARMS: how far over the cloth the bridge arm's elbow stays (the rail is 3.8)
   function handAt(h, p, thumb, finger, right, kind) {
     h.position.copy(p); Y.copy(finger).normalize(); X.copy(thumb).addScaledVector(Y, -thumb.dot(Y));
     if (X.lengthSq() < 1e-6) X.set(1, 0, 0).addScaledVector(Y, -Y.x);
@@ -4033,7 +4120,7 @@ const Actors = (function () {
     for (const m of a.mats) { m.opacity = o; if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr || o > 0.6; m.needsUpdate = true; } }
     a.parts.plate.material.opacity = o; a.g.visible = o > 0.03;
   }
-  const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null }, ballW = tv();
+  const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null, rest: null }, ballW = tv();
 
   A.update = function (G, time, dt, S) {
     const bar = S.venue === 'bar' && S.venueG && S.venueG.bar;
@@ -4089,6 +4176,11 @@ const Actors = (function () {
         const tip = S.cue.position, th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th);
         toLocal(a, tip.x, tip.y, tip.z, O.cueTip); toLocal(a, tip.x - dx, tip.y + 0.07, tip.z - dz, O.cueDir); O.cueDir.sub(O.cueTip);
         toLocal(a, cx - dx * (R + 20), 3.1, cz - dz * (R + 20), O.bridge);
+        O.rest = f => { // ARMS: a bridge hand whose wrist lands on the cushion or the rail rests on top of it, not inside it
+          const c0 = Math.cos(a.yaw), s0 = Math.sin(a.yaw), lx = f.x * a.hs * a.hand, lz = f.z * a.hs;
+          const over = Math.max(Math.abs(a.rx + lx * c0 + lz * s0) - TW / 2, Math.abs(a.rz - lx * s0 + lz * c0) - TH / 2);
+          return 3.8 * sm(Math.max(0, Math.min(1, (over + 9) / 5))) / a.hs;
+        };
         O.feet = f => { // keep shoes off the table
           const c0 = Math.cos(a.yaw), s0 = Math.sin(a.yaw), lx = f.x * a.hs * a.hand, lz = f.z * a.hs;
           let wx = a.rx + lx * c0 + lz * s0, wz = a.rz - lx * s0 + lz * c0;
@@ -4386,7 +4478,7 @@ const Game = {
     this.drag = { id, type: 'aim', sx: x, sy: y, a0: this.aim, p0: Math.atan2(w[1] - c.y, w[0] - c.x), moved: false };
   },
   move(x, y, id) {
-    const d = this.drag; if (!d || d.id !== id) return;
+    const d = this.drag; if (!d || d.id !== id || this.pull) return;
     if (d.type === 'cam') {
       if (!d.moved && Math.hypot(x - d.sx, y - d.sy) < 8) return;
       if (!d.moved) { d.moved = true; d.lx = x; d.ly = y; }
@@ -4415,7 +4507,7 @@ const Game = {
       if (w && w[0] > -30 && w[0] < TW + 30 && w[1] > -30 && w[1] < TH + 30 && Math.hypot(w[0] - c.x, w[1] - c.y) > R) { this.aim = Math.atan2(w[1] - c.y, w[0] - c.x); this.guideDirty = true; }
     }
   },
-  nudge(rad) { if (this.state === 'aim' && this.human) { this.aim += rad; this.guideDirty = true; } },
+  nudge(rad) { if (this.state === 'aim' && this.human && !this.pull) { this.aim += rad; this.guideDirty = true; } },
   setSpin(a, b) {
     if (this.state !== 'aim' || !this.human) return;
     const m = Stat.maxSpin(this.stats), d = Math.hypot(a, b);
@@ -4508,10 +4600,17 @@ const Bar = {
   drink: null,
   DRINKS: { beer: 'draft beer', whiskey: 'whiskey, neat', gt: 'gin and tonic' },
   SAY: { ask: '“Before I pour anything: are you 21 or over?”', no: '“Then I can’t serve you. House rules.”', no2: '“Can’t serve you. You told me you’re under 21.”', menu: '“What’ll it be?”' },
-  here() { return Venue.now === 'bar' && Game.state !== 'off'; },
+  // COOLER (Dec 7 2026, Adam: "for basement, lets add a cooler next to the sofa that has beers in it with the same 21 message"):
+  // the same question and the same answer for the visit - a no at the bar is a no at the cooler. Beer only.
+  COOL: { ask: 'Cold beers on ice. Before you take one: are you 21 or over?', no: 'Then the cooler stays shut.', no2: 'The cooler stays shut. You said you’re under 21.', menu: 'Help yourself.', served: 'One cold beer. Enjoy.' },
+  cooler() { return Venue.now === 'basement'; },
+  here() { return (Venue.now === 'bar' || Venue.now === 'basement') && Game.state !== 'off'; },
   show(step) {
-    this.step = step;
-    $('barSay').textContent = step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
+    this.step = step; const cool = this.cooler();
+    $('barWho').textContent = cool ? 'THE COOLER' : 'GUS · BARTENDER';
+    for (const b of $('barMenu').children) { const k = b.dataset.drink; b.classList.toggle('hidden', cool && k !== 'beer'); if (k === 'beer') b.textContent = cool ? 'Take a beer' : 'Draft beer'; }
+    $('barBack').textContent = Walk.on ? '‹ Back' : 'Back to the table';
+    $('barSay').textContent = cool ? this.COOL[step] : step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
     $('barAsk').classList.toggle('hidden', step !== 'ask');
     $('barMenu').classList.toggle('hidden', step !== 'menu');
     $('barNote').classList.toggle('hidden', step !== 'menu' && step !== 'served');
@@ -4519,14 +4618,14 @@ const Bar = {
   open() {
     if (!this.here()) return;
     this.on = true; Game.paused = true; $('pause').classList.add('hidden'); $('bar').classList.remove('hidden');
-    R3.focus = true; document.body.classList.toggle('barcam', !!R3.active);
+    if (!this.cooler()) { R3.focus = true; document.body.classList.toggle('barcam', !!R3.active); }
     this.show(this.age > 0 ? 'menu' : this.age < 0 ? 'no2' : 'ask');
   },
   // the one question. No means no drink for the rest of the visit - the question is not asked again.
   answer(yes) { if (!this.on || this.age) return; this.age = yes ? 1 : -1; this.show(yes ? 'menu' : 'no'); },
   order(k) {
-    if (!this.on || this.age !== 1 || !this.DRINKS.hasOwnProperty(k)) return;
-    this.drink = k; Snd.pour(); if (R3.active && R3.serve) R3.serve(k); this.show('served');
+    if (!this.on || this.age !== 1 || !this.DRINKS.hasOwnProperty(k) || (this.cooler() && k !== 'beer')) return;
+    this.drink = k; Snd.pour(); if (R3.active && R3.serve && !this.cooler()) R3.serve(k); this.show('served');
   },
   close(resume) {
     if (!this.on) return;
@@ -4561,7 +4660,7 @@ const Darts = {
   // one line, once a visit for each room, so the board on the wall is not a secret
   hint() {
     const v = Venue.now; if (!this.rooms.hasOwnProperty(v) || this.told[v]) return; this.told[v] = 1;
-    setTimeout(() => { if (Game.state !== 'off' && Venue.now === v) UI.toast(v === 'bar' ? 'Dive bar: ☰ for darts or a drink' : 'Basement: ☰ for darts', 'info'); }, 2800);
+    setTimeout(() => { if (Game.state !== 'off' && Venue.now === v) UI.toast(v === 'bar' ? 'Dive bar: ☰ for darts or a drink' : 'Basement: ☰ for darts or a beer', 'info'); }, 2800);
   },
   open() {
     if (!this.here()) return;
@@ -4947,6 +5046,8 @@ const Walk = {
     const kn = !!w.knockNear, dv = Darts.rooms.hasOwnProperty(R3.venue);   // DOOR: Knock at the foot of the basement steps; WALK: Darts where there is a board
     if (kn !== this.kn) { this.kn = kn; $('wkKnock').classList.toggle('hidden', !kn); }
     if (dv !== this.dv) { this.dv = dv; $('wkDarts').classList.toggle('hidden', !dv); }
+    const cl = R3.cooler, cn = !!(cl && R3.venue === 'basement' && !w.seat && Math.hypot(w.x - cl[0], w.z - cl[1]) < 115);   // COOLER: beside it
+    if (cn !== this.cn) { this.cn = cn; $('wkBeer').classList.toggle('hidden', !cn); }
     const mine = Game.state === 'aim' && Game.human;
     if (!this.sayT && mine !== this.mine) { this.mine = mine; this.say(mine ? 'Your shot. The table waits for you.' : ''); }
   },
@@ -4962,6 +5063,7 @@ const Walk = {
     else if (k === 'end') document.body.classList.remove('wk-knock');
   },
   darts() { Remote.close(); Lights.close(); Darts.open(); },
+  beer() { Remote.close(); Lights.close(); Bar.open(); },
   sit() {
     const w = R3.walk; if (!w) return;
     if (w.seat) { R3.walkSit(false); return; }
@@ -4996,10 +5098,13 @@ const Walk = {
 // each room in the save as whole percents; 100/100 is not kept. 3-D only.
 const Lights = {
   on: false,
+  // what hangs over the table in each room (Dec 7 2026, Adam: the arena has no lamp - "its more of a overhead light")
+  NAME: { hall: 'Lamp over the table', bar: 'Lamp over the table', basement: 'Shop lights over the table', arena: 'Overhead light' },
   get(v) { const L = Save.data && Save.data.settings && Save.data.settings.lights, a = L && Object.prototype.hasOwnProperty.call(L, v) && L[v]; return Array.isArray(a) ? [a[0] / 100, a[1] / 100] : [1, 1]; },
   open() {
     if (this.on || !R3.active) return; Remote.close(); this.on = true;
     const lv = this.get(R3.venue); $('ltT').value = Math.round(lv[0] * 100); $('ltR').value = Math.round(lv[1] * 100); this.label();
+    $('ltTn').textContent = Object.prototype.hasOwnProperty.call(this.NAME, R3.venue) ? this.NAME[R3.venue] : 'Light over the table';
     $('lights').classList.remove('hidden'); document.body.classList.add('lights');
   },
   close() { if (!this.on) return; this.on = false; $('lights').classList.add('hidden'); document.body.classList.remove('lights'); },
@@ -5180,7 +5285,7 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the lamp and the room, and <b>Darts</b> is there in the bar and the basement. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -5197,7 +5302,7 @@ const UI = {
       '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall, the pros in the arena.' + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and a video from this device</button></div>' +
-      '<div>' + lab + 'SAVE DATA</div><button class="btn sm" data-act="askReset">Erase all progress</button></div></div>' +
+      '<div>' + lab + 'SAVE DATA</div><div class="note" id="saveNote" style="text-align:left;margin-bottom:8px">This is a web app: your progress is kept in this browser, on this device only. A new phone, another browser, or clearing this browser’s data starts it over.</div><button class="btn sm" data-act="askReset">Erase all progress</button></div></div>' +
       '<div class="card list">' + lab.replace('margin-bottom:6px', 'margin:0') + 'PHOTO CREDITS</div>' + (cr || '<div class="note" style="text-align:left">No built-in photos.</div>') +
       '<div class="note" style="text-align:left">Built-in photos are freely licensed: the players from Wikimedia Commons, cropped to fit; the floors and walls from Poly Haven. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>');
   },
@@ -5209,7 +5314,7 @@ const UI = {
     this.screen(this.head('New Career', 'home') + '<div class="card list">' +
       '<label class="f">Player name<input id="nmIn" maxlength="16" placeholder="Your name" autocomplete="off"></label>' +
       '<div><div class="note" style="text-align:left;margin-bottom:6px">CUE</div><div class="swatches">' + cues.map(c => '<button data-act="pickCue" data-v="' + c + '" style="--c:' + c + '" class="' + (c === this.newCue ? 'on' : '') + '"></button>').join('') + '</div></div>' +
-      '<div class="note" style="text-align:left">You start with every rating at ' + START_STAT + ' and 4 skill points. Earn more by levelling up and by earning stars in drills and challenges.</div>' +
+      '<div class="note" style="text-align:left">You start with every rating at ' + START_STAT + ' and 4 skill points. Earn more by levelling up and by earning stars in drills and challenges. Progress is saved on this device only.</div>' +
       '<button class="btn gold" data-act="createCareer">Next: create your player</button></div>');
   },
   career(tab) {
@@ -5233,7 +5338,7 @@ const UI = {
         return '<button class="item' + (o.boss ? ' boss' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="tourMatch" data-v="' + i + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
           '<div class="tx"><b>' + esc(o.name) + (o.boss ? '<span class="tag">BOSS</span>' : '') + '</b><small>' + (o.tag ? esc(o.tag) + ' · ' : '') + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
           '<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
-      }).join('') + '</div><div class="note">Beat each opponent to unlock the next. The six pros are boss fights — first win over each is worth 5 skill points.</div>';
+      }).join('') + '</div><div class="note">Beat each opponent to unlock the next. The six pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.</div>';
     } else {
       h += '<button class="item" data-act="avatar"><div class="tx"><b>Edit your player</b><small>Change your look, outfit, cue and photo</small></div><span class="tag g">AVATAR</span></button>' +
         '<div class="card list"><div class="kv"><span>Skill points to spend</span><b>' + c.sp + '</b></div>' +
@@ -5267,8 +5372,8 @@ const UI = {
 
   // ---------- pro mode ----------
   proSelect() {
-    this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power.</div><div class="grid2">' +
-      PROS.slice().sort((a, b) => a.rank - b.rank).map(p => '<button class="card procard" data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>Seed #' + p.rank + (p.tag ? ' · ' + esc(p.tag) : '') + '<br>' + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div></div>' + statBars(p.stats) + '</button>').join('') +
+    this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power. Beat a pro in Career to unlock them.</div><div class="grid2">' +
+      PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>Seed #' + p.rank + (p.tag ? ' · ' + esc(p.tag) : '') + '<br>' + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>').join('') +
       '</div><div class="note">Ratings and seedings are invented for this game and are not real-world statistics.</div>');
   },
   photoRow(p) {
@@ -5277,6 +5382,7 @@ const UI = {
       '<span class="note" style="text-align:left;flex:1;min-width:150px">' + (own ? 'Your photo, kept on this device.' : cr ? 'Photo: ' + esc(cr.author) + ', ' + esc(cr.lic) + ' (Wikimedia Commons).' : 'No freely licensed photo was found for this player. Add one from your device and it becomes their picture and name plate.') + '</span></div>';
   },
   proHub(id) {
+    if (!proOpen(id)) { this.proSelect(); return; }   // UNLOCK
     const p = proById(id); this.proId = id; this.photoDone = () => this.proHub(id);
     const prog = Save.data.pros[id] || 0, tour = proTour(id);
     this.ex = this.ex || { game: '9', race: 3 };
@@ -5370,7 +5476,7 @@ function playTour(i) {
       if (first) { c.tour++; if (o.boss) { sp = 5; c.sp += 5; } }
       const ups = addXp(c, xp); Save.store();
       const lines = [['Final score', m.score[0] + ' – ' + m.score[1]], ['XP earned', '+' + xp]];
-      if (sp) lines.push(['Boss bonus', '+' + sp + ' skill points']);
+      if (sp) { lines.push(['Boss bonus', '+' + sp + ' skill points']); lines.push(['Pro Mode', 'Unlocked']); }
       if (ups) lines.push(['Level up!', 'Level ' + c.level + ' (+' + ups * SP_PER_LEVEL + ' skill points)']);
       if (first && c.tour >= careerTour().length) lines.push(['Tour', 'Complete — you beat every pro']);
       UI.result({ title: win ? (o.boss ? 'Boss defeated' : 'Victory') : 'Defeat', bad: !win, lines, again: () => playTour(i), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
@@ -5379,6 +5485,7 @@ function playTour(i) {
   UI.vsBackTo = () => UI.career('tour');
 }
 function playPro(id, opp, game, race, tourIdx) {
+  if (!proOpen(id)) { UI.proSelect(); return; }   // UNLOCK
   const p = proById(id), me = { id: p.id, name: p.name, kind: 'human', stats: p.stats, color: p.color, cue: p.color }, ai = aiPlayer(opp);
   UI.vsBackTo = () => UI.proHub(id);
   UI.versus(me, ai, game, race, tourIdx !== null, () => {
@@ -5475,7 +5582,8 @@ function boot() {
   const pdist = () => { const v = Array.from(pts.values()); return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); };
   for (const cv of [$('cv'), $('cv3')]) {
     cv.addEventListener('pointerdown', e => {
-      if (Game.state === 'off') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+      if (Game.state === 'off') return; e.preventDefault(); if (Game.pull) return;   // PULL
+      try { cv.setPointerCapture(e.pointerId); } catch (x) { }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 2 && R3.active) { Game.drag = null; pinch = pdist(); return; }
       if (pts.size === 1) Game.down(e.clientX, e.clientY, e.pointerId);
@@ -5503,17 +5611,23 @@ function boot() {
   });
 
   // power bar
-  const pw = $('power'); let pwId = null;
+  const pw = $('power'); let pwId = null, whId = null, whLast = 0, whOff = 0;
   const pv = e => { const r = $('pTrack').getBoundingClientRect(); return (e.clientY - r.top - 13) / (r.height - 26); };
-  pw.addEventListener('pointerdown', e => { if (Game.state !== 'aim' || !Game.human) return; e.preventDefault(); pwId = e.pointerId; try { pw.setPointerCapture(pwId); } catch (x) { } const p = Math.max(0, Math.min(1, pv(e))); Game.setPower(p); UI.power(Game.power); });
+  // PULL (Dec 7 2026, Adam: holding the power bar, "depending on where my finger is on the right side of the screen, my
+  // aiming setup changes a bit"): the bar is at the edge of the table's picture, and a thumb pulling it also touches the
+  // picture and the aim wheel - each of those swung the cue. While the bar is held nothing else moves the aim.
+  const pullEnd = () => { Game.pull = false; };
+  pw.addEventListener('pointerdown', e => { if (Game.state !== 'aim' || !Game.human) return; e.preventDefault(); pwId = e.pointerId; Game.pull = true; Game.drag = null; pinch = 0; whId = null; try { pw.setPointerCapture(pwId); } catch (x) { } const p = Math.max(0, Math.min(1, pv(e))); Game.setPower(p); UI.power(Game.power); });
   pw.addEventListener('pointermove', e => { if (e.pointerId !== pwId) return; Game.setPower(pv(e)); UI.power(Game.power); });
-  pw.addEventListener('pointerup', e => { if (e.pointerId !== pwId) return; pwId = null; Game.shoot(); });
-  pw.addEventListener('pointercancel', e => { if (e.pointerId !== pwId) return; pwId = null; Game.setPower(0); UI.power(0); });
+  pw.addEventListener('pointerup', e => { if (e.pointerId !== pwId) return; pwId = null; pullEnd(); Game.shoot(); });
+  const pwDrop = e => { if (e.pointerId !== pwId) return; pwId = null; pullEnd(); Game.setPower(0); UI.power(0); };
+  pw.addEventListener('pointercancel', pwDrop); pw.addEventListener('lostpointercapture', pwDrop);
+  window.addEventListener('blur', () => { if (pwId !== null) pwDrop({ pointerId: pwId }); });
 
   // fine-aim wheel
-  const wh = $('wheel'); let whId = null, whLast = 0, whOff = 0;
+  const wh = $('wheel'); whLast = 0; whOff = 0;
   const wpos = e => document.body.classList.contains('land') ? e.clientY : e.clientX;
-  wh.addEventListener('pointerdown', e => { e.preventDefault(); whId = e.pointerId; whLast = wpos(e); try { wh.setPointerCapture(whId); } catch (x) { } });
+  wh.addEventListener('pointerdown', e => { e.preventDefault(); if (Game.pull) return; whId = e.pointerId; whLast = wpos(e); try { wh.setPointerCapture(whId); } catch (x) { } });
   wh.addEventListener('pointermove', e => { if (e.pointerId !== whId) return; const p = wpos(e), d = p - whLast; whLast = p; whOff += d; Game.nudge(d * 0.0007); wh.style.backgroundPosition = document.body.classList.contains('land') ? '0 ' + whOff + 'px, 0 0' : whOff + 'px 0, 0 0'; });
   const whEnd = e => { if (e.pointerId === whId) whId = null; };
   wh.addEventListener('pointerup', whEnd); wh.addEventListener('pointercancel', whEnd);
@@ -5534,7 +5648,7 @@ function boot() {
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
   const pause = on => {
     Game.paused = on; $('pause').classList.toggle('hidden', !on);
-    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pWalk').classList.toggle('hidden', !Walk.here()); }
+    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); }
     else { Darts.close(); Bar.close(); Media.close(); }
   };
   // VENUE MEDIA: the player's songs and video
@@ -5569,6 +5683,7 @@ function boot() {
   $('wkRemote').addEventListener('click', () => { Snd.ui(); if (Remote.on) Remote.close(); else Remote.open(); });
   $('wkKnock').addEventListener('click', () => { Snd.ui(); Walk.knock(); });
   $('wkDarts').addEventListener('click', () => { Snd.ui(); Walk.darts(); });
+  $('wkBeer').addEventListener('click', () => { Snd.ui(); Walk.beer(); });
   $('wkLights').addEventListener('click', () => { Snd.ui(); if (Lights.on) Lights.close(); else Lights.open(); });
   for (const id of ['ltT', 'ltR']) { $(id).addEventListener('input', () => Lights.input(false)); $(id).addEventListener('change', () => Lights.input(true)); }
   $('ltReset').addEventListener('click', () => { Snd.ui(); Lights.reset(); });

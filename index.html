@@ -480,6 +480,7 @@ input[type=range]::-moz-range-thumb {
    pocket, is it on?" had to be dug out of a paragraph. Those three things now
    stand on their own at a size meant to be read with a cue in the other hand;
    everything else is one tap away and nothing was removed. */
+#aim-room { font-size:13.5px; color:var(--text-muted); margin:-2px 0 8px; line-height:1.35; }
 .sug-verdict { font-size:16px; line-height:1.5; color:var(--cream); font-weight:600; white-space:pre-line; margin-bottom:10px; }
 .sug-more {
   display:inline-flex; align-items:center; justify-content:center; min-height:44px;
@@ -3097,7 +3098,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.1219</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.0627</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -6415,6 +6416,44 @@ function perspCut(cue, obj, pocket) {
   if (!al) return null;
   var cs = (av[0] * po[0] + av[1] * po[1] + av[2] * po[2]) / (al * l);
   return Math.min(Math.round(Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI), 90);
+}
+/* ROOM FOR ERROR (Dec 7 2026, Adam, after seeing another app print "aim must be within +-0.28 deg"). How far off the
+   aim can be, either way, and the ball still drops - worked out, not scored. Lined-up tables only (it needs the true
+   ball size and the real pockets). The cue ball is sent along the aim line turned a little; where it meets the object
+   ball sets the line of centres, which is where the object ball goes; the widest turn that still passes within the
+   pocket's slack of its centre is the answer, and the smaller of the two sides is the one reported. SLACK: a corner
+   mouth is 4.5 in, two balls wide, so the ball's centre may pass one radius either side; a side pocket is 5 in but
+   narrows with the angle the ball comes in at. No throw, no spin, no cushion help: a number to compare shots by, on
+   a table with standard pockets - the Guide says so. null when it cannot be worked out. */
+function aimMargin(cue, obj, pocket) {
+  if (!window._tHinv || typeof cbReady !== 'function' || !cbReady()) return null;
+  const C = geoP(cue), O = geoP(obj), P = geoP(pocket); if (!C || !O || !P) return null;
+  const R = BALL_R(), ox = P.fx - O.fx, oy = P.fy - O.fy, dop = Math.hypot(ox, oy); if (!(dop > R)) return null;
+  let slack = R;
+  if (!getPocketType(pocket).corner) {
+    const pk = cbPockets(); let mx = 0, my = 0; for (const k of pk) { mx += k.fx; my += k.fy; } mx /= pk.length; my /= pk.length;
+    const nx = P.fx - mx, ny = P.fy - my, nl = Math.hypot(nx, ny); if (!nl) return null;
+    slack = (4.44 * R * Math.max(0, (ox * nx + oy * ny) / (dop * nl)) - 2 * R) / 2;
+  }
+  if (!(slack > 0)) return null;
+  const gx = O.fx - ox / dop * 2 * R, gy = O.fy - oy / dop * 2 * R, D = Math.hypot(gx - C.fx, gy - C.fy); if (!(D > R * 0.5)) return null;
+  const a0 = Math.atan2(gy - C.fy, gx - C.fx), wx = O.fx - C.fx, wy = O.fy - C.fy, r2 = 4 * R * R;
+  const miss = da => {   // how far from the pocket's centre the object ball passes with the aim da off (Infinity: it misses the ball)
+    const ux = Math.cos(a0 + da), uy = Math.sin(a0 + da), t = wx * ux + wy * uy, p2 = wx * wx + wy * wy - t * t; if (t <= 0 || p2 >= r2) return Infinity;
+    const tt = t - Math.sqrt(r2 - p2), vx = O.fx - (C.fx + ux * tt), vy = O.fy - (C.fy + uy * tt), vl = Math.hypot(vx, vy); if (!vl || (ox * vx + oy * vy) <= 0) return Infinity;
+    return Math.abs(ox * vy - oy * vx) / vl; };
+  if (!(miss(0) <= slack)) return null;
+  const edge = sg => { let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2; if (miss(sg * m) <= slack) lo = m; else hi = m; } return lo; };
+  const m = Math.min(edge(1), edge(-1)); if (!(m > 0)) return null;
+  return { deg: m * 180 / Math.PI, inch: D * Math.tan(m) * (TABLE_LEN_IN[TABLE_SIZE] || 78) };
+}
+/* "about 1/4 inch", to the nearest eighth - what a player can picture */
+function aimRoomWords(inch) {
+  if (!(inch > 0)) return '';
+  if (inch > 3) return 'over 3 inches';
+  const n = Math.round(inch * 8); if (n < 1) return 'under \u215b inch';
+  const w = n >> 3, f = ['', '\u215b', '\u00bc', '\u215c', '\u00bd', '\u215d', '\u00be', '\u215e'][n & 7];
+  return 'about ' + (w ? w : '') + f + (n > 8 ? ' inches' : ' inch');
 }
 function computeCutAngle(cue, obj, pocket) {
   cue = geoP(cue); obj = geoP(obj); pocket = geoP(pocket);
@@ -10138,6 +10177,7 @@ function suggestShot() {
      here, so a prompt never carries an old answer. */
   window._bestShotResult = null; window._sugPrompt = false; window._ckInfo = null;
   var _oldBadge = document.getElementById('diff-badge'); if (_oldBadge) _oldBadge.remove();
+  var _oldRm = document.getElementById('aim-room'); if (_oldRm) _oldRm.remove(); window._aimRoom = null;
   /* The "pick a game first / mark the cue ball" prompts below write straight
      into the body, so it must start open with no stale verdict above it. */
   var _vd = document.getElementById('sug-verdict'), _mb = document.getElementById('sug-more');
@@ -10591,6 +10631,16 @@ function suggestShot() {
   badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid ' + diffColor + ';border-radius:6px;padding:4px 10px;margin-bottom:8px;font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;color:' + diffColor + ';letter-spacing:1px';
   badge.textContent = 'DIFFICULTY ' + difficulty + '/10 · ' + diffLabel;
   document.getElementById('sug-title').after(badge);
+  /* ROOM FOR ERROR: one line under the badge, for a shot that is on, on a lined-up table */
+  var _oldRoom = document.getElementById('aim-room'); if (_oldRoom) _oldRoom.remove();
+  var _room = null;
+  try { if (_scored && !_scored.blocked && _scored.pocket && _scored.ball && _scored.cut < 85) _room = aimMargin(cue, _scored.ball, _scored.pocket); } catch (_) { _room = null; }
+  window._aimRoom = _room;
+  if (_room) {
+    var roomEl = document.createElement('div'); roomEl.id = 'aim-room';
+    roomEl.textContent = 'Room for error: ' + (simpleMode ? '' : '\u00b1' + (_room.deg < 0.995 ? _room.deg.toFixed(2) : _room.deg.toFixed(1)) + '\u00b0 \u00b7 ') + aimRoomWords(_room.inch) + ' at the ball';
+    badge.after(roomEl);
+  }
 
  titl.textContent = title;
   var englishAdvice = getEnglishAdvice(cutAngle);
@@ -17019,6 +17069,10 @@ try {
         <div class="help-item">
           <div class="help-icon">🔟</div>
           <div><div class="help-item-title">Difficulty Rating</div><div class="help-item-desc">A 1–10 score from cut angle, distance, whether the path is blocked, and spin. 1–3 Easy · 4–5 Moderate · 6–7 Difficult · 8–10 Very Difficult.</div></div>
+        </div>
+        <div class="help-item" id="help-room">
+          <div class="help-icon">&#127919;</div>
+          <div><div class="help-item-title">Room For Error</div><div class="help-item-desc">Under the difficulty, on a lined-up table: how far off your aim can be, either way, and the ball still drops &mdash; as a distance at the ball, and in Advanced as an angle too. A long shot or a thin cut leaves less. It is worked out for standard pockets with a plain center-ball hit; tight or generous pockets, and spin, move it.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🛡️</div>
