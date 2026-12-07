@@ -3403,8 +3403,10 @@ const PANTC = ['#15161a', '#2b3140', '#4a4034', '#6b6f78', '#1d2b4a', '#e9e2d0']
 const BUILDS = ['Slim', 'Medium', 'Broad'], HEIGHTS = ['Short', 'Medium', 'Tall'];
 // Character looks for the roster. Where a licensed photo exists the hair, outfit and colouring follow it,
 // and the photo itself is mapped onto the character's face; the others are neutral until a photo is added.
+// AVATARS 2: Karen Corr's photo is small and was taken in shade - on a head it is a smear - so her face is drawn
+// (draw: 1) and she wears her glasses (glasses: 1). Her photo still shows on her name plate and in the menus.
 const LOOKS = {
-  corr: { skin: SKINS[0], hair: 'short', hairC: HAIRC[0], top: 'tee', topC: '#c874b8', pantC: PANTC[0], build: 0, height: 1, body: 1 },
+  corr: { skin: SKINS[0], hair: 'short', hairC: HAIRC[0], top: 'tee', topC: '#c874b8', pantC: PANTC[0], build: 0, height: 1, body: 1, draw: 1, glasses: 1 },
   lee: { skin: SKINS[1], hair: 'long', hairC: HAIRC[0], top: 'long', topC: '#14110f', pantC: PANTC[0], build: 0, height: 1, body: 1 },
   tstyer: { skin: SKINS[1], hair: 'short', hairC: HAIRC[1], top: 'polo', topC: '#d6402b', pantC: PANTC[0], build: 2, height: 2 },
   dobson: { skin: SKINS[2], hair: 'short', hairC: HAIRC[0], top: 'vest', topC: '#1f4f7a', pantC: PANTC[1], build: 1, height: 1 },
@@ -3666,6 +3668,27 @@ const Actors = (function () {
     }, 14, 3);
   }
 
+  // Whose photo goes on the face: a player's own always; a built-in one unless that player's face is drawn (LOOKS: draw)
+  function facePhoto(a) { const id = a.p.id, own = typeof Save !== 'undefined' && Save.data && Save.data.photos && Save.data.photos[id]; return (own || !a.look.draw) ? Photos.src(id) : null; }
+  // how far forward the face is at a spot on it (x across, y up from the eyes)
+  function faceZ(fem, x, y) {
+    D.set(x / 9.2, y / 11.4, 0);
+    for (let i = 0; i < 10; i++) { D.z = Math.sqrt(Math.max(0.01, 1 - D.x * D.x - D.y * D.y)); headP(D.x, D.y, D.z, fem, 2.3, q5); D.x += (x - q5.x) / 9.2 * 0.8; D.y += (y - q5.y) / 11.4 * 0.8; }
+    return q5.z;
+  }
+  // glasses: two rims standing just off the face, the bridge over the nose and an arm round to each ear
+  function glassGeo(fem) {
+    const list = [], M = new THREE.Matrix4(), qq = new THREE.Quaternion(), one = new V3(1, 1, 1);
+    const z0 = Math.max(faceZ(fem, 3.5, 1.9), faceZ(fem, 3.5, -2), faceZ(fem, 1.3, -1)) + 0.4, zb = Math.max(z0 + 0.15, faceZ(fem, 0, 0.6) + 0.3);
+    const rod = (r, ax, ay, az, bx, by, bz) => { q1.set(ax, ay, az); q2.set(bx, by, bz); const g = new THREE.CylinderGeometry(r, r, q1.distanceTo(q2), 6); q3.subVectors(q2, q1).normalize(); qq.setFromUnitVectors(UP, q3); q1.add(q2).multiplyScalar(0.5); g.applyMatrix4(M.compose(q1, qq, one)); list.push(g); };
+    for (const s of [-1, 1]) {
+      const rim = new THREE.TorusGeometry(1, 0.062, 6, 22); rim.scale(2.45, 1.9, 2.45); rim.rotateY(s * 0.13); rim.translate(s * 3.6, -0.2, z0 - 0.15); list.push(rim);
+      rod(0.15, s * 5.95, 0.45, z0 - 0.5, s * 8.45, 0.45, 4.4); rod(0.15, s * 8.45, 0.45, 4.4, s * 9.5, 0.2, -1);
+      rod(0.14, s * 1.3, 0.55, z0 + 0.15, 0, 0.8, zb);
+    }
+    return gMerge(list);
+  }
+
   function build(a) {
     const L = a.look, g = a.g, mats = a.mats = [], fem = L.body === 1;
     // colours are given as screen colours; a material wants them linear. Cloth is never quite black: in a dim room it would be a hole
@@ -3704,7 +3727,7 @@ const Actors = (function () {
     const fc = a.faceC = document.createElement('canvas'); fc.width = fc.height = 256;
     const ft = a.faceT = new THREE.CanvasTexture(fc); ft.encoding = THREE.sRGBEncoding;
     const fm = new THREE.MeshStandardMaterial({ map: ft, roughness: 0.62, envMapIntensity: 0.22 }); mats.push(fm);
-    add(headGeo(fem, Photos.src(a.p.id) ? 1.5 : 2.3), fm, H);
+    add(headGeo(fem, facePhoto(a) ? 1.5 : 2.3), fm, H);
     const hs0 = HAIRSTY[L.hair] ? L.hair : L.hair === 'bald' ? null : 'short';
     if (hs0) {
       const sty = HAIRSTY[hs0], list = [hairGeo(fem, sty[fem && sty[1] ? 1 : 0])];
@@ -3714,6 +3737,7 @@ const Actors = (function () {
       add(list.length > 1 ? gMerge(list) : list[0], hair, H);
       if (hs0 === 'cap') { top.side = THREE.DoubleSide; const b = new THREE.SphereGeometry(1, 8, 6); b.translate(0, 13.2, -0.4); add(gMerge([hairGeo(fem, CAPSTY), brimGeo(), b]), top, H); }
     }
+    if (L.glasses && !facePhoto(a)) P.glasses = add(glassGeo(fem), mat('#26262b', 0.35, 0), H);   // a photo shows its own
     drawFace(a);
     // cue carried between shots
     const cg2 = new THREE.Group(); g.add(cg2); P.cue = cg2;
@@ -3736,7 +3760,7 @@ const Actors = (function () {
   function drawFace(a) {
     const c = a.faceC, g = c.getContext('2d'), S = c.width, K = S / 24, id = a.p.id, L = a.look, fem = L.body === 1, px = x => (12 + x) * K, py = y => (12 - y) * K;
     const mix = (c1, c2, t) => new THREE.Color(c1).lerp(new THREE.Color(c2), t).getStyle();
-    const im = Photos.src(id) ? Photos.img(id, () => drawFace(a)) : null;
+    const im = facePhoto(a) ? Photos.img(id, () => drawFace(a)) : null;
     let skin = /^#[0-9a-f]{6}$/i.test(L.skin) ? L.skin : SKINS[1];
     g.globalCompositeOperation = 'source-over';
     if (im) {
@@ -3785,6 +3809,7 @@ const Actors = (function () {
         const bc = L.hair === 'bald' ? '#2a1c12' : mix(L.hairC, '#120c08', 0.42), t0 = (fem ? 0.5 : 0.82) * K, bx = x => px(s * x), ar = fem ? 3.25 : 2.95;
         g.fillStyle = bc; g.beginPath(); g.moveTo(bx(1.55), py(2.15) - t0 / 2); g.quadraticCurveTo(bx(3.7), py(ar) - t0 / 2, bx(5.5), py(2.35)); g.quadraticCurveTo(bx(3.7), py(ar) + t0 * 0.55, bx(1.55), py(2.15) + t0 / 2); g.closePath(); g.fill();
       }
+      if (L.glasses) { g.fillStyle = 'rgba(214,232,244,0.13)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(px(s * 3.6), py(-0.2), 2.3 * K, 1.78 * K, 0, 0, 7); g.fill(); } }   // the lenses: a faint sheen
       // nose: the shape is in the head itself; here only the nostrils
       g.fillStyle = dark; g.globalAlpha = 0.5; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(px(s * 0.78), py(-4.75), 0.34 * K, 0.18 * K, s * 0.35, 0, 7); g.fill(); } g.globalAlpha = 1;
       // mouth: lips, then the line between them, turned up a little at the corners
