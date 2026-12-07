@@ -864,9 +864,15 @@ const PROS = [
     stats: { pow: 78, acc: 91, spn: 82, pos: 88, str: 87, clu: 88 } }
 ];
 function proById(id) { return PROS.find(p => p.id === id); }
+// PROS HIDDEN (Dec 7 2026, Adam: "Hide the pro players for now until I officially get their approval").
+// One switch. Off: no Pro Mode, no pro in the Career tour (it ends with the club players), no pro's name,
+// photo or photo credit on any screen. Nothing saved is touched, so turning it on brings every one back
+// with the player's progress as it was.
+let PROS_ON = false;
 // UNLOCK (Dec 7 2026, Adam: "for the boss. Lets make them unlockable. So you need to progress to access them"): a pro
 // is played in Pro Mode only once beaten in Career. A pro with Pro Tour wins from before this rule stays open.
 function proOpen(id) {
+  if (!PROS_ON) return false;
   const d = Save.data, c = d && d.career, i = careerTour().findIndex(o => o.boss && o.id === id);
   return i >= 0 && ((!!c && Number.isFinite(c.tour) && c.tour > i) || (d && d.pros && Number.isFinite(d.pros[id]) && d.pros[id] > 0) === true);
 }
@@ -885,7 +891,7 @@ function careerTour() {
   const bosses = PROS.slice().sort((a, b) => b.rank - a.rank).map((p, i) => ({
     id: p.id, name: p.name, style: p.style, tag: p.tag, game: p.game, race: 3, color: p.color, stats: p.stats, boss: true, xp: 700 + i * 150, rank: p.rank
   }));
-  return CLUB.concat(bosses);
+  return PROS_ON ? CLUB.concat(bosses) : CLUB.slice();
 }
 // Pro tour: the other five pros, lowest seed first.
 function proTour(id) {
@@ -5268,8 +5274,8 @@ const UI = {
       (EMBED ? '<div class="top"><button class="btn" data-act="exitApp">‹ Shot Reader</button></div>' : '') +
       '<div class="logo"><div class="l1">CHALK UP</div><div class="l2">Billiards Simulator</div></div>' +
       '<div class="menu">' +
-      '<button class="tile hero" data-act="career"><b>Career</b><span>' + (c ? esc(c.name) + ' · Level ' + c.level + ' · continue your climb' : 'Create your player, train, win, and take on the pros') + '</span></button>' +
-      '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' +
+      '<button class="tile hero" data-act="career"><b>Career</b><span>' + (c ? esc(c.name) + ' · Level ' + c.level + ' · continue your climb' : (PROS_ON ? 'Create your player, train, win, and take on the pros' : 'Create your player, train, and win the tour')) + '</span></button>' +
+      (PROS_ON ? '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' : '') +
       '<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span></button>' +
       '<button class="tile half" data-act="freeMenu"><b>Free Table</b><span>No rules, no pressure</span></button>' +
       '<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, cloth, photos</span></button>' +
@@ -5291,7 +5297,7 @@ const UI = {
 
   settings() {
     const s = Save.data.settings, g = s.gfx || 'med', lab = '<div class="note" style="text-align:left;margin-bottom:6px">';
-    const cr = Object.keys(PHOTO_CREDITS).map(id => { const c = PHOTO_CREDITS[id]; return '<div class="kv" style="font-size:12px"><span>' + esc(c.who) + '</span><b style="text-align:right;font-weight:600">' + esc(c.author) + ' · ' + esc(c.lic) + '<br><span style="color:#9d927c">' + esc(c.via) + '</span></b></div>'; }).join('') +
+    const cr = (PROS_ON ? Object.keys(PHOTO_CREDITS) : []).map(id => { const c = PHOTO_CREDITS[id]; return '<div class="kv" style="font-size:12px"><span>' + esc(c.who) + '</span><b style="text-align:right;font-weight:600">' + esc(c.author) + ' · ' + esc(c.lic) + '<br><span style="color:#9d927c">' + esc(c.via) + '</span></b></div>'; }).join('') +
       '<div class="kv" style="font-size:12px"><span>Floors and walls</span><b style="text-align:right;font-weight:600">Poly Haven · CC0<br><span style="color:#9d927c">polyhaven.com; shrunk and toned to each room</span></b></div>';   // POLY HAVEN
     this.screen(this.head('Settings', 'home') + '<div class="card list">' +
       '<div>' + lab + 'GRAPHICS</div><div class="seg">' + [['high', '3D High'], ['med', '3D Medium'], ['low', '3D Low'], ['2d', 'Classic 2D']].map(o => '<button data-act="setGfx" data-v="' + o[0] + '" class="' + (g === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
@@ -5299,12 +5305,12 @@ const UI = {
       '<div>' + lab + 'SOUND</div><div class="seg"><button data-act="setSound" data-v="1" class="' + (s.sound ? 'on' : '') + '">On</button><button data-act="setSound" data-v="0" class="' + (!s.sound ? 'on' : '') + '">Off</button></div></div>' +
       '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join('') + '</div></div>' +
       '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
-      '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall, the pros in the arena.' + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
+      '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall' + (PROS_ON ? ', the pros in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and a video from this device</button></div>' +
       '<div>' + lab + 'SAVE DATA</div><div class="note" id="saveNote" style="text-align:left;margin-bottom:8px">This is a web app: your progress is kept in this browser, on this device only. A new phone, another browser, or clearing this browser’s data starts it over.</div><button class="btn sm" data-act="askReset">Erase all progress</button></div></div>' +
       '<div class="card list">' + lab.replace('margin-bottom:6px', 'margin:0') + 'PHOTO CREDITS</div>' + (cr || '<div class="note" style="text-align:left">No built-in photos.</div>') +
-      '<div class="note" style="text-align:left">Built-in photos are freely licensed: the players from Wikimedia Commons, cropped to fit; the floors and walls from Poly Haven. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>');
+      '<div class="note" style="text-align:left">Built-in photos are freely licensed: ' + (PROS_ON ? 'the players from Wikimedia Commons, cropped to fit; ' : '') + 'the floors and walls from Poly Haven. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>');
   },
 
   // ---------- career ----------
@@ -5338,7 +5344,7 @@ const UI = {
         return '<button class="item' + (o.boss ? ' boss' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="tourMatch" data-v="' + i + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
           '<div class="tx"><b>' + esc(o.name) + (o.boss ? '<span class="tag">BOSS</span>' : '') + '</b><small>' + (o.tag ? esc(o.tag) + ' · ' : '') + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
           '<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
-      }).join('') + '</div><div class="note">Beat each opponent to unlock the next. The six pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.</div>';
+      }).join('') + '</div><div class="note">Beat each opponent to unlock the next.' + (PROS_ON ? ' The six pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.' : '') + '</div>';
     } else {
       h += '<button class="item" data-act="avatar"><div class="tx"><b>Edit your player</b><small>Change your look, outfit, cue and photo</small></div><span class="tag g">AVATAR</span></button>' +
         '<div class="card list"><div class="kv"><span>Skill points to spend</span><b>' + c.sp + '</b></div>' +
@@ -5372,6 +5378,7 @@ const UI = {
 
   // ---------- pro mode ----------
   proSelect() {
+    if (!PROS_ON) { this.home(); return; }   // PROS HIDDEN
     this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power. Beat a pro in Career to unlock them.</div><div class="grid2">' +
       PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>Seed #' + p.rank + (p.tag ? ' · ' + esc(p.tag) : '') + '<br>' + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>').join('') +
       '</div><div class="note">Ratings and seedings are invented for this game and are not real-world statistics.</div>');
@@ -5460,7 +5467,7 @@ function playChall(id) {
 function playFree(rack, who) {
   let pl, back;
   if (who === 'career' && Save.data.career) { pl = careerPlayer(); back = () => UI.career('train'); }
-  else if (who === 'pro') { const p = proById(UI.proId); pl = { id: p.id, name: p.name, kind: 'human', stats: p.stats, cue: p.color, color: p.color }; back = () => UI.proHub(UI.proId); }
+  else if (who === 'pro' && PROS_ON && proById(UI.proId)) { const p = proById(UI.proId); pl = { id: p.id, name: p.name, kind: 'human', stats: p.stats, cue: p.color, color: p.color }; back = () => UI.proHub(UI.proId); }
   else { pl = { id: 'guest', name: 'Guest', kind: 'human', stats: flatStats(70), color: '#3a6ea5' }; back = () => UI.home(); }
   UI.quitTo = back;
   Game.start(new SoloClear({ id: 'free', name: 'Free Table', rack, order: 'any', free: true, by: 'misses', thr: [0, 0, 0] }, pl), () => back());
@@ -5478,7 +5485,7 @@ function playTour(i) {
       const lines = [['Final score', m.score[0] + ' – ' + m.score[1]], ['XP earned', '+' + xp]];
       if (sp) { lines.push(['Boss bonus', '+' + sp + ' skill points']); lines.push(['Pro Mode', 'Unlocked']); }
       if (ups) lines.push(['Level up!', 'Level ' + c.level + ' (+' + ups * SP_PER_LEVEL + ' skill points)']);
-      if (first && c.tour >= careerTour().length) lines.push(['Tour', 'Complete — you beat every pro']);
+      if (first && c.tour >= careerTour().length) lines.push(['Tour', PROS_ON ? 'Complete — you beat every pro' : 'Complete']);
       UI.result({ title: win ? (o.boss ? 'Boss defeated' : 'Victory') : 'Defeat', bad: !win, lines, again: () => playTour(i), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
     });
   }, () => UI.career('tour'));
@@ -5550,7 +5557,7 @@ Object.assign(UI.acts, {
   media: () => Media.open(),
   setSurf: d => { Save.data.settings.surf = d.v === 'drawn' ? 'drawn' : 'photo'; Save.store(); if (R3.ready && R3.surfaces) R3.surfaces(); UI.settings(); },   // POLY HAVEN
   setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings(); },
-  askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, pro tour progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
+  askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
   doReset: () => { Save.data = Save.blank(); Save.store(); Gfx.apply(); UI.layout(); UI.home(); }
 });
 
