@@ -230,10 +230,10 @@ body.land #dartSide .prow{flex-direction:column}
 
 /* ---------- VENUE MEDIA: the player's own songs and video ---------- */
 #pause .card{display:flex;flex-direction:column;gap:10px;width:min(340px,92vw);max-height:90vh;overflow:auto}
-body.land #pause .card{width:min(480px,92vw)}
+body.land #pause .card{width:min(560px,94vw)}
 #pVenue{flex-wrap:wrap}
-#pMedia{flex:1 1 100%}
-body.land #pMedia{flex:1}
+#pVenue .btn{flex:1 1 40%}
+body.land #pVenue .btn{flex:1 1 0;padding-left:6px;padding-right:6px}
 #media{position:fixed;inset:0;z-index:40;padding:10px}
 #media .card{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);max-height:100%;overflow:auto}
 body.land #media .card{width:min(620px,100%)}
@@ -251,6 +251,39 @@ body.land #mdCols{flex-direction:row;gap:16px}
 #mdMsg:empty{display:none}
 #mdMsg:not(:empty)+#mdNote{display:none}
 @media (max-height:380px){#media .card{gap:6px;padding:10px 14px}.mdcol{gap:6px}#media .btn{min-height:44px;padding-top:8px;padding-bottom:8px}}
+
+/* ---------- WALK: the player's own eyes, a seat, and the remote ---------- */
+body.walking #hud,body.walking #power,body.walking #side,body.walking #think{visibility:hidden}
+body.walking #toasts{top:104px}
+#walk{position:absolute;inset:0;z-index:15;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+#wkTop{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#wkTop .btn,#wkSit{pointer-events:auto;background:rgba(15,12,9,.74);padding:9px 14px}
+#wkSay{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:max-content;max-width:min(92%,460px);text-align:center;font-size:13px;line-height:1.4;color:#f1e9d6;background:rgba(15,12,9,.78);padding:6px 12px;border-radius:12px;pointer-events:none}
+#wkSay:empty{display:none}
+#wkPad{position:absolute;left:16px;bottom:16px;width:128px;height:128px;border-radius:50%;background:rgba(15,12,9,.38);border:2px solid rgba(255,235,190,.4);touch-action:none;cursor:default}
+#wkKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f8e3a0,#c9993a);box-shadow:0 2px 8px rgba(0,0,0,.55);pointer-events:none}
+#wkSit{position:absolute;right:16px;bottom:58px}
+#wkSit.dim{opacity:.55}
+body.wk-seated #wkPad,body.remote #wkPad,body.remote #wkSit{display:none}
+@media (max-height:420px){#wkPad{width:104px;height:104px;left:12px;bottom:12px}#wkKnob{width:46px;height:46px;margin:-23px 0 0 -23px}#wkSit{bottom:42px;right:12px}}
+#remote{position:absolute;width:236px;padding:10px;border-radius:22px;background:linear-gradient(#2c2c31,#141416);border:1px solid #44444c;box-shadow:0 12px 32px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:7px;touch-action:manipulation;cursor:default}
+body:not(.land) #remote{left:50%;bottom:14px;transform:translateX(-50%)}
+body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
+#rmDev{display:flex;gap:6px}
+#rmDev button{flex:1;min-width:0;min-height:40px;padding:0 4px;border-radius:10px;background:#1c1c20;border:1px solid #3c3c44;color:#9c9ca6;font-weight:800;font-size:10px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmDev button.on{color:var(--gold2);border-color:var(--gold);background:rgba(227,181,74,.15)}
+#rmLcd{height:58px;background:#0e1912;border:1px solid #25402e;border-radius:9px;padding:5px 9px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#9fe6ad;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+#rmLcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmL1{font-size:10px;letter-spacing:.1em;opacity:.75}
+#rmL2{font-size:13px}
+#rmL3{font-size:10px;letter-spacing:.1em;opacity:.85}
+#rmL3:empty{display:none}
+#rmLcd.msg #rmL2{white-space:normal;font-size:12px;line-height:1.3;color:#ffd7a0}
+#rmKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rk{min-height:44px;border-radius:12px;background:linear-gradient(#3c3c43,#25252a);border:1px solid #4c4c55;color:#ececf2;font-weight:800;font-size:12px;letter-spacing:.05em;white-space:nowrap}
+.rk:active{transform:scale(.95);background:#1b1b1f}
+.rk.red{background:linear-gradient(#bf4a3f,#8c2c24);border-color:#d85d50;color:#fff}
+.rk.done{color:var(--gold2)}
 
 </style>
 </head>
@@ -294,7 +327,7 @@ body.land #mdCols{flex-direction:row;gap:16px}
     <div class="card">
       <b style="text-align:center;letter-spacing:.14em">PAUSED</b>
       <button class="btn gold" id="pResume">Resume</button>
-      <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button></div>
+      <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button><button class="btn" id="pWalk">Walk the room</button></div>
       <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button></div>
       <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8">
         Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>
@@ -328,6 +361,18 @@ body.land #mdCols{flex-direction:row;gap:16px}
       <div class="prow"><button class="btn gold hidden" id="dartAgain">Play again</button><button class="btn" id="dartBack">Back to the table</button></div>
     </div>
   </div>
+  <!-- WALK: walk the room on your own feet, sit down, and a remote for the room's music and TV (3-D only) -->
+  <div id="walk" class="hidden">
+    <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkRemote">Remote</button></div>
+    <div id="wkSay"></div>
+    <div id="wkPad"><div id="wkKnob"></div></div>
+    <button class="btn" id="wkSit">Sit down</button>
+    <div id="remote" class="hidden">
+      <div id="rmDev"><button id="rmMusic" data-k="music" class="on">JUKEBOX</button><button id="rmTv" data-k="tv">TV</button></div>
+      <div id="rmLcd"><div id="rmL1"></div><div id="rmL2"></div><div id="rmL3"></div></div>
+      <div id="rmKeys"><button class="rk red" data-k="pow">POWER</button><button class="rk" data-k="mute">MUTE</button><button class="rk" data-k="files">FILES</button><button class="rk" data-k="prev" id="rmPrev">‹ PREV</button><button class="rk" data-k="play" id="rmPlay">PLAY</button><button class="rk" data-k="next" id="rmNext">NEXT ›</button><button class="rk" data-k="vdn">VOL −</button><button class="rk" data-k="vup">VOL +</button><button class="rk done" data-k="done">DONE</button></div>
+    </div>
+  </div>
 </div>
 
 <!-- VENUE MEDIA: the player's own songs and video, played from the device. Outside #game: it also opens from Settings. -->
@@ -342,9 +387,9 @@ body.land #mdCols{flex-direction:row;gap:16px}
       </div>
       <div class="mdcol">
         <div class="mdk" id="mdTvK">TV</div>
-        <div class="prow"><button class="btn gold" id="mdPick">Choose a video</button><button class="btn hidden" id="mdTvOff">Turn off</button></div>
+        <div class="prow"><button class="btn gold" id="mdPick">Choose videos</button><button class="btn hidden" id="mdTvOff">Clear</button></div>
         <div id="mdTvRow"><div id="mdTvBox" class="hidden"></div><div class="mdline" id="mdTvNow">Nothing on</div></div>
-        <div class="prow hidden" id="mdTvCtl"><button class="btn" id="mdTvPlay">Pause</button><button class="btn" id="mdTvSnd">TV sound: Off</button></div>
+        <div class="prow hidden" id="mdTvCtl"><button class="btn" id="mdTvPlay">Pause</button><button class="btn hidden" id="mdTvNext">Next ›</button><button class="btn" id="mdTvSnd">Sound: Off</button></div>
       </div>
     </div>
     <label id="mdVolRow" class="hidden">Volume<input type="range" id="mdVol" min="0" max="100" value="80"></label>
@@ -354,7 +399,7 @@ body.land #mdCols{flex-direction:row;gap:16px}
   </div>
 </div>
 <input type="file" id="songIn" accept="audio/*" multiple class="hidden">
-<input type="file" id="videoIn" accept="video/*" class="hidden">
+<input type="file" id="videoIn" accept="video/*" multiple class="hidden">
 
 <div id="screen"></div>
 
@@ -1866,7 +1911,7 @@ const Render = {
   },
 
   cue(g, G) {
-    const c = G.sim.cue(), th = G.aimShown, pull = G.cuePull;
+    const c = G.cueAt(), th = G.aimShown, pull = G.cuePull;   // CUE FIX: was the moving cue ball
     g.save();
     g.globalAlpha = Math.min(1, G.cueVis);
     g.translate(c.x, c.y); g.rotate(th);
@@ -2236,8 +2281,8 @@ const R3 = (function () {
     JUKES.push(m);
   }
   // VENUE MEDIA: a television. Every set in every room shows the same picture: the player's own video
-  // when one is playing (S.tvOn), dark glass when not. TVS holds every screen: pic is the picture (kept
-  // in the video's own shape inside the w x h screen), shade a backing shown only while a video is on.
+  // when one is playing (S.tvOn), dark glass when not. TVS holds every screen: pic is the picture (never
+  // stretched, inside the w x h screen - see S.tvOn), shade a backing shown only while a video is on.
   const TVS = [];
   function tvMats() {
     const M = S.mats;
@@ -2498,6 +2543,7 @@ const R3 = (function () {
         for (let u = -half + GAP / 2 + (r % 2 ? GAP / 2 : 0); u < half - 10; u += GAP) {
           if (rnd() < 0.08) continue;
           const j = (rnd() - 0.5) * 8, k = sign * (rnd() * 6 - 8), sc = 0.9 + rnd() * 0.2;
+          if (r === 0 && alongX && WALK_FREE.indexOf(u) >= 0) { rnd(); rnd(); rnd(); continue; }   // WALK: kept free for the player to sit in
           seats.push({ x: alongX ? u + j : d + k, z: alongX ? d + k : u + j, y: FLOOR + hgt, sc, wx: sc * (alongX ? 1.2 : 0.75), wz: sc * (alongX ? 0.75 : 1.2), bx: alongX ? 0 : sign * 1.9, bz: alongX ? sign * 1.9 : 0,
             shirt: shirts[Math.floor(rnd() * shirts.length)], skin: skins[Math.floor(rnd() * skins.length)], hair: hairs[Math.floor(rnd() * hairs.length)] });
         }
@@ -2821,6 +2867,10 @@ const R3 = (function () {
       const d = Math.max(205 * S.h / rh, 120 * S.h / rw) / (2 * f), P = S.PV;
       tmpP.set(P.x + Math.sin(P.yaw) * d, FLOOR + 108, P.z + Math.cos(P.yaw) * d); tmpL.set(P.x, FLOOR + 100, P.z); return;
     }
+    if (S.walk) { // WALK: the player's own eyes
+      const w = S.walk, cp = Math.cos(w.pitch), y = FLOOR + w.eye;
+      tmpP.set(w.x, y, w.z); tmpL.set(w.x + Math.cos(w.yaw) * cp * 100, y + Math.sin(w.pitch) * 100, w.z + Math.sin(w.yaw) * cp * 100); return;
+    }
     if (S.focus && S.venue === 'bar') { // VENUE EXTRAS: across the bar at the bartender while a drink is ordered
       const land = S.w > S.h * 1.02, sx = BARMAN.x + (land ? 52 : 0);
       tmpP.set(sx + 10, FLOOR + 140, -ROOM.z + 212); tmpL.set(sx, FLOOR + (land ? 134 : 120), BARMAN.z); return;
@@ -2857,11 +2907,11 @@ const R3 = (function () {
   }
   function updateCamera(G, dt) {
     const c = S.cam; cameraTarget(G, dt);
-    const k = c.snap ? 1 : 1 - Math.exp(-dt * 6.5); c.snap = false;
+    const k = c.snap || S.walk ? 1 : 1 - Math.exp(-dt * 6.5); c.snap = false;
     c.pos.lerp(tmpP, k); c.look.lerp(tmpL, k); c.up.lerp(tmpU, k).normalize();
     S.camera.position.copy(c.pos); S.camera.up.copy(c.up); S.camera.lookAt(c.look);
     // slide the picture so its centre sits in the part of the screen that is free of controls
-    const A = S.preview || (G.state !== 'off' && G.sim ? S.area : null);
+    const A = S.preview || (G.state !== 'off' && G.sim && !S.walk ? S.area : null);
     const ox = A ? Math.round(S.w / 2 - (A.l + A.r) / 2) : 0, oy = A ? Math.round(S.h / 2 - (A.t + A.b) / 2) : 0;
     if (ox !== S.vox || oy !== S.voy) { S.vox = ox; S.voy = oy; if (ox || oy) S.camera.setViewOffset(S.w, S.h, ox, oy, S.w, S.h); else S.camera.clearViewOffset(); }
     // the lamp would block a view from above
@@ -2939,7 +2989,11 @@ const R3 = (function () {
     for (const k in d) { d[k].visible = k === kind; d[k].position.z = BARMAN.glassZ; }
     if (d[kind]) S.serveT = 0.45;
   };
-  // VENUE MEDIA: put the player's video on every screen (null = off). The picture keeps its own shape.
+  // VENUE MEDIA: put the player's video on every screen (null = off). The picture is never stretched. A WIDE video
+  // fills the whole screen when that trims off little (TV_FILL: a 4:3 or 21:9 video on a 16:9 set loses a quarter,
+  // evenly off both edges); a tall one, or one far off the screen's shape (a 16:9 video on the arena's long banners
+  // would lose 44%), is shown whole with dark round it. Each screen trims its own copy (its own uv).
+  const TV_FILL = 0.3;
   S.tvOn = function (v) {
     const M = tvMats(); S.tvV = v || null;
     if (S.tvTex && (!v || S.tvTex.image !== v)) { S.tvTex.dispose(); S.tvTex = null; M.tvPic.map = null; M.tvPic.needsUpdate = true; }
@@ -2947,9 +3001,117 @@ const R3 = (function () {
     const a = v && v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 16 / 9;
     for (const s of TVS) {
       s.pic.visible = !!v; if (s.shade) s.shade.visible = !!v; if (s.led) s.led.visible = !v;
-      if (v) { const k = Math.min(s.w / a, s.h); s.pic.scale.set(k * a, k, 1); }
+      if (v) {
+        const sa = s.w / s.h, cut = 1 - Math.min(a, sa) / Math.max(a, sa), uv = s.pic.geometry.attributes.uv;
+        let cu = 0, cv = 0;
+        if (a > 1 && cut <= TV_FILL) { s.pic.scale.set(s.w, s.h, 1); if (a > sa) cu = cut / 2; else cv = cut / 2; }
+        else { const k = Math.min(s.w / a, s.h); s.pic.scale.set(k * a, k, 1); }
+        uv.array.set([cu, 1 - cv, 1 - cu, 1 - cv, cu, cv, 1 - cu, cv]); uv.needsUpdate = true;
+      }
     }
   };
+  // ---------- WALK: walk the room and sit down (first person) ----------
+  // The camera becomes the player's eyes. Everything in the room between the ankles and the head, and the table, is a
+  // box on the floor plan, worked out once a room from what is really there; the walker is a circle pushed out of
+  // them and out of the other figures, and kept inside the walls. Seats are on furniture already in the room; in the
+  // arena a few front-row seats are left empty for the player (WALK_FREE, in buildArena).
+  const WALK = { r: 22, eye: 160, speed: 150, edge: 30 }, WALK_FREE = [-340, -180, -20, 20, 180, 340];
+  const SEATS = {   // x, z, seat height, eye above the seat, how near you must stand to sit
+    hall: [[-170, 380, 78, 72, 85], [170, 380, 78, 72, 85]],
+    bar: [[-195, -288, 82, 72, 85], [-65, -288, 82, 72, 85], [65, -288, 82, 72, 85], [195, -288, 82, 72, 85], [-170, 380, 78, 72, 85], [170, 380, 78, 72, 85]],
+    basement: [[-48, 380, 52, 64, 85], [48, 380, 52, 64, 85]],
+    arena: []
+  };
+  for (const u of WALK_FREE) for (const z of [-505, 505]) SEATS.arena.push([u, z, 84, 40, 130]);   // eyes level with the crowd's
+  const WBOX = {}, wb3 = new THREE.Box3(), wm1 = new THREE.Matrix4(), wm2 = new THREE.Matrix4(), angD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  function walkBoxes(name) {
+    if (WBOX[name]) return WBOX[name];
+    const L = [], lx = ROOM.x - WALK.edge, lz = ROOM.z - WALK.edge;
+    const add = (g, mw) => {
+      const b = wb3.copy(g.boundingBox).applyMatrix4(mw);
+      if (b.max.y < FLOOR + 8 || b.min.y > FLOOR + 170) return;                     // under the shoes, or over the head
+      if (b.max.x - b.min.x > 600 && b.max.z - b.min.z > 600) return;                // a room's whole shell
+      if (b.max.x < -lx || b.min.x > lx || b.max.z < -lz || b.min.z > lz) return;   // outside where anyone can walk
+      // a gap to the wall too narrow to walk through is closed, so nothing can push the walker into it
+      const e = 2 * WALK.r;
+      L.push([b.min.x < -lx + e ? -lx - 1 : b.min.x, b.max.x > lx - e ? lx + 1 : b.max.x, b.min.z < -lz + e ? -lz - 1 : b.min.z, b.max.z > lz - e ? lz + 1 : b.max.z]);
+    };
+    for (const root of [S.tableG, S.venueG && S.venueG[name]]) {
+      if (!root) continue; root.updateMatrixWorld(true);
+      root.traverse(o => {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, wm1); add(o.geometry, wm2.multiplyMatrices(o.matrixWorld, wm1)); } }
+        else add(o.geometry, o.matrixWorld);
+      });
+    }
+    return (WBOX[name] = L);
+  }
+  function walkPush(w) {
+    const L = walkBoxes(S.venue), r = WALK.r, lx = ROOM.x - WALK.edge, lz = ROOM.z - WALK.edge;
+    for (let it = 0; it < 4; it++) {
+      let hit = false;
+      for (const b of L) {
+        const qx = w.x < b[0] ? b[0] : w.x > b[1] ? b[1] : w.x, qz = w.z < b[2] ? b[2] : w.z > b[3] ? b[3] : w.z, dx = w.x - qx, dz = w.z - qz, d2 = dx * dx + dz * dz;
+        if (d2 >= r * r - 0.01) continue;
+        hit = true;
+        if (d2 > 1e-6) { const d = Math.sqrt(d2); w.x = qx + dx / d * r; w.z = qz + dz / d * r; }
+        else {   // the centre got inside: out by the nearest side that is still in the room
+          let bx = 0, bz = 0, bd = 1e9;
+          for (const [d, x, z] of [[w.x - b[0], b[0] - r, null], [b[1] - w.x, b[1] + r, null], [w.z - b[2], null, b[2] - r], [b[3] - w.z, null, b[3] + r]]) {
+            if (d < bd && (x === null ? Math.abs(z) <= lz : Math.abs(x) <= lx)) { bd = d; bx = x; bz = z; }
+          }
+          if (bd < 1e9) { if (bx !== null) w.x = bx; else w.z = bz; }
+        }
+      }
+      for (const a of Actors.list) {   // the other players
+        if (a.idx === w.me) continue;
+        const dx = w.x - a.rx, dz = w.z - a.rz, d = Math.hypot(dx, dz), m = r + 24;
+        if (d >= m) continue; hit = true;
+        if (d > 1e-3) { w.x = a.rx + dx / d * m; w.z = a.rz + dz / d * m; } else w.x = a.rx + m;
+      }
+      const cx = Math.max(-lx, Math.min(lx, w.x)), cz = Math.max(-lz, Math.min(lz, w.z));
+      if (cx !== w.x || cz !== w.z) { w.x = cx; w.z = cz; hit = true; }
+      if (!hit) break;
+    }
+  }
+  function walkStep(dt) {
+    const w = S.walk;
+    if (w.turn) w.yaw += w.turn * 1.9 * dt;
+    if (w.g < 1) {   // sitting down or getting up: a short glide
+      w.g = Math.min(1, w.g + dt / 0.5); const e = w.g * w.g * (3 - 2 * w.g), A = w.ga, B = w.gb;
+      w.x = A.x + (B.x - A.x) * e; w.z = A.z + (B.z - A.z) * e; w.eye = A.eye + (B.eye - A.eye) * e;
+      if (B.yaw !== undefined) { w.yaw = A.yaw + angD(B.yaw, A.yaw) * e; w.pitch = A.pitch + (B.pitch - A.pitch) * e; }
+    } else if (!w.seat) {
+      const f = Math.hypot(w.mx, w.mz);
+      if (f > 0.04) { const s = WALK.speed * dt * Math.min(1, f) / f, c = Math.cos(w.yaw), n = Math.sin(w.yaw); w.x += (c * w.mz - n * w.mx) * s; w.z += (n * w.mz + c * w.mx) * s; }
+      walkPush(w);   // every frame: the other players move too
+    }
+    let best = -1, bd = 1e9; const L = SEATS[S.venue] || [];
+    if (!w.seat) for (let i = 0; i < L.length; i++) { const s = L[i], d = Math.hypot(s[0] - w.x, s[1] - w.z); if (d < s[4] && d < bd) { bd = d; best = i; } }
+    w.near = best;
+  }
+  function fovNow() { return S.walk ? (S.portrait ? 72 : 60) : S.portrait ? 62 : S.w / S.h < 1.5 ? 50 : 42; }
+  function fovSet() { S.camera.fov = fovNow(); S.camera.updateProjectionMatrix(); }
+  const lookAtTable = (x, z, eye) => -Math.atan2(eye - 82, Math.max(60, Math.hypot(x, z)));
+  S.walkStart = function (me, x, z) {
+    S.walk = { x, z, eye: WALK.eye, yaw: Math.atan2(-z, -x), pitch: lookAtTable(x, z, WALK.eye), mx: 0, mz: 0, turn: 0, me, seat: null, near: -1, g: 1, ga: null, gb: null, back: null };
+    walkPush(S.walk); fovSet(); S.cam.snap = true;
+  };
+  S.walkEnd = function () { if (!S.walk) return; S.walk = null; fovSet(); S.cam.snap = true; S.lastGuide = null; };
+  // true = sitting down / getting up, false = no seat in reach, null = busy
+  S.walkSit = function (on) {
+    const w = S.walk; if (!w || w.g < 1) return null;
+    if (on) {
+      const s = !w.seat && w.near >= 0 && (SEATS[S.venue] || [])[w.near]; if (!s) return false;
+      const eye = s[2] + s[3];
+      w.back = { x: w.x, z: w.z, eye: w.eye }; w.seat = s;
+      w.ga = { x: w.x, z: w.z, eye: w.eye, yaw: w.yaw, pitch: w.pitch }; w.gb = { x: s[0], z: s[1], eye, yaw: Math.atan2(-s[1], -s[0]), pitch: lookAtTable(s[0], s[1], eye) }; w.g = 0; return true;
+    }
+    if (!w.seat) return false;
+    w.seat = null; w.ga = { x: w.x, z: w.z, eye: w.eye }; w.gb = w.back; w.g = 0; return true;
+  };
+  S.SEATS = SEATS; S.walkBoxes = walkBoxes; S.walkPush = walkPush;   // for the tests
   S.cheer = function (k) { if (S.ready && S.venue === 'arena') { S.cheerK = Math.max(0.3, Math.min(1, k || 0.5)); S.cheerT = 0.9 + 1.3 * S.cheerK; S.flashN = 4; } };
   S.resize = function (w, h, area) {
     // the picture fills the window; 'area' is the part not covered by controls
@@ -2957,7 +3119,7 @@ const R3 = (function () {
     c.style.width = w + 'px'; c.style.height = h + 'px';
     S.w = w; S.h = h; S.ox = 0; S.oy = 0; S.area = area; S.portrait = h > w * 1.05;
     S.renderer.setSize(w, h, false);
-    S.camera.aspect = w / h; S.camera.fov = S.portrait ? 62 : w / h < 1.5 ? 50 : 42; S.vox = S.voy = 0; S.camera.clearViewOffset(); S.camera.updateProjectionMatrix();
+    S.camera.aspect = w / h; S.camera.fov = fovNow(); S.vox = S.voy = 0; S.camera.clearViewOffset(); S.camera.updateProjectionMatrix();
     S.cam.snap = true; S.lastGuide = null;
   };
   // screen px -> table coords on the plane of the ball centres (null when the ray misses)
@@ -2988,6 +3150,7 @@ const R3 = (function () {
 
   S.frame = function (G, time, dt) {
     if (!S.ready || S.lost) return;
+    if (S.walk) walkStep(dt);
     const sim = G.sim, mode = G.mode, playing = G.state !== 'off' && sim;
     // balls
     // LOOK: a ball's own shadow falls straight under it from the lamp, so with shadow maps on it still seemed to sit
@@ -3018,8 +3181,10 @@ const R3 = (function () {
     if (bi || S.blobI.count) { S.blobI.count = bi; S.blobI.visible = bi > 0; S.blobI.instanceMatrix.needsUpdate = true; }
     // cue
     const cue = S.cue;
-    if (playing && G.cueVis > 0.02 && (G.human || Actors.shooterEngaged)) {
-      const c = sim.cue(), th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th), a = G.spin.a, b = G.spin.b;
+    // CUE FIX: after the hit the player's figure takes its own cue at once (it always did for the computer's shots), so
+    // this stick is put away; with no figure drawn it stays where the ball was struck while it goes.
+    if (playing && G.cueVis > 0.02 && (G.aiming() ? !(S.walk && G.human) && (G.human || Actors.shooterEngaged) : !Actors.list.length)) {
+      const c = G.cueAt(), th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th), a = G.spin.a, b = G.spin.b;
       cue.visible = true;
       const back = R + 0.6 + G.cuePull;
       cue.position.set(c.x - CXc - dx * back - dz * a * R, R + b * R + back * 0.07, c.y - CZc - dz * back + dx * a * R);
@@ -3044,7 +3209,7 @@ const R3 = (function () {
     if (S.pvLight.visible !== !!S.preview) S.pvLight.visible = !!S.preview;
     updateCamera(G, dt);
     // guides (after the camera so their width suits the view)
-    const showG = playing && G.guide && (G.state === 'aim' || G.state === 'aiaim');
+    const showG = playing && G.guide && (G.state === 'aim' || G.state === 'aiaim') && !(S.walk && G.human);
     if (!showG) { if (S.lastGuide) { S.lastGuide = null; while (S.guideG.children.length) { const c = S.guideG.children.pop(); c.geometry.dispose(); } S.ghost.visible = false; } }
     else if (G.guide !== S.lastGuide || S.lastGuideCamT !== S.cam.mode + (S.cam.t > 0.5 ? 'h' : 'l')) rebuildGuide(G);
     // VENUES: the arena crowd, for a moment after a good shot
@@ -3279,7 +3444,7 @@ const Actors = (function () {
     a.mats.forEach(m => m.dispose()); a.parts.plate.material.dispose(); a.plateT.dispose(); if (a.faceT) a.faceT.dispose();
     if (a.g.parent) a.g.parent.remove(a.g);
   }
-  const SPOTS = [[-135, -205], [135, -205]];
+  const SPOTS = [[-135, -205], [135, -205]]; A.SPOTS = SPOTS;
   A.setup = function (players) {
     A.clear(); if (!R3.ready || !R3.active) return;
     players.forEach((p, i) => { const a = makeActor(p, i); a.x = SPOTS[i % 2][0]; a.z = SPOTS[i % 2][1]; a.yaw = Math.atan2(-a.x, -a.z); R3.scene.add(a.g); A.list.push(a); });
@@ -3514,6 +3679,7 @@ const Actors = (function () {
         else if (S.cam.mode === 'player') op = a.eng ? 0 : sm((cam.distanceTo(chestW) - 120) / 70);
         else { a.parts.pelvis.getWorldPosition(t3); cD.copy(t3); const dm = Math.min(segDist(headW, cam, ballW), segDist(chestW, cam, ballW), segDist(cD, cam, ballW)); op *= sm((dm - 15) / 14); }
       }
+      if (S.walk && a.idx === S.walk.me) op = 0;   // WALK: the player is the camera
       a.op += (op - a.op) * Math.min(1, dt * 9);
       setOp(a, a.op < 0.02 ? 0 : a.op > 0.98 ? 1 : a.op);
     }
@@ -3531,11 +3697,11 @@ const Game = {
   sim: null, mode: null, state: 'off', human: true, stats: null, time: 0,
   aim: 0, aimShown: 0, power: 0, spin: { a: 0, b: 0 }, cuePull: 0, cueVis: 0, cueColor: '#7a1f1f',
   guide: null, guideDirty: true, legal: null, acc: 0, drag: null, manualCall: false, paused: false,
-  charging: false, keys: {},
+  charging: false, keys: {}, hold: false,
 
   start(mode, onEnd) {
     this.mode = mode; this.onEnd = onEnd; this.sim = new Sim(true);
-    this.state = 'off'; this.paused = false; this.cueVis = 0;
+    this.state = 'off'; this.paused = false; this.cueVis = 0; this.hitAt = null;
     Venue.refresh();
     Actors.setup(mode.players || (mode.player ? [mode.player] : []));
     if (R3.active) { R3.cam.snap = true; R3.cam.oa = 1.15; }
@@ -3583,12 +3749,12 @@ const Game = {
   },
 
   update(dt) {
-    if (this.state === 'off' || this.paused) return;
+    if (this.state === 'off' || this.paused || (this.hold && this.state === 'aim')) return;   // WALK: your turn waits for you
     this.time += dt;
     const sim = this.sim, mode = this.mode;
     if (mode.timing && (this.state === 'aim' || this.state === 'stroke' || this.state === 'roll')) { mode.elapsed += dt; UI.clock(); }
     const wantCue = (this.state === 'aim' || this.state === 'aiaim' || this.state === 'stroke') ? 1 : 0;
-    this.cueVis += (wantCue - this.cueVis) * Math.min(1, dt * (wantCue ? 10 : 5));
+    this.cueVis += (wantCue - this.cueVis) * Math.min(1, dt * (wantCue ? 10 : 8));   // CUE FIX: gone in half a second after the hit (was 0.8)
 
     switch (this.state) {
       case 'aim': {
@@ -3629,7 +3795,8 @@ const Game = {
         const k = Math.min(1, this.strokeT / 0.09);
         this.cuePull = this.pull0 * (1 - k) - 1.2 * k;
         if (k >= 1) {
-          const s = this.shot;
+          const s = this.shot, c0 = sim.cue();
+          this.hitAt = { x: c0.x, y: c0.y };   // CUE FIX: the stick stays where the ball was struck
           sim.strike(s.th, s.v, s.a, s.b);
           Snd.strike(Math.min(1, s.v / 900));
           this.state = 'roll'; this.acc = 0; this.restT = 0; this.guide = null;
@@ -3637,6 +3804,7 @@ const Game = {
         break;
       }
       case 'roll': {
+        this.cuePull += (-8 - this.cuePull) * Math.min(1, dt * 12);   // CUE FIX: a short follow-through through where the ball was
         this.acc += dt; let n = 0;
         while (this.acc >= PH.DT && n++ < 8) { sim.tick(); this.acc -= PH.DT; }
         if (this.acc > PH.DT) this.acc = 0;
@@ -3675,6 +3843,10 @@ const Game = {
     this.drag = null; this.charging = false;
     UI.closeSpin();
   },
+
+  // CUE FIX: where the stick is drawn. While aiming and striking, at the cue ball; after the hit, where the ball WAS struck.
+  aiming() { const s = this.state; return s === 'aim' || s === 'aiaim' || s === 'stroke'; },
+  cueAt() { return this.aiming() || !this.hitAt ? this.sim.cue() : this.hitAt; },
 
   // human releases the power bar
   shoot() {
@@ -4102,6 +4274,7 @@ const Darts = {
 const Media = {
   on: false, inGame: false, songs: [], at: -1, audio: null, video: null, vname: '', vurl: '', tvSound: false, vol: 0.8, volOk: true,
   wasA: false, wasV: false, msgT: 0, MAX: 200,
+  vids: [], ch: -1, tvPow: true, tvVol: 0.8, mute: false, VMAX: 50,   // WALK: the videos are the TV's channels; the remote has a power switch, volumes and mute
   DEV: { hall: ['JUKEBOX', 'TV'], bar: ['JUKEBOX', 'TV'], basement: ['STEREO', 'TV'], arena: ['SOUND SYSTEM', 'BIG SCREENS'] },
   AUDIO: /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, VIDEO: /\.(mp4|m4v|mov|webm)$/i,
   NOTE: 'Plays files that are already on this device. Nothing is uploaded or saved.',
@@ -4109,9 +4282,10 @@ const Media = {
   isVideo(f) { return !!f && typeof f.name === 'string' && (/^video\//.test(f.type || '') || this.VIDEO.test(f.name)); },
   title(f) { return f.name.replace(/\.[A-Za-z0-9]{1,5}$/, '').slice(0, 80) || 'Untitled'; },
   playing() { return !!this.audio && this.at >= 0 && !this.audio.paused && !this.audio.ended; },
-  tvPlaying() { return !!this.video && !!this.vurl && !this.video.paused; },
+  tvPlaying() { return !!this.video && !!this.vurl && this.tvPow && !this.video.paused; },
   start(m) { try { const p = m.play(); if (p && p.catch) p.catch(() => this.sync()); } catch (e) { } },
   say(msg) {
+    if (Remote.on) { Remote.flash(msg); return; }
     if (!this.on) { UI.toast(msg, 'bad'); return; }
     $('mdMsg').textContent = msg; clearTimeout(this.msgT); this.msgT = setTimeout(() => { $('mdMsg').textContent = ''; }, 5000);
   },
@@ -4154,32 +4328,70 @@ const Media = {
   },
   stop() { const a = this.audio; if (a) { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) { } } },
   clear() { this.at = -1; this.stop(); for (const s of this.songs) { try { URL.revokeObjectURL(s.url); } catch (e) { } } this.songs = []; this.sync(); },
-  setVol(v) { v = +v; this.vol = v >= 0 && v <= 1 ? v : 0.8; if (this.audio) this.audio.volume = this.vol; if (this.video) this.video.volume = this.vol; },
+  setVol(v) { v = +v; this.vol = this.tvVol = v >= 0 && v <= 1 ? v : 0.8; if (this.audio) this.audio.volume = this.vol; if (this.video) this.video.volume = this.tvVol; },
+  // the remote: a step up or down, music or TV; up brings the sound back
+  volStep(tv, d) {
+    const k = tv ? 'tvVol' : 'vol', v = Math.max(0, Math.min(10, Math.round(this[k] * 10) + d)) / 10; this[k] = v;
+    if (tv) { if (this.video) this.video.volume = v; if (d > 0 && !this.tvSound) this.tvSoundSet(true); }
+    else { if (this.audio) this.audio.volume = v; if (d > 0 && this.mute) this.setMute(false); }
+    this.sync();
+  },
+  setMute(on) { this.mute = !!on; if (this.audio) this.audio.muted = this.mute; this.sync(); },
   vel() {
     if (this.video) return this.video;
     const v = this.video = document.createElement('video'); v.loop = true; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
     v.addEventListener('playing', () => { this.show(); this.sync(); });
     v.addEventListener('pause', () => this.sync());
-    v.addEventListener('error', () => { if (!this.vurl) return; this.tvOff(); this.say('That video could not be played.'); });
+    v.addEventListener('error', () => { if (this.vurl) this.vfail(); });
     $('mdTvBox').appendChild(v);
     return v;
   },
   // the picture goes up on the room's screens once it is really playing
-  show() { if (R3.ready && R3.tvOn) R3.tvOn(this.vurl && this.video && this.video.readyState >= 2 ? this.video : null); },
-  setVideo(f) {
-    if (!this.isVideo(f)) { this.say('That is not a video file.'); return; }
-    let url; try { url = URL.createObjectURL(f); } catch (e) { return; }
-    const v = this.vel(); this.drop(); this.vurl = url; this.vname = this.title(f);
-    v.muted = !this.tvSound; try { v.volume = this.vol; } catch (e) { } v.src = url; this.tvGo();
+  show() { if (R3.ready && R3.tvOn) R3.tvOn(this.tvPow && this.vurl && this.video && this.video.readyState >= 2 ? this.video : null); },
+  // the player's videos are the TV's channels, in the order chosen; the first new one goes on
+  addVideos(list) {
+    const was = this.vids.length, all = Array.from(list || []); let n = 0;
+    for (const f of all) {
+      if (this.vids.length >= this.VMAX) break;
+      if (!this.isVideo(f)) continue;
+      const key = f.name + '|' + f.size + '|' + f.lastModified;
+      if (this.vids.some(c => c.key === key)) continue;
+      let url; try { url = URL.createObjectURL(f); } catch (e) { continue; }
+      this.vids.push({ name: this.title(f), key, url }); n++;
+    }
+    if (!n) { if (all.length) this.say(!all.some(f => this.isVideo(f)) ? (all.length === 1 ? 'That is not a video file.' : 'No video files in what you chose.') : this.vids.length >= this.VMAX ? 'There are no more channels.' : 'Those are already on.'); this.sync(); return; }
+    this.tune(was);
   },
-  tvGo() { if (this.video && this.vurl) this.start(this.video); this.sync(); },
-  tvToggle() { const v = this.video; if (!v || !this.vurl) return; if (v.paused) this.tvGo(); else v.pause(); },
-  drop() {
-    const v = this.video, u = this.vurl; this.vurl = ''; this.vname = '';
-    if (u) { if (v) { v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) { } } try { URL.revokeObjectURL(u); } catch (e) { } }
-    if (R3.ready && R3.tvOn) R3.tvOn(null);
+  setVideo(f) { this.addVideos([f]); },
+  tune(i) {
+    const n = this.vids.length; if (!n) return;
+    this.ch = ((i % n) + n) % n; const c = this.vids[this.ch], v = this.vel();
+    if (R3.ready && R3.tvOn) R3.tvOn(null);   // dark until the new one is really playing
+    this.vurl = c.url; this.vname = c.name; this.tvPow = true;
+    v.muted = !this.tvSound; try { v.volume = this.tvVol; } catch (e) { } v.src = c.url; this.tvGo();
   },
-  tvOff() { this.drop(); this.tvSound = false; this.sync(); },
+  chStep(d) { if (this.vids.length) this.tune(this.ch + d); },
+  // a video the phone cannot play comes off, and the next channel goes on
+  vfail() {
+    const c = this.vids[this.ch]; if (!c) { this.tvOff(); return; }
+    this.vids.splice(this.ch, 1); try { URL.revokeObjectURL(c.url); } catch (e) { }
+    this.say('That video could not be played.');
+    if (this.vids.length) this.tune(this.ch); else this.tvOff();
+  },
+  tvGo() { if (this.video && this.vurl && this.tvPow) this.start(this.video); this.sync(); },
+  tvToggle() { const v = this.video; if (!v || !this.vurl) return; if (!this.tvPow) this.tvPower(true); else if (v.paused) this.tvGo(); else v.pause(); },
+  // off: the screens go dark and the video waits; the channels stay
+  tvPower(on) {
+    if (!this.vurl) return;
+    this.tvPow = !!on; const v = this.video;
+    if (on) this.tvGo(); else { if (v) v.pause(); if (R3.ready && R3.tvOn) R3.tvOn(null); this.sync(); }
+  },
+  tvOff() {
+    const v = this.video; this.vurl = ''; this.vname = ''; this.ch = -1; this.tvSound = false; this.tvPow = true;
+    if (v) { v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) { } v.muted = true; }
+    for (const c of this.vids) { try { URL.revokeObjectURL(c.url); } catch (e) { } } this.vids = [];
+    if (R3.ready && R3.tvOn) R3.tvOn(null); this.sync();
+  },
   tvSoundSet(on) {
     this.tvSound = !!on && !!this.vurl; const v = this.video; if (v) v.muted = !this.tvSound;
     if (this.tvSound) { if (this.audio && !this.audio.paused) this.audio.pause(); this.tvGo(); }   // TV sound on: the music stops
@@ -4199,18 +4411,133 @@ const Media = {
   sync() {
     const d = this.DEV[Venue.now] || this.DEV.hall, n = this.songs.length, s = this.songs[this.at], on = this.playing();
     if (R3.ready) R3.musicOn = on;
+    Remote.sync();
     if (!this.on) return;
     $('mdMusicK').textContent = d[0]; $('mdTvK').textContent = d[1];
     $('mdAdd').textContent = n ? 'Add more' : 'Choose songs'; $('mdClear').classList.toggle('hidden', !n);
     $('mdNow').textContent = !n ? 'No songs yet' : s ? (this.at + 1) + ' of ' + n + ' · ' + s.name : n + (n === 1 ? ' song' : ' songs');
     $('mdCtl').classList.toggle('hidden', !n); $('mdPlay').textContent = on ? 'Pause' : 'Play';
-    $('mdPick').textContent = this.vurl ? 'Change video' : 'Choose a video'; $('mdTvOff').classList.toggle('hidden', !this.vurl);
-    $('mdTvNow').textContent = this.vurl ? this.vname : 'Nothing on';
+    const nv = this.vids.length;
+    $('mdPick').textContent = nv ? 'Add more' : 'Choose videos'; $('mdTvOff').classList.toggle('hidden', !this.vurl);
+    $('mdTvNow').textContent = !this.vurl ? 'Nothing on' : !this.tvPow ? 'Off' : (nv > 1 ? 'CH ' + (this.ch + 1) + ' of ' + nv + ' · ' : '') + this.vname;
+    $('mdTvNext').classList.toggle('hidden', nv < 2); $('mdVol').value = Math.round(this.vol * 100);
     $('mdTvBox').classList.toggle('hidden', !this.vurl); $('mdTvCtl').classList.toggle('hidden', !this.vurl);
-    $('mdTvPlay').textContent = this.tvPlaying() ? 'Pause' : 'Play'; $('mdTvSnd').textContent = 'TV sound: ' + (this.tvSound ? 'On' : 'Off');
+    $('mdTvPlay').textContent = this.tvPlaying() ? 'Pause' : 'Play'; $('mdTvSnd').textContent = 'Sound: ' + (this.tvSound ? 'On' : 'Off');
     $('mdVolRow').classList.toggle('hidden', !this.volOk || !(n || this.vurl));
     $('mdNote').textContent = this.NOTE + (R3.active ? '' : ' In Classic 2D the TV picture shows only here.');
     $('mdBack').textContent = this.inGame ? 'Back to the table' : 'Done';
+  }
+};
+
+// ============================================================
+// WALK — walk the room on your own feet, sit down, and a remote for the room's music and TV (3-D only)
+// ============================================================
+// Opened from the pause menu. The match goes on while you walk: the computer still takes its shots, and on your turn
+// the table waits for you (Game.hold). Your own figure is not drawn - you are the camera.
+const Remote = {
+  on: false, dev: 'music', msg: '', msgT: 0,
+  open() { if (this.on) return; this.on = true; Media.el(); if (!Media.songs.length && Media.vids.length) this.dev = 'tv'; $('remote').classList.remove('hidden'); document.body.classList.add('remote'); this.sync(); },
+  close() { if (!this.on) return; this.on = false; clearTimeout(this.msgT); this.msg = ''; $('remote').classList.add('hidden'); document.body.classList.remove('remote'); },
+  flash(m) { this.msg = m; clearTimeout(this.msgT); this.msgT = setTimeout(() => { this.msg = ''; this.sync(); }, 4000); this.sync(); },
+  press(k) {
+    const M = Media, tv = this.dev === 'tv';
+    this.msg = ''; clearTimeout(this.msgT);   // an old message goes with the next press
+    if (k === 'music' || k === 'tv') { this.dev = k; this.sync(); return; }
+    if (k === 'done') { this.close(); return; }
+    if (k === 'files') { const f = $(tv ? 'videoIn' : 'songIn'); f.value = ''; f.click(); return; }
+    if (tv ? !M.vids.length : !M.songs.length) { this.flash(tv ? 'No videos yet. FILES chooses some from this device.' : 'No songs yet. FILES chooses some from this device.'); return; }
+    if (k === 'vup' || k === 'vdn') { if (M.volOk) M.volStep(tv, k === 'vup' ? 1 : -1); else this.flash('Use the phone’s own volume buttons.'); return; }
+    if (k === 'pow') { if (tv) M.tvPower(!M.tvPow); else M.toggle(); }
+    else if (k === 'play') { if (tv) M.tvToggle(); else M.toggle(); }
+    else if (k === 'mute') { if (tv) M.tvSoundSet(!M.tvSound); else M.setMute(!M.mute); }
+    else if (k === 'prev' || k === 'next') { const d = k === 'next' ? 1 : -1; if (tv) M.chStep(d); else M.step(d); }
+  },
+  // names of the player's files only ever go in as text
+  sync() {
+    if (!this.on) return;
+    const M = Media, d = M.DEV[Venue.now] || M.DEV.hall, tv = this.dev === 'tv', put = (i, s) => { const e = $(i); if (e.textContent !== s) e.textContent = s; };
+    put('rmMusic', d[0]); put('rmTv', d[1]); $('rmMusic').classList.toggle('on', !tv); $('rmTv').classList.toggle('on', tv);
+    let a, b, c;
+    if (tv) {
+      const n = M.vids.length, on = !!M.vurl && M.tvPow;
+      a = d[1] + ' · ' + (!n ? 'NO VIDEOS' : on ? 'ON' : 'OFF');
+      b = !n ? 'FILES chooses videos' : 'CH ' + (M.ch + 1) + '/' + n + ' · ' + M.vname;
+      c = !on ? '' : (M.video && M.video.paused ? 'PAUSED · ' : '') + (!M.tvSound ? 'MUTED' : M.volOk ? 'VOL ' + Math.round(M.tvVol * 10) : 'SOUND ON');
+    } else {
+      const n = M.songs.length, s = M.songs[M.at];
+      a = d[0] + ' · ' + (!n ? 'NO SONGS' : M.playing() ? 'ON' : 'OFF');
+      b = !n ? 'FILES chooses songs' : s ? (M.at + 1) + '/' + n + ' · ' + s.name : n + (n === 1 ? ' song' : ' songs');
+      c = !n ? '' : M.mute ? 'MUTED' : M.volOk ? 'VOL ' + Math.round(M.vol * 10) : 'SOUND ON';
+    }
+    if (this.msg) { b = this.msg; c = ''; }
+    $('rmLcd').classList.toggle('msg', !!this.msg);
+    put('rmL1', a); put('rmL2', b); put('rmL3', c);
+    put('rmPrev', tv ? 'CH −' : '‹ PREV'); put('rmNext', tv ? 'CH +' : 'NEXT ›'); put('rmPlay', (tv ? M.tvPlaying() : M.playing()) ? 'PAUSE' : 'PLAY');
+  }
+};
+const Walk = {
+  on: false, pad: null, look: null, keys: {}, near: -2, seat: -1, mine: null, sayT: 0,
+  WHERE: { hall: 'Walk up to one of the stools to sit.', bar: 'Walk up to a bar stool, or a stool by the high table, to sit.', basement: 'Walk up to the couch to sit.', arena: 'Walk up to the boards along a long side to sit in the front row.' },
+  here() { return !!(R3.active && R3.ready && R3.walkStart && Game.sim && Game.mode && Game.state !== 'off' && Game.state !== 'over'); },
+  me() { const m = Game.mode, P = m && m.players; if (!P || m.kind !== 'match') return 0; if (P[m.turn] && P[m.turn].kind !== 'ai') return m.turn; const i = P.findIndex(p => p.kind !== 'ai'); return i < 0 ? 0 : i; },
+  open() {
+    if (this.on || !this.here()) return;
+    const me = this.me(), sp = (Actors.SPOTS || [[-135, -205], [135, -205]])[me % 2];
+    this.on = true; Game.hold = true; Game.paused = false; Game.charging = false; Game.keys = {};
+    R3.walkStart(me, sp[0], sp[1]);
+    document.body.classList.add('walking'); $('walk').classList.remove('hidden');
+    this.near = -2; this.seat = -1; this.mine = null; this.keys = {};
+    this.say(matchMedia('(pointer: coarse)').matches ? 'Drag to look round. The stick walks.' : 'Drag to look round. Arrow keys or W A S D walk.', 5);
+  },
+  close() {
+    if (!this.on) return; this.on = false; Game.hold = false; Remote.close(); this.padEnd(); this.look = null; this.keys = {};
+    if (R3.walkEnd) R3.walkEnd();
+    document.body.classList.remove('walking', 'wk-seated'); $('walk').classList.add('hidden'); this.say('');
+  },
+  say(m, sec) {
+    const e = $('wkSay'); e.textContent = m; clearTimeout(this.sayT); this.sayT = 0;
+    if (sec) this.sayT = setTimeout(() => { this.sayT = 0; e.textContent = ''; this.mine = null; }, sec * 1000);
+  },
+  frame() {
+    const w = R3.walk; if (!w || !this.here()) { this.close(); return; }
+    const k = this.keys, p = this.pad; let mx = p ? p.x : 0, mz = p ? -p.y : 0;
+    if (k.w || k.up) mz += 1; if (k.s || k.down) mz -= 1; if (k.d) mx += 1; if (k.a) mx -= 1;
+    w.mx = Math.max(-1, Math.min(1, mx)); w.mz = Math.max(-1, Math.min(1, mz)); w.turn = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+    const seat = w.seat ? 1 : 0, near = w.seat ? -1 : w.near;
+    if (seat !== this.seat || near !== this.near) {
+      this.seat = seat; this.near = near;
+      $('wkSit').textContent = seat ? 'Stand up' : 'Sit down'; $('wkSit').classList.toggle('dim', !seat && near < 0);
+      document.body.classList.toggle('wk-seated', !!seat);
+      if (seat) this.padEnd();
+    }
+    const mine = Game.state === 'aim' && Game.human;
+    if (!this.sayT && mine !== this.mine) { this.mine = mine; this.say(mine ? 'Your shot. The table waits for you.' : ''); }
+  },
+  sit() {
+    const w = R3.walk; if (!w) return;
+    if (w.seat) { R3.walkSit(false); return; }
+    const r = R3.walkSit(true);
+    if (r === false) this.say(this.WHERE[R3.venue] || this.WHERE.hall, 4); else if (r && this.sayT) { this.say(''); this.mine = null; }
+  },
+  padDown(e) { const r = $('wkPad').getBoundingClientRect(); this.pad = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2, x: 0, y: 0 }; this.padMove(e); },
+  padMove(e) {
+    const p = this.pad; if (!p || e.pointerId !== p.id) return;
+    let dx = (e.clientX - p.cx) / p.R, dy = (e.clientY - p.cy) / p.R; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; }
+    p.x = dx; p.y = dy; $('wkKnob').style.transform = 'translate(' + (dx * p.R * 0.6).toFixed(1) + 'px,' + (dy * p.R * 0.6).toFixed(1) + 'px)';
+  },
+  padEnd(e) { if (e && (!this.pad || e.pointerId !== this.pad.id)) return; this.pad = null; $('wkKnob').style.transform = ''; },
+  lookDown(e) { this.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; },
+  lookMove(e) {
+    const l = this.look, w = R3.walk; if (!l || e.pointerId !== l.id || !w) return;
+    const k = 2.4 / Math.max(240, Math.min(innerWidth, innerHeight)), dx = e.clientX - l.x, dy = e.clientY - l.y; l.x = e.clientX; l.y = e.clientY;
+    w.yaw += dx * k; w.pitch = Math.max(-1.25, Math.min(1.25, w.pitch - dy * k * 0.85));
+  },
+  lookEnd(e) { if (this.look && e.pointerId === this.look.id) this.look = null; },
+  key(e, down) {
+    const m = { w: 'w', W: 'w', s: 's', S: 's', a: 'a', A: 'a', d: 'd', D: 'd', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (m) { this.keys[m] = down; e.preventDefault(); return; }
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); return; }
+    if (down && e.key === 'Escape') { if (Remote.on) Remote.close(); else this.close(); }
   }
 };
 
@@ -4252,6 +4579,7 @@ const UI = {
     if (Game.sim) for (const b of Game.sim.balls) b.dirty = true;
   },
   showGame(on) {
+    Walk.close();
     if (Darts.on || Bar.on || (Media.on && Media.inGame)) { Darts.close(); Bar.close(); Media.close(); Game.paused = false; }   // VENUE EXTRAS: none of them outlives the match it was opened from
     $('game').classList.toggle('hidden', !on);
     $('coachTx').innerHTML = R3.active ?
@@ -4379,7 +4707,7 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and a video that are on your device.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -4730,7 +5058,7 @@ function boot() {
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
   const pause = on => {
     Game.paused = on; $('pause').classList.toggle('hidden', !on);
-    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); }
+    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pWalk').classList.toggle('hidden', !Walk.here()); }
     else { Darts.close(); Bar.close(); Media.close(); }
   };
   // VENUE MEDIA: the player's songs and video
@@ -4743,13 +5071,28 @@ function boot() {
   $('mdPlay').addEventListener('click', () => Media.toggle());
   $('mdVol').addEventListener('input', e => Media.setVol(e.target.value / 100));
   $('mdPick').addEventListener('click', () => { const f = $('videoIn'); f.value = ''; f.click(); });
-  $('videoIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) Media.setVideo(f); });
+  $('videoIn').addEventListener('change', e => Media.addVideos(e.target.files));
+  $('mdTvNext').addEventListener('click', () => Media.chStep(1));
   $('mdTvOff').addEventListener('click', () => Media.tvOff());
   $('mdTvPlay').addEventListener('click', () => Media.tvToggle());
   $('mdTvSnd').addEventListener('click', () => Media.tvSoundSet(!Media.tvSound));
   $('mdBack').addEventListener('click', () => { Snd.ui(); Media.close(true); });
   document.addEventListener('visibilitychange', () => Media.hide(document.hidden));
   $('pDarts').addEventListener('click', () => { Snd.ui(); Darts.open(); });
+  // WALK: the look drag on the open room, the stick, the seat, the remote
+  $('pWalk').addEventListener('click', () => { Snd.ui(); pause(false); Walk.open(); });
+  const wk = $('walk'), wpad = $('wkPad');
+  wk.addEventListener('pointerdown', e => { if (e.target !== wk) return; e.preventDefault(); Walk.lookDown(e); try { wk.setPointerCapture(e.pointerId); } catch (x) { } });
+  wk.addEventListener('pointermove', e => Walk.lookMove(e));
+  wk.addEventListener('pointerup', e => Walk.lookEnd(e)); wk.addEventListener('pointercancel', e => Walk.lookEnd(e));
+  wpad.addEventListener('pointerdown', e => { e.preventDefault(); Walk.padDown(e); try { wpad.setPointerCapture(e.pointerId); } catch (x) { } });
+  wpad.addEventListener('pointermove', e => Walk.padMove(e));
+  wpad.addEventListener('pointerup', e => Walk.padEnd(e)); wpad.addEventListener('pointercancel', e => Walk.padEnd(e));
+  $('wkBack').addEventListener('click', () => { Snd.ui(); Walk.close(); });
+  $('wkSit').addEventListener('click', () => { Snd.ui(); Walk.sit(); });
+  $('wkRemote').addEventListener('click', () => { Snd.ui(); if (Remote.on) Remote.close(); else Remote.open(); });
+  $('remote').addEventListener('click', e => { const b = e.target.closest ? e.target.closest('[data-k]') : null; if (b) { Snd.ui(); Remote.press(b.dataset.k); } });
+  window.addEventListener('blur', () => { Walk.keys = {}; Walk.padEnd(); });
   $('pDrink').addEventListener('click', () => { Snd.ui(); Bar.open(); });
   $('barYes').addEventListener('click', () => { Snd.ui(); Bar.answer(true); });
   $('barNo').addEventListener('click', () => { Snd.ui(); Bar.answer(false); });
@@ -4772,6 +5115,7 @@ function boot() {
   window.addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
     if (Game.state === 'off') return;
+    if (Walk.on) { Walk.key(e, true); return; }
     if (e.key === 'ArrowLeft') Game.keys.left = true; else if (e.key === 'ArrowRight') Game.keys.right = true; else if (e.key === 'Shift') Game.keys.shift = true;
     else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (Game.state === 'aim' && Game.human && !e.repeat) Game.charging = true; }
     else if (e.key === 'v' || e.key === 'V') UI.cycleView();
@@ -4779,6 +5123,7 @@ function boot() {
     else if (e.key === 'Escape') { if (Game.charging) { Game.charging = false; Game.setPower(0); UI.power(0); } else pause(!Game.paused); }
   });
   window.addEventListener('keyup', e => {
+    if (Walk.on) { Walk.key(e, false); return; }
     if (e.key === 'ArrowLeft') Game.keys.left = false; else if (e.key === 'ArrowRight') Game.keys.right = false; else if (e.key === 'Shift') Game.keys.shift = false;
     else if (e.key === ' ' || e.code === 'Space') { if (Game.charging) { Game.charging = false; Game.shoot(); } }
   });
@@ -4788,6 +5133,7 @@ function boot() {
   function loop(ts) {
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts; t += dt;
     for (let i = 0; i < (Game.timeScale || 1); i++) Game.update(dt);
+    if (Walk.on) Walk.frame();
     if (Darts.on) Darts.frame(ts);   // VENUE EXTRAS: the board covers the table, so the table is not drawn under it
     else if (R3.active) R3.frame(Game, t, dt); else Render.frame(Game, t);
     requestAnimationFrame(loop);
