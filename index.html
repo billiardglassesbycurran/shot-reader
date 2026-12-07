@@ -967,6 +967,12 @@ input[type=range]::-moz-range-thumb {
   -webkit-tap-highlight-color: transparent;
 }
 .spin-popup-overlay.show { display: flex; }
+/* A phone on its side is shorter than this card (412px in 320-375, Dec 7
+   2026): centred, its title and its last row were off the screen with no
+   way to reach them. The sheet scrolls, and margin:auto still centres the
+   card when it fits (align-items:center would cut the top off again). */
+.spin-popup-overlay { overflow-y: auto; align-items: flex-start; padding: 8px 0; box-sizing: border-box; }
+.spin-popup { margin: auto; }
 
 .spin-popup {
   background: var(--felt);
@@ -1072,6 +1078,9 @@ input[type=range]::-moz-range-thumb {
 .welcome-overlay{ position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center;
   padding:20px; background:radial-gradient(120% 80% at 50% 0%, #123020 0%, #050f09 72%); overflow-y:auto; -webkit-overflow-scrolling:touch;}
 .welcome-overlay.show{ display:flex; }
+/* same as the spin card: on a 568x320 phone on its side the welcome card is
+   378px tall and its top ("Since 1952") was cut off, unreachable */
+.welcome-overlay{ align-items:flex-start; } .welcome-card{ margin:auto; }
 .welcome-card{ width:100%; max-width:340px; background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34;
   border-radius:20px; padding:22px 20px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.7);}
 .welcome-hero{ width:100%; height:200px; object-fit:cover; object-position:50% 30%; border-radius:12px; border:1px solid #9c7a34; margin-bottom:14px; box-shadow:0 6px 20px rgba(0,0,0,.5);}
@@ -2059,6 +2068,15 @@ body.table-mode .hdr-inner { border-top: none !important; padding-top: 0 !import
    over the middle of the camera view. */
 body.table-mode #ls-swap-btn,
 body.table-mode #ls-split-btn { display: none !important; }
+/* Dec 7 2026, seen in pictures of a phone on its side: the two round seam
+   buttons were drawn ON TOP of the spin picker (over its ball) and of the
+   Guide - both live inside the page, under the buttons' layer. Gone while
+   either is open. The Guide's test names "display: flex" in full: closed,
+   its style still holds "flex-end" and a looser test hid them for good. */
+body:has(#spin-popup-overlay.show) #ls-swap-btn, body:has(#spin-popup-overlay.show) #ls-split-btn,
+body:has(#help-overlay[style*="display: flex"]) #ls-swap-btn, body:has(#help-overlay[style*="display: flex"]) #ls-split-btn { display: none !important; }
+/* and the bottom bar, which sat bright over the spin picker's corner */
+body:has(#spin-popup-overlay.show) #sticky-action-bar { visibility: hidden; }
 
 /* ITEM 6: Tour and Guide describe the setup flow, which Table Mode hides.
    Rules stays - official game rules are useful mid-game on any screen. */
@@ -2855,6 +2873,64 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-txt > span { font-size:18px; }
   .hub-crest, .hub-rack, .hub-util, .hub-mark, #install-btn { max-width:720px; }
 }
+/* THE MENU ON ITS SIDE (Dec 7 2026, Adam: "the main menu hub needs landscape
+   support" - the phone sits sideways on a tripod and the player moves round
+   the app like that). It used to scroll at its upright size: MEASURED at
+   his S25 sideways (784x354), 903px of menu in a 354px screen. Now: the rows
+   in two columns of four, TOUR / RULES / GUIDE up in the header, the shop
+   link and socials on one line at the bottom - one screen, no scrolling.
+   Phones only (520px tall at most); a tablet on its side keeps its column.
+   LAST in the menu CSS, and written with body.hub-mode in front, so it wins
+   over the tablet rules (a phone on its side is 600px wide or more) and
+   over the tighten steps hub-s1..s5, which do nothing here. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.hub-mode #modes-hub { display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-rows:auto minmax(min-content,1fr) auto auto; }
+  body.hub-mode #modes-hub #hub-rail { grid-column:1 / -1; grid-row:1; min-height:52px; box-sizing:border-box;
+    display:flex; align-items:center;
+    padding:calc(4px + env(safe-area-inset-top,0px)) 12px 6px calc(12px + env(safe-area-inset-left,0px)); }
+  body.hub-mode #modes-hub .hub-crest { margin:0; max-width:none; width:auto; gap:10px; }
+  body.hub-mode #modes-hub .hub-8 { width:30px; height:30px; }
+  body.hub-mode #modes-hub .hub-crest h2 { font-size:19px; }
+  body.hub-mode #modes-hub .hub-util { grid-column:3; grid-row:1; align-self:center; z-index:2; width:auto; max-width:none;
+    margin:calc(env(safe-area-inset-top,0px) - 2px) calc(10px + env(safe-area-inset-right,0px)) 0 0; padding:0; gap:6px; }
+  body.hub-mode #modes-hub .hub-util button { flex:none; min-width:62px; min-height:44px; padding:0 10px; font-size:12.5px; }
+  body.hub-mode #modes-hub:not(.hub-card) #install-btn { grid-column:2; grid-row:1; align-self:center; z-index:2; position:static;
+    width:auto; max-width:none; min-width:64px; min-height:44px; margin:calc(env(safe-area-inset-top,0px) - 2px) 6px 0 0; padding:0 11px; gap:0;
+    justify-content:center; border-radius:11px; font-size:0; line-height:0; }
+  body.hub-mode #modes-hub:not(.hub-card) #install-btn span:first-child, body.hub-mode #modes-hub:not(.hub-card) #install-btn br { display:none; }
+  body.hub-mode #modes-hub:not(.hub-card) #install-btn b { font-size:0; }
+  body.hub-mode #modes-hub:not(.hub-card) #install-btn:after { content:"INSTALL"; font:700 12.5px/1 'Barlow Condensed',sans-serif; letter-spacing:1.2px; color:#dff0ff; }
+  body.hub-mode #modes-hub.hub-card #install-btn { grid-column:1 / -1; grid-row:3; position:static; max-width:none;
+    width:auto; margin:4px calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px)); }
+  body.hub-mode #modes-hub .hub-rack { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-auto-rows:1fr; column-gap:10px; width:auto; max-width:none; margin:0;
+    padding:4px calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px)); }
+  body.hub-mode #modes-hub .hub-row { flex:none; min-height:44px; padding:3px 8px; gap:10px; }
+  body.hub-mode #modes-hub .hub-badge, body.hub-mode #modes-hub .hub-badge svg { width:40px; height:40px; }
+  body.hub-mode #modes-hub .hub-badge { border-radius:11px; }
+  body.hub-mode #modes-hub .hub-row:after { left:58px; }
+  body.hub-mode #modes-hub .hub-row:nth-last-child(-n+2):after { display:none; }
+  body.hub-mode #modes-hub .hub-txt b { font-size:16px; letter-spacing:.6px; gap:2px 6px; }
+  body.hub-mode #modes-hub .hub-txt b .hub-tag { font-size:8.5px; padding:1px 5px; }
+  body.hub-mode #modes-hub .hub-txt > span { -webkit-line-clamp:1; font-size:12px; margin-top:1px; }
+  body.hub-mode #modes-hub .hub-go { width:28px; height:28px; font-size:18px; }
+  body.hub-mode #modes-hub .hub-mark { grid-column:1 / -1; grid-row:4; width:auto; max-width:none;
+    margin:2px calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px));
+    padding:2px 4px calc(2px + var(--sab)); }
+  body.hub-mode #modes-hub .hub-mark .lg { display:none; }
+  body.hub-mode #modes-hub .hub-shop { margin-top:0; }
+  body.hub-mode #modes-hub .hub-mark a.site { font-size:13.5px; padding:14px 0 14px; }
+  body.hub-mode #modes-hub .hub-soc a { width:44px; height:44px; }
+}
+/* A small phone on its side (a first iPhone SE, 568x320): MEASURED, each
+   column has 164px for words - every second line was cut mid-sentence and a
+   wrapped tag made the rows 61px, 31px more than the screen. The second
+   lines go; the titles and tags say which mode is which. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 639px) {
+  body.hub-mode #modes-hub .hub-txt > span { display:none; }
+  body.hub-mode #modes-hub .hub-crest p { display:none; }
+}
 
 /* ═══ SHOT HISTORY ═══════════════════════════════════════════════════ */
 #history-panel { display:none; }
@@ -2957,9 +3033,23 @@ body.hist-mode #history-panel {
 }
 /* iPhone SE sideways gives this column 326px. MEASURED: even tightened the row
    needs 380. Below 780px wide, Change pocket also drops to its icon. */
-@media (orientation: landscape) and (max-height: 600px) and (max-width: 780px) {
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 900px) {
   #canvas-toolbar.two-row .tb-word2 { display: none; }
   #canvas-toolbar.two-row > .undo-btn { min-width: 44px; justify-content: center; }
+}
+/* Dec 7 2026, every mode on its side. MEASURED: the 780 above was one notch
+   too low - at 784 wide (Adam's S25 sideways) the words stayed and the last
+   button, Discard, was pushed off the right edge; 900 covers every phone.
+   And a first iPhone SE (568x320) gives the column 285px, less than six
+   controls need even as icons: there the row may wrap, and the Advanced
+   bottom bar (295px) tightens so "Suggest Best Shot" is not cut. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 640px) {
+  #canvas-toolbar.two-row { flex-wrap: wrap !important; }
+  #canvas-toolbar.two-row > div[style*="flex:1"] { display: none; }
+  .sticky-action-bar { padding-left: 6px; padding-right: 6px; }
+  .sticky-action-bar > div:last-child { gap: 5px !important; }
+  .sticky-action-bar .btn { font-size: 12.5px; padding-left: 5px; padding-right: 5px; min-width: 0; white-space: nowrap; }
+  .sticky-action-bar #conf-chip { min-width: 56px !important; }
 }
 @media (max-width: 384px) {
   #canvas-toolbar { gap: 4px !important; }
@@ -3007,7 +3097,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.1112</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.1219</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -11272,6 +11362,7 @@ function hubFitCheck() {
   var cl = h.classList, fits = function () { return h.scrollHeight <= h.clientHeight + 2; };
   var n = _hubCardOpen ? HUB_STEPS.length - 1 : HUB_STEPS.length;   // the last step is the card in the header
   cl.remove('hub-fits'); HUB_STEPS.forEach(function (c) { cl.remove(c); });
+  cl.toggle('hub-card', !!_hubCardOpen);   // sideways the card is a small button too, until it is opened out
   for (var i = 0; i < n && !fits(); i++) cl.add(HUB_STEPS[i]);
   if (fits()) { cl.add('hub-fits'); h.scrollTop = 0; }
   else HUB_STEPS.forEach(function (c) { cl.remove(c); });
@@ -16114,10 +16205,10 @@ function promptInstall() {
     /* As the small INSTALL button in the header (hub-s5) the card has no
        room for its how-to, and the status line below is not on the menu: a
        tap opens the card out, and it stays out for this visit. */
-    var hubEl = document.getElementById('modes-hub');
-    if (hubEl && hubEl.classList.contains('hub-s5')) {
+    var hubEl = document.getElementById('modes-hub'), ib = document.getElementById('install-btn');
+    /* small = its words are hidden (hub-s5, or the menu on its side) */
+    if (hubEl && ib && document.body.classList.contains('hub-mode') && getComputedStyle(ib).fontSize === '0px') {
       _hubCardOpen = true; hubFitCheck();
-      var ib = document.getElementById('install-btn');
       try { if (ib) ib.scrollIntoView({ block: 'nearest' }); } catch (_) {}
       return;
     }
