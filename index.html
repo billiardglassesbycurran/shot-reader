@@ -1648,6 +1648,22 @@ body.live-mode #live-mode{ display:flex; }
 #lv-toast.warn{ border-color:#8a4a20; color:#ffd9c2; }
 #lv-ans{ position:absolute; left:10px; right:10px; bottom:10px; display:none; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(16,36,26,.94),rgba(8,20,13,.94)); border:1px solid #9c7a34; border-radius:16px; padding:10px 14px; box-shadow:0 10px 30px rgba(0,0,0,.55); pointer-events:none; transition:opacity .3s; }
 #lv-ans.show{ display:flex; }
+#lv-ans.more{ pointer-events:auto; cursor:pointer; }
+#lv-ans .lv-ans-m{ display:none; font-style:normal; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:.8px; color:#e3b54a; margin-top:4px; }
+#lv-ans.more .lv-ans-m{ display:block; }
+#lv-pick{ position:absolute; left:0; top:0; display:none; gap:6px; padding:6px; background:rgba(8,20,13,.95); border:1px solid #9c7a34; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.6); z-index:4; }
+#lv-pick.show{ display:flex; }
+#lv-pick button{ min-width:52px; min-height:44px; padding:0 10px; border-radius:10px; border:1px solid #4a5f52; background:#12261b; color:var(--cream); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.6px; }
+#lv-pick button.on{ border-color:#e3b54a; color:#ffe7a8; }
+#lv-pick button[aria-pressed="true"]{ background:#e3b54a; color:#1b1405; border-color:#e3b54a; }
+#lv-full{ position:absolute; inset:0; display:none; flex-direction:column; background:rgba(6,16,11,.97); z-index:5; }
+#lv-full.show{ display:flex; }
+#lv-full-h{ display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #6e5420; flex-shrink:0; }
+#lv-full-h b{ flex:1; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:18px; letter-spacing:1px; color:#e3b54a; }
+#lv-full-h button{ min-height:44px; padding:0 14px; border-radius:10px; border:1px solid #6e5420; background:#12261b; color:var(--cream); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.6px; }
+#lv-full-h button:disabled{ opacity:.7; }
+#lv-full-b .lv-full-key{ float:right; margin:0 0 8px 12px; text-align:center; }
+#lv-full-b{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 14px 16px; }
 #lv-ans.dim{ opacity:.55; }
 #lv-ans .lv-ans-main{ flex:1; min-width:0; }
 #lv-ans-t{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(24px,7vw,42px); line-height:1.05; color:#fff; }
@@ -1669,8 +1685,6 @@ body.live-mode #live-mode{ display:flex; }
 .lv-tool.on{ background:#1f3a2a; border-color:#5df0a5; }
 .lv-tool.on .lb{ color:#5df0a5; }
 .lv-tool:active{ transform:scale(.97); }
-#lv-read{ flex:1.4 1 0; background:linear-gradient(180deg,#e0b444,#b98a22); border-color:#f0cd72; color:#1b1405; }
-#lv-read .lb{ color:#1b1405; }
 @media (max-width:520px){ #lv-title{ display:none; } #lv-top{ justify-content:space-between; } }
 @media (orientation:landscape) and (max-height:520px){
   /* SIDEWAYS IS HOW LIVE RUNS (Dec 5 2026): the picture gets the full
@@ -3098,7 +3112,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.0900</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.7.1056</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -12154,6 +12168,9 @@ var _lvTrimNow = null;         // what the last read gave the ball finder, in ca
 var _lvLockTry = [], _lvLockAt = 0, _lvDrift = 0, _lvOffFrame = false, _lvNoTableSince = 0;
 var _lvAligned = false;        // the shot reader holds this lock right now
 var _lvTap = null;             // corner taps while marking the table by hand
+var _lvTapPart = false;        // PART OF THE TABLE: these taps are 2 corner pockets, then the 2 side pockets
+var _lvCueLost = null;         // TAP THE CUE BALL: where the ball the player named was last seen, once its outline is gone
+var _lvDrops = [];             // when other balls' outlines were dropped (is the cue ball the only ball missing?)
 var _lvGeom = null;            // where the video sits on the canvas (CSS px)
 var _lvUp = false;             // the phone is upright: Live shows "turn your phone sideways" and reads nothing
 var _lvFitKey = '', _lvVidKey = '';   // screen + camera sizes the sideways layout was last fitted to; the camera's frame size
@@ -13004,7 +13021,7 @@ function liveResetView() {
   _lvTracks = []; _lvAim = null; _lvMovedAt = performance.now();
   _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now();
   _lvTrimHold = false; _lvTrimNow = null; _lvTrimOk = false; _lvTrimEmpty = 0; _lvTrimWas = false; _lvTrimFlip = -99;
-  _lvAligned = false; _lvTap = null; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
+  _lvAligned = false; _lvTap = null; _lvTapPart = false; _lvCueLost = null; livePickClose(); liveFullClose(); _lvDrops = []; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
   _lvEngGen++; _lvEngBusy = false;
 }
 async function liveStartCamera() {
@@ -13071,6 +13088,7 @@ function leaveLiveMode() {
   liveOrientUnlock(); liveSetUpright(false);
   if (_lvRAF) cancelAnimationFrame(_lvRAF); _lvRAF = null;
   _lvEngGen++; _lvEngBusy = false; _lvTap = null;
+  livePickClose(); liveFullClose();
   stopLiveStream();
   clearTimeout(_lvToastT); var t = document.getElementById('lv-toast'); if (t) t.className = '';
   try { releaseWakeLock(); } catch (_) {}
@@ -13147,21 +13165,22 @@ function liveUI() {
   var tb = document.getElementById('lv-tbl');
   if (tb) {
     tb.classList.toggle('on', !!_lvTap);
-    tb.querySelector('.lb').textContent = _lvTap ? 'CANCEL' : 'TABLE';
+    tb.querySelector('.lb').textContent = !_lvTap ? 'TABLE' : (!_lvTapPart && !_lvTap.length) ? 'PART' : 'CANCEL';
   }
   var gb = document.getElementById('lv-game');
   if (gb) gb.querySelector('.lb').textContent = gameMode === 'straight' ? '14.1' : gameMode === '9ball' ? '9-BALL' : '8-BALL';
   var pill = document.getElementById('lv-table');
   if (pill) {
     pill.className = (_lvLock && !_lvUp) ? 'ok' : '';
-    pill.textContent = _lvUp ? 'TURN PHONE SIDEWAYS' : _lvLock ? (_lvLock.manual ? 'TABLE SET' : 'TABLE LOCKED') : (_lvTap ? 'MARKING TABLE' : 'FINDING TABLE');
+    pill.textContent = _lvUp ? 'TURN PHONE SIDEWAYS' : _lvLock ? (_lvLock.part ? 'PART \u00b7 ESTIMATED' : _lvLock.manual ? 'TABLE SET' : 'TABLE LOCKED') : (_lvTap ? 'MARKING TABLE' : 'FINDING TABLE');
   }
   /* the hint strip: what to do next, only when there is something to do */
   var h = '', now = performance.now();
   /* ALL 6 POCKETS (Dec 5 2026, Adam): Live works on a whole table only. The
      far-end lock ("near end out of view") is gone from Live - it stays on
      the Scan page - so the hint says what Live needs, not a way round it. */
-  if (_lvTap) h = 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4';
+  if (_lvTap && _lvTapPart) h = 'Tap the 2 corner pockets you can see, then the 2 side pockets · ' + _lvTap.length + ' of 4';
+  else if (_lvTap) h = 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4' + (_lvTap.length ? '' : ' · not all in view? Tap PART');
   else if (!_lvLock && _lvStream && _lvReads > 3) {
     var how = (_lvCams.length > 1 ? ' or try 🔄 CAMERA' : ' or higher') + '. All 6 showing? Tap 📐 TABLE';
     if (_lvOffFrame) h = 'Table cut off — show all 6 pockets: move the phone back' + how;
@@ -13174,6 +13193,7 @@ function liveUI() {
   if (card) {
     var a = _lvAns;
     card.classList.toggle('show', !!a);
+    card.classList.toggle('more', !!(a && a.full));
     if (a) {
       var moving = now - _lvMovedAt < 1000;
       card.classList.toggle('dim', moving);
@@ -13274,8 +13294,8 @@ function liveLockTick(v) {
   liveSetLock(avg, false);
   liveToast('✓ Table locked', 'ok');
 }
-function liveSetLock(C, manual) {
-  _lvLock = { c: C.map(function (p) { return { fx: p.fx, fy: p.fy }; }), manual: !!manual };
+function liveSetLock(C, manual, part) {
+  _lvLock = { c: C.map(function (p) { return { fx: p.fx, fy: p.fy }; }), manual: !!manual, part: !!part };
   _lvLockTry = []; _lvDrift = 0; _lvAligned = false; _lvSnap = null; _lvAns = null; _lvGone = []; _lvTrimHold = false; _lvTrimOk = false; _lvTrimEmpty = 0;
   /* hand the lock to the shot reader now, so the aim line is table-true
      before the first still read */
@@ -13289,18 +13309,137 @@ function liveSetLock(C, manual) {
   liveUI();
 }
 /* 📐 TABLE: mark the corners by hand. Tapping again cancels. */
+/* PART OF THE TABLE (Dec 7 2026, Adam, shown another app reading a shot with
+   two or three pockets in view: "can we do something similar too"). That app
+   measures the cloth with the phone's depth sensor; a web page cannot. What
+   it can do: two corner pockets of one end and the two side pockets are a
+   known shape (the table's width by half its length), so four taps give the
+   whole table, the pockets out of the picture included - the Scan page's
+   far-end lock (halfAlignCorners). Asked for by hand only, never guessed;
+   the phone must stand still; the pill says the reads are estimated. The
+   button goes TABLE -> (4 corners; with no tap made it reads PART) -> part
+   of the table -> off. */
 function liveTableTool() {
-  if (_lvTap) { _lvTap = null; liveUI(); return; }
-  _lvTap = [];
+  if (!_lvTap) { _lvTap = []; _lvTapPart = false; }
+  else if (!_lvTapPart && !_lvTap.length) _lvTapPart = true;
+  else { _lvTap = null; _lvTapPart = false; }
   liveUI();
 }
+function livePartLock(T) {
+  var v = document.getElementById('lv-video'), W = (v && v.videoWidth) || 1280, H = (v && v.videoHeight) || 720;
+  var P = T.map(function (p) { return { x: p.fx * W, y: p.fy * H }; });
+  var q = halfAlignCorners([P[0], P[1], P[2], P[3]]) || halfAlignCorners([P[0], P[1], P[3], P[2]]);
+  if (!q) return null;
+  var C = q.map(function (p) { return { fx: p.x / W, fy: p.y / H }; });
+  if (!C.every(function (c) { return isFinite(c.fx + c.fy) && Math.abs(c.fx) < 6 && Math.abs(c.fy) < 6; })) return null;
+  if (!liveConvex(C) || Math.abs(liveQuadArea(C)) < 0.05) return null;
+  return C;
+}
+/* TAP THE CUE BALL (Dec 7 2026). The ball finder was MEASURED on two overhead
+   videos with a dotted ("measles") cue ball under warm light: it named the
+   cue ball on 4 of 24 stills - a solid or a stripe the rest of the time - so
+   Live gave no read at all. A tap on a ball's outline names it the cue ball;
+   the outline keeps that for as long as it follows the ball, whatever the
+   ball finder says, and every other ball stops being one. A tap on it again
+   takes the name back. */
+/* TAP A BALL TO FIX IT (same day, Adam: sending a player from Live to the
+   Scan page to fix a ball "is going to be annoying"). A tap on a ball opens
+   a small chooser on the picture - CUE, SOLID, STRIPE, 8 - and the choice
+   holds for as long as that outline follows the ball. Choosing what is
+   already chosen hands the ball back to the ball finder. */
+var _lvPick = null;            // the id of the ball whose chooser is open
+var LV_KIND = ['Cue ball', 'Solid', 'Stripe', '8-ball'];
+function livePickClose() { _lvPick = null; var e = document.getElementById('lv-pick'); if (e) e.classList.remove('show'); }
+function livePickOpen(t) {
+  var e = document.getElementById('lv-pick'), st = document.getElementById('lv-stage');
+  if (!e || !st || !_lvGeom) return;
+  _lvPick = t.id;
+  var k = liveType(t), fixed = t.cuePin ? 0 : (t.fixK || -1);
+  [].forEach.call(e.querySelectorAll('button[data-k]'), function (b) {
+    var n = +b.getAttribute('data-k');
+    b.classList.toggle('on', n === k); b.setAttribute('aria-pressed', n === fixed ? 'true' : 'false');
+  });
+  e.classList.add('show');
+  var w = e.offsetWidth, h = e.offsetHeight, cx = _lvGeom.dx + t.x * _lvGeom.dw, cy = _lvGeom.dy + t.y * _lvGeom.dh, r = Math.max(t.w * _lvGeom.dw, t.h * _lvGeom.dh) / 2;
+  var y = cy - r - h - 16; if (y < 6) y = Math.min(st.clientHeight - h - 6, cy + r + 16);
+  e.style.left = Math.max(6, Math.min(st.clientWidth - w - 6, cx - w / 2)) + 'px'; e.style.top = Math.max(6, y) + 'px';
+}
+function livePick(k) {
+  var t = null; _lvTracks.forEach(function (q) { if (q.id === _lvPick) t = q; });
+  livePickClose();
+  if (!t || !(k >= 0 && k <= 3)) return;
+  var same = k === 0 ? !!t.cuePin : t.fixK === k;
+  if (k === 0) { _lvTracks.forEach(function (q) { q.cuePin = false; }); t.cuePin = !same; t.fixK = 0; _lvCueLost = null; }
+  else { t.cuePin = false; t.fixK = same ? 0 : k; }
+  liveOneCue();
+  liveToast(same ? 'Back to automatic' : '✓ ' + LV_KIND[k], 'ok');
+  updateLiveStats();
+}
+function liveBallTap(fx, fy) {
+  if (!_lvGeom || _lvUp) return false;
+  var best = null, bd = 1e9;
+  _lvTracks.forEach(function (t) {
+    if (t.hits < 2) return;
+    var d = Math.hypot((fx - t.x) * _lvGeom.dw, (fy - t.y) * _lvGeom.dh);
+    var reach = Math.max(22, Math.max(t.w * _lvGeom.dw, t.h * _lvGeom.dh) * 0.75);     // a finger, not a pixel
+    if (d <= reach && d < bd) { bd = d; best = t; }
+  });
+  if (!best || best.id === _lvPick) { livePickClose(); return false; }
+  livePickOpen(best);
+  return true;
+}
+/* THE FULL READ, IN LIVE. The card is a few words; a tap on it opens the
+   whole read over the picture - the Scan page's own words, copied, with its
+   buttons left out - and SAVE keeps it under Saved reads. The camera and the
+   tracking carry on underneath. */
+function liveFullFill() {
+  var b = document.getElementById('lv-full-b'); if (!b) return;
+  while (b.firstChild) b.removeChild(b.firstChild);
+  /* the where-to-hit key first: the read's AIM line points at it. The app's
+     own drawing, copied as Table Mode copies it (its clip ids renamed). */
+  var ck = document.getElementById('contact-key');
+  if (ck && ck.style.display !== 'none' && ck.innerHTML) {
+    var kd = document.createElement('div'); kd.className = 'contact-key lv-full-key';
+    kd.innerHTML = ck.innerHTML.replace(/ckclip/g, 'ckclip-lv'); b.appendChild(kd);
+  }
+  ['sug-verdict', 'sug-body'].forEach(function (id) {
+    var src = document.getElementById(id); if (!src || !src.textContent.trim()) return;
+    var c = src.cloneNode(true); c.removeAttribute('id'); c.classList.remove('collapsed'); c.style.display = 'block';
+    [].forEach.call(c.querySelectorAll('button, a, input, select, summary, [onclick]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+    b.appendChild(c);
+  });
+  var sv = document.getElementById('lv-full-save'); if (sv) { sv.textContent = '💾 SAVE'; sv.disabled = false; }
+}
+function liveFullOpen() {
+  if (!_lvAns || !_lvAns.full || _lvUp) return;
+  livePickClose(); liveFullFill();
+  var p = document.getElementById('lv-full'); if (p) { p.classList.add('show'); p.scrollTop = 0; var bb = document.getElementById('lv-full-b'); if (bb) bb.scrollTop = 0; }
+}
+function liveFullClose() { var p = document.getElementById('lv-full'); if (p) p.classList.remove('show'); }
+function liveFullIsOpen() { var p = document.getElementById('lv-full'); return !!(p && p.classList.contains('show')); }
+function liveFullSave() {
+  var first = shotHistory[0];
+  try { saveCurrentShot(); } catch (_) {}
+  var sv = document.getElementById('lv-full-save');
+  if (sv && shotHistory[0] && shotHistory[0] !== first) { sv.textContent = '✓ SAVED'; sv.disabled = true; }
+}
 function liveCanvasTap(e) {
-  if (!_lvTap || !_lvGeom) return;
+  if (!_lvGeom) return;
   var r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   var fx = (x - _lvGeom.dx) / _lvGeom.dw, fy = (y - _lvGeom.dy) / _lvGeom.dh;
+  if (!_lvTap) { liveBallTap(fx, fy); return; }
   if (fx < -0.02 || fx > 1.02 || fy < -0.02 || fy > 1.02) return;
   _lvTap.push({ fx: Math.max(0, Math.min(1, fx)), fy: Math.max(0, Math.min(1, fy)) });
   if (_lvTap.length < 4) { liveUI(); return; }
+  if (_lvTapPart) {
+    var PC = livePartLock(_lvTap);
+    _lvTap = null; _lvTapPart = false;
+    if (!PC) { liveToast('Those don\u2019t make a table \u2014 2 corner pockets first, then the 2 side pockets', 'warn'); liveUI(); return; }
+    liveSetLock(PC, true, true);
+    liveToast('\u2713 Table set from the part you can see', 'ok');
+    return;
+  }
   /* any tap order: go round the middle, starting top-left */
   var P = _lvTap, mx = 0, my = 0;
   P.forEach(function (p) { mx += p.fx / 4; my += p.fy / 4; });
@@ -13348,6 +13487,9 @@ function liveEngineLoad(img, balls) {
   hideSuggestion();
   renderCanvas();
   if (_lvLock) rebuildFromCorners();
+  /* part of the table: the rail between the two corner pockets is a SHORT rail
+     - known, so the shape guess does not get to decide it (as finishAlignHalf) */
+  if (_lvLock && _lvLock.part && window._tCanonLong === 'x') { window._tLongFlip = true; rebuildFromCorners(); }
   _lvAligned = !!(_lvLock && cbReady());
   try { syncScanChrome(); } catch (_) {}
 }
@@ -13388,18 +13530,20 @@ function liveTakeAnswer() {
       draw = { cue: { fx: cue[0].fx, fy: cue[0].fy }, ball: { fx: top.ball.fx, fy: top.ball.fy },
                pocket: { fx: top.pocket.fx, fy: top.pocket.fy }, ghost: gh ? canonToRaw(gh) : null, r: (top.ball._bw + top.ball._bh) / 4 || 0.01 };
     }
-    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary() };
+    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary(), full: true };
+    if (liveFullIsOpen()) liveFullFill();
     return;
   }
   var t, a;
   var n = function (k) { return marks.filter(function (m) { return m.type === k; }).length; };
   if (window._rackedNow) { t = 'Break first'; a = 'The balls are racked. Break, and I’ll read the table when they stop.'; }
-  else if (!cue.length) { t = 'No cue ball in view'; a = 'Keep the white ball in the picture.'; }
-  else if (cue.length > 1) { t = 'Two cue balls?'; a = 'Tap 📸 SCAN to fix which is which on the photo.'; }
-  else if (n('eight') > 1) { t = 'Two 8-balls?'; a = 'Tap 📸 SCAN to fix which is which on the photo.'; }
+  else if (!cue.length) { t = 'No cue ball found'; a = 'Tap the cue ball in the picture.'; }
+  else if (cue.length > 1) { t = 'Two cue balls?'; a = 'Tap the real one in the picture.'; }
+  else if (n('eight') > 1) { t = 'Two 8-balls?'; a = 'Tap the wrong one to fix it.'; }
   else if (!n('obj') && !n('stripe') && !n('eight')) { t = 'No balls to play'; a = 'Rack them up.'; }
-  else { t = 'No shot found'; a = 'Tap 📸 SCAN for the full read.'; }
+  else { t = 'No shot found'; a = 'A ball marked wrong? Tap it to fix it.'; }
   _lvAns = { title: t, advice: a, d: 0, say: t + '.' };
+  liveFullClose();
 }
 /* POTS. Of the balls that went missing since the last still read, a ball of
    each kind can only be potted as many times as that kind is now short - so a
@@ -13829,7 +13973,7 @@ async function liveRead(v) {
       liveTrack(dets, VW, VH);
       liveTrimCheck(!!tr);
       liveOneCue();
-      var cueT = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cueT || t.votes[0] > cueT.votes[0])) cueT = t; });
+      var cueT = null; _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cueT || t.cuePin || (!cueT.cuePin && t.votes[0] > cueT.votes[0]))) cueT = t; });
       liveAimUpdate(cueT ? liveCueScan(v, cueT) : null);
     }
   } catch (e) { console.warn('Live read failed:', e && e.message); }
@@ -13856,7 +14000,7 @@ function liveTrack(dets, VW, VH) {
       var r = Math.max(d.w * VW, d.h * VH, t.w * VW, t.h * VH) / 2;
       var px = (t.rx === undefined ? t.x : t.rx + (t.rvx || 0)), py = (t.ry === undefined ? t.y : t.ry + (t.rvy || 0));
       var dd = Math.min(Math.hypot((d.x - px) * VW, (d.y - py) * VH), Math.hypot((d.x - t.x) * VW, (d.y - t.y) * VH));
-      if (dd < r * 1.5) pairs.push([dd, i, j]);
+      if (dd < r * (t.cuePin ? 3 : 1.5)) pairs.push([dd, i, j]);   // the named cue ball is the fastest thing on the table: reach further for it
     });
   });
   pairs.sort(function (a, b) { return a[0] - b[0]; });
@@ -13888,10 +14032,20 @@ function liveTrack(dets, VW, VH) {
   dets.forEach(function (d, i) {
     if (usedD[i] || d.s < CONF_THRESHOLD) return;           // weak reads only keep existing balls
     var v = [0, 0, 0, 0]; v[d.c] = d.s;
-    _lvTracks.push({ id: _lvNextId++, x: d.x, y: d.y, w: d.w, h: d.h, votes: v, hist: v.slice(), hits: 1, miss: 0, moved: false, vx: 0, vy: 0 });
+    var nt = { id: _lvNextId++, x: d.x, y: d.y, w: d.w, h: d.h, votes: v, hist: v.slice(), hits: 1, miss: 0, moved: false, vx: 0, vy: 0 };
+    /* the ball the player named, hidden for a moment (a hand, the cue) and back
+       where it was: it is still the cue ball. Anywhere else it is asked for again. */
+    /* ...and when it is the ONLY ball missing (no other outline was dropped
+       around then), a ball that turns up is it, wherever it stopped. */
+    if (_lvCueLost && now - _lvCueLost.at < 8000 && !_lvTracks.some(function (t) { return t.cuePin; })
+        && (Math.hypot((d.x - _lvCueLost.x) * VW, (d.y - _lvCueLost.y) * VH) < 1.5 * Math.max(d.w * VW, d.h * VH)
+            || !_lvDrops.some(function (q) { return q > _lvCueLost.at - 3000; }))) { nt.cuePin = true; nt.cueAt = _lvCueLost.at; _lvCueLost = null; }
+    _lvTracks.push(nt);
   });
   _lvTracks = _lvTracks.filter(function (t) {
-    var keep = t.miss <= 4 && !(t.hits < 2 && t.miss > 0);
+    var keep = t.miss <= (t.cuePin && t.hits >= 3 ? 12 : 4) && !(t.hits < 2 && t.miss > 0);   // the named cue ball is waited for longer
+    if (!keep && t.cuePin) _lvCueLost = { x: t.x, y: t.y, at: t.hits < 3 && t.cueAt ? t.cueAt : now };   // a false start does not restart the clock
+    else if (!keep && t.hits >= 3) { _lvDrops.push(now); if (_lvDrops.length > 30) _lvDrops.shift(); }
     /* a real ball that was moving and is now gone: a pot candidate. Its
        vanishing counts as movement, so the table is read after it settles. */
     /* ...but not one lost in the few reads after the trim switched: a small
@@ -13906,6 +14060,8 @@ function liveTrack(dets, VW, VH) {
 }
 function liveTop(t) { var b = 0; for (var k = 1; k < 4; k++) if (t.votes[k] > t.votes[b]) b = k; return b; }
 function liveType(t) {
+  if (t.cuePin) return 0;                     // the player tapped it: it is the cue ball
+  if (t.fixK) return t.fixK;                  // ...or said what else it is
   var b = liveTop(t);
   if (b === 0 && t.notCue) {                  // another ball is the cue: what this one has been seen as
     b = 1; for (var k = 2; k < 4; k++) if (t.hist[k] > t.hist[b]) b = k;
@@ -13922,7 +14078,8 @@ function liveType(t) {
    white as a cue ball (his cue ball is cream - whiter loses), and a real cue
    ball shows as much colour at its rim as such a stripe. */
 function liveOneCue() {
-  var cues = _lvTracks.filter(function (t) { t.notCue = false; return t.hits >= 2 && t.hist && liveTop(t) === 0; });
+  var pinned = _lvTracks.some(function (t) { return t.cuePin; });
+  var cues = _lvTracks.filter(function (t) { t.notCue = pinned && !t.cuePin; return !pinned && !t.fixK && t.hits >= 2 && t.hist && liveTop(t) === 0; });
   if (cues.length < 2) return;
   var other = function (t) { return Math.max(t.hist[1], t.hist[2], t.hist[3]); };
   var share = function (t) { return other(t) / Math.max(1e-6, t.hist[0] + other(t)); };
@@ -13956,6 +14113,7 @@ function updateLiveStats() {
   document.getElementById('lv-fps').textContent = (span ? (1000 / span).toFixed(1) : '–') + ' reads/s · ' + Math.round(avg) + ' ms';
   var n = [0, 0, 0, 0];
   _lvTracks.forEach(function (t) { if (t.hits >= 2) n[liveType(t)]++; });
+  if (_lvPick !== null && !_lvTracks.some(function (t) { return t.id === _lvPick; })) livePickClose();
   var parts = [];
   if (n[0]) parts.push(n[0] === 1 ? 'cue ball' : n[0] + ' cue balls?');
   /* COUNTS THAT CAN'T BE RIGHT get a "?": a rack has 7 solids, 7 stripes
@@ -13968,27 +14126,6 @@ function updateLiveStats() {
   document.getElementById('lv-counts').textContent = (parts.length ? parts.join(' \u00b7 ') : _lvLock ? 'No balls seen yet.' : 'No balls yet \u2014 get all 6 pockets in view.')   /* locked = the pockets ARE in view: do not ask for them again */
     + (_lvPotted ? ' \u00b7 ' + _lvPotted + ' potted' : '');
   liveUI();
-}
-/* Read this shot: the current frame goes to Scan & Read exactly like an
-   uploaded photo, so it gets the full read - table, pockets, advice. */
-function liveReadShot() {
-  var v = document.getElementById('lv-video');
-  if (!v || !v.videoWidth) return;
-  /* The still table is already read with the locked table: show THAT read,
-     rather than re-reading a frame whose table might not be found again. */
-  if (_lvAns && _lvAligned && sourceImg && performance.now() - _lvMovedAt >= 1000) {
-    leaveLiveMode(); hubGo('scan');
-    setTimeout(function () { try { document.getElementById('canvas-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }, 320);
-    return;
-  }
-  var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
-  c.toBlob(function (b) {
-    if (!b) return;
-    var f = new File([b], 'live-frame.jpg', { type: 'image/jpeg' });
-    leaveLiveMode(); hubGo('scan');
-    setTimeout(function () { loadImageFile(f); }, 260);
-  }, 'image/jpeg', 0.92);
 }
 setTimeout(function () { try { syncLiveRow(); } catch (_) {} }, 0);   // show the lock or the arrow from the first paint
 
@@ -16707,7 +16844,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
-          <div><div class="help-item-title">Live Tracking (beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Beta: new, and still being tested at real tables. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live needs the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">Live Tracking (beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Beta: new, and still being tested at real tables. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live works best with the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. <strong>Can&rsquo;t fit the whole table?</strong> Tap &#128208; TABLE, then PART, and tap the 2 corner pockets you can see, then the 2 side pockets. Keep the phone still. Those reads are estimates, and only into the pockets in the picture. A ball marked wrong &mdash; a dotted cue ball, say? <strong>Tap the ball</strong> and choose what it is. <strong>Tap the answer</strong> for the full read, and SAVE it there. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
@@ -17506,9 +17643,16 @@ try {
     </div>
     <div id="lv-msg">Starting the camera&hellip;</div>
     <div id="lv-toast" aria-live="assertive"></div>
-    <div id="lv-ans" aria-live="polite">
+    <div id="lv-ans" aria-live="polite" onclick="liveFullOpen()">
       <div class="lv-ans-main"><div id="lv-ans-t"></div><div id="lv-ans-a"></div></div>
-      <div class="lv-ans-d"><b id="lv-ans-d"></b><span id="lv-ans-l"></span></div>
+      <div class="lv-ans-d"><b id="lv-ans-d"></b><span id="lv-ans-l"></span><i class="lv-ans-m">MORE &rsaquo;</i></div>
+    </div>
+    <div id="lv-pick" role="group" aria-label="What is this ball?">
+      <button type="button" data-k="0" onclick="livePick(0)">CUE</button><button type="button" data-k="1" onclick="livePick(1)">SOLID</button><button type="button" data-k="2" onclick="livePick(2)">STRIPE</button><button type="button" data-k="3" onclick="livePick(3)">8</button>
+    </div>
+    <div id="lv-full" role="dialog" aria-label="Full read">
+      <div id="lv-full-h"><b>FULL READ</b><button type="button" id="lv-full-save" onclick="liveFullSave()">&#128190; SAVE</button><button type="button" id="lv-full-x" onclick="liveFullClose()">&#10005; CLOSE</button></div>
+      <div id="lv-full-b"></div>
     </div>
   </div>
   <div id="lv-score" style="display:none">
@@ -17525,7 +17669,6 @@ try {
       <button type="button" id="lv-tbl" class="lv-tool" onclick="liveTableTool()" aria-label="Mark the table"><span class="ic">&#128208;</span><span class="lb">TABLE</span></button>
       <button type="button" id="lv-voice" class="lv-tool" onclick="liveToggleVoice()" aria-label="Sound"><span class="ic">&#128266;</span><span class="lb">VOICE</span></button>
       <button type="button" id="lv-game" class="lv-tool" onclick="liveGame()" aria-label="Game"><span class="ic">&#127921;</span><span class="lb">8-BALL</span></button>
-      <button type="button" id="lv-read" class="lv-tool" onclick="liveReadShot()" aria-label="Open on the Scan page"><span class="ic">&#128248;</span><span class="lb">SCAN</span></button>
     </div>
   </div>
 </div>
