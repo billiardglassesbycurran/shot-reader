@@ -153,6 +153,7 @@ body.port #think{top:64px}
 .sdesc{grid-column:1/-1;color:#b9ad95;font-size:11px;margin:-4px 0 4px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .procard{text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
+.proslot{display:flex;flex-direction:column;gap:6px;min-width:0}
 .note{font-size:11px;color:#9d927c;line-height:1.5;text-align:center}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:13px;min-height:40px}
@@ -878,9 +879,11 @@ let PROS = PROS_ALL.filter(p => PRO_OK.hasOwnProperty(p.id));
 let PROS_ON = PROS.length > 0;
 // PRO LINK (Dec 7 2026, Adam gave Brian Pauley's Instagram as a thank-you to him): the one link in the game, under a
 // pro's picture on their page. Only an address Adam supplied, and only a plain Instagram profile; it opens outside the game.
-function proLink(p) {
+// card = on the Pro Mode screen, under the pro's card, locked or not (Dec 8 2026, Adam: "I would like their social
+// links here too" - a link on the pro's own page is only seen once that pro is beaten). No id there: two on a screen.
+function proLink(p, card) {
   const l = p && p.link; if (!Array.isArray(l) || !/^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]+$/.test(l[2])) return '';
-  return '<div class="row" style="justify-content:flex-start"><a class="btn sm" id="proLink" href="' + esc(l[2]) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#e3b54a;min-height:44px;display:inline-flex;align-items:center">' + esc(l[0]) + ' · ' + esc(l[1]) + ' ›</a></div>';
+  return '<div class="row" style="justify-content:flex-start"><a class="btn sm' + (card ? ' prolk"' : '" id="proLink"') + ' href="' + esc(l[2]) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#e3b54a;min-height:44px;display:inline-flex;align-items:center">' + esc(l[0]) + ' · ' + esc(l[1]) + ' ›</a></div>';
 }
 function proById(id) { return PROS.find(p => p.id === id); }
 // UNLOCK (Dec 7 2026, Adam: "for the boss. Lets make them unlockable. So you need to progress to access them"): a pro
@@ -5400,7 +5403,7 @@ const UI = {
   proSelect() {
     if (!PROS_ON) { this.home(); return; }   // PROS HIDDEN
     this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power. Beat a pro in Career to unlock them.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</div><div class="grid2">' +
-      PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>').join('') +
+      PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<div class="proslot"><button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>' + proLink(p, 1) + '</div>').join('') +
       '</div><div class="note">Ratings are invented for this game and are not real-world statistics.</div>');
   },
   photoRow(p) {
