@@ -1648,6 +1648,7 @@ body.live-mode #live-mode{ display:flex; }
 #lv-toast.warn{ border-color:#8a4a20; color:#ffd9c2; }
 #lv-ans{ position:absolute; left:10px; right:10px; bottom:10px; display:none; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(16,36,26,.94),rgba(8,20,13,.94)); border:1px solid #9c7a34; border-radius:16px; padding:10px 14px; box-shadow:0 10px 30px rgba(0,0,0,.55); pointer-events:none; transition:opacity .3s; }
 #lv-ans.show{ display:flex; }
+#lv-ans.at-top{ top:10px; bottom:auto; }
 #lv-ans.more{ pointer-events:auto; cursor:pointer; }
 #lv-ans .lv-ans-m{ display:none; font-style:normal; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:.8px; color:#e3b54a; margin-top:4px; }
 #lv-ans.more .lv-ans-m{ display:block; }
@@ -1715,6 +1716,7 @@ body.live-mode #live-mode{ display:flex; }
   #live-mode.slim #lv-fps{ white-space:normal; }
   #live-mode.slim .lv-tool{ flex:1 1 calc(50% - 4px); }
   #lv-ans{ right:auto; max-width:58%; padding:8px 12px; }
+  #lv-ans.at-right{ left:auto; right:10px; }
   #lv-ans-t{ font-size:clamp(20px,5.2vh,32px); }
   #lv-ans-a{ font-size:14px; }
   #lv-ans-d{ font-size:clamp(24px,7vh,38px); }
@@ -3112,7 +3114,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.8.0958</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.1000</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -13197,6 +13199,7 @@ function liveUI() {
     if (a) {
       var moving = now - _lvMovedAt < 1000;
       card.classList.toggle('dim', moving);
+      if (!moving) liveAnsPlace(card);
       /* write only on change: this runs every read, and a screen reader
          announces every rewrite of a live region */
       var put = function (id, t, col) { var e = document.getElementById(id); if (e.textContent !== t) e.textContent = t; if (col !== undefined && e.style.color !== col) e.style.color = col; };
@@ -13611,6 +13614,43 @@ function liveScoreUI() {
    Scan page's own ghost ball, tangent line, rail and pocket tests: which ball
    it meets, whether that ball drops, and where the cue ball goes on a stun
    hit (first leg exact, the rebound dashed). */
+/* THE ANSWER CARD STAYS OFF THE SHOT (Dec 9 2026, Adam said yes to it after
+   a picture of Live on a whole table: the card, bottom left, sat on the cue
+   ball and the start of the aim line). Every line drawn on the picture is
+   kept for the frame (_lvShotPx, CSS px), and the card goes to the corner
+   that covers least of it. A top corner under the hint or the IN / MISSES
+   tag counts as covered. It moves only for a corner that is clearly clearer,
+   and never while the balls roll. */
+var _lvShotPx = [], _lvAnsAt = 0;          // 0 bottom left, 1 top left, 2 bottom right, 3 top right
+function liveShotSeen(pts, dpr) { if (pts.length > 1) _lvShotPx.push(pts.map(function (p) { return [p[0] / dpr, p[1] / dpr]; })); }
+function liveAnsPlace(card) {
+  var st = card.parentNode, cue = liveCueTrack(), G = _lvGeom;
+  if (!st || !G) return;
+  var W = st.clientWidth, H = st.clientHeight, w = card.offsetWidth, h = card.offsetHeight, M = 10, pad = 14;
+  if (!w || !h) return;
+  var pts = [];
+  _lvShotPx.forEach(function (line) {
+    for (var k = 1; k < line.length; k++) {
+      var a = line[k - 1], b = line[k], n = Math.min(200, Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8)));
+      for (var i = 0; i <= n; i++) pts.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+    }
+  });
+  if (cue) { var cx = G.dx + cue.x * G.dw, cy = G.dy + cue.y * G.dh; for (var j = 0; j < 8; j++) pts.push([cx, cy]); }   // the cue ball counts most
+  if (!pts.length) return;
+  var sr = st.getBoundingClientRect(), tops = [];
+  ['lv-hint', 'lv-aimtag'].forEach(function (id) { var e = document.getElementById(id); if (!e || !e.getClientRects().length) return; var r = e.getBoundingClientRect(); tops.push([r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top]); });
+  var score = function (at) {
+    var right = at >= 2, top = at % 2 === 1;
+    var x0 = right ? W - M - w : M, y0 = top ? M : H - M - h, x1 = x0 + w, y1 = y0 + h, n = 0;
+    pts.forEach(function (p) { if (p[0] > x0 - pad && p[0] < x1 + pad && p[1] > y0 - pad && p[1] < y1 + pad) n++; });
+    tops.forEach(function (r) { if (r[0] < x1 && r[2] > x0 && r[1] < y1 && r[3] > y0) n += 1000; });
+    return n;
+  };
+  var cur = score(_lvAnsAt), best = _lvAnsAt, bs = cur;
+  for (var at = 0; at < 4; at++) { var sc = score(at); if (sc < bs) { best = at; bs = sc; } }
+  if (cur - bs < 3) best = _lvAnsAt;
+  if (best !== _lvAnsAt) { _lvAnsAt = best; card.classList.toggle('at-top', best % 2 === 1); card.classList.toggle('at-right', best >= 2); }
+}
 function liveCueTrack() {
   var cue = null;
   _lvTracks.forEach(function (t) { if (t.hits >= 2 && liveType(t) === 0 && (!cue || t.votes[0] > cue.votes[0])) cue = t; });
@@ -13662,6 +13702,7 @@ function drawLiveAim(g, dx, dy, dw, dh, dpr) {
   var S = function (p) { var q = canonToRaw(p); return q ? [dx + q.fx * dw, dy + q.fy * dh] : null; };
   var line = function (pts, col, w, dash) {
     var sp = pts.map(S); if (sp.some(function (p) { return !p; })) return;
+    liveShotSeen(sp, dpr);
     g.strokeStyle = col; g.lineWidth = w * dpr; g.setLineDash(dash ? dash.map(function (x) { return x * dpr; }) : []);
     g.beginPath(); g.moveTo(sp[0][0], sp[0][1]); for (var i = 1; i < sp.length; i++) g.lineTo(sp[i][0], sp[i][1]); g.stroke();
   };
@@ -13705,6 +13746,7 @@ function drawLiveAim(g, dx, dy, dw, dh, dpr) {
   var ex = cx + c * len, ey = cy + s * len;
   g.lineWidth = 2.5 * dpr; g.strokeStyle = '#ffd35a'; g.setLineDash([8 * dpr, 6 * dpr]);
   g.beginPath(); g.moveTo(cx + c * R, cy + s * R); g.lineTo(ex, ey); g.stroke();
+  liveShotSeen([[cx, cy], [ex, ey]], dpr);
   if (hitT) {
     var bx2 = dx + hitT.x * dw, by2 = dy + hitT.y * dh;
     g.setLineDash([]); g.strokeStyle = 'rgba(255,211,90,.9)'; g.lineWidth = 2 * dpr;
@@ -13731,6 +13773,7 @@ function drawLiveAnswer(g, dx, dy, dw, dh, dpr) {
   g.beginPath(); g.arc(gh[0], gh[1], r, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = '#5df0a5'; g.lineWidth = 3.5 * dpr;
   g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(pk[0], pk[1]); g.stroke();
+  liveShotSeen([c, gh], dpr); liveShotSeen([b, pk], dpr);
   g.globalAlpha = pulse; g.lineWidth = 4 * dpr;
   g.beginPath(); g.arc(pk[0], pk[1], r * 2.2, 0, Math.PI * 2); g.stroke();
   g.restore();
@@ -13857,6 +13900,7 @@ function liveLoop() {
   _lvGeom = { dx: dx / dpr, dy: dy / dpr, dw: dw / dpr, dh: dh / dpr };   // CSS px, for corner taps
   drawLiveTaps(g, dx, dy, dw, dh, dpr);
   drawLiveTracks(g, dx, dy, dw, dh, dpr);
+  _lvShotPx = [];
   drawLiveAnswer(g, dx, dy, dw, dh, dpr);
   drawLiveAim(g, dx, dy, dw, dh, dpr);
   var ready = typeof modelReady !== 'undefined' && modelReady && tfModel && !tfModel.detect;
