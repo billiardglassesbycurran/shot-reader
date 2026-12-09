@@ -5077,7 +5077,7 @@ const Media = {
     if (this.inGame) { Game.paused = true; $('pause').classList.add('hidden'); }
     $('mdMsg').textContent = ''; $('media').classList.remove('hidden'); this.sync();
   },
-  close(resume) { if (!this.on) return; this.on = false; $('media').classList.add('hidden'); if (resume && this.inGame) Game.paused = false; },
+  close(resume) { if (!this.on) return; this.on = false; $('media').classList.add('hidden'); if (resume && this.inGame && $('screen').classList.contains('hidden')) Game.paused = false; },   // opened from Settings in a match: back to Settings, still paused
   sync() {
     const d = this.DEV[Venue.now] || this.DEV.hall, n = this.songs.length, s = this.songs[this.at], on = this.playing();
     if (R3.ready) R3.musicOn = on;
@@ -5655,7 +5655,7 @@ Object.assign(UI.acts, {
   two: () => UI.two(),
   freeMenu: () => UI.freeMenu(),
   settings: () => UI.settings(),
-  setBack: () => { $('screen').classList.add('hidden'); $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off'); UI.layout(); },   // back to the pause menu
+  setBack: () => { $('screen').classList.add('hidden'); if (Game.state !== 'off' && Game.paused) $('pause').classList.remove('hidden'); $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off'); UI.layout(); },   // back to the pause menu
   help: d => UI.help(d.back),
   tab: d => UI.career(d.v),
   pickCue: d => { UI.newCue = d.v; const n = $('nmIn').value; UI.careerCreate(); $('nmIn').value = n; },
