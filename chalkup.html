@@ -3540,8 +3540,12 @@ function autoLook(seed, color) {
   const h = hashStr(String(seed));
   return { skin: SKINS[h % 6], hair: HAIRS[(h >>> 3) % 5], hairC: HAIRC[(h >>> 6) % 7], top: TOPS[(h >>> 9) % 4], topC: color || CLOTHC[(h >>> 11) % 10], pantC: PANTC[(h >>> 15) % 5], build: (h >>> 18) % 3, height: (h >>> 20) % 3, body: 0 };
 }
-function randomLook() { return Object.assign(autoLook('r' + Math.random(), CLOTHC[Math.floor(Math.random() * CLOTHC.length)]), { body: Math.random() < 0.5 ? 1 : 0 }); }
-function lookOf(p) { return Object.assign(autoLook(p.id || p.name || 'x', p.color), LOOKS[p.id] || {}, p.look || {}); }
+// HAIR FOR (Dec 8 2026, Adam: he picked Man and Ponytail was listed): the styles offered for each figure. A look that
+// holds one its figure is not offered wears Short.
+const HAIR_FOR = [['short', 'long', 'curly', 'bald', 'cap'], ['short', 'long', 'ponytail', 'bun', 'curly', 'cap']];
+function hairFit(L) { if (L && HAIR_FOR[L.body ? 1 : 0].indexOf(L.hair) < 0) L.hair = 'short'; return L; }
+function randomLook() { return hairFit(Object.assign(autoLook('r' + Math.random(), CLOTHC[Math.floor(Math.random() * CLOTHC.length)]), { body: Math.random() < 0.5 ? 1 : 0 })); }
+function lookOf(p) { return hairFit(Object.assign(autoLook(p.id || p.name || 'x', p.color), LOOKS[p.id] || {}, p.look || {})); }
 
 // Portrait photos: a few freely licensed ones are built in (see PHOTO_CREDITS); the rest are added by the player.
 const Photos = {
@@ -4022,10 +4026,12 @@ const Actors = (function () {
   }
   // o: { cueTip, cueDir (local, per cm from the tip), bridge (local) } or nothing when the character is not at the table
   function pose(a, time, o) {
-    const P = a.parts, bw = a.bw, e = sm(a.bend), wk = a.walk, lean = e * Math.max(0, a.lat - 10) * 0.75;
+    const P = a.parts, bw = a.bw, e = sm(a.bend), wk = a.walk, lean = e * Math.max(0, a.lat - 10) * 0.75 * (1 - Math.max(0, Math.min(1, a.extra / 30)));   // ARMS 2: lying flat on a long reach, the shoulders stay off the cue's line
     const bob = Math.abs(Math.sin(a.ph * Math.PI * 2)) * 1.8 * wk;
     hipC.set(0, 92 - 7.5 * e - 1.6 * wk + bob + Math.sin(time * 1.3 + a.idx * 2) * 0.25 * (1 - wk), 0);
-    const pitch = e * (1.24 + Math.min(0.24, a.extra * 0.006)) + 0.07 * wk;
+    // ARMS 2: the back is a little more upright on an ordinary shot (was 1.24): with the chest on the rail the shoulder sat
+    // level with the grip hand and the shooting arm had nowhere to go but up, like a fin. A long reach still lies as flat as before.
+    const pitch = e * (1.07 + Math.min(0.41, a.extra * 0.0085)) + 0.07 * wk;
     spine.set(-lean / 50, Math.cos(pitch), Math.sin(pitch)).normalize();
     shC.copy(hipC).addScaledVector(spine, 50);
     sx.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e));
@@ -4062,8 +4068,15 @@ const Actors = (function () {
       cU.copy(o.cueDir).normalize();   // along the cue, from the tip to the butt
       // right hand: on the butt of the cue, sliding to wherever the arm can reach. AVATARS 2: the wrist
       // rides above the cue and outside it, and the fingers close round it from there
-      let u = 100; cA.copy(o.cueTip).addScaledVector(o.cueDir, u);
-      if (cA.distanceTo(shR) > 54) { t2.subVectors(shR, o.cueTip); u = Math.max(74, Math.min(141, t2.dot(o.cueDir) / o.cueDir.lengthSq())); cA.copy(o.cueTip).addScaledVector(o.cueDir, u); }
+      // ARMS 2 (Dec 8 2026, Adam: "the players arms are wacky"): the grip is picked where the cue RESTS (o.pull back from
+      // there): a reach behind the shoulder that grows as the shoulder comes down to the cue, so the elbow is a bend in the
+      // arm and not a fin over the back. It rides the cue as it is pulled and slides up it only when the arm runs out.
+      const cl2 = o.cueDir.lengthSq(), pb = o.pull || 0; t2.subVectors(shR, o.cueTip); const us = t2.dot(o.cueDir) / cl2, us0 = us + pb;
+      cA.copy(o.cueTip).addScaledVector(o.cueDir, us); const pp = cA.distanceTo(shR), dyS = shR.y - cA.y;
+      const DD = 40 + 13 * Math.max(0, Math.min(1, (24 - dyS) / 12));
+      let u = Math.max(74, Math.min(141, us0 + Math.sqrt(Math.max(0, DD * DD - pp * pp))));
+      const umax = us + Math.sqrt(Math.max(0, 54 * 54 - pp * pp)); if (u > umax) u = Math.max(60, umax);
+      cA.copy(o.cueTip).addScaledVector(o.cueDir, u);
       cA.y += HAND.gy; cA.x += cU.z * HAND.gz; cA.z -= cU.x * HAND.gz; wR.lerp(cA, a.onCue);
       // left hand: the bridge on the cloth. The cue runs in the groove between thumb and knuckle, so the
       // wrist sits behind that point and to the side of it
@@ -4083,7 +4096,9 @@ const Actors = (function () {
     hF.subVectors(end, mid).normalize();
     if (a.flat || (shot && e > 0.5)) { if (shot) t2.set(-cU.x, 0, -cU.z).normalize(); else t2.set(0, 0, 1); cD.crossVectors(t2, UP); handAt(P.hL, end, cD, t2, false, 'flat'); }
     else { cD.set(0, 0, 1); handAt(P.hL, end, cD, hF, false, 'relax'); }
-    t1.set(-0.35, 0.9 * a.onCue, -1); if (shot && e > 0.01) armUp(shR, wR, t1, (BED + 3.8 + 6) / a.hs, e * a.onCue);
+    { const kd = shot ? e * a.onCue * Math.max(0, Math.min(1, (44 - wR.distanceTo(shR)) / 12)) : 0;   // ARMS 2: a hand close under the shoulder: the elbow goes out to the side, not up like a fin
+      t1.set(-0.35 + 0.27 * a.onCue * e - 1.1 * kd, 0.9 * a.onCue + 0.1 * e - 0.75 * kd, -1 + 0.55 * a.onCue * e); }
+    if (shot && e > 0.01) armUp(shR, wR, t1, (BED + 3.8 + 6) / a.hs, e * a.onCue);
     limb(P.uaR, P.faR, shR, wR, 29, 27, t1);
     hF.subVectors(end, mid).normalize();
     // carried cue: upright, through the closed right hand
@@ -4101,7 +4116,7 @@ const Actors = (function () {
   }
   // where a hand's working points are from its wrist: the cue in a closed hand (gy down the fingers, gz off
   // the palm), and the groove of a bridge (by along the fingers, bx toward the thumb, bd how far the wrist drops)
-  const HAND = { gy: 4.9, gz: 2.5, by: 6.6, bx: 3.55, bd: 3.05 }, cU = tv(), hF = tv(), ELBOW = 3.8 + 11;   // ARMS: how far over the cloth the bridge arm's elbow stays (the rail is 3.8)
+  const HAND = { gy: 4.9, gz: 2.5, by: 6.6, bx: 3.55, bd: 3.05 }, cU = tv(), hF = tv(), ELBOW = 3.8 + 4.6;   // ARMS: how far over the cloth the bridge arm's elbow stays (the rail is 3.8). ARMS 2: was 3.8 + 11, which stood the elbow up over the back
   function handAt(h, p, thumb, finger, right, kind) {
     h.position.copy(p); Y.copy(finger).normalize(); X.copy(thumb).addScaledVector(Y, -thumb.dot(Y));
     if (X.lengthSq() < 1e-6) X.set(1, 0, 0).addScaledVector(Y, -Y.x);
@@ -4114,10 +4129,12 @@ const Actors = (function () {
   function stance(a, cx, cz, th) {
     const dx = Math.cos(th), dz = Math.sin(th), lx = dz, lz = -dx;
     let best = null;
-    for (const hand of [1, -1]) for (const lat of [10, 22, 34, 46]) {
+    // ARMS 2: the player stands 24 to the side of the cue's line, not 10 (Adam: "cue stick is going through the belly").
+    // MEASURED at 10: on every ordinary shot the cue ran through 38 cm of the body - belly, hip and thigh.
+    for (const hand of [1, -1]) for (const lat of [24, 34, 46]) {
       let s = 108; const ox = cx + lx * lat * hand, oz = cz + lz * lat * hand;
       while (s < 340 && inRect(ox - dx * s, oz - dz * s, 15)) s += 3;
-      const cost = (s - 108) + (lat - 10) * 0.9 + (hand < 0 ? 9 : 0) + (hand !== a.hand ? 16 : 0) + Math.abs(lat - a.lat) * 0.15;
+      const cost = (s - 108) + (lat - 24) * 0.9 + (hand < 0 ? 9 : 0) + (hand !== a.hand ? 16 : 0) + Math.abs(lat - a.lat) * 0.15;
       if (!best || cost < best.cost) best = { cost, s, lat, hand, x: ox - dx * s, z: oz - dz * s };
     }
     best.dx = dx; best.dz = dz; best.lx = lx * best.hand; best.lz = lz * best.hand; best.yaw = Math.atan2(dx, dz);
@@ -4224,7 +4241,7 @@ const Actors = (function () {
       if (atTable && a.eng) {
         const tip = S.cue.position, th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th);
         toLocal(a, tip.x, tip.y, tip.z, O.cueTip); toLocal(a, tip.x - dx, tip.y + 0.07, tip.z - dz, O.cueDir); O.cueDir.sub(O.cueTip);
-        toLocal(a, cx - dx * (R + 20), 3.1, cz - dz * (R + 20), O.bridge);
+        toLocal(a, cx - dx * (R + 20), 3.1, cz - dz * (R + 20), O.bridge); O.pull = G.cuePull / a.hs;   // ARMS 2
         O.rest = f => { // ARMS: a bridge hand whose wrist lands on the cushion or the rail rests on top of it, not inside it
           const c0 = Math.cos(a.yaw), s0 = Math.sin(a.yaw), lx = f.x * a.hs * a.hand, lz = f.z * a.hs;
           const over = Math.max(Math.abs(a.rx + lx * c0 + lz * s0) - TW / 2, Math.abs(a.rz - lx * s0 + lz * c0) - TH / 2);
@@ -5486,7 +5503,7 @@ const UI = {
     const old = $('avPanel'), y = old ? old.scrollTop : 0;
     this.screen('<div class="avwrap"><div class="avview" id="avView">' + (R3.active ? '' : '<div class="note">Switch Graphics to 3D in Settings to see your character here.</div>') + '</div>' +
       '<div class="avpanel card" id="avPanel"><div class="top"><h1>Your player</h1><button class="btn sm" data-act="lookRandom">Shuffle</button><button class="btn sm gold" data-act="avatarDone">' + (this.avNew ? 'Start career' : 'Done') + '</button></div>' +
-      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIRS)) + row('Hair colour', sw('hairC', HAIRC)) +
+      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair colour', sw('hairC', HAIRC)) +
       row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top colour', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
       row('Build', seg('build', [0, 1, 2], BUILDS)) + row('Height', seg('height', [0, 1, 2], HEIGHTS)) +
       row('Cue', sw('cue', ['#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#8a5a14', '#2b2b2b'], c.cue)) +
@@ -5644,7 +5661,7 @@ Object.assign(UI.acts, {
   createCareer: () => { const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.store(); UI.tab = 'train'; UI.avatar(true); },
   avatar: () => UI.avatar(false),
   avatarDone: () => { Save.store(); UI.career(UI.avNew ? 'train' : 'player'); },
-  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body') ? +d.v : d.v; Save.store(); UI.avatar(); },
+  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body') ? +d.v : d.v; hairFit(c.look); Save.store(); UI.avatar(); },
   lookRandom: () => { Save.data.career.look = randomLook(); Save.store(); UI.avatar(); },
   photoAdd: d => { UI.photoFor = d.id; const f = $('photoIn'); f.value = ''; f.click(); },
   photoDel: d => { delete Save.data.photos[d.id]; Save.store(); Actors.refreshPlates(); if (UI.photoDone) UI.photoDone(); },
