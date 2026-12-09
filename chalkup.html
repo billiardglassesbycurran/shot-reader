@@ -207,7 +207,7 @@ body.port .sep{display:block;height:0;overflow:hidden}
 
 /* ---------- 3D additions ---------- */
 body.g3 #screen{background:radial-gradient(120% 90% at 50% 0%,rgba(10,34,24,.38),rgba(8,14,11,.8) 58%,rgba(6,6,5,.93))}
-body.g3 #screen.see{background:none}
+body.g3 #screen.see{background:none} #screen.ingame,body.g3 #screen.ingame{background:rgba(8,14,11,.97)}
 body.g3 #hud{background:linear-gradient(rgba(23,19,15,.94),rgba(15,13,11,.86))}
 body.g3 #power,body.g3 #side{background:rgba(12,10,8,.38)}
 #viewBtn{flex:none;width:52px;height:46px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
@@ -369,7 +369,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
       <b style="text-align:center;letter-spacing:.14em">PAUSED</b>
       <button class="btn gold" id="pResume">Resume</button>
       <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button><button class="btn" id="pWalk">Walk the room</button></div>
-      <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button></div>
+      <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button><button class="btn" id="pSet">Settings</button></div>
       <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8">
         Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>
         In the shot view drag sideways to swing the cue and up or down to change your height. Use the Fine Aim strip for small corrections.<br>
@@ -5429,11 +5429,15 @@ const UI = {
   },
 
   settings() {
+    /* SETTINGS IN A MATCH (Dec 9 2026, Adam: "add a settings button within the game instead of always having to go back
+       to main menu"): the pause menu's Settings opens this same screen over the paused match. Back returns to the pause
+       menu; erasing progress is left to the menus (not mid-match). */
+    const inGame = Game.state !== 'off';
     const s = Save.data.settings, g = s.gfx || 'med', lab = '<div class="note" style="text-align:left;margin-bottom:6px">';
     const cr = Object.keys(PHOTO_CREDITS).filter(id => PROS_ON && proById(id)).map(id => { const c = PHOTO_CREDITS[id]; return '<div class="kv" style="font-size:12px"><span>' + esc(c.who) + '</span><b style="text-align:right;font-weight:600">' + esc(c.author) + ' · ' + esc(c.lic) + '<br><span style="color:#9d927c">' + esc(c.via) + '</span></b></div>'; }).join('') +
       '<div class="kv" style="font-size:12px"><span>Floors and walls</span><b style="text-align:right;font-weight:600">Poly Haven · CC0<br><span style="color:#9d927c">polyhaven.com; shrunk and toned to each room</span></b></div>' +   // POLY HAVEN
       '<div class="note" style="text-align:center">&copy; 2026 Curran Opticians &middot; All Rights Reserved</div>';
-    this.screen(this.head('Settings', 'home') + '<div class="card list">' +
+    this.screen(this.head('Settings', inGame ? 'setBack' : 'home') + '<div class="card list">' +
       '<div>' + lab + 'GRAPHICS</div><div class="seg">' + [['high', '3D High'], ['med', '3D Medium'], ['low', '3D Low'], ['2d', 'Classic 2D']].map(o => '<button data-act="setGfx" data-v="' + o[0] + '" class="' + (g === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       (Gfx.failed ? '<div class="note" style="text-align:left;margin-top:6px;color:#ffc9c2">3D graphics could not start in this browser, so the game is using Classic 2D.</div>' : '<div class="note" style="text-align:left;margin-top:6px">If play feels slow, the game steps the detail down by itself. Classic 2D is the lightest.</div>') + '</div>' +
       '<div>' + lab + 'SOUND</div><div class="seg"><button data-act="setSound" data-v="1" class="' + (s.sound ? 'on' : '') + '">On</button><button data-act="setSound" data-v="0" class="' + (!s.sound ? 'on' : '') + '">Off</button></div></div>' +
@@ -5442,9 +5446,9 @@ const UI = {
       '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and a video from this device</button></div>' +
-      '<div>' + lab + 'SAVE DATA</div><div class="note" id="saveNote" style="text-align:left;margin-bottom:8px">This is a web app: your progress is kept in this browser, on this device only. A new phone, another browser, or clearing this browser’s data starts it over.</div><button class="btn sm" data-act="askReset">Erase all progress</button></div></div>' +
+      (inGame ? '' : '<div>' + lab + 'SAVE DATA</div><div class="note" id="saveNote" style="text-align:left;margin-bottom:8px">This is a web app: your progress is kept in this browser, on this device only. A new phone, another browser, or clearing this browser’s data starts it over.</div><button class="btn sm" data-act="askReset">Erase all progress</button></div>') + '</div>' +
       '<div class="card list">' + lab.replace('margin-bottom:6px', 'margin:0') + 'PHOTO CREDITS</div>' + (cr || '<div class="note" style="text-align:left">No built-in photos.</div>') +
-      '<div class="note" style="text-align:left">Built-in photos are freely licensed: ' + (Object.keys(PHOTO_CREDITS).some(id => PROS_ON && proById(id)) ? 'the players from Wikimedia Commons, cropped to fit; ' : '') + 'the floors and walls from Poly Haven. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>');
+      '<div class="note" style="text-align:left">Built-in photos are freely licensed: ' + (Object.keys(PHOTO_CREDITS).some(id => PROS_ON && proById(id)) ? 'the players from Wikimedia Commons, cropped to fit; ' : '') + 'the floors and walls from Poly Haven. Photos you add yourself stay on this device. Player ratings are invented for this game.</div></div>', inGame ? 'ingame' : '');
   },
 
   // ---------- career ----------
@@ -5651,6 +5655,7 @@ Object.assign(UI.acts, {
   two: () => UI.two(),
   freeMenu: () => UI.freeMenu(),
   settings: () => UI.settings(),
+  setBack: () => { $('screen').classList.add('hidden'); $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off'); UI.layout(); },   // back to the pause menu
   help: d => UI.help(d.back),
   tab: d => UI.career(d.v),
   pickCue: d => { UI.newCue = d.v; const n = $('nmIn').value; UI.careerCreate(); $('nmIn').value = n; },
@@ -5795,7 +5800,7 @@ function boot() {
   const pause = on => {
     Game.paused = on; $('pause').classList.toggle('hidden', !on);
     if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); }
-    else { Darts.close(); Bar.close(); Media.close(); }
+    else { Darts.close(); Bar.close(); Media.close(); if (Game.state !== 'off') $('screen').classList.add('hidden'); }
   };
   // VENUE MEDIA: the player's songs and video
   $('pMedia').addEventListener('click', () => { Snd.ui(); Media.open(); });
@@ -5851,6 +5856,7 @@ function boot() {
   $('btnMenu').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') pause(true); });
   $('pResume').addEventListener('click', () => pause(false));
   $('pHelp').addEventListener('click', () => { $('pauseHelp').classList.toggle('hidden'); });
+  $('pSet').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') UI.settings(); });
   $('pSound').addEventListener('click', () => { const s = Save.data.settings; s.sound = !s.sound; Snd.on = s.sound; Save.store(); $('pSound').textContent = 'Sound: ' + (s.sound ? 'On' : 'Off'); });
   $('pQuit').addEventListener('click', () => { pause(false); const f = UI.quitTo || (() => UI.home()); Game.stop(); f(); });
 
@@ -5864,7 +5870,7 @@ function boot() {
     else if (e.key === 'v' || e.key === 'V') UI.cycleView();
     else if ((e.key === 'c' || e.key === 'C') && !e.repeat) { Chalk.down(); Chalk.up(); }
     else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && R3.active) { e.preventDefault(); R3.dragCam(0, e.key === 'ArrowUp' ? 14 : -14, Game); }
-    else if (e.key === 'Escape') { if (Game.charging) { Game.charging = false; Game.setPower(0); UI.power(0); } else pause(!Game.paused); }
+    else if (e.key === 'Escape') { if (Game.charging) { Game.charging = false; Game.setPower(0); UI.power(0); } else if (Game.paused && !$('screen').classList.contains('hidden')) UI.acts.setBack(); else pause(!Game.paused); }
   });
   window.addEventListener('keyup', e => {
     if (Walk.on) { Walk.key(e, false); return; }

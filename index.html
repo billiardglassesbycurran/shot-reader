@@ -1669,6 +1669,8 @@ body.live-mode #live-mode{ display:flex; }
 #lv-ans .lv-ans-main{ flex:1; min-width:0; }
 #lv-ans-t{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(24px,7vw,42px); line-height:1.05; color:#fff; }
 #lv-ans-a{ font-size:clamp(14px,3.6vw,18px); line-height:1.35; color:#cfe0d4; margin-top:3px; }
+#lv-ans-r{ font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.3px; color:#e8c07a; margin-top:3px; }
+#lv-ans-r:empty{ display:none; }
 #lv-ans .lv-ans-d{ flex-shrink:0; text-align:center; min-width:64px; }
 #lv-ans-d{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(28px,8vw,46px); line-height:1; }
 #lv-ans-l{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:.8px; margin-top:2px; }
@@ -2293,6 +2295,9 @@ body.table-mode #tm-banner {
   font-size: clamp(12px, 3.4vw, 15px); line-height: 1.35; color: var(--text-dim);
   margin-top: 2px; overflow-wrap: anywhere;
 }
+#tm-room { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:.3px; color:#e8c07a; margin-top:4px; }
+#tm-room:empty { display:none; }
+body.table-mode.tm-read #tm-room { font-size: clamp(14px, min(4vh, 3.6vw), 20px); }
 #tm-side { flex: 0 0 auto; text-align: right; }
 #tm-conf {
   font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
@@ -3114,7 +3119,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.1232</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.0205</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -3456,6 +3461,7 @@ body.hist-mode #history-panel {
       <div id="tm-text">
         <div id="tm-title">Getting ready…</div>
         <div id="tm-advice">Point the camera at the table.</div>
+        <div id="tm-room"></div>
       </div>
       <div id="tm-side">
         <div id="tm-key"></div>
@@ -3877,6 +3883,34 @@ let modelReady    = false;
 /* Region of the photo fed to the model, as fractions of the image. 0,0,1,1 is
    the whole frame; anything smaller is the auto-crop around the table. */
 var _cropFx = 0, _cropFy = 0, _cropFw = 1, _cropFh = 1;
+/* PHOTO SHAPE (Dec 9 2026, Adam said yes to "better reads on upright
+   photos"). The ball finder only sees a 640 x 640 copy, and it learned on
+   16:9 frames squashed square: balls 0.56 wide to 1 tall. An upright photo
+   squashed square makes them 1.78 wide to 1 tall, the shape it reads worst.
+   MEASURED (the Live trim's tests, 79 unseen photos, 1,001 balls, a table in
+   an upright phone frame, found / type right): table across 67.2 / 59.6 ->
+   79.2 / 68.5 shaped; table running away 40.1 / 35.2 -> 88.1 / 78.9. So the
+   MODEL's copy is drawn 1.33 to 2 wide (the same rule as Live's trim) with
+   plain bars where the photo is too tall or too wide, and every box is put
+   back. The pixel checks after the model still read the old square copy
+   (inferCanvas), so nothing else changes. PHOTO_SHAPE = false turns it off. */
+var PHOTO_SHAPE = true, PHOTO_SHAPE_AR = [1.33, 2];
+function photoShapeRect(sw, sh) {
+  if (!PHOTO_SHAPE || !(sw > 0) || !(sh > 0)) return null;
+  var ar = sw / sh, dw = 640, dh = 640;
+  if (ar < PHOTO_SHAPE_AR[0]) dw = Math.max(8, Math.round(640 * ar / PHOTO_SHAPE_AR[0]));
+  else if (ar > PHOTO_SHAPE_AR[1]) dh = Math.max(8, Math.round(640 * PHOTO_SHAPE_AR[1] / ar));
+  if (dw === 640 && dh === 640) return null;
+  return { dx: (640 - dw) >> 1, dy: (640 - dh) >> 1, dw: dw, dh: dh };
+}
+/* a box from the shaped copy -> a box in the square copy's fractions; null if
+   its middle is in a bar */
+function photoUnshape(b, s) {
+  if (!s) return b;
+  var x = (b[0] * 640 - s.dx) / s.dw, y = (b[1] * 640 - s.dy) / s.dh, w = b[2] * 640 / s.dw, h = b[3] * 640 / s.dh;
+  if (x + w / 2 < 0 || x + w / 2 > 1 || y + h / 2 < 0 || y + h / 2 > 1) return null;
+  return [x, y, w, h];
+}
 
 // Motion
 let motionRAF     = null;
@@ -4101,7 +4135,17 @@ async function runDetection(_full) {
          be checked by its color below (_weakCues). Everything else still
          uses the player's own confidence. */
       const _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.10, _keepConf);
-      let rawAll; try { rawAll = await runYOLOInference(inferCanvas); } finally { CONF_THRESHOLD = _keepConf; }
+      /* PHOTO SHAPE: the model reads a copy drawn at the shape it learned on */
+      const _shp = photoShapeRect(_cropFw * sourceImg.width, _cropFh * sourceImg.height);
+      let _modelIn = inferCanvas;
+      if (_shp) {
+        _modelIn = document.createElement('canvas'); _modelIn.width = 640; _modelIn.height = 640;
+        const sg = _modelIn.getContext('2d'); sg.fillStyle = '#444'; sg.fillRect(0, 0, 640, 640);
+        sg.drawImage(sourceImg, _cropFx * sourceImg.width, _cropFy * sourceImg.height, _cropFw * sourceImg.width, _cropFh * sourceImg.height, _shp.dx, _shp.dy, _shp.dw, _shp.dh);
+      }
+      window._photoShaped = _shp;
+      let rawAll; try { rawAll = await runYOLOInference(_modelIn); } finally { CONF_THRESHOLD = _keepConf; }
+      if (_shp) rawAll = rawAll.map(d => { const b = photoUnshape(d.bboxFrac, _shp); return b ? { class: d.class, score: d.score, bboxFrac: b } : null; }).filter(Boolean);
       const rawDets = rawAll.filter(d => d.score >= _keepConf);
       window._weakCues = rawAll.filter(d => d.score < _keepConf && CLASSES[d.class] && CLASSES[d.class].markType === 'cue').map(d => ({
         score: d.score,
@@ -10669,6 +10713,7 @@ function suggestShot() {
   var _oldRoom = document.getElementById('aim-room'); if (_oldRoom) _oldRoom.remove();
   var _room = null;
   try { if (_scored && !_scored.blocked && _scored.pocket && _scored.ball && _scored.cut < 85) _room = aimMargin(cue, _scored.ball, _scored.pocket); } catch (_) { _room = null; }
+  if (_room) _room.ball = _scored.ball;     // so Table Mode and Live know which shot it belongs to
   window._aimRoom = _room;
   if (_room) {
     var roomEl = document.createElement('div'); roomEl.id = 'aim-room';
@@ -12455,20 +12500,34 @@ function eyeDraw(text, line, opt) {
   }
   /* time left: a thick bar along the bottom (seen from across the room) and
      the seconds next to it. Kept well away from the balls. */
+  /* ROOM FOR THE BALL FIRST (Dec 9 2026, Adam: "lets do all 4"). On a phone
+     on its side the biggest balls were taller than the room between the
+     words and the time bar, and ran down over the voice meter and the
+     seconds (98 of 861 screens measured). The ball is the test, so it wins:
+     a line that needs the room is drawn without the meter, then without the
+     seconds - the time bar itself always stays. Voice answering still
+     listens; only the meter's picture is left off. Upright nothing changes. */
+  var need = (line >= 0 && opt.nums && opt.nums.length) ? eyeGeom(line).D + (opt.marks ? 12 * 2.4 : 0) : 0;
+  _eyeView.dropped = '';
   if (opt.frac !== undefined) {
     var bh = Math.max(10, Math.round(Math.min(W, H) * .028)), by = H - bh - Math.max(64, H * .09);
     g.fillStyle = '#dfe6f2'; g.fillRect(16, by, W - 32, bh);
     g.fillStyle = '#e0a020'; g.fillRect(16, by, (W - 32) * Math.max(0, Math.min(1, opt.frac)), bh);
-    if (opt.left !== undefined) {
-      var ls = Math.round(fs * .9); g.font = '700 ' + ls + 'px "Barlow Condensed", Arial, sans-serif';
+    var ls = Math.round(fs * .9), mh = Math.max(18, Math.round(Math.min(W, H) * .055));
+    var leftOn = opt.left !== undefined && (!need || (by - 6 - ls * 1.05) - zoneTop >= need);
+    var meterOn = !!opt.meter && (!need || ((leftOn ? by - 6 - ls * 1.05 : by - 8) - mh - 20) - zoneTop >= need);
+    if (opt.meter && !meterOn) _eyeView.dropped += 'meter ';
+    if (opt.left !== undefined && !leftOn) _eyeView.dropped += 'seconds ';
+    if (leftOn) {
+      g.font = '700 ' + ls + 'px "Barlow Condensed", Arial, sans-serif';
       g.fillStyle = '#1b3460'; g.textBaseline = 'bottom'; g.fillText(opt.left + ' s', W / 2, by - 6); g.textBaseline = 'top';
       zoneBot = by - 6 - ls * 1.05;
     } else zoneBot = by - 8;
     /* VOICE METER (Adam): how loud the player is, over the room. Segments, not
        a bar, so it is never mistaken for the time bar under it. Lit segments
        are orange below the line a voice needs to reach and green above it. */
-    if (opt.meter) {
-      var mh = Math.max(18, Math.round(Math.min(W, H) * .055)), my = zoneBot - mh - 10, NS = 16;
+    if (meterOn) {
+      var my = zoneBot - mh - 10, NS = 16;
       var ix = 16 + mh * 1.1, sw2 = (W - 16 - ix) / NS, lit = Math.round(Math.max(0, Math.min(1, opt.meter.f)) * NS), gi = Math.round(opt.meter.good * NS);
       g.font = Math.round(mh * .95) + 'px Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
       g.fillStyle = '#1b3460'; g.fillText('\ud83c\udfa4', 14, my + mh / 2); g.textAlign = 'center'; g.textBaseline = 'top';
@@ -13165,6 +13224,18 @@ function liveToggleVoice() {
   liveUI();
 }
 function liveGame() { try { openGamePicker(); } catch (_) {} }
+/* SCRATCH LINE (Dec 9 2026, Adam: a red line for the certain scratch, "as
+   on and off option"). On, a shot whose cue ball runs into a pocket before
+   any cushion - the only scratch that is certain at every pace - gets a red
+   line from the contact to that pocket. Off hides the line only; the words
+   still say SCRATCH. Kept on the device, on unless switched off. */
+var _lvScratchOn = (function () { try { return localStorage.getItem('rr_lv_scratch') !== 'off'; } catch (_) { return true; } })();
+function liveToggleScratch() {
+  _lvScratchOn = !_lvScratchOn;
+  try { localStorage.setItem('rr_lv_scratch', _lvScratchOn ? 'on' : 'off'); } catch (_) {}
+  try { liveToast(_lvScratchOn ? 'Red scratch line on' : 'Red scratch line off'); } catch (_) {}
+  liveUI();
+}
 /* Called when the game changes: read the table again under the new rules. */
 function liveRulesChanged() { if (liveMode) { _lvSnap = null; _lvAns = null; liveUI(); } }
 
@@ -13187,6 +13258,8 @@ function liveUI() {
     tb.classList.toggle('on', !!_lvTap);
     tb.querySelector('.lb').textContent = !_lvTap ? 'TABLE' : (!_lvTapPart && !_lvTap.length) ? 'PART' : 'CANCEL';
   }
+  var sb = document.getElementById('lv-scr');
+  if (sb) { sb.classList.toggle('on', _lvScratchOn); sb.setAttribute('aria-label', _lvScratchOn ? 'Red scratch line on' : 'Red scratch line off'); }
   var gb = document.getElementById('lv-game');
   if (gb) gb.querySelector('.lb').textContent = gameMode === 'straight' ? '14.1' : gameMode === '9ball' ? '9-BALL' : '8-BALL';
   var pill = document.getElementById('lv-table');
@@ -13223,6 +13296,7 @@ function liveUI() {
       var put = function (id, t, col) { var e = document.getElementById(id); if (e.textContent !== t) e.textContent = t; if (col !== undefined && e.style.color !== col) e.style.color = col; };
       put('lv-ans-t', a.title);
       put('lv-ans-a', moving ? 'Reading again when the balls stop…' : a.advice);
+      put('lv-ans-r', moving ? '' : (a.room || ''));
       put('lv-ans-d', a.d ? a.d + '/10' : '', a.col || '');
       put('lv-ans-l', a.d ? a.lbl : '', a.col || '');
     }
@@ -13550,8 +13624,13 @@ function liveTakeAnswer() {
       var gh = cbGhost(geoP(top.ball), geoP(top.pocket), BALL_R());
       draw = { cue: { fx: cue[0].fx, fy: cue[0].fy }, ball: { fx: top.ball.fx, fy: top.ball.fy },
                pocket: { fx: top.pocket.fx, fy: top.pocket.fy }, ghost: gh ? canonToRaw(gh) : null, r: (top.ball._bw + top.ball._bh) / 4 || 0.01 };
+      /* the Scan engine's own cue ball read of this shot (suggestShot sets it):
+         a scratch before the first cushion is drawn as the red line */
+      var cr = window._cueRead, sp = cr && cr.scratch && cr.scratch.leg === 0 && cr.shotBall && gh &&
+        Math.hypot(cr.ghost.fx - gh.fx, cr.ghost.fy - gh.fy) < 1e-6 ? canonToRaw(cr.scratch.pocket) : null;
+      if (sp) draw.scratch = sp;
     }
-    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary(), full: true };
+    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, room: w.room, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary(), full: true };
     if (liveFullIsOpen()) liveFullFill();
     return;
   }
@@ -13729,6 +13808,7 @@ function drawLiveAim(g, dx, dy, dw, dh, dpr) {
   if (o) {
     if (o.none) {
       line(o.cuePts, '#ffd35a', 3, [9, 7]);
+      if (o.scratch && _lvScratchOn) line([o.C, o.scratch.pocket], '#ff3b2f', 4.5, null);
       if (o.scratch) ring(o.scratch.pocket, R * 2.4, '#ff5a4a', 3.5);
       _lvAimTag = o.scratch ? 'bad|⚠ SCRATCH — ' + (pocketCamName(canonToRaw(o.scratch.pocket)) || 'pocket') : 'mute|Misses every ball';
     } else {
@@ -13740,6 +13820,7 @@ function drawLiveAim(g, dx, dy, dw, dh, dpr) {
         if (o.cuePts.length > 2) line(o.cuePts.slice(1), 'rgba(255,255,255,.4)', 2, [3, 6]);   // after a cushion: a guide
       }
       if (o.inPk) ring(o.inPk.pocket, R * 2.4, '#5df0a5', 3.5);
+      if (o.scratch && _lvScratchOn) line([o.G, o.scratch.pocket], '#ff3b2f', 4.5, null);
       if (o.scratch) ring(o.scratch.pocket, R * 2.4, '#ff5a4a', 3.5);
       _lvAimTag = o.scratch ? 'bad|⚠ SCRATCH — the cue ball goes in the ' + (pocketCamName(canonToRaw(o.scratch.pocket)) || 'pocket')
         : o.cut >= 85 ? 'bad|✕ Too thin to hit'
@@ -13792,6 +13873,14 @@ function drawLiveAnswer(g, dx, dy, dw, dh, dpr) {
   g.strokeStyle = '#5df0a5'; g.lineWidth = 3.5 * dpr;
   g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(pk[0], pk[1]); g.stroke();
   liveShotSeen([c, gh], dpr); liveShotSeen([b, pk], dpr);
+  if (a.scratch && _lvScratchOn) {
+    var sc = P(a.scratch);
+    g.strokeStyle = '#ff3b2f'; g.lineWidth = 4.5 * dpr;
+    g.beginPath(); g.moveTo(gh[0], gh[1]); g.lineTo(sc[0], sc[1]); g.stroke();
+    g.lineWidth = 3.5 * dpr; g.beginPath(); g.arc(sc[0], sc[1], r * 2.2, 0, Math.PI * 2); g.stroke();
+    liveShotSeen([gh, sc], dpr);
+    g.strokeStyle = '#5df0a5';
+  }
   g.globalAlpha = pulse; g.lineWidth = 4 * dpr;
   g.beginPath(); g.arc(pk[0], pk[1], r * 2.2, 0, Math.PI * 2); g.stroke();
   g.restore();
@@ -16095,7 +16184,11 @@ function tableReadWords() {
      about the shot going in, which nothing here measures. */
   var dCol = d <= 3 ? '#34c96a' : d <= 6 ? '#e08820' : '#ff6b5a';
   var lbl = d <= 3 ? 'EASY' : d <= 5 ? 'MODERATE' : d <= 7 ? 'DIFFICULT' : 'VERY DIFFICULT';
-  return { top: top, title: title, advice: advice, d: d, col: dCol, lbl: lbl };
+  /* ROOM FOR ERROR (Dec 9 2026, Adam: "lets do all 4"): the Scan page's own
+     line, for the same shot, on a shot that is on - never worked out again. */
+  var _rm = window._aimRoom;
+  var room = (_rm && _rm.ball === top.ball && !_noAng && !top.blocked && aimRoomWords(_rm.inch)) ? 'Room for error: ' + aimRoomWords(_rm.inch) + ' at the ball' : '';
+  return { top: top, title: title, advice: advice, d: d, col: dCol, lbl: lbl, room: room };
 }
 
 function updateTableBanner() {
@@ -16114,6 +16207,7 @@ function updateTableBanner() {
     elT.textContent = window._rackedNow ? 'Break first' : 'Looking for a shot\u2026';
     elA.textContent = window._rackedNow ? 'The balls are racked. Break, let them settle, and I\u2019ll read the table.' : 'Keep the whole table in view.';
     elC.textContent = '\u2013'; elC.style.color = '';
+    var elR0 = document.getElementById('tm-room'); if (elR0) elR0.textContent = '';
     if (elL) { elL.textContent = 'DIFFICULTY'; elL.style.color = ''; }
     if (elV) elV.style.display = 'none';
     document.body.classList.remove('tm-read');
@@ -16123,6 +16217,7 @@ function updateTableBanner() {
   elT.textContent = w.title;
   _tmFitTitle();
   elA.textContent = w.advice;
+  var elR = document.getElementById('tm-room'); if (elR) elR.textContent = w.room || '';
   elC.textContent = w.d + '/10'; elC.style.color = w.col;
   if (elL) { elL.textContent = w.lbl; elL.style.color = w.col; }
 
@@ -16906,7 +17001,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#127909;</div>
-          <div><div class="help-item-title">Live Tracking (beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Beta: new, and still being tested at real tables. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live works best with the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. <strong>Can&rsquo;t fit the whole table?</strong> Tap &#128208; TABLE, then PART, and tap the 2 corner pockets you can see, then the 2 side pockets. Keep the phone still. Those reads are estimates, and only into the pockets in the picture. A ball marked wrong &mdash; a dotted cue ball, say? <strong>Tap the ball</strong> and choose what it is. <strong>Tap the answer</strong> for the full read, and SAVE it there. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">Live Tracking (beta)</div><div class="help-item-desc">Follows every ball live on camera and reads the shot when the table goes still. Beta: new, and still being tested at real tables. Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture: Live works best with the whole table. It locks onto the table by itself, or tap &#128208; TABLE and tap the 4 corner pockets. <strong>Can&rsquo;t fit the whole table?</strong> Tap &#128208; TABLE, then PART, and tap the 2 corner pockets you can see, then the 2 side pockets. Keep the phone still. Those reads are estimates, and only into the pockets in the picture. A ball marked wrong &mdash; a dotted cue ball, say? <strong>Tap the ball</strong> and choose what it is. <strong>Tap the answer</strong> for the full read, and SAVE it there. A <strong>red line</strong> means the cue ball goes straight into a pocket &mdash; a scratch at any speed; &#9888;&#65039; SCRATCH turns the line on or off. &#128260; CAMERA switches between your phone&rsquo;s back cameras &mdash; one is usually wide-angle. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-eye">
           <div class="help-icon">👓</div>
@@ -17275,7 +17370,7 @@ try {
         </div>
         <div class="help-item" id="help-room">
           <div class="help-icon">&#127919;</div>
-          <div><div class="help-item-title">Room For Error</div><div class="help-item-desc">Under the difficulty, on a lined-up table: how far off your aim can be, either way, and the ball still drops &mdash; as a distance at the ball, and in Advanced as an angle too. A long shot or a thin cut leaves less. It is worked out for standard pockets with a plain center-ball hit; tight or generous pockets, and spin, move it.</div></div>
+          <div><div class="help-item-title">Room For Error</div><div class="help-item-desc">Under the difficulty (and in Table Mode and Live), on a lined-up table: how far off your aim can be, either way, and the ball still drops &mdash; as a distance at the ball, and in Advanced as an angle too. A long shot or a thin cut leaves less. It is worked out for standard pockets with a plain center-ball hit; tight or generous pockets, and spin, move it.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🛡️</div>
@@ -17710,7 +17805,7 @@ try {
     <div id="lv-msg">Starting the camera&hellip;</div>
     <div id="lv-toast" aria-live="assertive"></div>
     <div id="lv-ans" aria-live="polite" onclick="liveFullOpen()">
-      <div class="lv-ans-main"><div id="lv-ans-t"></div><div id="lv-ans-a"></div></div>
+      <div class="lv-ans-main"><div id="lv-ans-t"></div><div id="lv-ans-a"></div><div id="lv-ans-r"></div></div>
       <div class="lv-ans-d"><b id="lv-ans-d"></b><span id="lv-ans-l"></span><i class="lv-ans-m">MORE &rsaquo;</i></div>
     </div>
     <div id="lv-pick" role="group" aria-label="What is this ball?">
@@ -17735,6 +17830,7 @@ try {
       <button type="button" id="lv-tbl" class="lv-tool" onclick="liveTableTool()" aria-label="Mark the table"><span class="ic">&#128208;</span><span class="lb">TABLE</span></button>
       <button type="button" id="lv-voice" class="lv-tool" onclick="liveToggleVoice()" aria-label="Sound"><span class="ic">&#128266;</span><span class="lb">VOICE</span></button>
       <button type="button" id="lv-game" class="lv-tool" onclick="liveGame()" aria-label="Game"><span class="ic">&#127921;</span><span class="lb">8-BALL</span></button>
+      <button type="button" id="lv-scr" class="lv-tool" onclick="liveToggleScratch()" aria-label="Red scratch line"><span class="ic">&#9888;&#65039;</span><span class="lb">SCRATCH</span></button>
     </div>
   </div>
 </div>
