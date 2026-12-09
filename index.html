@@ -3114,7 +3114,7 @@ body.hist-mode #history-panel {
       <div class="hdr-emblem">🎱</div>
       <div style="flex:1">
         <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.1000</span></div>
+        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.1032</span></div>
       </div>
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
@@ -6696,7 +6696,25 @@ function _looksRacked() {
   var w = Math.max.apply(null, xs) - Math.min.apply(null, xs);
   var h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
   // Spread across the table this is large; racked it is a small triangle.
-  return (w * h) < 0.085;
+  if ((w * h) >= 0.085) return false;
+  /* Dec 9 2026, Adam's own photo from behind the cue: nine balls spread over
+     the table read as a rack, because a low photo squashes the table flat and
+     the spread above is measured on the photo. In a rack every ball touches
+     another, so where the balls' sizes are known, a ball with no other ball
+     within 1.6 of its own widths means it is not racked. */
+  var sz = b.filter(function(m){ return typeof m._bw === 'number' && m._bw > 0 && typeof m._bh === 'number' && m._bh > 0; });
+  if (sz.length >= 3) {
+    var bw = sz.map(function(m){ return m._bw; }).sort(function(p, q){ return p - q; })[sz.length >> 1];
+    var bh = sz.map(function(m){ return m._bh; }).sort(function(p, q){ return p - q; })[sz.length >> 1];
+    for (var i = 0; i < b.length; i++) {
+      var mw = b[i]._bw || bw, mh = b[i]._bh || bh, near = false;
+      for (var j = 0; j < b.length && !near; j++) {
+        if (j !== i && Math.hypot((b[j].fx - b[i].fx) / mw, (b[j].fy - b[i].fy) / mh) < 1.6) near = true;
+      }
+      if (!near) return false;
+    }
+  }
+  return true;
 }
 
 /* ── SHOT SELECTOR ────────────────────────────────────────────────────
