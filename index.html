@@ -43,7 +43,15 @@
      and Chrome reported safe-area-inset-bottom as 0 - the menu's footer sat
      behind the bar. --nav-inset is set by navInsetCheck() when that happens;
      everything that keeps clear of the bottom uses --sab. */
-  --sab: max(env(safe-area-inset-bottom, 0px), var(--nav-inset, 0px));
+  --sab: calc(max(env(safe-area-inset-bottom, 0px), var(--nav-inset, 0px)) + var(--fit-b, 0px));
+  /* SAFE EDGES (Dec 10 2026): what the phone reports for its status bar, notch, island, corners and
+     gesture bar, PLUS the player's own "Fit app to my screen" adjustment (--fit-*, 0 unless set, see
+     fitApply). Every layout uses these four, never env() itself, so the fit moves everything the
+     phone's own edges move. Only the screen check reads the raw env() values. */
+  --sat: calc(env(safe-area-inset-top, 0px) + var(--fit-t, 0px));
+  --sbe: calc(env(safe-area-inset-bottom, 0px) + var(--fit-b, 0px));
+  --sal: calc(env(safe-area-inset-left, 0px) + var(--fit-l, 0px));
+  --sar: calc(env(safe-area-inset-right, 0px) + var(--fit-r, 0px));
 }
 :root {
   --felt:        #0e2118;
@@ -111,7 +119,9 @@ body::before {
 .hdr-inner { flex-wrap: wrap; }
 .hdr {
   background: var(--rail);
-  padding: 13px 16px 11px;
+  /* + the status bar: an installed iPhone app draws under it (black-translucent). Dec 10 2026, Adam:
+     the Scan page's ‹ MENU sat behind the clock and had to be pulled down to be tapped. 0 elsewhere. */
+  padding: calc(13px + var(--sat)) 16px 11px;
   border-bottom: 2px solid var(--gold-dim);
   flex-shrink: 0; position: relative; overflow: hidden;
 }
@@ -746,6 +756,10 @@ input[type=range]::-moz-range-thumb {
 
 .help-overlay {
   position: fixed; inset: 0;
+  /* sideways: the Guide clear of a phone's notch, island or camera cutout (Dec 10 2026 device sweep). On the
+     base rule: toggleHelp shows it with an inline display:flex, not the .show class. */
+  box-sizing: border-box;
+  padding: 0 var(--sar) 0 var(--sal);
   background: rgba(0,0,0,.75);
   z-index: 100;
   display: none;
@@ -1439,12 +1453,31 @@ body.scan-simple #detections-box { display:none !important; }
   background:#0d2430; color:#9fe4ff; border:1px solid #2c4a63;
 }
 #step2-anchor .sub{ opacity:.6; font-weight:400; }
+/* ═══ FIT APP TO MY SCREEN (fitOpen) ═══ */
+#fit-sheet{ display:none; position:fixed; inset:0; z-index:20010; background:rgba(0,0,0,.55); }
+#fit-sheet.show{ display:block; }
+#fit-sheet .fit-line{ position:absolute; top:var(--sat); left:var(--sal); right:var(--sar); bottom:var(--sab);
+  border:3px dashed #ffd35a; border-radius:14px; pointer-events:none; }
+#fit-sheet .fit-card{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(300px, calc(100% - 40px));
+  max-height:calc(100% - 20px); overflow-y:auto; box-sizing:border-box; background:#0d1626; border:1px solid #ffd35a;
+  border-radius:14px; padding:12px 14px; color:#dfe7f5; font:14px/1.4 Arial,sans-serif; }
+#fit-sheet .fit-h{ font-weight:700; font-size:16px; color:#ffd35a; margin-bottom:4px; }
+#fit-sheet .fit-how{ font-size:13px; opacity:.85; margin-bottom:6px; }
+#fit-sheet .fit-row{ display:flex; align-items:center; gap:10px; margin:4px 0; }
+#fit-sheet .fit-row b{ flex:1; font-size:15px; }
+#fit-sheet .fit-row span{ width:40px; text-align:center; font-weight:700; }
+#fit-sheet button{ min-width:44px; min-height:44px; border-radius:10px; border:1px solid #ffd35a; background:#2a2110;
+  color:#ffd35a; font:700 18px Arial,sans-serif; cursor:pointer; }
+#fit-sheet button:disabled{ opacity:.35; cursor:default; }
+#fit-sheet .fit-acts{ display:flex; gap:10px; margin-top:8px; }
+#fit-sheet .fit-acts button{ flex:1; font-size:15px; }
+#fit-sheet .fit-done{ background:#ffd35a; color:#1a1406; }
 /* ═══ CURRAN OPTICIANS (the hub's About row) ═══ */
 #about-panel{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#160d07;
   color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
 #about-panel.show{ display:block; }
 #about-panel .ab-top{ display:flex; align-items:center; justify-content:space-between; max-width:460px; margin:0 auto;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px; }
+  padding:calc(10px + var(--sat)) 0 8px; }
 #about-panel .ab-h{ font-family:'Playfair Display',serif; font-weight:800; font-size:21px; color:#ffd35a; }
 #about-panel .ab-x{ width:44px; height:44px; background:none; border:1px solid #8a6a2c; border-radius:11px; color:#ffe08a; font-size:16px; cursor:pointer; }
 #about-panel section{ max-width:460px; margin:0 auto; }
@@ -1495,7 +1528,7 @@ body.scan-simple #detections-box { display:none !important; }
    if it never does. */
 #game-panel{ display:none; position:fixed; left:0; right:0; top:0; height:var(--app-h,100%); z-index:10070;
   background:#0c0b0a; flex-direction:column; box-sizing:border-box;
-  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) var(--sab) env(safe-area-inset-left,0px); }
+  padding:var(--sat) var(--sar) var(--sab) var(--sal); }
 #game-panel.show{ display:flex; }
 #gm-bar{ display:flex; align-items:center; gap:12px; padding:8px 10px; }
 #game-panel.ready #gm-bar{ display:none; }
@@ -1506,9 +1539,9 @@ body.scan-simple #detections-box { display:none !important; }
 #gm-box iframe{ position:absolute; left:0; top:0; width:100%; height:100%; border:0; background:#0c0b0a; visibility:hidden; }
 #game-panel.ready #gm-box iframe{ visibility:visible; }
 #eye-check{ display:none; position:fixed; inset:0; z-index:10070; overflow-y:auto; background:#0d1626;
-  color:var(--cream); padding:0 16px calc(20px + var(--sab)); }
+  color:var(--cream); padding:0 max(16px, var(--sar)) calc(20px + var(--sab)) max(16px, var(--sal)); }
 #eye-check.show{ display:block; }
-#eye-check .ey-top{ display:flex; align-items:center; justify-content:space-between; padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px; }
+#eye-check .ey-top{ display:flex; align-items:center; justify-content:space-between; padding:calc(10px + var(--sat)) 0 8px; }
 #eye-check .ey-h{ font-family:'Playfair Display',serif; font-weight:800; font-size:21px; color:#ffd35a; }
 #eye-check .ey-x{ width:44px; height:44px; background:none; border:1px solid #33507e; border-radius:11px; color:#bcd4ff; font-size:16px; cursor:pointer; }
 #eye-check section{ max-width:460px; margin:0 auto; }
@@ -1637,7 +1670,7 @@ body.scan-simple #detections-box { display:none !important; }
 #live-lock .lv-ok{ background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72; }
 #live-mode{ display:none; position:fixed; inset:0; z-index:10060; background:#05090a; flex-direction:column; }
 body.live-mode #live-mode{ display:flex; }
-#lv-top{ display:flex; align-items:center; gap:8px; padding:8px 10px; padding-top:max(8px, env(safe-area-inset-top)); background:linear-gradient(180deg,#10241a,#0a170f); border-bottom:1px solid #6e5420; }
+#lv-top{ display:flex; align-items:center; gap:8px; padding:8px 10px; padding-top:max(8px, var(--sat)); background:linear-gradient(180deg,#10241a,#0a170f); border-bottom:1px solid #6e5420; }
 #lv-exit{ min-height:44px; padding:0 12px; border-radius:10px; background:#1a2a1f; color:var(--cream); border:1px solid var(--border); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.5px; cursor:pointer; flex-shrink:0; }
 #lv-title{ flex:1; min-width:0; font-family:'Barlow Condensed',sans-serif; font-weight:700; color:var(--gold-lt); letter-spacing:1px; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #lv-title span{ font-size:11px; color:#9fe4ff; border:1px solid #2c4a63; border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
@@ -1725,25 +1758,25 @@ body.live-mode #live-mode{ display:flex; }
      height, everything else is a column on the right (liveFit sets its
      width). Stacked top bar / picture / bottom bar left the picture 38% of
      an S25's screen with black either side. */
-  body.live-mode #live-mode{ display:grid; grid-template-columns:minmax(0,1fr) var(--lv-col,176px); grid-template-rows:auto auto minmax(0,1fr); padding-left:env(safe-area-inset-left); }
+  body.live-mode #live-mode{ display:grid; grid-template-columns:minmax(0,1fr) var(--lv-col,176px); grid-template-rows:auto auto minmax(0,1fr); padding-left:var(--sal); }
   #lv-stage{ grid-column:1; grid-row:1 / 4; min-width:0; }
-  #lv-top{ grid-column:2; grid-row:1; flex-wrap:wrap; gap:6px; padding:6px 8px 4px; padding-top:max(6px, env(safe-area-inset-top)); padding-right:max(8px, env(safe-area-inset-right)); border-bottom:none; border-left:1px solid #6e5420; }
+  #lv-top{ grid-column:2; grid-row:1; flex-wrap:wrap; gap:6px; padding:6px 8px 4px; padding-top:max(6px, var(--sat)); padding-right:max(8px, var(--sar)); border-bottom:none; border-left:1px solid #6e5420; }
   #lv-exit{ flex:1 0 100%; min-height:44px; }
   #lv-title{ display:none; }
   #lv-table{ flex:0 1 auto; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }   /* never squeezed: sharing the row with the reads/s line it was cut to "FIND..." on every phone (the column is 176px) */
   #lv-fps{ flex:1 1 auto; }   /* beside the pill where both fit, else the next line */
-  #lv-score{ grid-column:2; grid-row:2; flex-wrap:wrap; gap:6px; padding:4px 8px; padding-right:max(8px, env(safe-area-inset-right)); border-top:none; border-left:1px solid #6e5420; }
+  #lv-score{ grid-column:2; grid-row:2; flex-wrap:wrap; gap:6px; padding:4px 8px; padding-right:max(8px, var(--sar)); border-top:none; border-left:1px solid #6e5420; }
   #lv-sc-on{ flex:1 1 0; min-width:0; min-height:44px; padding:0 6px; font-size:13px; line-height:1.1; white-space:normal; }
   #lv-sc-txt{ order:5; flex:1 0 100%; white-space:normal; overflow:visible; font-size:13px; line-height:1.2; }   /* its own line: beside the buttons it was cut to "Player 1 0..." */
   #lv-score .lv-sc-b{ min-height:44px; }
-  #lv-bottom{ grid-column:2; grid-row:3; flex-direction:column; align-items:stretch; min-height:0; overflow-y:auto; padding:4px 8px; padding-right:max(8px, env(safe-area-inset-right)); padding-bottom:max(8px, var(--sab)); border-top:none; border-left:1px solid #6e5420; }
+  #lv-bottom{ grid-column:2; grid-row:3; flex-direction:column; align-items:stretch; min-height:0; overflow-y:auto; padding:4px 8px; padding-right:max(8px, var(--sar)); padding-bottom:max(8px, var(--sab)); border-top:none; border-left:1px solid #6e5420; }
   #lv-counts{ flex:0 0 auto; margin-top:auto; text-align:left; white-space:normal; font-size:13px; }   /* margin, not justify-content: a column too short must still scroll from its top */
   #lv-tools{ flex:0 0 auto; flex-wrap:wrap; }
   .lv-tool{ flex:1 1 calc(33.33% - 4px); min-width:44px; min-height:44px; }
   .lv-tool .lb{ font-size:10.5px; letter-spacing:.3px; }
   /* Slim column (liveFit, under 150px): tools two a row, tighter sides, and
      the status pill may take two lines rather than ever be cut. */
-  #live-mode.slim #lv-top, #live-mode.slim #lv-bottom{ padding-left:6px; padding-right:max(6px, env(safe-area-inset-right)); }
+  #live-mode.slim #lv-top, #live-mode.slim #lv-bottom{ padding-left:6px; padding-right:max(6px, var(--sar)); }
   #live-mode.slim #lv-exit{ padding:0 4px; }
   #live-mode.slim #lv-table{ white-space:normal; letter-spacing:.3px; padding:4px 7px 4px 19px; line-height:1.15; }
   #live-mode.slim #lv-fps{ white-space:normal; }
@@ -2015,7 +2048,7 @@ body.ls-nosplit #ls-swap-btn { display: none !important; }
     left: 0 !important; right: 0 !important; width: auto !important;
   }
   body.ls-nosplit #ls-swap-btn { display: none !important; }
-  body { padding-right: 52vw; }
+  body { padding-right: 52vw; padding-left: var(--sal); }   /* a sideways iPhone's island and corner */
   #app { max-width: none; padding-bottom: 40px; }
   /* The two round buttons sit ON the seam, 22px into this column. MEASURED:
      SCAN NOW ran to 391px and the swap button started at 383, so the last 8px
@@ -2185,7 +2218,7 @@ body:has(#spin-popup-overlay.show) #sticky-action-bar { visibility: hidden; }
      One row restores the assumption and makes the button reachable. */
   body.table-mode .hdr {
     display: flex; align-items: center; gap: 10px;
-    height: 52px; box-sizing: border-box;
+    height: calc(52px + var(--sat)); box-sizing: border-box;
   }
   body.table-mode #dest-bar { flex: 1 1 auto; min-width: 0; }
   body.table-mode .hdr-inner {
@@ -2201,7 +2234,7 @@ body:has(#spin-popup-overlay.show) #sticky-action-bar { visibility: hidden; }
      one button Table Mode keeps - it has to be reachable. */
   body.table-mode .help-btn { min-height: 44px; padding: 6px 12px; font-size: 12.5px; }
 
-  body.table-mode .hdr { padding: 2px 10px; border-bottom-width: 1px; }
+  body.table-mode .hdr { padding: calc(2px + var(--sat)) 10px 2px; border-bottom-width: 1px; }
   body.table-mode #dest-bar { min-height: 38px; margin: 0; padding: 0; }
   body.table-mode #page-title { font-size: 13px; }
   body.table-mode #back-to-menu { min-height: 36px; font-size: 13px; padding: 4px 10px; }
@@ -2244,8 +2277,8 @@ body:has(#spin-popup-overlay.show) #sticky-action-bar { visibility: hidden; }
    camera has the full height with nothing over it. Tablets keep the overlay -
    their picture is wider than the column would leave. */
 @media (orientation: portrait) {
-  body.table-mode .hdr { display: flex; align-items: center; gap: 8px; height: 56px; box-sizing: border-box;
-    padding: 2px 10px; border-bottom-width: 1px; }
+  body.table-mode .hdr { display: flex; align-items: center; gap: 8px; height: calc(56px + var(--sat)); box-sizing: border-box;
+    padding: calc(2px + var(--sat)) 10px 2px; border-bottom-width: 1px; }
   body.table-mode #dest-bar { flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; padding: 0; gap: 8px; }
   body.table-mode .hdr-inner { flex: 0 0 auto; flex-wrap: nowrap; height: 48px; align-items: center;
     border-top: none !important; padding: 0 !important; margin: 0 !important; }
@@ -2259,6 +2292,9 @@ body:has(#spin-popup-overlay.show) #sticky-action-bar { visibility: hidden; }
   body.table-mode #app { padding-bottom: 0; }
   body.table-mode .body { gap: 0; padding: 0; }
 }
+/* Table Mode's bar clear of a sideways iPhone's island and corners (Dec 10 2026). After every other Table
+   Mode header rule on purpose: same weight, so this one wins. 10px wherever there is no inset. */
+body.table-mode .hdr { padding-left: max(10px, var(--sal)); padding-right: max(10px, var(--sar)); }
 /* the screen's name goes on a phone (Live does the same); MENU and the
    banner say where you are */
 @media (max-width: 519px) {
@@ -2278,7 +2314,7 @@ body.table-mode.tm-col .motion-label { width: auto; letter-spacing: 1px; }
 body.table-mode.tm-col #pos-bar { top: var(--tm-pbtop, 87px); flex-wrap: wrap; row-gap: 0; column-gap: 8px; }
 body.table-mode.tm-col:not(.tm-read) #tm-banner { top: var(--tm-btop, 110px); left: auto; width: var(--tm-col, 240px);
   box-sizing: border-box; overflow-y: auto; border-top: none; border-left: 2px solid var(--gold); box-shadow: none;
-  padding: 8px calc(10px + env(safe-area-inset-right, 0px)) calc(8px + var(--sab)) 10px; }
+  padding: 8px calc(10px + var(--sar)) calc(8px + var(--sab)) 10px; }
 body.table-mode.tm-col:not(.tm-read) #tm-row { flex-direction: column; align-items: stretch; gap: 6px; }
 body.table-mode.tm-col:not(.tm-read) #tm-side { display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 6px 10px; text-align: left; }
@@ -2309,9 +2345,9 @@ body.table-mode #tm-banner {
   background: rgba(8,20,13,.975);
   border-top: 2px solid var(--gold);
   /* env() keeps it clear of the iPhone home indicator and of landscape notches */
-  padding: 10px calc(14px + env(safe-area-inset-right, 0px))
+  padding: 10px calc(14px + var(--sar))
            calc(10px + var(--sab))
-           calc(14px + env(safe-area-inset-left, 0px));
+           calc(14px + var(--sal));
   box-shadow: 0 -6px 18px rgba(0,0,0,.45);
 }
 #tm-row { display: flex; align-items: flex-start; gap: 10px; }
@@ -2383,7 +2419,7 @@ body.table-mode #tm-banner.recover { border-top-color: #ff9d7a; }
 body.table-mode.tm-read #tm-banner {
   top: 0; z-index: 95;
   display: flex; flex-direction: column; gap: 10px;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-top: calc(10px + var(--sat));
   background: #06120b; border-top: none; overflow: hidden;
 }
 body.table-mode.tm-read #tm-rotate { margin: 0; flex: 0 0 auto; }
@@ -2443,7 +2479,7 @@ body.table-mode.tm-read #tm-voice .tv-w { display: none; }
   body.table-mode.tm-read #tm-view, body.table-mode.tm-read #tm-exit, body.table-mode.tm-read #tm-game { padding-left: 9px; padding-right: 9px; }
 }
 @media (orientation: landscape) {
-  body.table-mode.tm-read #tm-banner { flex-direction: row; gap: 14px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  body.table-mode.tm-read #tm-banner { flex-direction: row; gap: 14px; padding-top: calc(8px + var(--sat)); }
   body.table-mode.tm-read #tm-glance { flex: 1.25 1 0; }
   body.table-mode.tm-read #tm-row { flex: 1 1 0; min-width: 0; justify-content: space-between; }
   /* min() of height and width: a short, narrow phone (iPhone SE sideways,
@@ -2468,10 +2504,10 @@ body.score-mode #scoreboard {
   display: flex; flex-direction: column;
   position: fixed; inset: 0; z-index: 90;
   background: var(--felt);
-  padding: calc(10px + env(safe-area-inset-top, 0px))
-           calc(16px + env(safe-area-inset-right, 0px))
+  padding: calc(10px + var(--sat))
+           calc(16px + var(--sar))
            calc(10px + var(--sab))
-           calc(16px + env(safe-area-inset-left, 0px));
+           calc(16px + var(--sal));
 }
 #sb-head { text-align: center; flex-shrink: 0; }
 #sb-title { font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1px;
@@ -2538,7 +2574,7 @@ body.score-mode #scoreboard {
    untouched - a scoreboard you cannot read from across a table has failed at
    its only job. */
 @media (orientation: landscape) and (max-height: 500px) {
-  body.score-mode #scoreboard { padding-top: calc(8px + env(safe-area-inset-top,0px));
+  body.score-mode #scoreboard { padding-top: calc(8px + var(--sat));
                                 padding-bottom: calc(8px + var(--sab)); }
   /* header and turn on one line */
   #sb-head { display: flex; align-items: baseline; gap: 10px; text-align: left; }
@@ -2559,8 +2595,8 @@ body.score-mode #scoreboard {
      game button still say they can be tapped. */
   #sb-hint { display: none; }
   body.score-mode #sb-end {
-    position: absolute; top: calc(8px + env(safe-area-inset-top, 0px));
-    right: calc(16px + env(safe-area-inset-right, 0px)); margin-top: 0; }
+    position: absolute; top: calc(8px + var(--sat));
+    right: calc(16px + var(--sar)); margin-top: 0; }
   #sb-head { padding-right: 270px; }
   #sb-restart { padding: 0 12px; }
   #sb-pass { min-height: 48px; font-size: clamp(14px, 2.4vw, 17px); }
@@ -2657,13 +2693,13 @@ body.hub-mode #modes-hub {
   padding-bottom:calc(24px + var(--sab));
 }
 #hub-rail { background:linear-gradient(180deg,#4a3119,#3f2a17 34%,#2a1c10);
-  padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px; position:relative;
+  padding:calc(12px + var(--sat)) 18px 12px; position:relative;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10); }
 #hub-rail:after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
   background:linear-gradient(180deg,#e8c766,#c9a227 40%,#6e5a1c); }
 .hub-crest { display:flex; align-items:center; gap:13px; }
 /* the Curran logo, top right on the menu's brown bar, on the cream card it is drawn for */
-#hub-logo { position:absolute; z-index:2; top:calc(9px + env(safe-area-inset-top,0px)); right:calc(12px + env(safe-area-inset-right,0px));
+#hub-logo { position:absolute; z-index:2; top:calc(9px + var(--sat)); right:calc(12px + var(--sar));
   background:#f4f1e8; border-radius:9px; padding:5px 8px; box-shadow:0 2px 8px rgba(0,0,0,.45); pointer-events:none; line-height:0; }
 #hub-logo img { display:block; height:26px; width:auto; }
 @media (max-width: 359px) { #hub-logo { padding:4px 6px; } #hub-logo img { height:21px; } }
@@ -2759,7 +2795,7 @@ body.hub-mode #modes-hub {
    icons are 48px, the header is slimmer, "WHERE TO?" is gone, and the shop
    link shares one line with the socials, pinned to the bottom. */
 body.hub-mode #modes-hub { display:flex; flex-direction:column; }
-#hub-rail { padding:calc(9px + env(safe-area-inset-top,0px)) 16px 10px; }
+#hub-rail { padding:calc(9px + var(--sat)) 16px 10px; }
 .hub-8 { width:34px; height:34px; }
 .hub-crest h2 { font-size:clamp(19px,5.2vw,22px); }
 .hub-eyebrow { display:none; }
@@ -2805,7 +2841,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-row { padding:5px 10px; }
   .hub-badge, .hub-badge svg { width:42px; height:42px; }
   .hub-txt span { margin-top:1px; }
-  #hub-rail { padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:7px; }
+  #hub-rail { padding-top:calc(6px + var(--sat)); padding-bottom:7px; }
   .hub-8 { width:30px; height:30px; }
 }
 /* narrow phones: the footer keeps to one line each */
@@ -2853,7 +2889,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
 #modes-hub.hub-s2 .hub-row { padding-top:5px; padding-bottom:5px; }
 #modes-hub.hub-s2 .hub-badge, #modes-hub.hub-s2 .hub-badge svg { width:42px; height:42px; }
 #modes-hub.hub-s2 .hub-txt > span { margin-top:1px; }
-#modes-hub.hub-s2 #hub-rail { padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:7px; }
+#modes-hub.hub-s2 #hub-rail { padding-top:calc(6px + var(--sat)); padding-bottom:7px; }
 #modes-hub.hub-s2 .hub-8 { width:30px; height:30px; }
 @media (min-width: 600px) {
   #modes-hub.hub-s2 .hub-row:not(:last-child):after { left:76px; }
@@ -2885,7 +2921,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
    iPhone in Safari (375x553) was still 28px short with every other step
    taken, and the shop's link sat below the screen. On an iPhone a tap opens
    the card out again (promptInstall): there the card's words ARE the how-to. */
-#modes-hub.hub-s5 #install-btn { position:absolute; z-index:2; top:calc(1px + env(safe-area-inset-top,0px)); right:8px; width:auto;
+#modes-hub.hub-s5 #install-btn { position:absolute; z-index:2; top:calc(1px + var(--sat)); right:8px; width:auto;
   min-width:64px; min-height:44px; margin:0; padding:0 11px; gap:0; justify-content:center; border-radius:11px; font-size:0; line-height:0; }
 #modes-hub.hub-s5 #hub-logo { display:none; }   /* the INSTALL button takes that corner */
 #modes-hub.hub-s5 #install-btn span:first-child, #modes-hub.hub-s5 #install-btn br { display:none; }
@@ -2957,26 +2993,26 @@ body.hub-mode #modes-hub { padding-bottom:0; }
     grid-template-rows:auto minmax(min-content,1fr) auto auto; }
   body.hub-mode #modes-hub #hub-rail { grid-column:1 / -1; grid-row:1; min-height:52px; box-sizing:border-box;
     display:flex; align-items:center;
-    padding:calc(4px + env(safe-area-inset-top,0px)) 12px 6px calc(12px + env(safe-area-inset-left,0px)); }
+    padding:calc(4px + var(--sat)) 12px 6px calc(12px + var(--sal)); }
   body.hub-mode #modes-hub .hub-crest { margin:0; max-width:none; width:auto; gap:10px; }
   body.hub-mode #modes-hub .hub-8 { width:30px; height:30px; }
   body.hub-mode #modes-hub .hub-crest h2 { font-size:19px; }
-  body.hub-mode #modes-hub #hub-logo { grid-column:2; grid-row:1; align-self:center; position:static; margin:calc(env(safe-area-inset-top,0px) - 2px) 8px 0 0; padding:4px 7px; }
+  body.hub-mode #modes-hub #hub-logo { grid-column:2; grid-row:1; align-self:center; position:static; margin:calc(var(--sat) - 2px) 8px 0 0; padding:4px 7px; }
   body.hub-mode #modes-hub #hub-logo img { height:24px; }
   body.hub-mode #modes-hub .hub-util { grid-column:4; grid-row:1; align-self:center; z-index:2; width:auto; max-width:none;
-    margin:calc(env(safe-area-inset-top,0px) - 2px) calc(10px + env(safe-area-inset-right,0px)) 0 0; padding:0; gap:6px; }
+    margin:calc(var(--sat) - 2px) calc(10px + var(--sar)) 0 0; padding:0; gap:6px; }
   body.hub-mode #modes-hub .hub-util button { flex:none; min-width:62px; min-height:44px; padding:0 10px; font-size:12.5px; }
   body.hub-mode #modes-hub:not(.hub-card) #install-btn { grid-column:3; grid-row:1; align-self:center; z-index:2; position:static;
-    width:auto; max-width:none; min-width:64px; min-height:44px; margin:calc(env(safe-area-inset-top,0px) - 2px) 6px 0 0; padding:0 11px; gap:0;
+    width:auto; max-width:none; min-width:64px; min-height:44px; margin:calc(var(--sat) - 2px) 6px 0 0; padding:0 11px; gap:0;
     justify-content:center; border-radius:11px; font-size:0; line-height:0; }
   body.hub-mode #modes-hub:not(.hub-card) #install-btn span:first-child, body.hub-mode #modes-hub:not(.hub-card) #install-btn br { display:none; }
   body.hub-mode #modes-hub:not(.hub-card) #install-btn b { font-size:0; }
   body.hub-mode #modes-hub:not(.hub-card) #install-btn:after { content:"INSTALL"; font:700 12.5px/1 'Barlow Condensed',sans-serif; letter-spacing:1.2px; color:#dff0ff; }
   body.hub-mode #modes-hub.hub-card #install-btn { grid-column:1 / -1; grid-row:3; position:static; max-width:none;
-    width:auto; margin:4px calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px)); }
+    width:auto; margin:4px calc(12px + var(--sar)) 0 calc(12px + var(--sal)); }
   body.hub-mode #modes-hub .hub-rack { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-auto-rows:1fr; column-gap:10px; width:auto; max-width:none; margin:0;
-    padding:4px calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px)); }
+    padding:4px calc(10px + var(--sar)) 0 calc(10px + var(--sal)); }
   body.hub-mode #modes-hub .hub-row { flex:none; min-height:44px; padding:3px 8px; gap:10px; }
   body.hub-mode #modes-hub .hub-badge, body.hub-mode #modes-hub .hub-badge svg { width:40px; height:40px; }
   body.hub-mode #modes-hub .hub-badge { border-radius:11px; }
@@ -2987,7 +3023,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   body.hub-mode #modes-hub .hub-txt > span { -webkit-line-clamp:1; font-size:12px; margin-top:1px; }
   body.hub-mode #modes-hub .hub-go { width:28px; height:28px; font-size:18px; }
   body.hub-mode #modes-hub .hub-mark { grid-column:1 / -1; grid-row:4; width:auto; max-width:none;
-    margin:2px calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px));
+    margin:2px calc(10px + var(--sar)) 0 calc(10px + var(--sal));
     padding:2px 4px calc(2px + var(--sab)); }
   body.hub-mode #modes-hub .hub-mark .lg { display:none; }
   body.hub-mode #modes-hub .hub-shop { margin-top:0; }
@@ -3012,7 +3048,7 @@ body.hist-mode #history-panel {
   padding-bottom:calc(24px + var(--sab));
 }
 #hist-rail { background:linear-gradient(180deg,#4a3119,#3f2a17 34%,#2a1c10);
-  padding:calc(14px + env(safe-area-inset-top,0px)) 14px 12px; display:flex; align-items:center;
+  padding:calc(14px + var(--sat)) max(14px, var(--sar)) 12px max(14px, var(--sal)); display:flex; align-items:center;
   gap:12px; position:relative; }
 #hist-rail:after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
   background:linear-gradient(180deg,#e8c766,#c9a227 40%,#6e5a1c); }
@@ -3163,7 +3199,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.1119</span>
+    <span id="app-ver" hidden>· V12.10.0111</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -11600,14 +11636,95 @@ function screenInfoShow() {
     'App area ' + window.innerWidth + ' x ' + window.innerHeight + (v ? ' (visible ' + Math.round(v.height) + ')' : ''),
     'Bottom inset reported ' + i.envB + 'px, kept clear ' + i.inset + 'px',
     'Menu height ' + document.getElementById('modes-hub').clientHeight + ' (sized to ' + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h')) || '?') + '), 100dvh = ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100dvh;width:0;visibility:hidden'; document.body.appendChild(d); var hh = d.getBoundingClientRect().height; d.remove(); return Math.round(hh); })(),
+    (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(d); var c = getComputedStyle(d), t = 'Safe edges top ' + parseInt(c.paddingTop) + ', bottom ' + parseInt(c.paddingBottom) + ', left ' + parseInt(c.paddingLeft) + ', right ' + parseInt(c.paddingRight); d.remove(); return t; })(),
+    (function () { var m = document.getElementById('modes-hub').clientHeight, a = window.innerHeight; return Math.abs(m - a) <= 1 ? 'Menu fits the screen: YES' : 'Menu fits the screen: NO (' + m + ' of ' + a + ') - send this'; })(),
+    fitWords(),
     'Installed app: ' + (i.standalone ? 'yes' : 'no') + ' · ' + (i.android ? 'Android' : 'not Android') + ' · ' + ch,
     'Version ' + (((document.getElementById('app-ver') || {}).textContent || '').match(/V[\d.]+/) || ['?'])[0]];
   var o = window._screenInfoEl;
   if (!o || !o.isConnected) { o = window._screenInfoEl = document.createElement('div'); document.body.appendChild(o);
-    o.style.cssText = 'position:fixed;left:12px;right:12px;top:30%;z-index:20000;background:#0d1626;border:1px solid #ffd35a;border-radius:12px;padding:14px;color:#dfe7f5;font:14px/1.6 Arial,sans-serif;white-space:pre-line';
+    o.style.cssText = 'position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(12px + var(--sat));max-height:calc(100% - 24px - var(--sat) - var(--sab));overflow-y:auto;box-sizing:border-box;z-index:20000;background:#0d1626;border:1px solid #ffd35a;border-radius:12px;padding:14px;color:#dfe7f5;font:14px/1.6 Arial,sans-serif;white-space:pre-line';
     o.onclick = function () { o.remove(); }; }
   o.textContent = 'Screen check (tap to close)\n' + lines.filter(Boolean).join('\n');
+  var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'fit-open';
+  fb.textContent = '📐 Fit app to my screen';
+  fb.style.cssText = 'display:block;width:100%;min-height:44px;margin-top:10px;border-radius:10px;border:1px solid #ffd35a;background:#2a2110;color:#ffd35a;font:700 15px Arial,sans-serif;white-space:normal';
+  fb.onclick = function (e) { e.stopPropagation(); o.remove(); fitOpen(); };
+  o.appendChild(fb);
 }
+
+/* FIT APP TO MY SCREEN (Dec 10 2026, Adam: a safeguard - "users can box out/outline their screen", and
+   "it would need to work in portrait and landscape"). The menu's 8-ball (hold) -> Fit app to my screen.
+   A gold line shows where the app keeps inside; the player moves its edges in from what the phone
+   reports (never further out - the phone's own edges are always kept). Upright: top and bottom; sideways:
+   left, right and bottom. Kept on this device, one setting for each way the phone is held, and apart for
+   the installed app and a browser tab (their edges differ). It only adds to --sat/--sbe/--sal/--sar/--sab,
+   the same values every layout already keeps clear of, so it moves exactly what the phone's own edges
+   move. Whole numbers 0-FIT_MAX in steps of FIT_STEP; anything else saved is dropped. */
+var FIT_MAX = 60, FIT_STEP = 4, FIT_KEY = 'rr_fit';
+function fitWhere() {
+  var app = false;
+  try { app = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) {}
+  return (app ? 'app' : 'tab') + '|' + (window.innerWidth > window.innerHeight ? 'side' : 'up');
+}
+function fitAll() {
+  var o = {}, raw = null;
+  try { raw = JSON.parse(localStorage.getItem(FIT_KEY) || '{}'); } catch (_) {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return o;
+  ['app|up', 'app|side', 'tab|up', 'tab|side'].forEach(function (k) {
+    var v = raw[k], c = {}; if (!v || typeof v !== 'object') return;
+    ['t', 'b', 'l', 'r'].forEach(function (s) { var n = v[s];
+      if (typeof n === 'number' && isFinite(n) && n > 0 && n <= FIT_MAX && n % FIT_STEP === 0) c[s] = n; });
+    if (Object.keys(c).length) o[k] = c;
+  });
+  return o;
+}
+function fitNow() { return fitAll()[fitWhere()] || {}; }
+function fitApply() {
+  var f = fitNow(), r = document.documentElement.style;
+  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) r.setProperty('--fit-' + s, f[s] + 'px'); else r.removeProperty('--fit-' + s); });
+}
+function fitWords() {
+  var f = fitNow(), n = { t: 'top', b: 'bottom', l: 'left', r: 'right' }, w = [];
+  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) w.push(n[s] + ' +' + f[s]); });
+  return w.length ? 'Your fit: ' + w.join(', ') : '';
+}
+function fitSave(f) {
+  var all = fitAll(), k = fitWhere(), c = {};
+  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s] > 0) c[s] = f[s]; });
+  if (Object.keys(c).length) all[k] = c; else delete all[k];
+  try { if (Object.keys(all).length) localStorage.setItem(FIT_KEY, JSON.stringify(all)); else localStorage.removeItem(FIT_KEY); } catch (_) {}
+  fitApply(); try { hubFitSoon(); } catch (_) { try { hubFitCheck(); } catch (__) {} }
+}
+function fitSides() { return window.innerWidth > window.innerHeight ? [['l', 'Left'], ['r', 'Right'], ['b', 'Bottom']] : [['t', 'Top'], ['b', 'Bottom']]; }
+function fitDraw() {
+  var p = document.getElementById('fit-sheet'); if (!p) return;
+  var f = fitNow(), rows = p.querySelector('.fit-rows'); rows.textContent = '';
+  fitSides().forEach(function (sd) {
+    var s = sd[0], v = f[s] || 0, row = document.createElement('div'); row.className = 'fit-row';
+    var lab = document.createElement('b'); lab.textContent = sd[1];
+    var m = document.createElement('button'); m.type = 'button'; m.textContent = '−'; m.disabled = v <= 0;
+    m.setAttribute('aria-label', sd[1] + ' edge out');
+    var val = document.createElement('span'); val.textContent = v ? '+' + v : '0';
+    var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+'; pl.disabled = v >= FIT_MAX;
+    pl.setAttribute('aria-label', sd[1] + ' edge in');
+    m.onclick = function () { var g = fitNow(); g[s] = Math.max(0, (g[s] || 0) - FIT_STEP); fitSave(g); fitDraw(); };
+    pl.onclick = function () { var g = fitNow(); g[s] = Math.min(FIT_MAX, (g[s] || 0) + FIT_STEP); fitSave(g); fitDraw(); };
+    row.appendChild(lab); row.appendChild(m); row.appendChild(val); row.appendChild(pl); rows.appendChild(row);
+  });
+  p.querySelector('.fit-how').textContent = window.innerWidth > window.innerHeight
+    ? 'Sideways. Move an edge in until nothing is under the notch or the bar.'
+    : 'Upright. Move an edge in until nothing is under the clock or the bar.';
+}
+function fitOpen() {
+  var p = document.getElementById('fit-sheet'); if (!p) return;
+  p.classList.add('show'); fitDraw();
+}
+function fitClose() { var p = document.getElementById('fit-sheet'); if (p) p.classList.remove('show'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('#fit-sheet.show')) fitClose(); });
+window.addEventListener('resize', function () { fitApply(); if (document.querySelector('#fit-sheet.show')) fitDraw(); });
+window.addEventListener('orientationchange', function () { setTimeout(function () { fitApply(); if (document.querySelector('#fit-sheet.show')) fitDraw(); }, 300); });
+fitApply();
 (function () {
   var t = null;
   var start = function () { clearTimeout(t); t = setTimeout(screenInfoShow, 700); };
@@ -14390,8 +14507,10 @@ function hubGo(where) {
       /* The camera is NOT started here on purpose. It turns on only when the
          person taps Start Camera, or when Table Mode needs it. Anything else
          reads as the camera launching by itself. */
-      var el = document.getElementById('step1-anchor');
-      if (el) try { el.scrollIntoView({behavior:'smooth', block:'center'}); } catch(_) {}
+      /* Opens at its TOP (Dec 10 2026): it used to scroll Step 1 to the middle of the screen, which on any
+         phone under ~750 tall pushed ‹ MENU off the top (Adam: "I have to pull down ... to see go back to
+         menu"). Measured: Upload Photo is still on the first screen from 320x568 up. */
+      try { window.scrollTo(0, 0); } catch(_) {}
     }
     else if (where === 'table')    { setPageTitle('TABLE MODE'); try { enterTableMode(); } catch(_) {} }
     else if (where === 'score')    { setPageTitle('SCOREBOARD'); try { enterScoreboard(); } catch(_) {} }
@@ -17746,6 +17865,10 @@ try {
           <div class="help-icon">📲</div>
           <div><div class="help-item-title">Add it to your home screen</div><div class="help-item-desc">Shot Reader can live on your phone like a real app. On the menu, tap the <strong>Add Shot Reader to your home screen</strong> card (or <strong>INSTALL</strong> at the top on a small phone). iPhone: tap the card and it shows the three steps for your browser (in Safari on newer iPhones, Share is inside &middot;&middot;&middot; in the address bar). Installed, it opens full screen and keeps working with no signal &mdash; and on an iPhone it keeps your saved things safe from Safari&rsquo;s clean-ups.</div></div>
         </div>
+        <div class="help-item" id="help-fit">
+          <div class="help-icon">📐</div>
+          <div><div class="help-item-title">Something under the clock or the bar?</div><div class="help-item-desc">If a button sits under your phone&rsquo;s clock, notch or bottom bar, hold the 8-ball on the menu and tap <strong>Fit app to my screen</strong>. Move the edges in until nothing is covered. Upright and sideways are set apart; <strong>Reset</strong> puts it back.</div></div>
+        </div>
         <div class="help-item">
           <div class="help-icon">📶</div>
           <div><div class="help-item-title">Offline</div><div class="help-item-desc">AI Detect needs one online session first: the model is several megabytes and is saved the first time it loads. Without it everything still works &mdash; mark the balls by hand and the read is the same. The game needs one online visit too. Offline, the status line says you&rsquo;re on your saved copy.</div></div>
@@ -18101,7 +18224,7 @@ try {
 
   <section id="ey-run" hidden>
     <canvas id="ey-canvas"></canvas>
-    <i id="ey-safe" style="position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden" aria-hidden="true"></i>
+    <i id="ey-safe" style="position:fixed;top:0;left:0;width:0;height:0;padding-top:var(--sat);visibility:hidden" aria-hidden="true"></i>
     <div class="ey-judge" id="ey-judge">
       <button type="button" class="no" onclick="eyeJudge(false)" aria-label="Wrong">&#10007; Wrong</button>
       <button type="button" class="yes" onclick="eyeJudge(true)" aria-label="Right">&#10003; Right</button>
@@ -18218,6 +18341,7 @@ try {
 </div>
 <!-- VOICE SHEET (Dec 9 2026, Adam: "if someone uses live or another mode and never scan and read ... that person will
      never know that a change in the voice is possible"): one sheet, opened from every mode that speaks -->
+<div id="fit-sheet" role="dialog" aria-label="Fit app to my screen"><div class="fit-line"></div><div class="fit-card"><div class="fit-h">📐 Fit app to my screen</div><div class="fit-how"></div><div class="fit-rows"></div><div class="fit-acts"><button type="button" class="fit-reset" onclick="fitSave({}); fitDraw();">Reset</button><button type="button" class="fit-done" onclick="fitClose()">Done</button></div></div></div>
 <div id="ios-add" onclick="if(event.target===this)iosAddClose()" hidden>
   <div class="ia-card" role="dialog" aria-modal="true" aria-labelledby="ia-t">
     <div class="ia-h"><b id="ia-t">&#128242; Add to your home screen</b><button type="button" class="ia-x" onclick="iosAddClose()" aria-label="Close">&#10005;</button></div>
@@ -18234,7 +18358,7 @@ try {
     <p class="vs-note">These are the voices on this phone.</p>
   </div>
 </div>
-<div id="rules-overlay" onclick="if(event.target===this)toggleRules()" style="display:none;position:fixed;inset:0;z-index:9970;background:rgba(4,10,7,.96);align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto">
+<div id="rules-overlay" onclick="if(event.target===this)toggleRules()" style="display:none;position:fixed;inset:0;z-index:9970;background:rgba(4,10,7,.96);align-items:flex-start;justify-content:center;padding:calc(18px + var(--sat)) 18px calc(18px + var(--sbe));overflow-y:auto">
   <div style="width:100%;max-width:560px;background:linear-gradient(180deg,#13271b,#0a1710);border:1px solid #9c7a34;border-radius:18px;padding:20px 18px;margin:10px 0 40px;font-family:'Barlow Condensed',sans-serif">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
       <div style="font-family:'Playfair Display',serif;font-weight:800;color:#c8963e;font-size:21px">📜 Game Rules</div>
