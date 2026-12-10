@@ -376,6 +376,18 @@ body::before {
 
 /* AUTOSCAN */
 .autoscan-row { display:flex; align-items:center; gap:10px; }
+/* VOICE (Dec 9 2026): the read-aloud voice, under the sound switch, and the sheet every speaking mode opens */
+#voice-sheet { position:fixed; inset:0; z-index:10090; background:rgba(4,8,6,.72); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+#voice-sheet[hidden] { display:none; }
+#voice-sheet .vs-card { margin:auto; width:min(380px, 100%); background:linear-gradient(180deg,#14281b,#0c1c12); border:1px solid #9c7a34; border-radius:14px; padding:14px 16px 12px; color:var(--text); font-family:'Barlow',sans-serif; }
+#voice-sheet .vs-h { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
+#voice-sheet .vs-x { min-width:44px; min-height:44px; background:none; border:0; color:var(--text); font-size:20px; cursor:pointer; }
+#voice-sheet .vs-on { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:6px 0; font-weight:600; cursor:pointer; }
+#voice-sheet .vs-row { display:flex; gap:8px; align-items:center; }
+#voice-sheet .vs-row .voice-pick { margin-top:0; flex:1; min-width:0; }
+#voice-sheet .vs-note { margin:8px 0 0; font-size:13px; color:var(--text-muted); }
+.voice-pick { display:block; width:100%; margin-top:6px; min-height:44px; padding:0 10px; font:500 15px 'Barlow',sans-serif; color:var(--text); background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.22); border-radius:8px; }
+.voice-test { flex:none; align-self:flex-end; min-height:44px; min-width:72px; padding:0 12px; font:700 14px 'Barlow',sans-serif; color:var(--text); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:8px; cursor:pointer; }
 .autoscan-label { font-family:'Barlow',sans-serif; font-size:14px; font-weight:600; color:var(--text); flex:1; }
 .autoscan-desc { font-size:12px; color:var(--text-dim); margin-top:2px; line-height:1.5; }
 /* The switch is drawn 42x23, but the whole control needs a finger-sized
@@ -2252,8 +2264,8 @@ body.table-mode.tm-col:not(.tm-read) #tm-row { flex-direction: column; align-ite
 body.table-mode.tm-col:not(.tm-read) #tm-side { display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 6px 10px; text-align: left; }
 
+body:not(.table-mode) #hdr-rules-btn,
 body.table-mode #hdr-tour-btn,
-body.table-mode #hdr-guide-btn,
 body.table-mode #scan-steps,
 body.table-mode #sticky-action-bar { display: none !important; }
 
@@ -2379,12 +2391,12 @@ body.table-mode.tm-read #tm-side { display: grid; grid-template-columns: auto 1f
   column-gap: 14px; row-gap: 10px; text-align: left; }
 /* View, game and exit share one row under the read. */
 body.table-mode.tm-read #tm-btns { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
-#tm-game { display: none; margin-top: 6px; min-height: 44px; padding: 5px 12px; cursor: pointer; white-space: nowrap;
+#tm-game, #tm-voice { display: none; margin-top: 6px; min-height: 44px; padding: 5px 12px; cursor: pointer; white-space: nowrap;
   background: #0b1811; color: var(--gold-lt); border: 1px solid var(--gold-dim); border-radius: 8px;
   font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .4px; font-size: clamp(12px, 3.3vw, 15px);
   align-items: center; justify-content: center; }
-body.table-mode #tm-game { display: inline-flex; }
-body.table-mode.tm-read #tm-game { margin-top: 0; min-height: 48px; font-size: clamp(13px, 3.6vw, 16px); }
+body.table-mode #tm-game, body.table-mode #tm-voice { display: inline-flex; }
+body.table-mode.tm-read #tm-game, body.table-mode.tm-read #tm-voice { margin-top: 0; min-height: 48px; font-size: clamp(13px, 3.6vw, 16px); }
 body.table-mode.tm-read #tm-mute { grid-column: 1 / -1; }
 body.table-mode.tm-read #tm-key:empty + #tm-rate { grid-column: 1 / -1; }
 body.table-mode.tm-read #tm-key { display: block; flex: 0 0 auto; text-align: center; line-height: 0; }
@@ -2403,6 +2415,13 @@ body.table-mode.tm-read #tm-exit {
   font-size: clamp(13px, 3.6vw, 16px); font-weight: 700;
 }
 body.table-mode.tm-read #tm-mute { margin-top: 0; }
+/* VOICE on the big read is the icon alone: four worded buttons pushed EXIT off a phone held sideways */
+body.table-mode.tm-read #tm-voice { min-width: 48px; padding: 6px 10px; }
+body.table-mode.tm-read #tm-voice .tv-w { display: none; }
+@media (orientation: landscape) {
+  body.table-mode.tm-read #tm-btns { gap: 6px; }
+  body.table-mode.tm-read #tm-view, body.table-mode.tm-read #tm-exit, body.table-mode.tm-read #tm-game { padding-left: 9px; padding-right: 9px; }
+}
 @media (orientation: landscape) {
   body.table-mode.tm-read #tm-banner { flex-direction: row; gap: 14px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
   body.table-mode.tm-read #tm-glance { flex: 1.25 1 0; }
@@ -2623,6 +2642,11 @@ body.hub-mode #modes-hub {
 #hub-rail:after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
   background:linear-gradient(180deg,#e8c766,#c9a227 40%,#6e5a1c); }
 .hub-crest { display:flex; align-items:center; gap:13px; }
+/* the Curran logo, top right on the menu's brown bar, on the cream card it is drawn for */
+#hub-logo { position:absolute; z-index:2; top:calc(9px + env(safe-area-inset-top,0px)); right:calc(12px + env(safe-area-inset-right,0px));
+  background:#f4f1e8; border-radius:9px; padding:5px 8px; box-shadow:0 2px 8px rgba(0,0,0,.45); pointer-events:none; line-height:0; }
+#hub-logo img { display:block; height:26px; width:auto; }
+@media (max-width: 359px) { #hub-logo { padding:4px 6px; } #hub-logo img { height:21px; } }
 .hub-8 { width:40px; height:40px; border-radius:50%; flex-shrink:0; position:relative;
   background:radial-gradient(circle at 33% 28%,#6b6b6b,#141414 52%,#000);
   box-shadow:0 2px 5px rgba(0,0,0,.55); }
@@ -2841,6 +2865,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
    the card out again (promptInstall): there the card's words ARE the how-to. */
 #modes-hub.hub-s5 #install-btn { position:absolute; z-index:2; top:calc(1px + env(safe-area-inset-top,0px)); right:8px; width:auto;
   min-width:64px; min-height:44px; margin:0; padding:0 11px; gap:0; justify-content:center; border-radius:11px; font-size:0; line-height:0; }
+#modes-hub.hub-s5 #hub-logo { display:none; }   /* the INSTALL button takes that corner */
 #modes-hub.hub-s5 #install-btn span:first-child, #modes-hub.hub-s5 #install-btn br { display:none; }
 #modes-hub.hub-s5 #install-btn b { font-size:0; }
 #modes-hub.hub-s5 #install-btn:after { content:"INSTALL"; font:700 12.5px/1 'Barlow Condensed',sans-serif; letter-spacing:1.2px; color:#dff0ff; }
@@ -2906,7 +2931,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
    over the tablet rules (a phone on its side is 600px wide or more) and
    over the tighten steps hub-s1..s5, which do nothing here. */
 @media (orientation: landscape) and (max-height: 520px) {
-  body.hub-mode #modes-hub { display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  body.hub-mode #modes-hub { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto;
     grid-template-rows:auto minmax(min-content,1fr) auto auto; }
   body.hub-mode #modes-hub #hub-rail { grid-column:1 / -1; grid-row:1; min-height:52px; box-sizing:border-box;
     display:flex; align-items:center;
@@ -2914,10 +2939,12 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   body.hub-mode #modes-hub .hub-crest { margin:0; max-width:none; width:auto; gap:10px; }
   body.hub-mode #modes-hub .hub-8 { width:30px; height:30px; }
   body.hub-mode #modes-hub .hub-crest h2 { font-size:19px; }
-  body.hub-mode #modes-hub .hub-util { grid-column:3; grid-row:1; align-self:center; z-index:2; width:auto; max-width:none;
+  body.hub-mode #modes-hub #hub-logo { grid-column:2; grid-row:1; align-self:center; position:static; margin:calc(env(safe-area-inset-top,0px) - 2px) 8px 0 0; padding:4px 7px; }
+  body.hub-mode #modes-hub #hub-logo img { height:24px; }
+  body.hub-mode #modes-hub .hub-util { grid-column:4; grid-row:1; align-self:center; z-index:2; width:auto; max-width:none;
     margin:calc(env(safe-area-inset-top,0px) - 2px) calc(10px + env(safe-area-inset-right,0px)) 0 0; padding:0; gap:6px; }
   body.hub-mode #modes-hub .hub-util button { flex:none; min-width:62px; min-height:44px; padding:0 10px; font-size:12.5px; }
-  body.hub-mode #modes-hub:not(.hub-card) #install-btn { grid-column:2; grid-row:1; align-self:center; z-index:2; position:static;
+  body.hub-mode #modes-hub:not(.hub-card) #install-btn { grid-column:3; grid-row:1; align-self:center; z-index:2; position:static;
     width:auto; max-width:none; min-width:64px; min-height:44px; margin:calc(env(safe-area-inset-top,0px) - 2px) 6px 0 0; padding:0 11px; gap:0;
     justify-content:center; border-radius:11px; font-size:0; line-height:0; }
   body.hub-mode #modes-hub:not(.hub-card) #install-btn span:first-child, body.hub-mode #modes-hub:not(.hub-card) #install-btn br { display:none; }
@@ -3098,11 +3125,6 @@ body.hist-mode #history-panel {
 <div id="app">
 
  <header class="hdr">
-    <div id="hdr-logo" style="display:flex;align-items:center;justify-content:center;padding:10px 0 12px">
-      <div style="background:#f4f1e8;border-radius:12px;padding:12px 22px;box-shadow:0 2px 12px rgba(0,0,0,.4)">
-        <img src="curran-logo.png" alt="Curran Opticians" style="max-width:100%;max-height:60px;height:auto;display:block">
-      </div>
-    </div>
       <!-- BACK TO MENU. The hub is the main page; this page is a destination
            you navigated to, so it gets a back arrow, not a peer button. -->
       <div id="dest-bar">
@@ -3115,16 +3137,15 @@ body.hist-mode #history-panel {
           <div id="mini-adv" onclick="setSimpleView(false)">ADV</div>
         </div>
       </div>
+    <!-- Dec 9 2026, Adam: the Curran logo, the name line with the version, and Rules / Guide are gone from
+         the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
+         here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
+         kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
+    <span id="app-ver" hidden>· V12.9.1149</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
-      <div class="hdr-emblem">🎱</div>
-      <div style="flex:1">
-        <div class="hdr-name"><span>Curran&rsquo;s Shot Reader</span></div>
-        <div class="hdr-sub">See the table. Read the shot. <span style="color:var(--gold-dim);opacity:.7">· V12.9.0230</span></div>
-      </div>
-      <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:7px">
+      <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
-        <button class="help-btn" onclick="toggleRules()" title="Official game rules"><span style="font-size:14px">📜</span> Rules</button>
-        <button class="help-btn" id="hdr-guide-btn" onclick="toggleHelp()" title="How to use Shot Reader"><span style="font-size:14px">📖</span> Guide</button>
+        <button class="help-btn" id="hdr-rules-btn" onclick="toggleRules()" title="Official game rules"><span style="font-size:14px">📜</span> Rules</button>
       </div>
     </div>
   </header>
@@ -3202,7 +3223,9 @@ body.hist-mode #history-panel {
       <!-- TWO-PLAYER PANEL (optional; 1 Player by default) ------------------
        Manual throughout, following the run counter's precedent: the app cannot
        see a make or a miss, so it never guesses whose turn it is. -->
-  <div id="players-row" style="margin:2px 0 8px">
+  <!-- Dec 9 2026, Adam: Players (1 / 2, names, turns) is gone from Quick Setup - two players is the Big
+       Scoreboard's job. Kept in the page, hidden, because the scoreboard runs on the same players. -->
+  <div id="players-row" style="display:none;margin:2px 0 8px">
     <div class="autoscan-label" style="margin-bottom:6px">Players</div>
     <div class="pills" style="display:flex;gap:6px;margin-bottom:6px">
       <div class="pill active" id="pl-1p" onclick="setTwoPlayer(false,this)" style="flex:1;text-align:center">1 Player</div>
@@ -3285,7 +3308,7 @@ body.hist-mode #history-panel {
           <div class="autoscan-desc">Scores every ball and crowns your easiest shot. Place pockets for sharper results.</div>
         </div>
         <label class="toggle">
-          <input type="checkbox" id="bestshot-toggle" checked>
+          <input type="checkbox" id="bestshot-toggle" checked onchange="autoReread()">
           <div class="toggle-track"></div>
         </label>
       </div>
@@ -3352,6 +3375,14 @@ body.hist-mode #history-panel {
         </label>
       </div>
       </div>
+      <div class="div" id="voice-div"></div><!-- VOICE: outside the camera-only block, so it is always in Advanced Tuning -->
+      <div class="autoscan-row" id="voice-row">
+        <div style="flex:1;min-width:0">
+          <div class="autoscan-label">🗣️ Read-aloud voice</div>
+          <select id="voice-pick" class="voice-pick" onchange="voicePick(this.value)" aria-label="Read-aloud voice"><option value="">Phone’s default</option></select>
+        </div>
+        <button type="button" class="voice-test" onclick="voiceTest()">▶ Test</button>
+      </div>
 
       <div class="div adv-only"></div>
      <div class="autoscan-row adv-only">
@@ -3371,7 +3402,7 @@ body.hist-mode #history-panel {
           <div class="autoscan-desc">Explains why a shot has that difficulty rating</div>
         </div>
         <label class="toggle">
-          <input type="checkbox" id="coaching-toggle">
+          <input type="checkbox" id="coaching-toggle" onchange="autoReread()">
           <div class="toggle-track"></div>
         </label>
       </div>
@@ -3472,6 +3503,7 @@ body.hist-mode #history-panel {
         <div id="tm-btns">
           <button id="tm-view" onclick="tableModeToggleView()" style="display:none">&#128247; LIVE VIEW</button>
           <button id="tm-game" onclick="openGamePicker()" aria-label="Change the game">&#127921; 8-BALL</button>
+          <button id="tm-voice" onclick="voiceOpen()" aria-label="Spoken voice">&#128483;&#65039;<span class="tv-w">&nbsp;VOICE</span></button>
           <button id="tm-exit" onclick="exitTableMode()">✕ EXIT</button>
         </div>
         <div id="tm-mute" onclick="tableModeUnmute()" role="button" tabindex="0" style="display:none">🔇 MUTED — TAP</div>
@@ -11530,7 +11562,7 @@ function screenInfoShow() {
     'Bottom inset reported ' + i.envB + 'px, kept clear ' + i.inset + 'px',
     'Menu height ' + document.getElementById('modes-hub').clientHeight + ', 100dvh = ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100dvh;width:0;visibility:hidden'; document.body.appendChild(d); var hh = d.getBoundingClientRect().height; d.remove(); return Math.round(hh); })(),
     'Installed app: ' + (i.standalone ? 'yes' : 'no') + ' · ' + (i.android ? 'Android' : 'not Android') + ' · ' + ch,
-    'Version ' + (((document.querySelector('.hdr-sub') || {}).textContent || '').match(/V[\d.]+/) || ['?'])[0]];
+    'Version ' + (((document.getElementById('app-ver') || {}).textContent || '').match(/V[\d.]+/) || ['?'])[0]];
   var o = window._screenInfoEl;
   if (!o || !o.isConnected) { o = window._screenInfoEl = document.createElement('div'); document.body.appendChild(o);
     o.style.cssText = 'position:fixed;left:12px;right:12px;top:30%;z-index:20000;background:#0d1626;border:1px solid #ffd35a;border-radius:12px;padding:14px;color:#dfe7f5;font:14px/1.6 Arial,sans-serif;white-space:pre-line';
@@ -15732,7 +15764,7 @@ function loadSettings() {
     if (s.coaching !== undefined) document.getElementById('coaching-toggle').checked = s.coaching;
     if (s.personCheck !== undefined) { var _pc = document.getElementById('personcheck-toggle'); if (_pc) _pc.checked = s.personCheck; }
     if (s.diamonds !== undefined) { var _dm = document.getElementById('aim-diamonds'); if (_dm) _dm.checked = s.diamonds; }
-    if (typeof s.twoPlayer === 'boolean') twoPlayer = s.twoPlayer;
+    /* Dec 9 2026: no Players switch any more - a saved "2 players" would leave turns running with no way off */
     if (s.sbGame && SB_GAMES[s.sbGame]) sbGame = s.sbGame;
     if (s.sbRace && typeof s.sbRace === 'object') Object.keys(s.sbRace).forEach(function (k) {
       if (SB_GAMES[k] && typeof s.sbRace[k] === 'number' && s.sbRace[k] > 0)
@@ -16254,8 +16286,9 @@ function updateTableBanner() {
      - iOS also wedges its queue if an utterance is interrupted, which is why
        every speak() is preceded by cancel().
      - Android Chrome loads voices asynchronously; getVoices() can be empty on
-       the first call. We deliberately do NOT pick a voice by name for that
-       reason - the platform default is always ready.
+       the first call. So the platform default is used unless the PLAYER picked
+       a voice (Advanced Tuning, Read-aloud voice, rr_voice) AND that voice is
+       on this phone right now (voiceNow); the list refills on voiceschanged.
      - Voice QUALITY differs: iOS ships good built-in voices; Android depends
        on Google Text-to-Speech being installed. If it is missing, speech can
        be absent even though the API reports supported. Fails silently. */
@@ -16373,11 +16406,65 @@ function speakShot(text) {
   try {
     window.speechSynthesis.cancel();              // never queue stale advice
     var u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0; u.lang = 'en-US';
+    u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0; u.lang = 'en-US'; voiceApply(u);
     window.speechSynthesis.speak(u);
     return true;
   } catch (e) { return false; }
 }
+
+/* VOICE (Dec 9 2026, Adam: "for the app overall, can we make it possible to change the read outload voice?").
+   The phone's own voices, English ones first (all of them if it has no English one). The choice is kept by its id
+   (rr_voice) and used only if that voice is on this phone now; otherwise the default. Voice names come from the
+   phone and go in as option TEXT. The game's arena announcer reads the same key. */
+var VOICE_KEY = 'rr_voice';
+function voiceAll() {
+  try { var a = window.speechSynthesis.getVoices() || [], en = a.filter(function (v) { return /^en/i.test(v.lang || ''); }); return en.length ? en : a; } catch (e) { return []; }
+}
+function voiceNow() {
+  var id = ''; try { id = localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+  if (!id) return null; var l = voiceAll();
+  for (var i = 0; i < l.length; i++) if (l[i].voiceURI === id) return l[i];
+  return null;
+}
+function voiceApply(u) { try { var v = voiceNow(); if (v) { u.voice = v; u.lang = v.lang || u.lang; } } catch (e) {} }
+function voiceFill() {
+  var row = document.getElementById('voice-row'), dv = document.getElementById('voice-div'), sup = speechSupported();
+  if (row) row.hidden = !sup; if (dv) dv.hidden = !sup; if (!sup) return;
+  var l = voiceAll(), cur = voiceNow();
+  ['voice-pick', 'vs-pick'].forEach(function (id) {
+    var s = document.getElementById(id); if (!s) return;
+    while (s.options.length > 1) s.remove(1);
+    l.slice(0, 80).forEach(function (v) { s.add(new Option(String(v.name || 'Voice').slice(0, 60) + (v.lang ? ' · ' + v.lang : ''), v.voiceURI)); });
+    s.value = cur ? cur.voiceURI : '';
+  });
+}
+/* The sheet: the same choice, plus the sound switch it depends on (chime-toggle, which only shows in Advanced) */
+function voiceOpen() {
+  var sh = document.getElementById('voice-sheet'); if (!sh) return;
+  voiceFill(); var c = document.getElementById('chime-toggle'), vs = document.getElementById('vs-sound');
+  if (vs) vs.checked = !!(c && c.checked);
+  var sup = speechSupported(), p = document.getElementById('vs-pick'); if (p) p.parentNode.hidden = !sup;
+  var n = sh.querySelector('.vs-note'); if (n) n.textContent = sup ? 'These are the voices on this phone.' : 'This browser can’t speak out loud.';
+  sh.hidden = false;
+}
+function voiceClose() { var sh = document.getElementById('voice-sheet'); if (sh) sh.hidden = true; }
+function voiceSound(on) {
+  var c = document.getElementById('chime-toggle'); if (!c) return;
+  c.checked = !!on; try { saveSettings(); } catch (_) {}
+  if (on) { try { unlockSpeech(); } catch (_) {} try { resetSpokenShot(); } catch (_) {} } else { try { window.speechSynthesis.cancel(); } catch (_) {} }
+  try { if (typeof liveUI === 'function') liveUI(); } catch (_) {}
+  try { refreshTableMuteChip(); } catch (_) {}
+}
+function voicePick(id) {
+  try { if (id) localStorage.setItem(VOICE_KEY, String(id).slice(0, 300)); else localStorage.removeItem(VOICE_KEY); } catch (e) {}
+  voiceFill(); voiceTest();
+}
+function voiceTest() {
+  if (!speechSupported()) return;
+  try { unlockSpeech(); window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance('Solid into the far left corner.'); u.lang = 'en-US'; voiceApply(u); window.speechSynthesis.speak(u); _lastSpoken = ''; } catch (e) {}
+}
+if (speechSupported()) { try { window.speechSynthesis.addEventListener('voiceschanged', voiceFill); } catch (e) {} }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', voiceFill); else voiceFill();
 
 /* Called on leaving Table Mode, or when marks are cleared. */
 function resetSpokenShot() {
@@ -16586,12 +16673,12 @@ window.addEventListener('appinstalled', function () {
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
   { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live on camera. Phone sideways, all 6 pockets in view. It uses more battery than the rest of the app.' },
+  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool game, just for fun.' },
   { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo of the table and it tells you which ball, which pocket and how hard. Start here — it has its own 👋 Tour inside.' },
-  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers. Colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Stand the phone sideways where it sees the whole table. It waits for the balls to stop, reads the shot and says it out loud — hands-free.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room, for 8-, 9- and 10-Ball, Straight Pool, One-Pocket and Bank Pool. ↩ UNDO takes back a tap.' },
   { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks and kick-to-pot off any rail, on a layout you set up yourself, with practice shots to try.' },
-  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A pool game to play, just for fun.' },
+  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers. Colors are shuffled, so you read the number, not the color. A quick check, not an eye exam.' },
   { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
@@ -16953,7 +17040,7 @@ try {
 
         <div class="help-item">
           <div class="help-icon">&#128266;</div>
-          <div><div class="help-item-title">Hearing the shot called out</div><div class="help-item-desc">In Table Mode the app can <strong>say the shot out loud</strong> &mdash; &ldquo;Solid into the far left corner. This one is easy.&rdquo; &mdash; so you don&rsquo;t have to look at the screen at all. It&rsquo;s tied to the <strong>&#128276; Sound &amp; spoken shot calls</strong> switch in Advanced Tuning: chimes on means it speaks, chimes off means it stays quiet. It only speaks when the call actually changes, so it won&rsquo;t repeat itself at you.</div>
+          <div><div class="help-item-title">Hearing the shot called out</div><div class="help-item-desc">In Table Mode the app can <strong>say the shot out loud</strong> &mdash; &ldquo;Solid into the far left corner. This one is easy.&rdquo; &mdash; so you don&rsquo;t have to look at the screen at all. It&rsquo;s tied to the <strong>&#128276; Sound &amp; spoken shot calls</strong> switch in Advanced Tuning: chimes on means it speaks, chimes off means it stays quiet. It only speaks when the call actually changes, so it won&rsquo;t repeat itself at you. <strong>Change the voice</strong> (or switch speaking on and off) from any mode that talks: <strong>VOICE</strong> in Live and in Table Mode, <strong>Change the spoken voice</strong> in the Eye Check, or <strong>&#128483;&#65039; Read-aloud voice</strong> in Advanced Tuning. The choices are the voices on your phone (&#9654; Test plays one), and the game&rsquo;s arena announcer uses it too.</div>
           <div class="help-item-desc" style="margin-top:8px"><strong>What it actually says.</strong> Three parts, every time &mdash; which ball, which pocket, and how hard it reckons the shot is:<br>
           &ldquo;<em><strong>Solid</strong> into the <strong>far left corner</strong>. <strong>This one is easy.</strong></em>&rdquo;<br>
           The ball is <em>solid</em>, <em>stripe</em> or <em>eight ball</em>. The pocket is named <strong>from where the phone stands</strong>: <em>far</em> is the end of the table away from the phone, <em>near</em> the end beside it, and <em>left</em> and <em>right</em> are as you see them standing behind the phone &mdash; so <em>far left corner</em>, <em>near right corner</em>, <em>far side pocket</em>, or <em>left side pocket</em> when the long rails run away from you. Naming the pocket is what tells you which ball: usually only one of that kind is lined up for it. The big read on screen uses the same words. The last part is one of four, depending on the difficulty score: <em>This one is easy</em> (1&ndash;3), <em>Moderate shot</em> (4&ndash;5), <em>Tough shot</em> (6&ndash;8), or <em>Very low percentage. A safety may be smarter</em> (9&ndash;10). If the path is blocked it says so instead: &ldquo;<em>The stripe is blocked. Check the kick or combo option.</em>&rdquo;<br>
@@ -17190,7 +17277,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📜</div>
-          <div><div class="help-item-title">Rules button</div><div class="help-item-desc">Tap <strong>📜 Rules</strong> up top for quick official summaries of 8-Ball, 9-Ball, and Straight Pool — handy when a game-mode question comes up mid-match.</div></div>
+          <div><div class="help-item-title">Rules button</div><div class="help-item-desc">Tap <strong>RULES</strong> on the menu (or <strong>📜 Rules</strong> at the top of Table Mode) for quick official summaries of 8-Ball, 9-Ball, and Straight Pool — handy when a game-mode question comes up mid-match.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">📱</div>
@@ -17446,6 +17533,8 @@ try {
       <div><h2>Shot Reader</h2><p>CURRAN OPTICIANS &middot; EST. 1952</p></div>
     </div>
   </div>
+  <!-- Dec 9 2026, Adam: the Curran logo moved here from the top of the Scan page. A picture, not a link. -->
+  <div id="hub-logo" aria-hidden="true"><img src="curran-logo.png" alt=""></div>
 
   <div class="hub-eyebrow">WHERE TO?</div>
 
@@ -17456,15 +17545,18 @@ try {
       <span class="hub-go">&rsaquo;</span>
     </button>
 
-    <button class="hub-row last" data-hub="scan" onclick="hubGo('scan')">
-      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
-      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT <span class="hub-tag gold" id="hub-start">START HERE</span></b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
+    <!-- CHALK UP BILLIARDS (Dec 6 2026, Adam: "a new mode. Something fun"):
+         his pool game. A file of its own (chalkup.html) shown in a frame
+         over the hub - see gameOpen. GAME_ON = false takes the row away. -->
+    <button class="hub-row" id="hub-game" data-hub="game" onclick="hubGo('game')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T8" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#4a5568"/><stop offset=".6" stop-color="#262d3a"/><stop offset="1" stop-color="#10141c"/></radialGradient><linearGradient id="hb3K8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a0"/><stop offset="1" stop-color="#c8944a"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T8)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="28" cy="56" rx="19" ry="3.6" fill="#000" opacity=".4"/><path d="M9 32 27 40V58L9 50Z" fill="#1f63ad"/><path d="M27 40 45 32V50L27 58Z" fill="#2f86dc"/><path d="M9 32 27 24 45 32 27 40Z" fill="#7fc8ff"/><ellipse cx="27" cy="32" rx="9.5" ry="4.2" fill="#2f7fc8"/><ellipse cx="27" cy="32.8" rx="6.2" ry="2.5" fill="#1d5f9e"/><path d="M9 32 27 40 45 32" fill="none" stroke="#bfe4ff" stroke-opacity=".7" stroke-width="1"/><path d="M12 38.5 24 43.8v9L12 47.5Z" fill="#f6efe2" opacity=".2"/><path d="M55.5 6.5 33.5 28.5" stroke="url(#hb3K8)" stroke-width="5.4" stroke-linecap="round"/><path d="M37.6 24.4 33.9 28.1" stroke="#f6efe2" stroke-width="5.4" stroke-linecap="butt"/><path d="M33.9 28.1 32.4 29.6" stroke="#3b82c8" stroke-width="5.4" stroke-linecap="round"/></svg></span>
+      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>Play a few racks, just for fun</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
-    <button class="hub-row" id="hub-eye" data-hub="eye" onclick="hubGo('eye')">
-      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T6" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3a5f96"/><stop offset=".6" stop-color="#1b3460"/><stop offset="1" stop-color="#0a1630"/></radialGradient><radialGradient id="hb3Y6" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T6)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="34.5" cy="34" rx="15" ry="10.5" fill="#000" opacity=".35"/><circle cx="31" cy="27" r="15" fill="url(#hb3Y6)"/><circle cx="31" cy="27" r="7.6" fill="#fbf6ea"/><text x="31" y="31.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#111">1</text><ellipse cx="25.5" cy="19" rx="3.6" ry="2.4" fill="#fff" opacity=".8"/><g fill="none" stroke="#ffd35a" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="41" width="19" height="13" rx="5.5"/><rect x="36" y="41" width="19" height="13" rx="5.5"/><path d="M28 45.5c1.5-2 6.5-2 8 0M9 44.5 5 42M55 44.5 59 42"/></g><path d="M12 44h6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      <span class="hub-txt"><b>EYE CHECK</b><span>Can you read the ball across the table?</span></span>
+    <button class="hub-row last" data-hub="scan" onclick="hubGo('scan')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
+      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT <span class="hub-tag gold" id="hub-start">START HERE</span></b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -17485,14 +17577,13 @@ try {
       <span class="hub-txt"><b>LEARN THE DIAMONDS</b><span>Kicks and kick-to-pot, off any rail</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
-    <!-- CHALK UP BILLIARDS (Dec 6 2026, Adam: "a new mode. Something fun"):
-         his pool game. A file of its own (chalkup.html) shown in a frame
-         over the hub - see gameOpen. GAME_ON = false takes the row away. -->
-    <button class="hub-row" id="hub-game" data-hub="game" onclick="hubGo('game')">
-      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T8" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#4a5568"/><stop offset=".6" stop-color="#262d3a"/><stop offset="1" stop-color="#10141c"/></radialGradient><linearGradient id="hb3K8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a0"/><stop offset="1" stop-color="#c8944a"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T8)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="28" cy="56" rx="19" ry="3.6" fill="#000" opacity=".4"/><path d="M9 32 27 40V58L9 50Z" fill="#1f63ad"/><path d="M27 40 45 32V50L27 58Z" fill="#2f86dc"/><path d="M9 32 27 24 45 32 27 40Z" fill="#7fc8ff"/><ellipse cx="27" cy="32" rx="9.5" ry="4.2" fill="#2f7fc8"/><ellipse cx="27" cy="32.8" rx="6.2" ry="2.5" fill="#1d5f9e"/><path d="M9 32 27 40 45 32" fill="none" stroke="#bfe4ff" stroke-opacity=".7" stroke-width="1"/><path d="M12 38.5 24 43.8v9L12 47.5Z" fill="#f6efe2" opacity=".2"/><path d="M55.5 6.5 33.5 28.5" stroke="url(#hb3K8)" stroke-width="5.4" stroke-linecap="round"/><path d="M37.6 24.4 33.9 28.1" stroke="#f6efe2" stroke-width="5.4" stroke-linecap="butt"/><path d="M33.9 28.1 32.4 29.6" stroke="#3b82c8" stroke-width="5.4" stroke-linecap="round"/></svg></span>
-      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>Play a few racks, just for fun</span></span>
+
+    <button class="hub-row" id="hub-eye" data-hub="eye" onclick="hubGo('eye')">
+      <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T6" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3a5f96"/><stop offset=".6" stop-color="#1b3460"/><stop offset="1" stop-color="#0a1630"/></radialGradient><radialGradient id="hb3Y6" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".6" stop-color="#e8b81c"/><stop offset="1" stop-color="#795806"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T6)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="34.5" cy="34" rx="15" ry="10.5" fill="#000" opacity=".35"/><circle cx="31" cy="27" r="15" fill="url(#hb3Y6)"/><circle cx="31" cy="27" r="7.6" fill="#fbf6ea"/><text x="31" y="31.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#111">1</text><ellipse cx="25.5" cy="19" rx="3.6" ry="2.4" fill="#fff" opacity=".8"/><g fill="none" stroke="#ffd35a" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="41" width="19" height="13" rx="5.5"/><rect x="36" y="41" width="19" height="13" rx="5.5"/><path d="M28 45.5c1.5-2 6.5-2 8 0M9 44.5 5 42M55 44.5 59 42"/></g><path d="M12 44h6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="hub-txt"><b>EYE CHECK</b><span>Can you read the ball across the table?</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
+
     <!-- CURRAN OPTICIANS (Dec 5 2026, Adam): the shop used to be a long footer
          on the Scan page. Opens over the hub. A short disclaimer closes it
          (Adam, Dec 6 2026); the fuller one is the Guide's "Fair use & league
@@ -17725,6 +17816,7 @@ try {
     <p class="ey-warn" id="ey-warn" hidden></p>
     <button type="button" class="ey-go" onclick="eyeStart()">Start &mdash; then walk back</button>
     <button type="button" class="ey-link" onclick="eyeShow('cal')">Re-size the screen</button>
+    <button type="button" class="ey-link" onclick="voiceOpen()">&#128483;&#65039; Change the spoken voice</button>
   </section>
 
   <section id="ey-run" hidden>
@@ -17828,7 +17920,7 @@ try {
       <button type="button" id="lv-cam" class="lv-tool" onclick="liveSwitchCamera()" aria-label="Switch camera" style="display:none"><span class="ic">&#128260;</span><span class="lb">CAMERA</span></button>
       <button type="button" id="lv-light" class="lv-tool" onclick="liveToggleTorch()" aria-label="Light" style="display:none"><span class="ic">&#128294;</span><span class="lb">LIGHT</span></button>
       <button type="button" id="lv-tbl" class="lv-tool" onclick="liveTableTool()" aria-label="Mark the table"><span class="ic">&#128208;</span><span class="lb">TABLE</span></button>
-      <button type="button" id="lv-voice" class="lv-tool" onclick="liveToggleVoice()" aria-label="Sound"><span class="ic">&#128266;</span><span class="lb">VOICE</span></button>
+      <button type="button" id="lv-voice" class="lv-tool" onclick="voiceOpen()" aria-label="Sound"><span class="ic">&#128266;</span><span class="lb">VOICE</span></button>
       <button type="button" id="lv-game" class="lv-tool" onclick="liveGame()" aria-label="Game"><span class="ic">&#127921;</span><span class="lb">8-BALL</span></button>
       <button type="button" id="lv-scr" class="lv-tool" onclick="liveToggleScratch()" aria-label="Red scratch line"><span class="ic">&#9888;&#65039;</span><span class="lb">SCRATCH</span></button>
     </div>
@@ -17843,6 +17935,16 @@ try {
     <button class="x-btn" onclick="closeHistory()" aria-label="Close">&#10005;</button>
   </div>
   <div class="hist-list" id="hist-list"></div>
+</div>
+<!-- VOICE SHEET (Dec 9 2026, Adam: "if someone uses live or another mode and never scan and read ... that person will
+     never know that a change in the voice is possible"): one sheet, opened from every mode that speaks -->
+<div id="voice-sheet" onclick="if(event.target===this)voiceClose()" hidden>
+  <div class="vs-card" role="dialog" aria-modal="true" aria-labelledby="vs-t">
+    <div class="vs-h"><b id="vs-t">&#128483;&#65039; Spoken voice</b><button type="button" class="vs-x" onclick="voiceClose()" aria-label="Close">&#10005;</button></div>
+    <label class="vs-on"><span>Speak out loud</span><span class="toggle"><input type="checkbox" id="vs-sound" onchange="voiceSound(this.checked)"><span class="toggle-track"></span></span></label>
+    <div class="vs-row"><select id="vs-pick" class="voice-pick" onchange="voicePick(this.value)" aria-label="Voice"><option value="">Phone’s default</option></select><button type="button" class="voice-test" onclick="voiceTest()">&#9654; Test</button></div>
+    <p class="vs-note">These are the voices on this phone.</p>
+  </div>
 </div>
 <div id="rules-overlay" onclick="if(event.target===this)toggleRules()" style="display:none;position:fixed;inset:0;z-index:9970;background:rgba(4,10,7,.96);align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto">
   <div style="width:100%;max-width:560px;background:linear-gradient(180deg,#13271b,#0a1710);border:1px solid #9c7a34;border-radius:18px;padding:20px 18px;margin:10px 0 40px;font-family:'Barlow Condensed',sans-serif">
@@ -17951,7 +18053,7 @@ try {
   </div>
   <div style="font-size:13px;color:#cdddd0;line-height:1.55">
     Your direct shot is blocked, so here&rsquo;s a <b style="color:var(--cream)">one-rail escape</b>. Aim the cue ball at the <b style="color:#ffe08a">gold dot</b> on the rail — it banks off there and follows the gold line to your ball.
-    <div style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45">📎 A kick is an <b style="color:#cdddd0">escape, not a sure thing</b>. Rail contact adds spin and the rebound shifts with speed — treat the gold line as a starting aim and shoot with a rolling cue ball. Full details in 📖 Guide.</div>
+    <div style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45">📎 A kick is an <b style="color:#cdddd0">escape, not a sure thing</b>. Rail contact adds spin and the rebound shifts with speed — treat the gold line as a starting aim and shoot with a rolling cue ball. Full details in the menu&rsquo;s Guide.</div>
   </div>
 </div>
 <div id="update-toast" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sab));z-index:9960;background:linear-gradient(180deg,#13271b,#0a1710);border:1px solid #9c7a34;border-radius:14px;padding:10px 14px;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.6);font-family:'Barlow Condensed',sans-serif;max-width:92vw">
