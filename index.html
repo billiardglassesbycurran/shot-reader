@@ -1466,7 +1466,7 @@ body.scan-simple #detections-box { display:none !important; }
 #fit-sheet .fit-row{ display:flex; align-items:center; gap:10px; margin:4px 0; }
 #fit-sheet .fit-row b{ flex:1; font-size:15px; }
 #fit-sheet .fit-row span{ width:40px; text-align:center; font-weight:700; }
-#fit-sheet button{ min-width:44px; min-height:44px; border-radius:10px; border:1px solid #ffd35a; background:#2a2110;
+#fit-sheet button{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; min-width:44px; min-height:44px; border-radius:10px; border:1px solid #ffd35a; background:#2a2110;
   color:#ffd35a; font:700 18px Arial,sans-serif; cursor:pointer; }
 #fit-sheet button:disabled{ opacity:.35; cursor:default; }
 #fit-sheet .fit-acts{ display:flex; gap:10px; margin-top:8px; }
@@ -3199,7 +3199,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.0111</span>
+    <span id="app-ver" hidden>· V12.10.0141</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -11660,8 +11660,9 @@ function screenInfoShow() {
    left, right and bottom. Kept on this device, one setting for each way the phone is held, and apart for
    the installed app and a browser tab (their edges differ). It only adds to --sat/--sbe/--sal/--sar/--sab,
    the same values every layout already keeps clear of, so it moves exactly what the phone's own edges
-   move. Whole numbers 0-FIT_MAX in steps of FIT_STEP; anything else saved is dropped. */
-var FIT_MAX = 60, FIT_STEP = 4, FIT_KEY = 'rr_fit';
+   move. Whole numbers 0-FIT_MAX, one pixel a tap (Adam: steps of 4 were too coarse); holding a button keeps
+   it moving (FIT_HOLD before it starts, FIT_RATE between steps). Anything else saved is dropped. */
+var FIT_MAX = 60, FIT_STEP = 1, FIT_KEY = 'rr_fit', FIT_HOLD = 450, FIT_RATE = 70;
 function fitWhere() {
   var app = false;
   try { app = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) {}
@@ -11674,7 +11675,7 @@ function fitAll() {
   ['app|up', 'app|side', 'tab|up', 'tab|side'].forEach(function (k) {
     var v = raw[k], c = {}; if (!v || typeof v !== 'object') return;
     ['t', 'b', 'l', 'r'].forEach(function (s) { var n = v[s];
-      if (typeof n === 'number' && isFinite(n) && n > 0 && n <= FIT_MAX && n % FIT_STEP === 0) c[s] = n; });
+      if (typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= FIT_MAX) c[s] = n; });
     if (Object.keys(c).length) o[k] = c;
   });
   return o;
@@ -11697,20 +11698,46 @@ function fitSave(f) {
   fitApply(); try { hubFitSoon(); } catch (_) { try { hubFitCheck(); } catch (__) {} }
 }
 function fitSides() { return window.innerWidth > window.innerHeight ? [['l', 'Left'], ['r', 'Right'], ['b', 'Bottom']] : [['t', 'Top'], ['b', 'Bottom']]; }
+/* one step on side s (dir -1 out, +1 in); false when it is already at the end */
+function fitStep(s, dir) {
+  var g = fitNow(), v = g[s] || 0, n = Math.max(0, Math.min(FIT_MAX, v + dir * FIT_STEP));
+  if (n === v) return false;
+  g[s] = n; fitSave(g); fitDraw(); return true;
+}
+/* tap = one step; hold = keeps stepping until let go or the end. The rows are built once per way the phone
+   is held and only their numbers change after, so a held button is never replaced under the finger. */
+function fitButton(b, s, dir) {
+  var t = null, held = false;
+  var stop = function () { clearTimeout(t); clearInterval(t); t = null; };
+  b.addEventListener('pointerdown', function () { stop(); held = false;
+    t = setTimeout(function () { held = true; if (!fitStep(s, dir)) return stop();
+      t = setInterval(function () { if (!fitStep(s, dir)) stop(); }, FIT_RATE); }, FIT_HOLD); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (ev) { b.addEventListener(ev, stop); });
+  b.addEventListener('click', function () { if (held) { held = false; return; } fitStep(s, dir); });
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // a long press is not a menu
+}
 function fitDraw() {
   var p = document.getElementById('fit-sheet'); if (!p) return;
-  var f = fitNow(), rows = p.querySelector('.fit-rows'); rows.textContent = '';
-  fitSides().forEach(function (sd) {
-    var s = sd[0], v = f[s] || 0, row = document.createElement('div'); row.className = 'fit-row';
-    var lab = document.createElement('b'); lab.textContent = sd[1];
-    var m = document.createElement('button'); m.type = 'button'; m.textContent = '−'; m.disabled = v <= 0;
-    m.setAttribute('aria-label', sd[1] + ' edge out');
-    var val = document.createElement('span'); val.textContent = v ? '+' + v : '0';
-    var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+'; pl.disabled = v >= FIT_MAX;
-    pl.setAttribute('aria-label', sd[1] + ' edge in');
-    m.onclick = function () { var g = fitNow(); g[s] = Math.max(0, (g[s] || 0) - FIT_STEP); fitSave(g); fitDraw(); };
-    pl.onclick = function () { var g = fitNow(); g[s] = Math.min(FIT_MAX, (g[s] || 0) + FIT_STEP); fitSave(g); fitDraw(); };
-    row.appendChild(lab); row.appendChild(m); row.appendChild(val); row.appendChild(pl); rows.appendChild(row);
+  var f = fitNow(), rows = p.querySelector('.fit-rows'), sides = fitSides(), key = sides.map(function (x) { return x[0]; }).join('');
+  if (rows.getAttribute('data-sides') !== key) {
+    rows.textContent = ''; rows.setAttribute('data-sides', key);
+    sides.forEach(function (sd) {
+      var s = sd[0], row = document.createElement('div'); row.className = 'fit-row'; row.setAttribute('data-s', s);
+      var lab = document.createElement('b'); lab.textContent = sd[1];
+      var m = document.createElement('button'); m.type = 'button'; m.textContent = '−'; m.className = 'fit-out';
+      m.setAttribute('aria-label', sd[1] + ' edge out');
+      var val = document.createElement('span');
+      var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+'; pl.className = 'fit-in';
+      pl.setAttribute('aria-label', sd[1] + ' edge in');
+      fitButton(m, s, -1); fitButton(pl, s, 1);
+      row.appendChild(lab); row.appendChild(m); row.appendChild(val); row.appendChild(pl); rows.appendChild(row);
+    });
+  }
+  [].forEach.call(rows.children, function (row) {
+    var v = f[row.getAttribute('data-s')] || 0;
+    row.querySelector('span').textContent = v ? '+' + v : '0';
+    row.querySelector('.fit-out').disabled = v <= 0;
+    row.querySelector('.fit-in').disabled = v >= FIT_MAX;
   });
   p.querySelector('.fit-how').textContent = window.innerWidth > window.innerHeight
     ? 'Sideways. Move an edge in until nothing is under the notch or the bar.'
