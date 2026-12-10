@@ -43,15 +43,16 @@
      and Chrome reported safe-area-inset-bottom as 0 - the menu's footer sat
      behind the bar. --nav-inset is set by navInsetCheck() when that happens;
      everything that keeps clear of the bottom uses --sab. */
-  --sab: calc(max(env(safe-area-inset-bottom, 0px), var(--nav-inset, 0px)) + var(--fit-b, 0px));
+  --sab: max(0px, calc(max(env(safe-area-inset-bottom, 0px), var(--nav-inset, 0px)) + var(--fit-b, 0px)));
   /* SAFE EDGES (Dec 10 2026): what the phone reports for its status bar, notch, island, corners and
      gesture bar, PLUS the player's own "Fit app to my screen" adjustment (--fit-*, 0 unless set, see
      fitApply). Every layout uses these four, never env() itself, so the fit moves everything the
-     phone's own edges move. Only the screen check reads the raw env() values. */
-  --sat: calc(env(safe-area-inset-top, 0px) + var(--fit-t, 0px));
-  --sbe: calc(env(safe-area-inset-bottom, 0px) + var(--fit-b, 0px));
-  --sal: calc(env(safe-area-inset-left, 0px) + var(--fit-l, 0px));
-  --sar: calc(env(safe-area-inset-right, 0px) + var(--fit-r, 0px));
+     phone's own edges move. Only the screen check reads the raw env() values. A fit may be NEGATIVE (gives
+     back room the phone keeps); max(0px, ...) means it never takes an edge past the screen's own edge. */
+  --sat: max(0px, calc(env(safe-area-inset-top, 0px) + var(--fit-t, 0px)));
+  --sbe: max(0px, calc(env(safe-area-inset-bottom, 0px) + var(--fit-b, 0px)));
+  --sal: max(0px, calc(env(safe-area-inset-left, 0px) + var(--fit-l, 0px)));
+  --sar: max(0px, calc(env(safe-area-inset-right, 0px) + var(--fit-r, 0px)));
 }
 :root {
   --felt:        #0e2118;
@@ -1454,14 +1455,19 @@ body.scan-simple #detections-box { display:none !important; }
 }
 #step2-anchor .sub{ opacity:.6; font-weight:400; }
 /* ═══ FIT APP TO MY SCREEN (fitOpen) ═══ */
-#fit-sheet{ display:none; position:fixed; inset:0; z-index:20010; background:rgba(0,0,0,.55); }
+#fit-sheet{ display:none; position:fixed; inset:0; z-index:20010; background:rgba(0,0,0,.55); touch-action:none; cursor:move; }
+#fit-sheet .fit-card{ cursor:auto; }
 #fit-sheet.show{ display:block; }
 #fit-sheet .fit-line{ position:absolute; top:var(--sat); left:var(--sal); right:var(--sar); bottom:var(--sab);
   border:3px dashed #ffd35a; border-radius:14px; pointer-events:none; }
 #fit-sheet .fit-card{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(300px, calc(100% - 40px));
   max-height:calc(100% - 20px); overflow-y:auto; box-sizing:border-box; background:#0d1626; border:1px solid #ffd35a;
   border-radius:14px; padding:12px 14px; color:#dfe7f5; font:14px/1.4 Arial,sans-serif; }
-#fit-sheet .fit-h{ font-weight:700; font-size:16px; color:#ffd35a; margin-bottom:4px; }
+#fit-sheet .fit-h{ display:flex; align-items:center; gap:8px; min-height:44px; margin:-12px -14px 4px; padding:0 14px;
+  font-weight:700; font-size:16px; color:#ffd35a; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; }
+#fit-sheet .fit-h span{ flex:1; }
+#fit-sheet .fit-h i{ font-style:normal; font-size:20px; opacity:.7; }
+#fit-sheet .fit-card.moved{ transform:none; }
 #fit-sheet .fit-how{ font-size:13px; opacity:.85; margin-bottom:6px; }
 #fit-sheet .fit-row{ display:flex; align-items:center; gap:10px; margin:4px 0; }
 #fit-sheet .fit-row b{ flex:1; font-size:15px; }
@@ -3199,7 +3205,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.0141</span>
+    <span id="app-ver" hidden>· V12.10.0512</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -11660,9 +11666,11 @@ function screenInfoShow() {
    left, right and bottom. Kept on this device, one setting for each way the phone is held, and apart for
    the installed app and a browser tab (their edges differ). It only adds to --sat/--sbe/--sal/--sar/--sab,
    the same values every layout already keeps clear of, so it moves exactly what the phone's own edges
-   move. Whole numbers 0-FIT_MAX, one pixel a tap (Adam: steps of 4 were too coarse); holding a button keeps
+   move. Whole numbers -FIT_MAX..FIT_MAX, one pixel a tap; minus (Adam: "I want minus numbers too") gives
+   back room the phone keeps for its clock / notch / bar, down to the screen's edge and no further
+   (fitFloor - past it buttons would be drawn off the screen) (Adam: steps of 4 were too coarse); holding a button keeps
    it moving (FIT_HOLD before it starts, FIT_RATE between steps). Anything else saved is dropped. */
-var FIT_MAX = 60, FIT_STEP = 1, FIT_KEY = 'rr_fit', FIT_HOLD = 450, FIT_RATE = 70;
+var FIT_MAX = 80, FIT_STEP = 1, FIT_KEY = 'rr_fit', FIT_HOLD = 450, FIT_RATE = 70;
 function fitWhere() {
   var app = false;
   try { app = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) {}
@@ -11675,7 +11683,7 @@ function fitAll() {
   ['app|up', 'app|side', 'tab|up', 'tab|side'].forEach(function (k) {
     var v = raw[k], c = {}; if (!v || typeof v !== 'object') return;
     ['t', 'b', 'l', 'r'].forEach(function (s) { var n = v[s];
-      if (typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= FIT_MAX) c[s] = n; });
+      if (typeof n === 'number' && Number.isInteger(n) && n !== 0 && Math.abs(n) <= FIT_MAX) c[s] = n; });
     if (Object.keys(c).length) o[k] = c;
   });
   return o;
@@ -11685,14 +11693,25 @@ function fitApply() {
   var f = fitNow(), r = document.documentElement.style;
   ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) r.setProperty('--fit-' + s, f[s] + 'px'); else r.removeProperty('--fit-' + s); });
 }
+function fitNum(v) { return v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'; }
+/* how far minus may go on side s: the room the phone itself keeps there (a negative number, or 0) */
+function fitFloor(s) {
+  var raw = 0;
+  try { var d = document.createElement('div'), k = { t: 'top', b: 'bottom', l: 'left', r: 'right' }[s];
+    d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + k + ',0px)';
+    document.body.appendChild(d); raw = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove();
+    if (s === 'b') raw = Math.max(raw, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-inset')) || 0);
+  } catch (_) {}
+  return -Math.min(FIT_MAX, Math.floor(raw));
+}
 function fitWords() {
   var f = fitNow(), n = { t: 'top', b: 'bottom', l: 'left', r: 'right' }, w = [];
-  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) w.push(n[s] + ' +' + f[s]); });
+  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) w.push(n[s] + ' ' + fitNum(f[s])); });
   return w.length ? 'Your fit: ' + w.join(', ') : '';
 }
 function fitSave(f) {
   var all = fitAll(), k = fitWhere(), c = {};
-  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s] > 0) c[s] = f[s]; });
+  ['t', 'b', 'l', 'r'].forEach(function (s) { if (f[s]) c[s] = f[s]; });
   if (Object.keys(c).length) all[k] = c; else delete all[k];
   try { if (Object.keys(all).length) localStorage.setItem(FIT_KEY, JSON.stringify(all)); else localStorage.removeItem(FIT_KEY); } catch (_) {}
   fitApply(); try { hubFitSoon(); } catch (_) { try { hubFitCheck(); } catch (__) {} }
@@ -11700,7 +11719,8 @@ function fitSave(f) {
 function fitSides() { return window.innerWidth > window.innerHeight ? [['l', 'Left'], ['r', 'Right'], ['b', 'Bottom']] : [['t', 'Top'], ['b', 'Bottom']]; }
 /* one step on side s (dir -1 out, +1 in); false when it is already at the end */
 function fitStep(s, dir) {
-  var g = fitNow(), v = g[s] || 0, n = Math.max(0, Math.min(FIT_MAX, v + dir * FIT_STEP));
+  var g = fitNow(), v = g[s] || 0, lo = Math.min(fitFloor(s), v);   // never below the screen's edge (or below a saved value)
+  var n = Math.max(lo, Math.min(FIT_MAX, v + dir * FIT_STEP));
   if (n === v) return false;
   g[s] = n; fitSave(g); fitDraw(); return true;
 }
@@ -11735,19 +11755,60 @@ function fitDraw() {
   }
   [].forEach.call(rows.children, function (row) {
     var v = f[row.getAttribute('data-s')] || 0;
-    row.querySelector('span').textContent = v ? '+' + v : '0';
-    row.querySelector('.fit-out').disabled = v <= 0;
+    row.querySelector('span').textContent = fitNum(v);
+    row.querySelector('.fit-out').disabled = v <= fitFloor(row.getAttribute('data-s'));
     row.querySelector('.fit-in').disabled = v >= FIT_MAX;
   });
   p.querySelector('.fit-how').textContent = window.innerWidth > window.innerHeight
-    ? 'Sideways. Move an edge in until nothing is under the notch or the bar.'
-    : 'Upright. Move an edge in until nothing is under the clock or the bar.';
+    ? 'Drag the app left or right. + moves an edge in, off the notch or the bar; − moves it out.'
+    : 'Drag the app up or down. + moves an edge in, off the clock or the bar; − moves it out.';
 }
 function fitOpen() {
   var p = document.getElementById('fit-sheet'); if (!p) return;
+  var card = p.querySelector('.fit-card'); card.classList.remove('moved'); card.style.left = card.style.top = '';   // opens in the middle
   p.classList.add('show'); fitDraw();
 }
 function fitClose() { var p = document.getElementById('fit-sheet'); if (p) p.classList.remove('show'); }
+/* DRAG THE BOX (Dec 10 2026, Adam: "drag the box and move it around"): the title bar moves the card, so it
+   can be put over a part of the screen that is not being checked. It always stays wholly on the screen
+   (fitKeepIn, also after a turn); it opens in the middle each time. */
+function fitKeepIn(card, x, y) {
+  var w = card.offsetWidth, h = card.offsetHeight;
+  x = Math.max(0, Math.min(window.innerWidth - w, x)); y = Math.max(0, Math.min(window.innerHeight - h, y));
+  card.classList.add('moved'); card.style.left = x + 'px'; card.style.top = y + 'px';
+}
+function fitDragBind() {   // the sheet's markup comes after this script: bound once the page is parsed
+  var h = document.querySelector('#fit-sheet .fit-h'), card = document.querySelector('#fit-sheet .fit-card'); if (!h || !card) return;
+  var d = null;
+  h.addEventListener('pointerdown', function (e) { var r = card.getBoundingClientRect();
+    d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top }; try { h.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  h.addEventListener('pointermove', function (e) { if (d && e.pointerId === d.id) fitKeepIn(card, e.clientX - d.dx, e.clientY - d.dy); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { h.addEventListener(ev, function () { d = null; }); });
+  window.addEventListener('resize', function () { if (card.classList.contains('moved')) { var r = card.getBoundingClientRect(); fitKeepIn(card, r.left, r.top); } });
+  /* DRAG THE APP (Dec 10 2026, Adam: "drag and move whatever is inside the gold dotted lines"): a drag anywhere
+     but the panel slides the whole app, same size - upright up and down (top in, bottom out by the same), sideways
+     left and right - the two edges the panel's buttons show, so its numbers follow the finger. Each edge is held
+     on its own: never past the screen's edge, never more than FIT_MAX in - so where the app already fills the
+     screen, the edge it is pushed toward stays at the screen's edge and the other follows the finger (measured:
+     a same-size-only rule did nothing at all on a phone with no edges). */
+  var p = document.getElementById('fit-sheet'), m = null;
+  p.addEventListener('pointerdown', function (e) {
+    if (card.contains(e.target)) return;
+    var side = window.innerWidth > window.innerHeight, a = side ? 'l' : 't', z = side ? 'r' : 'b', f = fitNow();
+    m = { id: e.pointerId, side: side, a: a, z: z, x: e.clientX, y: e.clientY, va: f[a] || 0, vz: f[z] || 0,
+          la: Math.min(fitFloor(a), f[a] || 0), lz: Math.min(fitFloor(z), f[z] || 0) };
+    try { p.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+  });
+  p.addEventListener('pointermove', function (e) {
+    if (!m || e.pointerId !== m.id) return;
+    var d = Math.round(m.side ? e.clientX - m.x : e.clientY - m.y);
+    var na = Math.max(m.la, Math.min(FIT_MAX, m.va + d)), nz = Math.max(m.lz, Math.min(FIT_MAX, m.vz - d));
+    var g = fitNow(); if ((g[m.a] || 0) === na && (g[m.z] || 0) === nz) return;
+    g[m.a] = na; g[m.z] = nz; fitSave(g); fitDraw();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { p.addEventListener(ev, function () { m = null; }); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitDragBind); else fitDragBind();
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('#fit-sheet.show')) fitClose(); });
 window.addEventListener('resize', function () { fitApply(); if (document.querySelector('#fit-sheet.show')) fitDraw(); });
 window.addEventListener('orientationchange', function () { setTimeout(function () { fitApply(); if (document.querySelector('#fit-sheet.show')) fitDraw(); }, 300); });
@@ -18368,7 +18429,7 @@ try {
 </div>
 <!-- VOICE SHEET (Dec 9 2026, Adam: "if someone uses live or another mode and never scan and read ... that person will
      never know that a change in the voice is possible"): one sheet, opened from every mode that speaks -->
-<div id="fit-sheet" role="dialog" aria-label="Fit app to my screen"><div class="fit-line"></div><div class="fit-card"><div class="fit-h">📐 Fit app to my screen</div><div class="fit-how"></div><div class="fit-rows"></div><div class="fit-acts"><button type="button" class="fit-reset" onclick="fitSave({}); fitDraw();">Reset</button><button type="button" class="fit-done" onclick="fitClose()">Done</button></div></div></div>
+<div id="fit-sheet" role="dialog" aria-label="Fit app to my screen"><div class="fit-line"></div><div class="fit-card"><div class="fit-h" title="Drag to move this box"><span>📐 Fit app to my screen</span><i aria-hidden="true">⠿</i></div><div class="fit-how"></div><div class="fit-rows"></div><div class="fit-acts"><button type="button" class="fit-reset" onclick="fitSave({}); fitDraw();">Reset</button><button type="button" class="fit-done" onclick="fitClose()">Done</button></div></div></div>
 <div id="ios-add" onclick="if(event.target===this)iosAddClose()" hidden>
   <div class="ia-card" role="dialog" aria-modal="true" aria-labelledby="ia-t">
     <div class="ia-h"><b id="ia-t">&#128242; Add to your home screen</b><button type="button" class="ia-x" onclick="iosAddClose()" aria-label="Close">&#10005;</button></div>
