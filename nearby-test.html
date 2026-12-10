@@ -12495,7 +12495,7 @@ function pack(kind, sdp) {
   const g = re => { const m = sdp.match(re); return m ? m[1].trim() : ''; };
   const uf = g(/a=ice-ufrag:(\S+)/), pw = g(/a=ice-pwd:(\S+)/), fp = g(/a=fingerprint:sha-256 ([0-9A-Fa-f:]+)/).replace(/:/g, '');
   const cands = (sdp.match(/a=candidate:[^\r\n]+/g) || []).map(c => c.slice(12).split(' ').slice(0, 8).join(' '))
-    .filter(c => / udp /i.test(c)).slice(0, 4);
+    .filter(c => / udp /i.test(c)).slice(0, 6);
   return ['SR1', kind, uf, pw, fp, cands.join(';')].join('|');
 }
 function unpack(s) {
@@ -12511,6 +12511,30 @@ function sdpOf(c, type) {
     'a=ice-ufrag:' + c.uf, 'a=ice-pwd:' + c.pw, 'a=fingerprint:sha-256 ' + c.fp,
     'a=setup:' + (type === 'offer' ? 'actpass' : 'active'), 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144']
     .concat(c.cands.map(x => 'a=candidate:' + x)).concat(['a=end-of-candidates', '']).join('\r\n');
+}
+// What kind of address each phone offered - never the address itself (Dec 10 2026: the first real test, an S25
+// hosting and an iPhone joining, got as far as checking and failed; this says whether the phones were on one network).
+function addrKind(a) {
+  if (/\.local$/i.test(a)) return 'hidden (.local)';
+  if (a.indexOf(':') >= 0) return 'IPv6';
+  const p = a.split('.').map(Number);
+  if (p.length !== 4 || p.some(isNaN)) return 'other';
+  if (p[0] === 192 && p[1] === 168) return 'IPv4 home/Wi-Fi (192.168)';
+  if (p[0] === 10) return 'IPv4 (10.x)';
+  if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return 'IPv4 (172.x)';
+  if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return 'IPv4 mobile data';
+  return 'IPv4 public';
+}
+function addrsOf(list) { return list.map(c => c.split(' ')[4]).filter(Boolean); }
+function net24(a) { const p = a.split('.'); return p.length === 4 && /^\d+$/.test(p[0]) ? p.slice(0, 3).join('.') : null; }
+let myAddrs = [];
+function sameNet(theirs) {
+  const m = myAddrs.map(net24).filter(Boolean), t = theirs.map(net24).filter(Boolean);
+  log('my addresses: ' + (myAddrs.map(addrKind).join(', ') || 'none'));
+  log('their addresses: ' + (theirs.map(addrKind).join(', ') || 'none'));
+  if (!m.length || !t.length) log('same network: cannot tell (one phone gave no IPv4 address)');
+  else if (m.some(x => t.indexOf(x) >= 0)) log('same network: YES');
+  else log('same network: NO - the phones are on different networks. Check both are on the same Wi-Fi (not a guest network, not mobile data), or use one phone\'s hotspot.');
 }
 function candKinds(sdp) { return (sdp.match(/a=candidate:[^\r\n]+/g) || []).map(c => { const p = c.split(' '); return p[7] + (/\.local$/.test(p[4]) ? '(.local)' : '') + '/' + p[2].toLowerCase(); }).join(', ') || 'none'; }
 
@@ -12582,8 +12606,8 @@ function wire(ch) {
     else if (m.t === 'pong' && typeof m.ts === 'number') { const ms = Math.round(performance.now() - m.ts); $('rtt').textContent = ms + ' ms'; log('ping ' + ms + ' ms'); }
   };
 }
-let failT = null;
-function fail() { $('state').textContent = 'Could not connect'; $('state').className = 'big bad'; log('FAILED. Try both phones on one phone\'s personal hotspot.'); }
+let failT = null, failed = false;
+function fail() { if (failed) return; failed = true; $('state').textContent = 'Could not connect'; $('state').className = 'big bad'; log('FAILED. Try both phones on one phone\'s personal hotspot.'); }
 function watch() { clearTimeout(failT); failT = setTimeout(() => { if (!dc || dc.readyState !== 'open') { log('no connection after 20 s'); fail(); } }, 20000); }
 
 // Ask for the camera FIRST, on both phones: a browser that has been given the camera shows the phone's real local
@@ -12597,12 +12621,13 @@ $('bHost').onclick = async () => {
   role = 'host'; show('pick', false); await camFirst(); newPC(); wire(pc.createDataChannel('t'));
   await pc.setLocalDescription(await pc.createOffer()); await gathered();
   const sdp = pc.localDescription.sdp; log('host candidates: ' + candKinds(sdp));
+  myAddrs = addrsOf((sdp.match(/a=candidate:[^\r\n]+/g) || []).filter(c => / udp /i.test(c)));
   const code = pack('H', sdp); window.__code = code; drawQR(code);
   $('showT').textContent = 'Step 1: let the other phone scan this'; $('showS').textContent = 'Then tap "Scan their code" below.'; show('show', true);
   const b = document.createElement('button'); b.className = 'btn gold'; b.textContent = 'Scan their code'; $('show').append(b);
   b.onclick = () => { b.remove(); startScan('A', async c => {
     log('their candidates: ' + (c.cands.map(x => x.split(' ')[7] + (/\.local /.test(x) ? '(.local)' : '')).join(', ') || 'none'));
-    show('live', true); show('show', false); watch();
+    show('live', true); show('show', false); watch(); sameNet(addrsOf(c.cands));
     try { await pc.setRemoteDescription({ type: 'answer', sdp: sdpOf(c, 'answer') }); } catch (e) { log('their code would not load: ' + e.message); fail(); }
   }); };
 };
@@ -12614,6 +12639,8 @@ $('bJoin').onclick = () => {
     log('their candidates: ' + (c.cands.map(x => x.split(' ')[7] + (/\.local /.test(x) ? '(.local)' : '')).join(', ') || 'none'));
     await pc.setLocalDescription(await pc.createAnswer()); await gathered();
     const sdp = pc.localDescription.sdp; log('join candidates: ' + candKinds(sdp));
+    myAddrs = addrsOf((sdp.match(/a=candidate:[^\r\n]+/g) || []).filter(c => / udp /i.test(c)));
+    sameNet(addrsOf(c.cands));
     const code = pack('A', sdp); window.__code = code; drawQR(code);
     $('showT').textContent = 'Step 2: let the host phone scan this'; $('showS').textContent = 'This page connects by itself once it has.'; show('show', true); show('live', true); watch();
   });
