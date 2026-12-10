@@ -379,6 +379,25 @@ body::before {
 /* VOICE (Dec 9 2026): the read-aloud voice, under the sound switch, and the sheet every speaking mode opens */
 #voice-sheet { position:fixed; inset:0; z-index:10090; background:rgba(4,8,6,.72); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
 #voice-sheet[hidden] { display:none; }
+/* IPHONE: HOW TO ADD IT (Dec 10 2026, Adam: on Apple "saving to home screen is a little difficult" - iOS 26 Safari hides
+   Share behind the ... in the address bar, and the card's tap used to write to a status line the menu does not show) */
+#ios-add { position:fixed; inset:0; z-index:10095; background:rgba(4,8,6,.78); display:flex; padding:16px; overflow-y:auto; }
+#ios-add[hidden] { display:none; }
+#ios-add .ia-card { margin:auto; width:min(400px, 100%); background:linear-gradient(180deg,#14281b,#0c1c12); border:1px solid #9c7a34; border-radius:14px; padding:12px 16px 14px; color:var(--text); font-family:'Barlow',sans-serif; }
+#ios-add .ia-h { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
+#ios-add .ia-x { min-width:44px; min-height:44px; background:none; border:0; color:var(--text); font-size:20px; cursor:pointer; }
+#ios-add ol { margin:4px 0 0; padding:0; list-style:none; counter-reset:ia; }
+#ios-add li { counter-increment:ia; position:relative; padding:8px 0 8px 38px; font-size:16px; line-height:1.4; border-top:1px solid rgba(255,255,255,.08); }
+#ios-add li:first-child { border-top:0; }
+#ios-add li::before { content:counter(ia); position:absolute; left:0; top:7px; width:26px; height:26px; border-radius:50%; background:#c8963e; color:#1a1208; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; }
+#ios-add li span { display:block; font-size:13.5px; color:var(--text-muted); margin-top:2px; }
+#ios-add .ia-i { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 4px; margin:0 2px; vertical-align:-5px; border:1px solid rgba(255,255,255,.35); border-radius:6px; font-weight:800; }
+#ios-add .ia-note { margin:8px 0 0; font-size:13.5px; color:var(--text-muted); }
+#ios-add .ia-dots { font-size:10px; letter-spacing:1.5px; padding:0 5px 0 6px; }
+#ios-add.ia-first .ia-card { display:flex; flex-direction:column; }
+#ios-add.ia-first .ia-h { order:-2; }
+#ios-add.ia-first .ia-note { order:-1; margin:0 0 4px; color:var(--text); }
+#ios-add .ia-done { display:block; width:100%; min-height:44px; margin-top:12px; font:700 16px 'Barlow',sans-serif; color:#1a1208; background:#c8963e; border:0; border-radius:10px; cursor:pointer; }
 #voice-sheet .vs-card { margin:auto; width:min(380px, 100%); background:linear-gradient(180deg,#14281b,#0c1c12); border:1px solid #9c7a34; border-radius:14px; padding:14px 16px 12px; color:var(--text); font-family:'Barlow',sans-serif; }
 #voice-sheet .vs-h { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
 #voice-sheet .vs-x { min-width:44px; min-height:44px; background:none; border:0; color:var(--text); font-size:20px; cursor:pointer; }
@@ -3144,7 +3163,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.0951</span>
+    <span id="app-ver" hidden>· V12.10.1056</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -15452,7 +15471,7 @@ window.addEventListener('load', function () {
       b.style.display = '';
       var t = b.querySelector('span:last-child');
       if (t) t.innerHTML = '<b>Add Shot Reader to your home screen</b><br>' +
-                           'Tap Share, then \u201cAdd to Home Screen\u201d';
+                           'Tap here \u2014 3 quick steps';
     }
   } catch (_) {}
 });
@@ -16632,9 +16651,55 @@ window.addEventListener('beforeinstallprompt', function (e) {
   var b = document.getElementById('install-btn');
   if (b) b.style.display = '';
 });
+/* IPHONE: HOW TO ADD IT. Fixed words only (no page text goes in). Which browser decides the steps:
+   Safari (iOS 26's Compact bar hides Share behind ... in the address bar; older ones and iPads show it),
+   Chrome on iPhone (Share beside the address), another browser, or a page open INSIDE an app
+   (Gmail, Google, Facebook, Instagram...), which cannot add to the home screen at all. */
+var IA_SHARE = '<span class="ia-i" aria-label="Share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 10H5v11h14V10h-3"/></svg></span>';
+var IA_MORE = '<span class="ia-i ia-dots" aria-label="More">&bull;&bull;&bull;</span>';
+function iosAddKind(ua) {
+  ua = ua || navigator.userAgent || '';
+  if (/FBAN|FBAV|Instagram|LinkedInApp|GSA\/|Snapchat|Line\/|Pinterest/i.test(ua)) return 'inapp';
+  if (/CriOS/.test(ua)) return 'chrome';
+  if (/FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser/.test(ua)) return 'other';
+  return 'safari';
+}
+var IA_STEPS = {
+  safari: ['Tap ' + IA_MORE + ' in the address bar, then <b>Share</b>.<span>See the Share button ' + IA_SHARE + ' already? Tap that.</span>',
+           'Scroll down the list and tap <b>Add to Home Screen</b>.',
+           'Tap <b>Add</b>. Shot Reader is now on your home screen.'],
+  chrome: ['Tap the Share button ' + IA_SHARE + ' beside the address at the top.',
+           'Scroll down the list and tap <b>Add to Home Screen</b>.',
+           'Tap <b>Add</b>. Shot Reader is now on your home screen.'],
+  other:  ['Open this browser\u2019s menu and tap <b>Share</b> ' + IA_SHARE + '.',
+           'Tap <b>Add to Home Screen</b>.',
+           'Tap <b>Add</b>. Not in the list? Open this page in Safari and try there.'],
+  inapp:  ['Tap ' + IA_MORE + ' or the menu of the app you\u2019re in.',
+           'Tap <b>Open in Safari</b> (or <b>Open in browser</b>).',
+           'In Safari, tap the <b>Add Shot Reader</b> card again.']
+};
+var IA_NOTE = {
+  safari: 'Opened from Gmail or another app and no Share? Open the page in Safari first.',
+  chrome: 'Needs iOS 16.4 or newer. Not there? Open the page in Safari.',
+  other:  '',
+  inapp:  'This page is open inside another app, which can\u2019t add it to your home screen.'
+};
+function iosAddOpen() {
+  var k = iosAddKind(), ol = document.getElementById('ia-steps'), n = document.getElementById('ia-note'), sh = document.getElementById('ios-add');
+  if (!sh || !ol) return;
+  ol.innerHTML = IA_STEPS[k].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  n.textContent = IA_NOTE[k]; n.hidden = !IA_NOTE[k];
+  sh.dataset.kind = k; sh.classList.toggle('ia-first', k === 'inapp'); sh.hidden = false;   // inside an app: say why first
+  try { sh.querySelector('.ia-done').focus({ preventScroll: true }); } catch (_) {}
+}
+function iosAddClose() { var sh = document.getElementById('ios-add'); if (sh) sh.hidden = true; }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var sh = document.getElementById('ios-add'); if (sh && !sh.hidden) iosAddClose(); } });
+
 function promptInstall() {
-  /* iOS gives no install API at all - the Share sheet is the only route, so
-     say so rather than doing nothing when the button is tapped. */
+  /* iOS gives no install API at all - the Share sheet is the only route. A tap shows the steps
+     for this browser (Dec 10 2026; before, it opened the card out or wrote to a status line the
+     menu does not show - an iPhone tap seemed to do nothing). */
+  if (!_deferredInstall && window._iosInstall) { iosAddOpen(); return; }
   if (!_deferredInstall && window._iosInstall) {
     /* As the small INSTALL button in the header (hub-s5) the card has no
        room for its how-to, and the status line below is not on the menu: a
@@ -17662,7 +17727,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">📲</div>
-          <div><div class="help-item-title">Add it to your home screen</div><div class="help-item-desc">Shot Reader can live on your phone like a real app. On the menu, tap the <strong>Add Shot Reader to your home screen</strong> card (or <strong>INSTALL</strong> at the top on a small phone). iPhone: in Safari tap Share, then Add to Home Screen. Installed, it opens full screen and keeps working with no signal &mdash; and on an iPhone it keeps your saved things safe from Safari&rsquo;s clean-ups.</div></div>
+          <div><div class="help-item-title">Add it to your home screen</div><div class="help-item-desc">Shot Reader can live on your phone like a real app. On the menu, tap the <strong>Add Shot Reader to your home screen</strong> card (or <strong>INSTALL</strong> at the top on a small phone). iPhone: tap the card and it shows the three steps for your browser (in Safari on newer iPhones, Share is inside &middot;&middot;&middot; in the address bar). Installed, it opens full screen and keeps working with no signal &mdash; and on an iPhone it keeps your saved things safe from Safari&rsquo;s clean-ups.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">📶</div>
@@ -18136,6 +18201,14 @@ try {
 </div>
 <!-- VOICE SHEET (Dec 9 2026, Adam: "if someone uses live or another mode and never scan and read ... that person will
      never know that a change in the voice is possible"): one sheet, opened from every mode that speaks -->
+<div id="ios-add" onclick="if(event.target===this)iosAddClose()" hidden>
+  <div class="ia-card" role="dialog" aria-modal="true" aria-labelledby="ia-t">
+    <div class="ia-h"><b id="ia-t">&#128242; Add to your home screen</b><button type="button" class="ia-x" onclick="iosAddClose()" aria-label="Close">&#10005;</button></div>
+    <ol id="ia-steps"></ol>
+    <p class="ia-note" id="ia-note"></p>
+    <button type="button" class="ia-done" onclick="iosAddClose()">Got it</button>
+  </div>
+</div>
 <div id="voice-sheet" onclick="if(event.target===this)voiceClose()" hidden>
   <div class="vs-card" role="dialog" aria-modal="true" aria-labelledby="vs-t">
     <div class="vs-h"><b id="vs-t">&#128483;&#65039; Spoken voice</b><button type="button" class="vs-x" onclick="voiceClose()" aria-label="Close">&#10005;</button></div>

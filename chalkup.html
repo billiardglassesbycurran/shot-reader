@@ -140,6 +140,8 @@ body.port #think{top:64px}
 .menu{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .menu .tile{grid-column:span 2;text-align:left;padding:15px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .menu .tile.half{grid-column:span 1}
+.menu .tile em.wip{align-self:flex-start;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;line-height:1.3;color:#e3b54a;border:1px solid rgba(227,181,74,.55);border-radius:8px;padding:3px 7px;margin-top:4px;background:rgba(227,181,74,.08);white-space:nowrap}
+@media (max-width:359px){.menu .tile em.wip{letter-spacing:.03em;padding:3px 5px}}
 .item.trophy{opacity:.55}.item.trophy.got{opacity:1;border-color:rgba(201,153,58,.7)}.item.trophy .tro{font-size:26px;width:40px;text-align:center;flex:none}   /* TROPHIES */
 .menu .tile b{font-size:18px;letter-spacing:.03em}
 .menu .tile span{font-size:12px;color:#b9ad95;line-height:1.35}
@@ -6421,7 +6423,7 @@ const UI = {
       '<div class="menu">' +
       '<button class="tile hero" data-act="career"><b>Career</b><span>' + (c ? esc(c.name) + ' · Level ' + c.level + ' · continue your climb' : (PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour')) + '</span></button>' +
       (PROS_ON ? '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' : '<button class="tile soon" id="proSoon" disabled aria-disabled="true"><b>Pro Mode <i>COMING SOON</i></b><span>Play as a billiards pro</span></button>') +
-      '<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span></button>' +
+      '<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span><em class="wip">PHONE VS PHONE <br>IN THE WORKS</em></button>' +   // Dec 10 2026, Adam: a small 'in the works' box for two-phone play
       '<button class="tile half" data-act="freeMenu"><b>Free Table</b><span>No rules, no pressure</span></button>' +
       '<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, cloth, photos</span></button>' +
       '<button class="tile half" data-act="help" data-back="home"><b>How to Play</b><span>Controls and rules</span></button>' +

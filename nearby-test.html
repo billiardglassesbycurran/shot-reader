@@ -12488,6 +12488,13 @@ const T0 = performance.now();
 function log(s) { const l = $('log'); l.textContent += ((performance.now() - T0) / 1000).toFixed(1) + 's  ' + s + '\n'; l.scrollTop = l.scrollHeight; }
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 log('browser: ' + navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160));
+// Newer Chrome asks before a page may reach the local network, WebRTC included (Local Network Access). Say what it answers.
+(async () => {
+  for (const n of ['local-network-access', 'local-network']) {
+    try { const s = await navigator.permissions.query({ name: n }); log('local network permission: ' + s.state); return; } catch (e) { }
+  }
+  log('local network permission: not asked by this browser');
+})();
 
 // ---- the code: only what the other phone needs, so the QR stays small and easy to scan ----
 // SR1|H or A|ice-ufrag|ice-pwd|fingerprint (hex)|candidates (;)
@@ -12515,7 +12522,7 @@ function sdpOf(c, type) {
 // What kind of address each phone offered - never the address itself (Dec 10 2026: the first real test, an S25
 // hosting and an iPhone joining, got as far as checking and failed; this says whether the phones were on one network).
 function addrKind(a) {
-  if (/\.local$/i.test(a)) return 'hidden (.local)';
+  if (!a || /\.local$/i.test(a)) return 'hidden';
   if (a.indexOf(':') >= 0) return 'IPv6';
   const p = a.split('.').map(Number);
   if (p.length !== 4 || p.some(isNaN)) return 'other';
@@ -12606,8 +12613,26 @@ function wire(ch) {
     else if (m.t === 'pong' && typeof m.ts === 'number') { const ms = Math.round(performance.now() - m.ts); $('rtt').textContent = ms + ' ms'; log('ping ' + ms + ' ms'); }
   };
 }
+// Which way did the knocks get through? For each pair of addresses tried: how many checks this phone sent, how many
+// answers came back, and how many checks ARRIVED from the other phone. Kinds only, never addresses.
+async function pairReport() {
+  if (!pc) return;
+  try {
+    const st = await pc.getStats(), rows = [];
+    st.forEach(r => {
+      if (r.type !== 'candidate-pair') return;
+      const l = st.get(r.localCandidateId), m = st.get(r.remoteCandidateId);
+      const k = c => c ? addrKind(c.address || c.ip || '') : '?';
+      rows.push(k(l) + ' -> ' + k(m) + ': ' + r.state + ', sent ' + (r.requestsSent || 0) + ', answered ' + (r.responsesReceived || 0) + ', heard from them ' + (r.requestsReceived || 0));
+    });
+    log('tries (' + rows.length + '):' + (rows.length ? '\n  ' + rows.slice(0, 8).join('\n  ') : ' none'));
+    let heard = 0, answered = 0; st.forEach(r => { if (r.type === 'candidate-pair') { heard += r.requestsReceived || 0; answered += r.responsesReceived || 0; } });
+    log(heard ? 'the other phone DID reach this one' : 'nothing from the other phone reached this one');
+    if (!answered) log('no answer came back from the other phone');
+  } catch (e) { log('no details (' + (e && e.name || e) + ')'); }
+}
 let failT = null, failed = false;
-function fail() { if (failed) return; failed = true; $('state').textContent = 'Could not connect'; $('state').className = 'big bad'; log('FAILED. Try both phones on one phone\'s personal hotspot.'); }
+function fail() { if (failed) return; failed = true; pairReport(); $('state').textContent = 'Could not connect'; $('state').className = 'big bad'; log('FAILED. Try both phones on one phone\'s personal hotspot.'); }
 function watch() { clearTimeout(failT); failT = setTimeout(() => { if (!dc || dc.readyState !== 'open') { log('no connection after 20 s'); fail(); } }, 20000); }
 
 // Ask for the camera FIRST, on both phones: a browser that has been given the camera shows the phone's real local
