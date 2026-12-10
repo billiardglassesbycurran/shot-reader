@@ -3163,7 +3163,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.1056</span>
+    <span id="app-ver" hidden>· V12.10.1119</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -11574,6 +11574,23 @@ function navInsetCheck() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navInsetCheck); else navInsetCheck();
 window.addEventListener('resize', function () { setTimeout(navInsetCheck, 120); });
+/* MEASURED Dec 10 2026, Adam's iPhone (iOS 26, installed, 402x874): screen 874, app area 874, menu 812 -
+   iOS reports a SHORTER height at launch (874 less the 62 of the status bar) and then gives the app the
+   whole screen WITHOUT a resize event, so the menu kept the launch number and left a band empty at the
+   bottom. Measure again after launch and on every event that might come, whenever the number is stale. */
+function appHeightSync() {
+  try {
+    var want = window.innerHeight, cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h'));
+    if (want > 0 && Math.abs(cur - want) >= 1) navInsetCheck();
+  } catch (_) {}
+}
+[250, 700, 1500, 3000, 6000].forEach(function (ms) { setTimeout(appHeightSync, ms); });
+window.addEventListener('load', appHeightSync);
+window.addEventListener('pageshow', appHeightSync);
+window.addEventListener('orientationchange', function () { setTimeout(appHeightSync, 300); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(appHeightSync, 150); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(appHeightSync, 120); });
+document.addEventListener('pointerdown', appHeightSync, { capture: true, passive: true });
 /* Long-press the 8-ball on the menu: the screen measurements, for a
    screenshot when something sits wrong on a phone we cannot test. */
 function screenInfoShow() {
@@ -11582,7 +11599,7 @@ function screenInfoShow() {
   var lines = ['Screen ' + screen.width + ' x ' + screen.height + ' @' + (window.devicePixelRatio || 1),
     'App area ' + window.innerWidth + ' x ' + window.innerHeight + (v ? ' (visible ' + Math.round(v.height) + ')' : ''),
     'Bottom inset reported ' + i.envB + 'px, kept clear ' + i.inset + 'px',
-    'Menu height ' + document.getElementById('modes-hub').clientHeight + ', 100dvh = ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100dvh;width:0;visibility:hidden'; document.body.appendChild(d); var hh = d.getBoundingClientRect().height; d.remove(); return Math.round(hh); })(),
+    'Menu height ' + document.getElementById('modes-hub').clientHeight + ' (sized to ' + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h')) || '?') + '), 100dvh = ' + (function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;height:100dvh;width:0;visibility:hidden'; document.body.appendChild(d); var hh = d.getBoundingClientRect().height; d.remove(); return Math.round(hh); })(),
     'Installed app: ' + (i.standalone ? 'yes' : 'no') + ' · ' + (i.android ? 'Android' : 'not Android') + ' · ' + ch,
     'Version ' + (((document.getElementById('app-ver') || {}).textContent || '').match(/V[\d.]+/) || ['?'])[0]];
   var o = window._screenInfoEl;
