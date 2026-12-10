@@ -2266,6 +2266,7 @@ body.table-mode.tm-col:not(.tm-read) #tm-side { display: flex; flex-wrap: wrap; 
 
 body:not(.table-mode) #hdr-rules-btn,
 body.table-mode #hdr-tour-btn,
+body.table-mode #mini-view,
 body.table-mode #scan-steps,
 body.table-mode #sticky-action-bar { display: none !important; }
 
@@ -2766,14 +2767,16 @@ body.hub-mode #modes-hub { display:flex; flex-direction:column; }
 .hub-txt b .hub-tag { position:static; display:inline-block; -webkit-line-clamp:unset; margin:0; padding:1px 6px;
   font-size:8.5px; line-height:1.5; letter-spacing:1.1px; border-radius:6px; white-space:nowrap; }
 .hub-txt b .hub-tag[hidden] { display:none; }
-.hub-util { padding:10px 10px 0; margin-bottom:12px; }
+.hub-util { padding:10px 10px 2px; margin-bottom:0; }
 .hub-mark { margin:auto 10px 0; padding:10px 4px calc(6px + var(--sab)); text-align:left; }
 .hub-mark .lg { font-size:17px; }
 /* phones: the shop's name is already in the header and on its own row - a
    third time in the footer only took height from the rows (Dec 5 2026) */
 @media (max-width: 599px) { .hub-mark .lg { display:none; } .hub-shop { margin-top:0; } }
 .hub-mark .lg .sm { display:inline; font-family:'Barlow',sans-serif; font-weight:400; font-size:12px; color:#8a7a66; }
-.hub-shop { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+.hub-shop { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:2px; }
+.hub-shop .site { white-space:nowrap; }
+@media (max-width: 359px) { .hub-shop { gap:8px; } }
 .hub-mark a.site { margin-top:0; padding:12px 0 10px; font-size:13.5px; }
 .hub-soc { margin-top:0; gap:8px; }
 .hub-soc a { width:40px; height:40px; }
@@ -3141,10 +3144,10 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Rules stays
          here for TABLE MODE only (it shares this header and is the one button it keeps). The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.9.1149</span>
+    <span id="app-ver" hidden>· V12.10.0638</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
-        <button class="help-btn" id="hdr-tour-btn" onclick="showWelcome()" title="Welcome tour"><span style="font-size:14px">👋</span> Tour</button>
+        <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
         <button class="help-btn" id="hdr-rules-btn" onclick="toggleRules()" title="Official game rules"><span style="font-size:14px">📜</span> Rules</button>
       </div>
     </div>
@@ -16682,8 +16685,11 @@ var HUB_TOUR = [
   { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
-  { sel:'#dest-bar', n:'Where you are, and the way back', d:'This bar names the screen you’re on. ‹ MENU goes back to the main menu.' },
-  { sel:'#mini-view', n:'Simple vs Advanced', d:'SIMPLE: which ball, which pocket, how hard. ADV adds the diamond system, spin, aiming aids and tuning.' },
+  /* Dec 10 2026, Adam: the tour "needs better explaining of this mode and difference between simple and advance
+     mode" - so it opens with what the mode does, and Simple and Advanced get a step each. */
+  { sel:'#dest-bar', n:'Scan & Read: what it does', d:'Take or upload a photo of your table. The app finds the balls and tells you the best shot: which ball, which pocket and how hard. ‹ MENU goes back.' },
+  { sel:'#mini-view', n:'SIMPLE mode (the default)', d:'Just the answer, in plain words: the ball, the pocket and how hard the shot is. It reads by itself — nothing to set up or tune. Best for most players.' },
+  { sel:'#mini-view', n:'ADV (Advanced) mode', d:'Everything SIMPLE shows, plus the details: aim lines on the photo, cut angles, the cue ball’s path, spin, kicks with the diamond system, and settings to tune the AI. Switch any time.' },
   { sel:'#view-mode-card', n:'Perspective Mode', d:'Player View for a normal standing angle, Overhead if the phone is above the table. Advanced only.' },
   { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size, folded away. The 🎱 button on any answer changes the game too.' },
   { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera — it never turns on by itself. Then it finds the table and the balls and reads the shot.' },
@@ -17436,7 +17442,7 @@ try {
           <div><div class="help-item-title">When the camera is on</div><div class="help-item-desc">The camera <strong>never switches itself on</strong>. In <strong>Scan &amp; Read the Shot</strong> it waits for you to tap <strong>Start Camera</strong>, every session. <strong>Table Mode</strong> turns it on when you choose that mode, because it needs a live view. It <strong>switches itself off</strong> when you go back to the menu, open your saved reads, or leave Table Mode &mdash; so it is never quietly running in the background using your battery.</div></div>
           <div><div class="help-item-title">Saved Reads (Shot History)</div><div class="help-item-desc">Tap <strong>&#128190; Save this read</strong> under any answer. To see them, tap <strong>Saved reads</strong> in the empty picture area of <strong>Scan &amp; Read the Shot</strong> &mdash; before a photo is loaded, or after &#10005; clears it &mdash; and restore one to bring the photo and your marks back. The last few are kept <strong>on this phone only</strong> — nothing is uploaded anywhere.</div></div>
           <div><div class="help-item-title">Which one should I use?</div><div class="help-item-desc"><strong>Table Mode is the one to use while you are actually playing.</strong> Stand the phone up <strong>sideways (landscape)</strong> where it can see the whole table — that is the shape of a pool table, so it fills the screen with nothing cropped and nothing to scroll. Then leave it alone — it watches, waits for the balls to stop rolling, reads the shot and says it out loud. You never touch the phone between shots, which matters when it is your turn and you are holding a cue.<br><br><strong>Scan &amp; Read the Shot</strong> is the one-at-a-time version: take a photo and the answer comes by itself; tap a ball it got wrong and it reads again. Better for studying a layout after the fact, showing someone a shot, or reading a photo you already took — one photo at a time.</div></div>
-          <div><div class="help-item-title">What Table Mode hides</div><div class="help-item-desc">Table Mode is built to be read from across the room, so it puts away everything you don&rsquo;t need mid-rack — the setup panel, the picture area and the buttons at the bottom. <strong>Tour</strong> and <strong>Guide</strong> step away too, since they describe the setup flow. <strong>📜 Rules</strong> stays, because the game&rsquo;s rules matter whatever screen you are on.</div></div>
+          <div><div class="help-item-title">What Table Mode hides</div><div class="help-item-desc">Table Mode is built to be read from across the room, so it puts away everything you don&rsquo;t need mid-rack — the setup panel, the picture area and the buttons at the bottom. <strong>Tour</strong> and the <strong>Simple / Advanced</strong> switch step away too, since they belong to the Scan page. <strong>📜 Rules</strong> stays, because the game&rsquo;s rules matter whatever screen you are on.</div></div>
           <div><div class="help-item-title">Try a Sample Shot</div><div class="help-item-desc">No table around? In <strong>Scan &amp; Read the Shot</strong>, tap <strong>&#127891; Try a sample shot</strong> &mdash; a practice layout loads on a drawn table and the full analysis runs on it: crown, ghost ring, contact key, difficulty. Great for showing a friend what the app does. Load any real photo to leave sample mode.</div></div>
         </div>
         <div class="help-item">
@@ -17530,7 +17536,7 @@ try {
   <div id="hub-rail">
     <div class="hub-crest">
       <div class="hub-8"><span>8</span></div>
-      <div><h2>Shot Reader</h2><p>CURRAN OPTICIANS &middot; EST. 1952</p></div>
+      <div><h2>Shot Reader</h2><p>SEE THE TABLE &middot; READ THE SHOT</p></div>
     </div>
   </div>
   <!-- Dec 9 2026, Adam: the Curran logo moved here from the top of the Scan page. A picture, not a link. -->
@@ -17538,6 +17544,20 @@ try {
 
   <div class="hub-eyebrow">WHERE TO?</div>
 
+  <!-- TOUR / RULES / GUIDE at the TOP, above Live Tracking (Dec 10 2026, Adam: "maybe those three buttons belong at
+       the top"). Sideways they were already in the header; the grid places them there whatever their order. -->
+  <div class="hub-util">
+    <!-- Every Tour button opens the welcome card first; its own button starts the tour. -->
+    <button onclick="showWelcome()">TOUR</button>
+    <!-- RULES and GUIDE come back to the menu (Dec 5 2026). Both used to
+         close it first - from the days before the menu was home - so closing
+         either left the player on the Scan page, which they never asked for.
+         Rules opens over the menu. The Guide cannot (it lives inside the page
+         the menu hides, and the menu's rows took its taps - measured), so it
+         opens as before and closing it brings the menu back: hubGuide. -->
+    <button onclick="toggleRules()">RULES</button>
+    <button onclick="hubGuide()">GUIDE</button>
+  </div>
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
@@ -17601,18 +17621,6 @@ try {
     <span><b>Add Shot Reader to your home screen</b><br>Opens full screen, like an app</span>
   </button>
 
-  <div class="hub-util">
-    <!-- Every Tour button opens the welcome card first; its own button starts the tour. -->
-    <button onclick="showWelcome()">TOUR</button>
-    <!-- RULES and GUIDE come back to the menu (Dec 5 2026). Both used to
-         close it first - from the days before the menu was home - so closing
-         either left the player on the Scan page, which they never asked for.
-         Rules opens over the menu. The Guide cannot (it lives inside the page
-         the menu hides, and the menu's rows took its taps - measured), so it
-         opens as before and closing it brings the menu back: hubGuide. -->
-    <button onclick="toggleRules()">RULES</button>
-    <button onclick="hubGuide()">GUIDE</button>
-  </div>
 
 
   <div class="hub-mark">
