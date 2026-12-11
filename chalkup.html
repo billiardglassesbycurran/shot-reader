@@ -914,7 +914,7 @@ const STAT_KEYS = ['pow', 'acc', 'spn', 'pos', 'str', 'clu'];
 const STAT_INFO = {
   pow: ['Power', 'Top cue speed — bigger breaks, more reach'],
   acc: ['Accuracy', 'Longer object-ball aiming line'],
-  spn: ['Spin', 'How far off-centre you can strike the cue ball'],
+  spn: ['Spin', 'How far off-center you can strike the cue ball'],
   pos: ['Position', 'Shows where the cue ball travels after contact'],
   str: ['Strategy', 'Aim line reads cushions for kicks and banks'],
   clu: ['Clutch', 'Keeps your aiming aids steady on the money ball']
@@ -1078,7 +1078,7 @@ function mkShot(o) {
 }
 
 const DRILLS = [
-  { id: 'straight', name: 'Straight In', desc: 'Dead-straight pots. Find the centre of the cue ball and the centre of the pocket.',
+  { id: 'straight', name: 'Straight In', desc: 'Dead-straight pots. Find the center of the cue ball and the center of the pocket.',
     thr: [3, 4, 5], shots: [
       mkShot({ obj: [224, 97], p: 5, dist: 35 }), mkShot({ obj: [204, 77], p: 5, dist: 60 }),
       mkShot({ obj: [127, 45], p: 1, dist: 55 }), mkShot({ obj: [60, 58], p: 0, dist: 70 }),
@@ -1088,15 +1088,15 @@ const DRILLS = [
       mkShot({ obj: [215, 30], p: 2, cut: 15, dist: 50 }), mkShot({ obj: [127, 30], p: 1, cut: -25, dist: 55 }),
       mkShot({ obj: [40, 95], p: 3, cut: 35, dist: 60 }), mkShot({ obj: [200, 95], p: 5, cut: -45, dist: 55 }),
       mkShot({ obj: [60, 35], p: 0, cut: 55, dist: 50 })] },
-  { id: 'stop', name: 'Stop Shot', desc: 'Pot the ball and kill the cue ball inside the ring. Hit centre or just below, firmly.',
+  { id: 'stop', name: 'Stop Shot', desc: 'Pot the ball and kill the cue ball inside the ring. Hit center or just below, firmly.',
     thr: [2, 3, 4], shots: [
       mkShot({ obj: [200, 40], p: 2, dist: 40, zone: { along: 0, r: 9 } }), mkShot({ obj: [127, 75], p: 4, dist: 45, zone: { along: 0, r: 9 } }),
       mkShot({ obj: [70, 80], p: 3, dist: 60, zone: { along: 0, r: 9 } }), mkShot({ obj: [170, 75], p: 5, dist: 75, zone: { along: 0, r: 9 } })] },
-  { id: 'follow', name: 'Follow', desc: 'Strike above centre so the cue ball rolls on into the ring.',
+  { id: 'follow', name: 'Follow', desc: 'Strike above center so the cue ball rolls on into the ring.',
     thr: [2, 3, 4], shots: [
       mkShot({ obj: [160, 60], p: 2, dist: 40, zone: { along: 38, r: 13 } }), mkShot({ obj: [127, 85], p: 1, dist: 30, zone: { along: 40, r: 13 } }),
       mkShot({ obj: [110, 70], p: 3, dist: 45, zone: { along: 55, r: 13 } }), mkShot({ obj: [140, 50], p: 5, dist: 50, zone: { along: 30, r: 12 } })] },
-  { id: 'draw', name: 'Draw', desc: 'Strike below centre to pull the cue ball back into the ring.',
+  { id: 'draw', name: 'Draw', desc: 'Strike below center to pull the cue ball back into the ring.',
     thr: [2, 3, 4], shots: [
       mkShot({ obj: [205, 45], p: 2, dist: 30, zone: { along: -30, r: 13 } }), mkShot({ obj: [127, 40], p: 1, dist: 35, zone: { along: -40, r: 13 } }),
       mkShot({ obj: [55, 75], p: 3, dist: 35, zone: { along: -50, r: 13 } }), mkShot({ obj: [195, 85], p: 5, dist: 45, zone: { along: -25, r: 12 } })] },
@@ -6678,7 +6678,7 @@ const UI = {
       (PROS_ON ? '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' : '<button class="tile soon" id="proSoon" disabled aria-disabled="true"><b>Pro Mode <i>COMING SOON</i></b><span>Play as a billiards pro</span></button>') +
       '<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span><em class="wip">PHONE VS PHONE <br>IN THE WORKS</em></button>' +   // Dec 10 2026, Adam: a small 'in the works' box for two-phone play
       '<button class="tile half" data-act="freeMenu"><b>Free Table</b><span>No rules, no pressure</span></button>' +
-      '<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, cloth, photos</span></button>' +
+      '<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, rooms, backup</span></button>' +
       '<button class="tile half" data-act="help" data-back="home"><b>How to Play</b><span>Controls and rules</span></button>' +
       (() => { const L = trophyList(), n = L.filter(t => t.got).length; return '<button class="tile" data-act="trophies"><b>Trophies</b><span>' + n + ' of ' + L.length + ' won</span></button>'; })() +   // TROPHIES
       '</div>' + (Save.mem ? '<div class="note">This browser is blocking storage, so progress will only last until you close the page.</div>' : ''));
@@ -6699,12 +6699,12 @@ const UI = {
     this.screen(this.head('How to Play', back || 'home') + '<div class="card help">' +
       '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk round the table to each shot.</li></ul>' +
       '<b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul>' +
-      '<b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for english.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button to chalk the tip; each shot wears some off. Keep the bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>. Too much throws the shot a little. A centre hit never miscues.</li></ul>' +
+      '<b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button to chalk the tip; each shot wears some off. Keep the bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>. Too much throws the shot a little. A center hit never miscues.</li></ul>' +
       '<b>During a match</b><ul><li>Tap <b>☰</b> to pause. From there: <b>Settings</b>, <b>Controls</b>, <b>Sound</b>, and what the room offers.</li></ul>' +
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, levelling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep; <b>Restore a backup</b> brings it back.</li></ul>' +
+      '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, leveling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep; <b>Restore a backup</b> brings it back.</li></ul>' +
       '<b>Cues</b><ul><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li></ul>' +
       '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
@@ -6726,7 +6726,7 @@ const UI = {
       '<div>' + lab + 'SOUND</div><div class="seg"><button data-act="setSound" data-v="1" class="' + (s.sound ? 'on' : '') + '">On</button><button data-act="setSound" data-v="0" class="' + (!s.sound ? 'on' : '') + '">Off</button></div></div>' +
       '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join('') + '</div></div>' +
       '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
-      '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends at the dive bar, club players in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
+      '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends and the first club players at the dive bar, the rest in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       (R3.active ? '<div>' + lab + 'ROOM SOUND</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setAmb" data-v="' + o[0] + '" class="' + ((s.amb !== false) === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Each room’s background sound, and the announcer in the arena.</div></div>' : '') +
       (PROS_ON ? '<div>' + lab + 'PRO AIM GUIDE</div><div class="seg">' + [['short', 'Short'], ['full', 'Full']].map(o => '<button data-act="setProGuide" data-v="' + o[0] + '" class="' + ((s.proGuide === 'full') === (o[0] === 'full') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Against a pro: a short line for the object ball and none for the cue ball after contact.</div></div>' : '') +
@@ -6746,7 +6746,7 @@ const UI = {
     this.screen(this.head('New Career', 'home') + '<div class="card list">' +
       '<label class="f">Player name<input id="nmIn" maxlength="16" placeholder="Your name" autocomplete="off"></label>' +
       '<div><div class="note" style="text-align:left;margin-bottom:6px">CUE</div><div class="swatches">' + cues.map(c => '<button data-act="pickCue" data-v="' + c + '" style="--c:' + c + '" class="' + (c === this.newCue ? 'on' : '') + '"></button>').join('') + '</div></div>' +
-      '<div class="note" style="text-align:left">You start with every rating at ' + START_STAT + ' and 4 skill points. Earn more by levelling up and by earning stars in drills and challenges. Progress is saved on this device only.</div>' +
+      '<div class="note" style="text-align:left">You start with every rating at ' + START_STAT + ' and 4 skill points. Earn more by leveling up and by earning stars in drills and challenges. Progress is saved on this device only.</div>' +
       '<button class="btn gold" data-act="createCareer">Next: create your player</button></div>');
   },
   career(tab) {
@@ -6796,8 +6796,8 @@ const UI = {
     const old = $('avPanel'), y = old ? old.scrollTop : 0;
     this.screen('<div class="avwrap"><div class="avview" id="avView">' + (R3.active ? '' : '<div class="note">Switch Graphics to 3D in Settings to see your character here.</div>') + '</div>' +
       '<div class="avpanel card" id="avPanel"><div class="top"><h1>Your player</h1><button class="btn sm" data-act="lookRandom">Shuffle</button><button class="btn sm gold" data-act="avatarDone">' + (this.avNew ? 'Start career' : 'Done') + '</button></div>' +
-      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair colour', sw('hairC', HAIRC)) +
-      row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top colour', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
+      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair color', sw('hairC', HAIRC)) +
+      row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top color', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
       row('Build', seg('build', [0, 1, 2], BUILDS)) + row('Height', seg('height', [0, 1, 2], HEIGHTS)) +
       row('Cue', sw('cue', ['#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#8a5a14', '#2b2b2b'], c.cue)) +
       row('Photo', '<div class="row" style="justify-content:flex-start;align-items:center">' + ava({ id: 'me', name: c.name, color: c.cue }) + '<button class="btn sm" data-act="photoAdd" data-id="me">' + (own ? 'Change photo' : 'Add photo') + '</button>' + (own ? '<button class="btn sm" data-act="photoDel" data-id="me">Remove</button>' : '') + '</div><div class="note" style="text-align:left">Shown on your name plate, the scoreboard and the versus screen. It stays on this device.</div>') +
@@ -6810,7 +6810,7 @@ const UI = {
   // ---------- pro mode ----------
   proSelect() {
     if (!PROS_ON) { this.home(); return; }   // PROS HIDDEN
-    this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power. Beat a pro in Career to unlock them.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</div><div class="grid2">' +
+    this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — full spin, big power. Beat a pro in Career to unlock them.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</div><div class="grid2">' +
       PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<div class="proslot"><button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>' + proLink(p, 1) + '</div>').join('') +
       '</div><div class="note">Ratings are invented for this game and are not real-world statistics.' + (PROS.some(p => p.made) ? ' ' + esc(PROS.filter(p => p.made).map(p => p.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' and $1')) + ' are made-up players.' : '') + '</div>');
   },

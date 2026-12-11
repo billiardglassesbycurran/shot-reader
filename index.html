@@ -3222,7 +3222,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.11.0244</span>
+    <span id="app-ver" hidden>· V12.11.0410</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -8833,7 +8833,7 @@ function _detectTableCorners(el, natW, natH) {
     /* Saying "no green or blue cloth" is confusing when a table IS in frame -
        it reads as though the app is blind. The usual cause is warm room light
        dragging the cloth's colour toward orange, so name that instead. */
-    window._scanWhy = 'can\u2019t pick the cloth out \u2014 warm light is washing its colour out';
+    window._scanWhy = 'can\u2019t pick the cloth out \u2014 warm light is washing its color out';
     return null;
   }
   if (pts.length < SW*SH*0.030) { window._scanWhy = 'move closer \u2014 table too small in frame'; return null; }
@@ -17036,7 +17036,7 @@ window.addEventListener('appinstalled', function () {
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
   { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live on camera. Phone sideways, all 6 pockets in view. It uses more battery than the rest of the app.' },
-  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool game, just for fun: a career against club players and pros, four rooms, trophies to win.' },
+  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, four rooms to walk round, darts, an arcade, trophies.' },
   { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
@@ -17382,7 +17382,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">🗂️</div>
-          <div><div class="help-item-title">Eight modes, one screen</div><div class="help-item-desc"><strong>Live Tracking</strong> follows every ball on camera (beta). <strong>Chalk Up Billiards</strong> is a pool game, just for fun. <strong>Scan &amp; Read the Shot</strong> reads one photo. <strong>Table Mode</strong> reads every shot from a stand. <strong>Big Scoreboard</strong> keeps score in numbers you can read across the room. <strong>Learn the Diamonds</strong> teaches kicks and banks. <strong>Eye Check</strong> tests how well you see the balls. <strong>Curran Opticians</strong> is about us and our billiard glasses.</div></div>
+          <div><div class="help-item-title">Eight modes, one screen</div><div class="help-item-desc"><strong>Live Tracking</strong> follows every ball on camera (beta). <strong>Chalk Up Billiards</strong> is a 3-D pool world to play and explore. <strong>Scan &amp; Read the Shot</strong> reads one photo. <strong>Table Mode</strong> reads every shot from a stand. <strong>Big Scoreboard</strong> keeps score in numbers you can read across the room. <strong>Learn the Diamonds</strong> teaches kicks and banks. <strong>Eye Check</strong> tests how well you see the balls. <strong>Curran Opticians</strong> is about us and our billiard glasses.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧭</div>
@@ -17966,7 +17966,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">🎮</div>
-          <div><div class="help-item-title">Opening it</div><div class="help-item-desc">A pool game on the menu, just for fun. It needs a connection the first time you open it; after that it opens offline too. <strong>‹ Shot Reader</strong> on the game&rsquo;s home screen brings you back here, and its own <strong>How to Play</strong> covers the controls.</div></div>
+          <div><div class="help-item-title">Opening it</div><div class="help-item-desc">A 3-D pool world on the menu: play matches, walk the rooms, try darts and the arcade. It needs a connection the first time you open it; after that it opens offline too. <strong>‹ Shot Reader</strong> on the game&rsquo;s home screen brings you back here, and its own <strong>How to Play</strong> covers the controls.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🏁</div>
@@ -18130,7 +18130,7 @@ try {
          over the hub - see gameOpen. GAME_ON = false takes the row away. -->
     <button class="hub-row" id="hub-game" data-hub="game" onclick="hubGo('game')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T8" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#4a5568"/><stop offset=".6" stop-color="#262d3a"/><stop offset="1" stop-color="#10141c"/></radialGradient><linearGradient id="hb3K8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a0"/><stop offset="1" stop-color="#c8944a"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T8)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="28" cy="56" rx="19" ry="3.6" fill="#000" opacity=".4"/><path d="M9 32 27 40V58L9 50Z" fill="#1f63ad"/><path d="M27 40 45 32V50L27 58Z" fill="#2f86dc"/><path d="M9 32 27 24 45 32 27 40Z" fill="#7fc8ff"/><ellipse cx="27" cy="32" rx="9.5" ry="4.2" fill="#2f7fc8"/><ellipse cx="27" cy="32.8" rx="6.2" ry="2.5" fill="#1d5f9e"/><path d="M9 32 27 40 45 32" fill="none" stroke="#bfe4ff" stroke-opacity=".7" stroke-width="1"/><path d="M12 38.5 24 43.8v9L12 47.5Z" fill="#f6efe2" opacity=".2"/><path d="M55.5 6.5 33.5 28.5" stroke="url(#hb3K8)" stroke-width="5.4" stroke-linecap="round"/><path d="M37.6 24.4 33.9 28.1" stroke="#f6efe2" stroke-width="5.4" stroke-linecap="butt"/><path d="M33.9 28.1 32.4 29.6" stroke="#3b82c8" stroke-width="5.4" stroke-linecap="round"/></svg></span>
-      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>Play a few racks, just for fun</span></span>
+      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>A pool world to play and explore</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -18648,7 +18648,7 @@ try {
       <div class="welcome-since">Since 1952</div>
       <h2>Welcome to Shot Reader</h2>
       <div class="welcome-by">Brought to you by <strong>Curran Opticians</strong></div>
-      <div class="welcome-body">Three generations of crafting custom billiard glasses — now a <strong>free tool</strong> that reads your table. <strong>Snap it live with your camera</strong> or <strong>upload a photo</strong>, and we’ll help you find the shot. Want a quick tour?</div>
+      <div class="welcome-body">Family opticians since 1952 and makers of custom billiard glasses. Shot Reader is our <strong>free app</strong> for your game: <strong>read a shot</strong>, keep score, check your eyes, play Chalk Up. Want a quick tour?</div>
       <button class="welcome-go" onclick="startTour()">Take the quick tour &rarr;</button>
       <button class="welcome-skip" onclick="dismissWelcome()">Skip &mdash; I&rsquo;ll explore on my own</button>
     </div>
