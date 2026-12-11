@@ -2537,6 +2537,16 @@ body.score-mode #scoreboard {
            font-size: clamp(13px, 3.8vw, 16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sb-big  { font-family:'Barlow Condensed',sans-serif; font-weight:700; line-height:.92;
            font-size: clamp(46px, 17vw, 82px); white-space:nowrap; }
+/* SHORT UPRIGHT SCREENS (Dec 11 2026, found recording the promo videos): each card had a fixed share of the height and
+   the number is sized by width, so under ~700px tall the number ran 6-66px out of its card (iPhone SE 375x667 9px,
+   360x640 17, an SE in Safari 375x553 66) - into the other card and under PASS TURN. Here the cards keep their full
+   height (the hint line goes, two gaps tighten) and the page scrolls the last buttons into reach on the smallest. */
+@media (orientation: portrait) and (max-height: 700px) {
+  #sb-hint { display: none; }
+  #sb-panels { flex: none; gap: 8px; margin-top: 8px; }
+  .sb-panel { flex: none; min-height: auto; }
+  body.score-mode #scoreboard { overflow-y: auto; }
+}
 .sb-unit { font-family:'Barlow Condensed',sans-serif; font-size: clamp(9px,2.8vw,11px);
            letter-spacing:1px; color: var(--text-muted); }
 .sb-group { font-family:'Barlow Condensed',sans-serif; font-weight:700;
@@ -3212,7 +3222,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.11.0210</span>
+    <span id="app-ver" hidden>· V12.11.0244</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
