@@ -416,6 +416,8 @@ body::before {
 #voice-sheet .vs-row { display:flex; gap:8px; align-items:center; }
 #voice-sheet .vs-row .voice-pick { margin-top:0; flex:1; min-width:0; }
 #voice-sheet .vs-note { margin:8px 0 0; font-size:13px; color:var(--text-muted); }
+#voice-sheet .vs-tip { margin:6px 0 0; font-size:13px; line-height:1.35; color:var(--text-muted); }
+#voice-sheet .vs-tip[hidden] { display:none; }
 .voice-pick { display:block; width:100%; margin-top:6px; min-height:44px; padding:0 10px; font:500 15px 'Barlow',sans-serif; color:var(--text); background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.22); border-radius:8px; }
 .voice-test { flex:none; align-self:flex-end; min-height:44px; min-width:72px; padding:0 12px; font:700 14px 'Barlow',sans-serif; color:var(--text); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:8px; cursor:pointer; }
 .autoscan-label { font-family:'Barlow',sans-serif; font-size:14px; font-weight:600; color:var(--text); flex:1; }
@@ -3205,7 +3207,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.10.0952</span>
+    <span id="app-ver" hidden>· V12.11.0738</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -16687,7 +16689,18 @@ function voiceOpen() {
   if (vs) vs.checked = !!(c && c.checked);
   var sup = speechSupported(), p = document.getElementById('vs-pick'); if (p) p.parentNode.hidden = !sup;
   var n = sh.querySelector('.vs-note'); if (n) n.textContent = sup ? 'These are the voices on this phone.' : 'This browser can’t speak out loud.';
+  var t = document.getElementById('vs-tip'), tx = sup ? voiceTip() : ''; if (t) { t.textContent = tx; t.hidden = !tx; }
   sh.hidden = false;
+}
+/* VOICE TIP (Dec 11 2026, Adam: "Add the tip"). A page sees only the voices the phone hands it, and on Android
+   one an accent with no man / woman choice - that is set in the phone. So the sheet says where, for THIS kind of
+   phone only (fixed words, set as text). A computer gets no tip. The menu names are the makers' usual ones and
+   differ a little by maker - NOT checked on a real phone. */
+function voiceTip(ua, touch) {
+  ua = ua || navigator.userAgent || ''; if (touch === undefined) touch = navigator.maxTouchPoints || 0;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return 'More voices, men’s and women’s: Settings → Accessibility → Spoken Content → Voices → English. Download one, then pick it here.';
+  if (/Android/i.test(ua)) return 'Men’s and women’s voices are set in the phone: Settings → search “text-to-speech” → tap ⚙ beside the engine → English → pick a voice.';
+  return '';
 }
 function voiceClose() { var sh = document.getElementById('voice-sheet'); if (sh) sh.hidden = true; }
 function voiceSound(on) {
@@ -17895,7 +17908,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🏁</div>
-          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. <strong>2 players</strong> on one phone, and a <strong>free table</strong> with drills and challenges. The players&rsquo; ratings are invented, not real statistics.</div></div>
+          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; three made-up ones, then Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. <strong>2 players</strong> on one phone, and a <strong>free table</strong> with drills and challenges. The players&rsquo; ratings are invented, not real statistics.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧊</div>
@@ -17935,7 +17948,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🗣️</div>
-          <div><div class="help-item-title">Change the spoken voice</div><div class="help-item-desc">Any mode that talks has the same voice sheet: <strong>VOICE</strong> in Live and Table Mode, <strong>Change the spoken voice</strong> in the Eye Check, or <strong>🗣️ Read-aloud voice</strong> in Advanced Tuning. The choices are the voices on your phone (▶ Test plays one), and you can switch speaking off there. The game&rsquo;s arena announcer uses it too.</div></div>
+          <div><div class="help-item-title">Change the spoken voice</div><div class="help-item-desc">Any mode that talks has the same voice sheet: <strong>VOICE</strong> in Live and Table Mode, <strong>Change the spoken voice</strong> in the Eye Check, or <strong>🗣️ Read-aloud voice</strong> in Advanced Tuning. The choices are the voices on your phone (▶ Test plays one), and you can switch speaking off there. The game&rsquo;s arena announcer uses it too. <strong>Want a man&rsquo;s or a woman&rsquo;s voice?</strong> That is set in the phone, not the app: on an iPhone, Settings &rarr; Accessibility &rarr; Spoken Content &rarr; Voices; on Android, search Settings for &ldquo;text-to-speech&rdquo;. The voice sheet shows the steps for your phone.</div></div>
         </div>
         </div>
       </div>
@@ -18440,6 +18453,7 @@ try {
     <label class="vs-on"><span>Speak out loud</span><span class="toggle"><input type="checkbox" id="vs-sound" onchange="voiceSound(this.checked)"><span class="toggle-track"></span></span></label>
     <div class="vs-row"><select id="vs-pick" class="voice-pick" onchange="voicePick(this.value)" aria-label="Voice"><option value="">Phone’s default</option></select><button type="button" class="voice-test" onclick="voiceTest()">&#9654; Test</button></div>
     <p class="vs-note">These are the voices on this phone.</p>
+    <p class="vs-tip" id="vs-tip" hidden></p>
   </div>
 </div>
 <div id="rules-overlay" onclick="if(event.target===this)toggleRules()" style="display:none;position:fixed;inset:0;z-index:9970;background:rgba(4,10,7,.96);align-items:flex-start;justify-content:center;padding:calc(18px + var(--sat)) 18px calc(18px + var(--sbe));overflow-y:auto">

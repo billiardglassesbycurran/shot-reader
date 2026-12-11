@@ -953,14 +953,24 @@ const PROS_ALL = [
   // Diana Baghirova (Dec 8 2026, Adam: "I can add her to a pro players. Use this image" + her Instagram). rank is only
   // the order of the boss fights now - no seed number is shown (Adam, same day) - and Adam: "brian is better than her".
   { id: 'baghirova', name: 'Diana Baghirova', rank: 7, tag: '', style: 'Saint Di aka The Angel', game: '9', color: '#2bb5c9', link: ['Instagram', '@_dibaghirova', 'https://www.instagram.com/_dibaghirova'],
-    stats: { pow: 79, acc: 90, spn: 83, pos: 87, str: 85, clu: 86 } }
+    stats: { pow: 79, acc: 90, spn: 83, pos: 87, str: 85, clu: 86 } },
+  // MORE PROS (Dec 11 2026, Adam: "add more (not real pros) to our challenge pro list"; "Have them go before Brian and
+  // diana"). Three MADE-UP players (made: 1) - invented names, nobody real. rank 10, 9, 8 puts them first among the
+  // bosses, so the two real pros stay the last boss fights. Ratings are my picks, between the best club player
+  // (Lena, 72) and Diana (85): 75, 78, 82.
+  { id: 'halloran', name: 'Rex Halloran', rank: 10, tag: '', style: 'Breaks like thunder', game: '9', color: '#b8452f', made: 1,
+    stats: { pow: 90, acc: 72, spn: 70, pos: 70, str: 72, clu: 74 } },
+  { id: 'quinteros', name: 'Marisol Quinteros', rank: 9, tag: '', style: 'Bank shot specialist', game: '8', color: '#9b59b6', made: 1,
+    stats: { pow: 70, acc: 84, spn: 78, pos: 80, str: 76, clu: 78 } },
+  { id: 'ventnor', name: 'Otis Ventnor', rank: 8, tag: '', style: 'Safety and patience', game: '9', color: '#3f8f5a', made: 1,
+    stats: { pow: 74, acc: 85, spn: 80, pos: 86, str: 88, clu: 81 } }
 ];
 // PROS HIDDEN (Dec 7 2026, Adam: "Hide the pro players for now until I officially get their approval";
 // later the same day he had permission for Brian Pauley: "Keep everyone else hidden for now").
 // PRO_OK lists the pros who have said yes; only they are in PROS, and so in the game: Pro Mode, the
 // Career tour's boss fights, names, photos and photo credits. Nobody listed: Pro Mode is a COMING SOON
 // tile. Nothing saved is touched, so a pro who is added comes back with the player's progress.
-const PRO_OK = { pauly: 1, baghirova: 1 };   // Brian Pauley, Diana Baghirova. Every pro without a yes was taken OUT of the file (Dec 9 2026, Adam), not just hidden
+const PRO_OK = { pauly: 1, baghirova: 1, halloran: 1, quinteros: 1, ventnor: 1 };   // Brian Pauley, Diana Baghirova, and the three made-up players (no one to ask). Every pro without a yes was taken OUT of the file (Dec 9 2026, Adam), not just hidden
 let PROS = PROS_ALL.filter(p => PRO_OK.hasOwnProperty(p.id));
 let PROS_ON = PROS.length > 0;
 // PRO LINK (Dec 7 2026, Adam gave Brian Pauley's Instagram as a thank-you to him): the one link in the game, under a
@@ -977,7 +987,32 @@ function proById(id) { return PROS.find(p => p.id === id); }
 function proOpen(id) {
   if (!PROS_ON || !proById(id)) return false;
   const d = Save.data, c = d && d.career, i = careerTour().findIndex(o => o.boss && o.id === id);
-  return i >= 0 && ((!!c && Number.isFinite(c.tour) && c.tour > i) || (d && d.pros && Number.isFinite(d.pros[id]) && d.pros[id] > 0) === true);
+  return i >= 0 && ((!!c && ((Number.isFinite(c.tour) && c.tour > i) || beaten(c, id))) || (d && d.pros && Number.isFinite(d.pros[id]) && d.pros[id] > 0) === true);
+}
+// MORE PROS: bosses beaten are also kept by id (c.beat), so a boss added EARLIER in the tour does not take a win
+// away. A save from before (no c.tv) had the tour [club..., Diana, Brian]: its wins over them go into c.beat, the
+// tour goes back to the first boss not yet played, and the bosses already beaten are stepped over (tourSkip).
+// THE CURRAN is kept by a player who had every trophy before the new bosses came (c.grail; Adam: yes), and from
+// now on by anyone who wins them all once.
+const TOUR_V = 2, TOUR_V1 = ['baghirova', 'pauly'];
+function beaten(c, id) { return !!(c && c.beat && typeof c.beat === 'object' && c.beat[id] === 1); }
+function tourSkip(c) { const t = careerTour(); while (c.tour < t.length && beaten(c, t[c.tour].id)) c.tour++; }
+function tourMigrate() {
+  const c = Save.data && Save.data.career; if (!c || typeof c !== 'object') return;
+  const b = {}; if (c.beat && typeof c.beat === 'object' && !Array.isArray(c.beat)) for (const k of Object.keys(c.beat).slice(0, 40)) if (/^[a-z0-9_]{1,24}$/.test(k) && c.beat[k] === 1) b[k] = 1;
+  c.beat = b; if (c.grail !== 1) delete c.grail; if (!(Number.isInteger(c.bonus) && c.bonus > 0 && c.bonus <= HOUSE.length)) delete c.bonus;   // HOUSE MATCH
+  if (!Number.isInteger(c.tour) || c.tour < 0) c.tour = 0;
+  if (c.tv !== TOUR_V) {
+    const n = CLUB.length, was = c.tour;
+    TOUR_V1.forEach((id, i) => { if (was > n + i) b[id] = 1; });
+    if (was > n) {
+      c.tour = n;
+      const made = PROS.filter(p => p.made).map(p => 'boss_' + p.id);
+      if (was >= n + TOUR_V1.length && trophyList().every(t => t.got || t.id === 'tour' || t.id === 'house' || made.includes(t.id))) c.grail = 1;
+    }
+    c.tv = TOUR_V;
+  }
+  tourSkip(c); Save.store();
 }
 
 // Fictional club players for the early career ladder.
@@ -996,6 +1031,20 @@ function careerTour() {
   }));
   return PROS_ON ? CLUB.concat(bosses) : CLUB.slice();
 }
+// HOUSE MATCH (Dec 11 2026, Adam: "Thoughts on adding Adam Curran and Bill Curran to this even though they aren't
+// pros. Its kinda a nice Easter egg"; asked whether to build it as a hidden bonus after Brian and whether Bill is OK with
+// his name in the game, he said "Yes"). The shop's own: NOT pros, never in PROS, Pro Mode or the tour's count, so
+// Tour Champion and The Curran are untouched. Hidden until the Career tour is finished; then the Tour tab shows a
+// HOUSE MATCH in the basement: Adam, then Bill. c.bonus = how many of the two are beaten (0-2). Nothing on any other
+// screen or in How to Play says it is there. Ratings, lines and looks are my picks, Adam's to change.
+const HOUSE = [
+  { id: 'acurran', name: 'Adam Curran', style: 'Third generation · Curran Opticians', game: '8', race: 3, color: '#7a1f1f', xp: 1500,
+    stats: { pow: 84, acc: 86, spn: 82, pos: 85, str: 84, clu: 86 } },
+  { id: 'bcurran', name: 'Bill Curran', style: 'Second generation · Curran Opticians', game: '9', race: 3, color: '#c9993a', xp: 1800,
+    stats: { pow: 86, acc: 93, spn: 88, pos: 92, str: 95, clu: 92 } }
+];
+function houseOpen(c) { return !!c && PROS_ON && Number.isInteger(c.tour) && c.tour >= careerTour().length; }
+function houseWon(c) { return c && Number.isInteger(c.bonus) && c.bonus >= 0 && c.bonus <= HOUSE.length ? c.bonus : 0; }
 // Pro tour: the other five pros, lowest seed first.
 function proTour(id) {
   return PROS.filter(p => p.id !== id).sort((a, b) => b.rank - a.rank).map(p => ({
@@ -3882,6 +3931,13 @@ const LOOKS = {
   // Diana Baghirova: hair and jumper follow her photo. It is a turned, tilted selfie (tried on the head: lopsided),
   // so like Brian's it is her name plate and menu picture and her 3-D face is drawn.
   baghirova: { skin: SKINS[0], hair: 'long', hairC: '#4a3626', top: 'long', topC: '#aeb3bd', pantC: PANTC[0], build: 0, height: 1, body: 1, draw: 1 },
+  // MORE PROS: the three made-up players, drawn faces (no photo)
+  halloran: { skin: SKINS[1], hair: 'short', hairC: '#17120f', top: 'tee', topC: '#b8452f', pantC: PANTC[0], build: 2, height: 2 },
+  quinteros: { skin: SKINS[2], hair: 'ponytail', hairC: '#3b2516', top: 'polo', topC: '#9b59b6', pantC: PANTC[1], build: 0, height: 1, body: 1 },
+  ventnor: { skin: SKINS[4], hair: 'bald', hairC: '#8d8d8d', top: 'vest', topC: '#3f8f5a', pantC: PANTC[0], build: 1, height: 1 },
+  // HOUSE MATCH: opticians, so glasses; hair and clothes are guesses until Adam says
+  acurran: { skin: SKINS[0], hair: 'short', hairC: '#3b2516', top: 'polo', topC: '#7a1f1f', pantC: PANTC[0], build: 1, height: 2, draw: 1, glasses: 1 },
+  bcurran: { skin: SKINS[0], hair: 'short', hairC: '#8d8d8d', top: 'vest', topC: '#1f4f7a', pantC: PANTC[2], build: 1, height: 1, draw: 1, glasses: 1 },
   c2: { body: 1 }, c4: { body: 1 }, c6: { body: 1 }   // AVATARS 2: the club players named as women
 };
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
@@ -5112,14 +5168,14 @@ const Backup = {
     const d = this.pending; this.pending = null; if (!d) return;
     const keepS = Save.data.settings; delete d.when; d.settings = keepS;
     try { localStorage.setItem(Save.KEY, JSON.stringify(d)); } catch (e) { UI.toast('This browser would not store it', 'bad'); return; }
-    Save.load(); if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); }
+    Save.load(); tourMigrate(); if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); }   // MORE PROS
     try { Actors.refreshPlates(); } catch (e) { } if (R3.trophyCase) R3.trophyCase(trophyKinds());   // TROPHY CASE
     this.keep(); UI.toast('Progress restored', 'good'); UI.settings();
   }
 };
 
 function newCareer(name, cue) {
-  return { name: name || 'Player', cue: cue || '#7a1f1f', look: randomLook(), level: 1, xp: 0, sp: 4, stats: flatStats(START_STAT), drills: {}, chall: {}, tour: 0, wins: 0, losses: 0 };
+  return { name: name || 'Player', cue: cue || '#7a1f1f', look: randomLook(), level: 1, xp: 0, sp: 4, stats: flatStats(START_STAT), drills: {}, chall: {}, tour: 0, wins: 0, losses: 0, beat: {}, tv: TOUR_V };
 }
 function addXp(c, xp) {
   c.xp += xp; let ups = 0;
@@ -5153,6 +5209,7 @@ const Venue = {
     const ai = (mode.players || []).find(p => p.kind === 'ai');
     if (!ai) return 'bar';
     if (proById(ai.id)) return 'arena';
+    if (HOUSE.some(h => h.id === ai.id)) return 'basement';   // HOUSE MATCH: where it all started
     const i = CLUB.findIndex(c => c.id === ai.id);
     return i >= 0 && i < 3 ? 'bar' : 'hall';
   },
@@ -5443,7 +5500,7 @@ const Cue = {
   on: false, from: null,
   got(c) {
     if (!c.need) return true; const L = trophyList();
-    if (c.need === 'all') return L.length > 0 && L.every(t => t.got);
+    if (c.need === 'all') return (!!Save.data.career && Save.data.career.grail === 1) || (L.length > 0 && L.every(t => t.got || t.id === 'house'));   // HOUSE MATCH: not needed   // MORE PROS: kept once won
     const t = L.find(t => t.id === c.need); return !!(t && t.got);
   },
   needText(c) { if (c.need === 'all') return 'Win every trophy'; const t = trophyList().find(t => t.id === c.need); return t ? 'Win the trophy ' + t.name + ': ' + t.desc : 'Locked'; },
@@ -6528,7 +6585,7 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, levelling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep; <b>Restore a backup</b> brings it back.</li></ul>' +
+      '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, levelling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep; <b>Restore a backup</b> brings it back.</li></ul>' +
       '<b>Cues</b><ul><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li></ul>' +
       '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
@@ -6590,11 +6647,16 @@ const UI = {
         '<div class="note">Each new star earns ' + CHALL_XP + ' XP and 1 skill point.</div>';
     } else if (tab === 'tour') {
       h += '<div class="list">' + tour.map((o, i) => {
-        const done = i < c.tour, locked = i > c.tour;
+        const done = i < c.tour || beaten(c, o.id), locked = i > c.tour && !done;   // MORE PROS
         return '<button class="item' + (o.boss ? ' boss' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="tourMatch" data-v="' + i + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
           '<div class="tx"><b>' + esc(o.name) + (o.boss ? '<span class="tag">BOSS</span>' : '') + '</b><small>' + (o.tag ? esc(o.tag) + ' · ' : '') + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
           '<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
-      }).join('') + '</div><div class="note">Beat each opponent to unlock the next.' + (PROS.length > 1 ? ' The pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.' : PROS_ON ? ' The pro is a boss fight — your first win is worth 5 skill points and unlocks Pro Mode.' : '') + '</div>';
+      }).join('') + '</div>' + (houseOpen(c) ? '<div class="note" style="text-align:left">HOUSE MATCH · THE BASEMENT</div><div class="list">' + HOUSE.map((o, k) => {   // HOUSE MATCH: only once the tour is done
+        const won = houseWon(c), done = k < won, locked = k > won;
+        return '<button class="item boss' + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="houseMatch" data-v="' + k + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
+          '<div class="tx"><b>' + esc(o.name) + '<span class="tag">HOUSE</span></b><small>' + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
+          '<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
+      }).join('') + '</div>' : '') + '<div class="note">Beat each opponent to unlock the next.' + (PROS.length > 1 ? ' The pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.' : PROS_ON ? ' The pro is a boss fight — your first win is worth 5 skill points and unlocks Pro Mode.' : '') + '</div>';
     } else {
       h += '<button class="item" data-act="avatar"><div class="tx"><b>Edit your player</b><small>Change your look, outfit, cue and photo</small></div><span class="tag g">AVATAR</span></button>' +
         '<div class="card list"><div class="kv"><span>Skill points to spend</span><b>' + c.sp + '</b></div>' +
@@ -6631,12 +6693,12 @@ const UI = {
     if (!PROS_ON) { this.home(); return; }   // PROS HIDDEN
     this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — long aiming lines, full spin, big power. Beat a pro in Career to unlock them.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</div><div class="grid2">' +
       PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<div class="proslot"><button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>' + proLink(p, 1) + '</div>').join('') +
-      '</div><div class="note">Ratings are invented for this game and are not real-world statistics.</div>');
+      '</div><div class="note">Ratings are invented for this game and are not real-world statistics.' + (PROS.some(p => p.made) ? ' ' + esc(PROS.filter(p => p.made).map(p => p.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' and $1')) + ' are made-up players.' : '') + '</div>');
   },
   photoRow(p) {
     const own = Save.data.photos[p.id], cr = PHOTO_CREDITS[p.id];
     return '<div class="row" style="justify-content:flex-start;align-items:center"><button class="btn sm" data-act="photoAdd" data-id="' + p.id + '">' + (own ? 'Change photo' : (cr || Photos.builtIn(p.id)) ? 'Use a different photo' : 'Add a photo') + '</button>' + (own ? '<button class="btn sm" data-act="photoDel" data-id="' + p.id + '">Remove</button>' : '') +
-      '<span class="note" style="text-align:left;flex:1;min-width:150px">' + (own ? 'Your photo, kept on this device.' : cr ? 'Photo: ' + esc(cr.author) + ', ' + esc(cr.lic) + ' (Wikimedia Commons).' : Photos.builtIn(p.id) ? 'Photo used with the player’s permission.' : 'No freely licensed photo was found for this player. Add one from your device and it becomes their picture and name plate.') + '</span></div>';
+      '<span class="note" style="text-align:left;flex:1;min-width:150px">' + (own ? 'Your photo, kept on this device.' : p.made ? 'A made-up player for this game. Add a photo from your device to give them a face.' : cr ? 'Photo: ' + esc(cr.author) + ', ' + esc(cr.lic) + ' (Wikimedia Commons).' : Photos.builtIn(p.id) ? 'Photo used with the player’s permission.' : 'No freely licensed photo was found for this player. Add one from your device and it becomes their picture and name plate.') + '</span></div>';
   },
   proHub(id) {
     if (!proOpen(id)) { this.proSelect(); return; }   // UNLOCK
@@ -6673,7 +6735,7 @@ const UI = {
     this.vsGo = go;
     const keys = STAT_KEYS;
     const side = p => '<div class="side">' + ava(p) + '<b>' + esc(p.name) + '</b><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div>' + keys.map(k => '<div class="st"><span>' + k.toUpperCase() + '</span><div class="bar"><i style="width:' + p.stats[k] + '%"></i></div><b>' + p.stats[k] + '</b></div>').join('') + '</div>';
-    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">BOSS FIGHT</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · RACE TO ' + race + ' · ' + VENUES[Venue.pick({ kind: 'match', players: [me, opp] })].toUpperCase() + '</div>' +
+    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">' + (boss === 'HOUSE MATCH' ? 'HOUSE MATCH' : 'BOSS FIGHT') + '</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · RACE TO ' + race + ' · ' + VENUES[Venue.pick({ kind: 'match', players: [me, opp] })].toUpperCase() + '</div>' +
       '<div class="card vs">' + side(me) + '<div class="mid">VS</div>' + side(opp) + '</div>' +
       '<div class="row"><button class="btn" data-act="vsBack">Back</button><button class="btn gold" data-act="vsGo">Break!</button></div><div style="flex:1"></div>');
   },
@@ -6694,8 +6756,9 @@ function trophyList() {
   const L = [
     ['first', 'First Win', 'Win a tour match in Career', !!c && c.wins > 0],
     ['club', 'Club Champion', 'Beat all ' + CLUB.length + ' club players', !!c && c.tour >= CLUB.length]];
-  t.forEach((o, i) => { if (o.boss) L.push(['boss_' + o.id, 'Beat ' + o.name, 'Boss fight in Career', !!c && c.tour > i]); });
+  t.forEach((o, i) => { if (o.boss) L.push(['boss_' + o.id, 'Beat ' + o.name, 'Boss fight in Career', !!c && (c.tour > i || beaten(c, o.id))]); });
   if (PROS_ON) L.push(['tour', 'Tour Champion', 'Finish the Career tour', !!c && c.tour >= t.length]);
+  if (houseOpen(c)) L.push(['house', 'House Champion', 'Beat Adam and Bill Curran in the basement', houseWon(c) >= HOUSE.length]);   // HOUSE MATCH: shown once the tour is done; not needed for The Curran
   L.push(['drill', 'Sharp Shooter', '3 stars on a drill', dr.includes(3)], ['drills', 'Drill Master', '3 stars on every drill', !!c && all3(DRILLS, c.drills)],
     ['chall', 'Challenger', '3 stars on a challenge', ch.includes(3)], ['challs', 'Challenge Master', '3 stars on every challenge', !!c && all3(CHALLENGES, c.chall)],
     ['lv5', 'Level 5', 'Reach level 5', !!c && c.level >= 5], ['lv10', 'Level 10', 'Reach level 10', !!c && c.level >= 10]);
@@ -6708,14 +6771,15 @@ function trophyNew(quiet) {
   const seen = Save.data.troph, fresh = trophyList().filter(t => t.got && !seen.includes(t.id));
   if (!fresh.length) return [];
   for (const t of fresh) seen.push(t.id);
+  { const c = Save.data.career; if (c && trophyList().every(t => t.got || t.id === 'house')) c.grail = 1; }   // MORE PROS: The Curran, once won, is kept
   Save.store(); if (!quiet) Snd.good(); if (R3.trophyCase) R3.trophyCase(trophyKinds());   // TROPHY CASE
   if (!quiet) Cue.announce();   // CUES: a trophy that opens a cue
   return quiet ? [] : fresh.map(t => t.name);
 }
 // TROPHY CASE: what stands in the basement's case - one cup a won trophy
 // how rare: 0 the hard ones (top shelves), 2 the easy ones (bottom), 1 the rest
-const TROPHY_RARE = id => /^(boss_|tour$|drills$|challs$|lv10$|dart300$|protour$)/.test(id) ? 0 : /^(first|drill)$/.test(id) ? 2 : 1;
-function trophyKinds() { return trophyList().filter(t => t.got).map(t => ({ k: /^boss_|^tour$/.test(t.id) ? 'gold' : /^dart/.test(t.id) ? 'bronze' : 'silver', r: TROPHY_RARE(t.id), name: t.name, desc: t.desc })); }
+const TROPHY_RARE = id => /^(boss_|tour$|house$|drills$|challs$|lv10$|dart300$|protour$)/.test(id) ? 0 : /^(first|drill)$/.test(id) ? 2 : 1;
+function trophyKinds() { return trophyList().filter(t => t.got).map(t => ({ k: /^boss_|^tour$|^house$/.test(t.id) ? 'gold' : /^dart/.test(t.id) ? 'bronze' : 'silver', r: TROPHY_RARE(t.id), name: t.name, desc: t.desc })); }
 R3.trophyKinds = trophyKinds;
 const trophyLines = lines => { for (const n of trophyNew()) lines.push(['🏆 Trophy', n]); return lines; };
 
@@ -6764,14 +6828,37 @@ function playTour(i) {
       const win = m.winner === 0, first = win && i === c.tour;
       let xp = win ? (first ? o.xp : Math.round(o.xp * 0.4)) : Math.round(o.xp * 0.15), sp = 0;
       if (win) c.wins++; else c.losses++;
-      if (first) { c.tour++; if (o.boss) { sp = 5; c.sp += 5; } }
+      if (first) { c.tour++; if (o.boss) { sp = 5; c.sp += 5; c.beat = c.beat || {}; c.beat[o.id] = 1; } tourSkip(c); }   // MORE PROS
       const ups = addXp(c, xp); Save.store();
       const lines = [['Final score', m.score[0] + ' – ' + m.score[1]], ['XP earned', '+' + xp]];
       if (sp) { lines.push(['Boss bonus', '+' + sp + ' skill points']); lines.push(['Pro Mode', 'Unlocked']); }
       if (ups) lines.push(['Level up!', 'Level ' + c.level + ' (+' + ups * SP_PER_LEVEL + ' skill points)']);
-      if (first && c.tour >= careerTour().length) lines.push(['Tour', PROS.length > 1 ? 'Complete — you beat every pro' : 'Complete']);
+      if (first && c.tour >= careerTour().length) { lines.push(['Tour', PROS.length > 1 ? 'Complete — you beat every pro' : 'Complete']); if (houseWon(c) < HOUSE.length) lines.push(['Psst…', 'Two more wait in the basement']); }   // HOUSE MATCH: the one hint
       trophyLines(lines);   // TROPHIES
       UI.result({ title: win ? (o.boss ? 'Boss defeated' : 'Victory') : 'Defeat', bad: !win, lines, again: () => playTour(i), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
+    });
+  }, () => UI.career('tour'));
+  UI.vsBackTo = () => UI.career('tour');
+}
+// HOUSE MATCH: Adam, then Bill; only once the tour is finished
+function playHouse(k) {
+  const c = Save.data.career, o = HOUSE[k]; if (!o || !houseOpen(c) || k > houseWon(c)) { UI.career('tour'); return; }
+  const me = careerPlayer(), opp = aiPlayer(o);
+  UI.versus(me, opp, o.game, o.race, 'HOUSE MATCH', () => {
+    UI.quitTo = () => UI.career('tour');
+    Game.start(new Match({ game: o.game, players: [me, opp], raceTo: o.race, firstBreak: 0 }), m => {
+      const win = m.winner === 0, first = win && k === houseWon(c);
+      const xp = win ? (first ? o.xp : Math.round(o.xp * 0.4)) : Math.round(o.xp * 0.15);
+      if (win) c.wins++; else c.losses++;
+      if (first) { c.bonus = k + 1; c.sp += 5; }
+      const ups = addXp(c, xp); Save.store();
+      const lines = [['Final score', m.score[0] + ' – ' + m.score[1]], ['XP earned', '+' + xp]];
+      if (first) lines.push(['House bonus', '+5 skill points']);
+      if (ups) lines.push(['Level up!', 'Level ' + c.level + ' (+' + ups * SP_PER_LEVEL + ' skill points)']);
+      if (first && c.bonus >= HOUSE.length) lines.push(['House match', 'You beat the Currans']);
+      else if (first) lines.push(['Up next', HOUSE[c.bonus].name]);
+      trophyLines(lines);   // TROPHIES
+      UI.result({ title: win ? 'House match won' : 'Defeat', bad: !win, lines, again: () => playHouse(k), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
     });
   }, () => UI.career('tour'));
   UI.vsBackTo = () => UI.career('tour');
@@ -6823,6 +6910,7 @@ Object.assign(UI.acts, {
   chall: d => playChall(d.v),
   free: d => playFree(d.v, d.who),
   tourMatch: d => playTour(+d.v),
+  houseMatch: d => playHouse(+d.v),   // HOUSE MATCH
   proHub: d => UI.proHub(d.v),
   proMatch: d => { const o = proTour(UI.proId)[+d.v]; if (o) playPro(UI.proId, o, o.game, 3, +d.v); },
   exOpp: d => { UI.ex.opp = d.v; UI.proHub(UI.proId); },
@@ -6864,7 +6952,7 @@ UI.acts.exitApp = () => tellApp('chalkup:exit');
 
 // ---------- wiring ----------
 function boot() {
-  Save.load(); Snd.on = Save.data.settings.sound;
+  Save.load(); Snd.on = Save.data.settings.sound; tourMigrate();   // MORE PROS
   if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); }   // TROPHIES: a save from before trophies - count what it has done, quietly
   View.init($('cv'));
   Gfx.apply();
