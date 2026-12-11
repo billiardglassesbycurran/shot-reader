@@ -76,6 +76,8 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  /* the menu's UPDATE check: straight to the site, never kept, never answered from the cache (Dec 11 2026) */
+  if (url.searchParams.has('sr-check')) return;
 
   /* ── the heavy, stable things: cache first ───────────────────────────── */
   if (isCacheFirst(url)) {

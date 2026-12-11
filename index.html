@@ -2776,6 +2776,11 @@ body.hub-mode #modes-hub {
 #install-btn b { color: #dff0ff; font-size: 13.5px; }
 #install-btn:active { background: rgba(64,206,255,.24); border-color: #40ceff; }
 .hub-util { display:flex; gap:8px; padding:12px 12px 0; }
+#upd-note { display:none; position:fixed; left:50%; top:calc(12px + var(--sat)); transform:translateX(-50%); z-index:99990;
+  background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:14px; padding:10px 16px;
+  color:#eadfc8; font:600 15px 'Barlow Condensed',sans-serif; max-width:88vw; width:max-content; text-align:center;
+  pointer-events:none; box-shadow:0 10px 34px rgba(0,0,0,.6); }
+#upd-note.on { display:block; }
 .hub-util button { flex:1; min-height:44px; background:none; border:1px solid #3a2c18;
   border-radius:10px; color:#c9a227; font-family:'Barlow Condensed',sans-serif; font-weight:700;
   font-size:12.5px; letter-spacing:.6px; cursor:pointer; }
@@ -3207,7 +3212,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.11.0738</span>
+    <span id="app-ver" hidden>· V12.11.0210</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12316,6 +12321,46 @@ function finishUpdate() {
   location.reload();
 }
 
+/* UPDATE (Dec 11 2026, Adam: "a little refresh button at the top of the main hub. so users can always make sure they are
+   using the latest version of the app"; then "Button + auto check"). An installed app can stay open for days, and an
+   installed iPhone app has no pull-to-refresh. updCheck fetches the page on the site past every cache (sw.js lets
+   ?sr-check through untouched, so with no connection it says so - never the phone's own copy) and compares its version
+   stamp with this one's (#app-ver). By hand (the menu's UPDATE): says what it found in #upd-note, and a different version
+   reloads onto it (finishUpdate). By itself (opening the app, coming back to it, at most every 30 min): silent unless
+   there is one, then the update bar shows. Fixed words only. */
+var _updBusy = false, _updLast = 0, _updNoteT = 0;
+function updNote(t, ms) {
+  var n = document.getElementById('upd-note'); if (!n) return;
+  clearTimeout(_updNoteT); n.textContent = t; n.classList.add('on');
+  if (ms) _updNoteT = setTimeout(function () { n.classList.remove('on'); }, ms);
+}
+function updVer(s) { var m = /[ "]app-ver" hidden>[^<]*?(V[0-9][0-9.]*)</.exec(String(s || '')); return m ? m[1] : ''; }   // no id= here: the id checks read the file
+function updCheck(byHand) {
+  if (_updBusy) return;
+  var el = document.getElementById('app-ver'), m = el && /V[0-9][0-9.]*/.exec(el.textContent), mine = m ? m[0] : '';
+  if (!/^https?:$/.test(location.protocol) || !mine || !window.fetch) { if (byHand) updNote('Can’t check from here', 2600); return; }
+  if (byHand) updNote('Checking for a newer version…');
+  _updBusy = true; _updLast = Date.now();
+  try { navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {}); } catch (_) {}
+  var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+  fetch('./index.html?sr-check=1', { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (res) {
+    if (!res.ok) throw new Error('status'); return res.text();
+  }).then(function (s) {
+    clearTimeout(to); _updBusy = false;
+    var site = updVer(s);
+    if (!site) { if (byHand) updNote('Can’t check right now. Try again later.', 3000); return; }
+    if (site === mine) { if (byHand) updNote('You have the latest version · ' + mine, 2600); return; }
+    if (byHand) { updNote('New version found · updating…'); setTimeout(finishUpdate, 700); }
+    else { var t = document.getElementById('update-toast'); if (t) t.style.display = 'flex'; }
+  }).catch(function () {
+    clearTimeout(to); _updBusy = false;
+    if (byHand) updNote(navigator.onLine === false ? 'No connection. You’re on the copy saved on this phone.' : 'Can’t check right now. Try again later.', 3200);
+  });
+}
+function updAuto() { if (document.visibilityState === 'visible' && Date.now() - _updLast > 30 * 60 * 1000) updCheck(false); }
+document.addEventListener('visibilitychange', updAuto);
+window.addEventListener('load', function () { setTimeout(updAuto, 4000); });
+
 function setPageTitle(t) {
   var el = document.getElementById('page-title');
   if (el) el.textContent = t;
@@ -12549,7 +12594,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* SNELLEN-STYLE (Adam compared it with a Snellen chart, Dec 2026). Lines
    20/100 .. 20/15 with Snellen's own letter counts (2, 3, 4, then 5 a line),
    digits 2-9 only (no easy "1", no two-digit numbers), passed with MORE THAN
-   HALF right (3 of 5), result = the smallest line passed, written "20/40 -1".
+   HALF right (3 of 5), result = the last line of the unbroken run passed from the top, written "20/40 -1".
    A line that does not fit across the phone is shown a few at a time
    (screens); a line whose single ball cannot fit at all is skipped. */
 var EYE_LINES = [100, 70, 50, 40, 30, 25, 20, 15];
@@ -12881,7 +12926,7 @@ document.addEventListener('visibilitychange', function () {
      Audio goes to Google (Android) or Apple (iPhone) - the screen says so;
      nothing is kept. Silence is never a vision result.
    Scoring for all three: Snellen's - more than half of a line right
-   passes it; the result is the smallest line passed (eyeBestLine). */
+   passes it; the result is the last line passed before the first line failed (eyeBestLine). */
 var _eyeMode = 'solo', _eyeCur = 0, _eyeHits = [], _eyeLast = -1, _eyeT0 = 0, _eyeLineT0 = 0;
 var _eyeRec = null, _eyeHeardAny = false, _eyeHeardLine = false, _eyeHeardText = '';
 var EYE_VOICE_SECS = 8;
@@ -12987,8 +13032,15 @@ function eyeLinePassed(L) {
   var n = EYE_COUNT[EYE_LINES[L]];
   return !_eyeSkip[L] && _eyeHits[L].filter(function (x) { return x === true; }).length * 2 > n;
 }
-/* The smallest line passed - every line runs, right or wrong (Adam). */
-function eyeBestLine() { var last = -1; EYE_LINES.forEach(function (v, L) { if (eyeLinePassed(L)) last = L; }); return last; }
+/* Every line runs, right or wrong (Adam). The result is the last line of the UNBROKEN run of passed lines from the
+   biggest down: the first line failed ends it (Dec 11 2026, Adam: "if a user gets them all wrong, they cant have a
+   20/20 or 20/50 result"). A small line passed after a failed bigger one is a guess and does not count. A line too
+   big for the screen at this distance (skipped) neither passes nor breaks the run. All wrong = no line. */
+function eyeBestLine() {
+  var last = -1;
+  for (var L = 0; L < EYE_LINES.length; L++) { if (_eyeSkip[L]) continue; if (!eyeLinePassed(L)) break; last = L; }
+  return last;
+}
 /* friend: all on the screen judged; voice: time up or all heard. Returns true when the test is over. */
 function eyeScreenDone() {
   var prevL = _eyeScreens[_eyeScr].L;
@@ -17888,7 +17940,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📊</div>
-          <div><div class="help-item-title">How it is scored</div><div class="help-item-desc">Up to 5 numbers a line (digits 2&ndash;9); a line is passed with more than half right, and every line runs to the end. The result is your smallest line passed, such as 20/40 −1, with each number you got or missed. Balls can be colored (shuffled, so a color never gives its number away) or black &amp; white.</div></div>
+          <div><div class="help-item-title">How it is scored</div><div class="help-item-desc">Up to 5 numbers a line (digits 2&ndash;9); a line is passed with more than half right, and every line runs to the end. The result is the smallest line you pass before you first fail one, such as 20/40 −1 &mdash; a small line read after missing a bigger one does not count, with each number you got or missed. Balls can be colored (shuffled, so a color never gives its number away) or black &amp; white.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">👓</div>
@@ -17961,6 +18013,10 @@ try {
         <div class="help-item">
           <div class="help-icon">📲</div>
           <div><div class="help-item-title">Add it to your home screen</div><div class="help-item-desc">Shot Reader can live on your phone like a real app. On the menu, tap the <strong>Add Shot Reader to your home screen</strong> card (or <strong>INSTALL</strong> at the top on a small phone). iPhone: tap the card and it shows the three steps for your browser (in Safari on newer iPhones, Share is inside &middot;&middot;&middot; in the address bar). Installed, it opens full screen and keeps working with no signal &mdash; and on an iPhone it keeps your saved things safe from Safari&rsquo;s clean-ups.</div></div>
+        </div>
+        <div class="help-item" id="help-upd">
+          <div class="help-icon">&#8635;</div>
+          <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version each time you open it or come back to it, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or updates on the spot.</div></div>
         </div>
         <div class="help-item" id="help-fit">
           <div class="help-icon">📐</div>
@@ -18049,6 +18105,8 @@ try {
          opens as before and closing it brings the menu back: hubGuide. -->
     <button onclick="toggleRules()">RULES</button>
     <button onclick="hubGuide()">GUIDE</button>
+    <!-- ↻ UPDATE (Dec 11 2026, Adam): checks the site for a newer version - updCheck -->
+    <button id="hub-upd" onclick="updCheck(true)" aria-label="Check for a newer version">&#8635; UPDATE</button>
   </div>
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
@@ -18571,6 +18629,7 @@ try {
   <button onclick="finishUpdate()" style="background:#c8963e;color:#0b1811;font-weight:700;border:none;border-radius:10px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:'Barlow Condensed';min-height:44px;display:inline-flex;align-items:center;justify-content:center">Refresh</button>
   <button class="x-btn" onclick="this.parentElement.style.display='none'" aria-label="Close">✕</button>
 </div>
+<div id="upd-note" role="status" aria-live="polite"></div>
 <!-- WELCOME + TOUR OVERLAYS -->
 <div class="welcome-overlay" id="welcome-overlay">
   <div class="welcome-card">
