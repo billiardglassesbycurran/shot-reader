@@ -5546,7 +5546,7 @@ const Arcade = {
       $('arcSub').textContent = over ? 'Time!' : '0:' + String(t).padStart(2, '0') + ' · Balls ' + this.hp.balls;
       $('arcLbl').innerHTML = ''; $('arcLbl').append('Score ', Object.assign(document.createElement('b'), { textContent: String(this.hp.score) }));
       $('arcBest').textContent = 'Best ' + (a.hoops | 0);
-      $('arcMsg').textContent = over ? (this.hp.newBest ? 'A new best!' : 'Beat your best?') : this.hp.time < 10 ? 'Last ten seconds: 3 a basket!' : 'Flick up from the bottom: the line is your aim, the length is your power.';
+      $('arcMsg').textContent = over ? (this.hp.newBest ? 'A new best!' : 'Beat your best?') : this.hp.tip ? this.hp.tip : this.hp.time < 10 ? 'Last ten seconds: 3 a basket!' : 'Flick up from the bottom: the line is your aim, the length is your power.';
     } else {
       const s = this.hk;
       $('arcSub').textContent = 'First to ' + s.to;
@@ -5581,7 +5581,7 @@ const Arcade = {
   },
 
   // ---------- BASKETBALL ----------
-  hpReset() { this.over = false; this.hp = { time: 45, score: 0, balls: 7, back: [], shots: [], drag: null, newBest: false, tick: 0 }; this.screens(); },
+  hpReset() { this.over = false; this.hp = { time: 45, score: 0, balls: 7, back: [], shots: [], drag: null, newBest: false, tick: 0, call: null, tip: '', tipT: 0, lastP: null, shake: null, wob: 0 }; this.screens(); },
   hpGeo() {   // the hoop and the ramp, from the size of the box
     const w = this.w, h = this.h, s = Math.min(w, h * 0.9);
     return { cx: w / 2, hy: h * 0.27, rw: s * 0.1, by: h * 0.86, br: s * 0.075, rampT: s * 0.22, rampB: Math.min(w * 0.46, s * 0.62) };
@@ -5592,27 +5592,58 @@ const Arcade = {
     const d = this.hp.drag; this.hp.drag = null; if (!d || this.over || this.hp.balls < 1 || !this.w) return;
     const g = this.hpGeo(), dy = d.y0 - p.y, dx = p.x - d.x0; if (dy < this.h * 0.08) return;   // a tap or a drag down is not a shot
     // the flick's line, carried on to the hoop, is where the ball goes; its length against 55% of the box is the power
-    const P = dy / (this.h * 0.55), aimX = d.x0 + dx / dy * (g.by - g.hy) + (Math.random() - 0.5) * g.rw * 0.3, off = Math.abs(aimX - g.cx) / g.rw;
-    const good = P >= 0.8 && P <= 1.22, bank = P > 1.22 && P <= 1.45;
-    let res = 'miss';
-    if (off < 0.55 && good) res = 'in';
-    else if (off < 1.05 && (good || bank)) res = Math.random() < 0.5 ? 'in' : 'rim';
-    else if (off < 1.4 && P > 0.7 && P < 1.5) res = 'rim';
-    this.hp.balls--; this.hp.shots.push({ x0: d.x0, x1: res === 'in' ? g.cx + (aimX - g.cx) * 0.25 : aimX, P: Math.min(1.5, Math.max(0.35, P)), t: 0, res, side: Math.sign(aimX - g.cx) || 1 });
+    const P = dy / (this.h * 0.55), aimX = d.x0 + dx / dy * (g.by - g.hy) + (Math.random() - 0.5) * g.rw * 0.3;
+    this.hp.balls--; this.hp.lastP = { P, life: 1.4 }; this.hp.shots.push(this.hpPlan(d.x0, aimX, P));
     this.sync();
+  },
+  // HOOPS 2 (Dec 10 2026, Adam: "its hard to [tell] if balls are going in the basket. Or behind the basket or in
+  // front and im missing"). Every miss used to fly to the rim and drop off sideways, short or long or wide, and half
+  // the near ones were a coin toss. Now the flick decides it (only the small wobble in the aim is chance), the ball
+  // shows WHY: short lands on the ramp or hits the front of the rim and comes back, long hits the glass high and
+  // bounces back over the rim, off the side rolls off that side, wide passes beside the rim. A word says it on the
+  // screen (SHORT / LONG / LEFT / RIGHT, SWISH! / IN! / BANK!) and the note under it says what to change. The same
+  // windows as before: power 0.8-1.22 good, to 1.45 a bank; a clean make inside 0.55 of the rim's half width, and
+  // the old 50% band (0.55-1.05) is now in to 0.8 (it rolls round the rim first) and out past it - the same share.
+  hpPlan(x0, aimX, P) {
+    const g = this.hpGeo(), off = Math.abs(aimX - g.cx) / g.rw, side = Math.sign(aimX - g.cx) || 1, rr = g.br * 0.45;
+    const lr = side < 0 ? 'LEFT' : 'RIGHT', lw = side < 0 ? 'left' : 'right', fix = side < 0 ? 'right' : 'left';
+    const sh = { x0, P: Math.min(1.6, Math.max(0.35, P)), t: 0, side, ex: aimX, ey: g.hy, er: rr, u: 1, land: 1, res: 'rim', call: lr, tip: '' };
+    if (P < 0.8) {
+      if (P >= 0.7 && off < 1.4) { sh.res = 'front'; sh.ex = g.cx + Math.max(-0.85, Math.min(0.85, (aimX - g.cx) / g.rw)) * g.rw; sh.ey = g.hy + g.rw * 0.24; sh.er = rr * 1.05; }
+      else { sh.res = 'short'; sh.u = Math.max(0.45, Math.min(0.86, P)); sh.ex = x0 + (aimX - x0) * sh.u; sh.ey = g.by + (g.hy - g.by) * sh.u; sh.er = g.br * (1 - 0.55 * sh.u); }
+      sh.call = off >= 1.4 ? 'SHORT · ' + lr : 'SHORT';
+      sh.tip = off >= 1.4 ? 'Short and ' + lw + '. Flick longer, aim a little ' + fix + '.' : 'Short. Flick a little longer.';
+    } else if (P <= 1.22 && off < 0.8) { sh.res = 'in'; sh.roll = off >= 0.55; sh.ex = g.cx + (aimX - g.cx) * (sh.roll ? 0.6 : 0.25); sh.land = sh.roll ? 1.3 : 1; sh.call = sh.roll ? 'IN!' : 'SWISH!'; }
+    else if (P <= 1.45 && off < 0.55) { sh.res = 'bank'; sh.ex = g.cx + (aimX - g.cx) * 0.6; sh.ey = g.hy - g.rw * 0.75; sh.er = rr * 0.95; sh.land = 1.2; sh.call = 'BANK!'; }
+    // GLASS (Dec 10 2026, Adam: "Ball should be able to hit the backboard and have an effect. For me the ball would just
+    // go through it"). The glass is 3.6 rim half-widths wide: a ball that reaches it anywhere across it hits it and comes
+    // back (res 'board', the glass shakes and knocks); only a ball past its edge (2.0, the edge plus the ball) goes by.
+    else if (off >= 1.4 && off < 2) { sh.res = 'board'; sh.ex = aimX; sh.ey = g.hy - g.rw * (P > 1.22 ? 0.85 : 0.25); sh.er = rr * 0.95; sh.call = P > 1.22 ? 'LONG · ' + lr : lr; sh.tip = (P > 1.22 ? 'Long and ' + lw + ', off the glass. Flick shorter, aim a little ' : 'Wide ' + lw + ', off the glass. Aim a little ') + fix + '.'; }
+    else if (off >= 2) { sh.res = 'wide'; sh.call = P > 1.22 ? 'LONG · ' + lr : lr; sh.tip = 'Wide ' + lw + '. Aim a little ' + fix + (P > 1.22 ? ', and flick shorter.' : '.'); }
+    else if (P > 1.22) { sh.res = 'board'; sh.ex = g.cx + Math.max(-1.4, Math.min(1.4, (aimX - g.cx) / g.rw)) * g.rw; sh.ey = g.hy - g.rw * (P > 1.45 ? 1.2 : 0.85); sh.er = rr * 0.95; sh.call = 'LONG'; sh.tip = 'Long, off the glass. Flick a little shorter.'; }
+    else { sh.ex = g.cx + side * g.rw * 0.95; sh.tip = 'Off the ' + lw + ' of the rim. Aim a little ' + fix + '.'; }
+    return sh;
   },
   hpStep(dt) {
     const s = this.hp; if (!this.over) { s.time -= dt; if (s.time <= 0) { s.time = 0; this.finish(); } }
     for (const sh of s.shots) {
       sh.t += dt / 0.8;
-      if (sh.t >= 1 && !sh.done) {
-        sh.done = true;
-        if (sh.res === 'in' && !this.over) { s.score += s.time < 10 ? 3 : 2; Snd.pocket && Snd.pocket(300); }
-        else if (sh.res === 'rim') { Snd.ball && Snd.ball(250); }
+      if (sh.t >= 1 && !sh.hit) { sh.hit = true;   // HOOPS 2: the clang when it meets the rim; GLASS: a knock, and the board shakes
+        if (sh.res === 'board' || sh.res === 'bank') { Snd.knock && Snd.knock(); s.shake = { x: sh.ex, y: sh.ey, k: sh.res === 'board' && sh.P > 1.45 ? 1 : 0.7, t: 0 }; }
+        else if (sh.res === 'front' || sh.res === 'rim') { Snd.ball && Snd.ball(250); s.wob = 0.4; } else if (sh.roll) Snd.ball && Snd.ball(120); }
+      if (sh.t >= sh.land && !sh.done) {
+        sh.done = true; const made = sh.res === 'in' || sh.res === 'bank';
+        if (made && !this.over) { const n = s.time < 10 ? 3 : 2; s.score += n; Snd.pocket && Snd.pocket(300); s.call = { txt: sh.call + ' +' + n, ok: 1, life: 1.3 }; s.tip = ''; }
+        else if (!made) { s.call = { txt: sh.call, ok: 0, life: 1.3 }; s.tip = sh.tip; s.tipT = 3; }
         s.back.push(1.6);
       }
     }
-    s.shots = s.shots.filter(sh => sh.t < 1.9);
+    s.shots = s.shots.filter(sh => sh.t < 2.1);
+    if (s.shake && (s.shake.t += dt) >= 0.5) s.shake = null;
+    if (s.wob > 0) s.wob = Math.max(0, s.wob - dt);
+    if (s.call && (s.call.life -= dt) <= 0) s.call = null;
+    if (s.lastP && (s.lastP.life -= dt) <= 0) s.lastP = null;
+    if (s.tipT > 0 && (s.tipT -= dt) <= 0) { s.tip = ''; this.sync(); }
     for (let i = s.back.length - 1; i >= 0; i--) { s.back[i] -= dt; if (s.back[i] <= 0) { s.back.splice(i, 1); s.balls = Math.min(7, s.balls + 1); } }
     s.tick += dt; if (s.tick > 0.25) { s.tick = 0; this.sync(); this.screens(); }
   },
@@ -5676,13 +5707,24 @@ const Arcade = {
     // the scoreboard housing over the backboard
     const sw = Math.min(w * 0.94, bw * 2.4), sh = Math.max(34, rw * 0.95), st = Math.max(4, bt - sh - rw * 0.35);
     c.fillStyle = '#111116'; c.fillRect(cx - sw / 2, st, sw, sh); c.strokeStyle = '#ff7a1a'; c.lineWidth = 2; c.strokeRect(cx - sw / 2 + 1, st + 1, sw - 2, sh - 2);
-    this.hpBox = { sw, sh, st };
+    this.hpBox = { sw, sh, st }; this.hpGlass = { bl, bt, bw, bh };
     this.hpBg = cv; this.hpBgK = w + 'x' + h;
   },
   hpDraw(c) {
     const w = this.w, h = this.h, g = this.hpGeo(), s = this.hp;
     if (this.hpBgK !== w + 'x' + h || !this.hpBg) this.hpBgPaint();
     c.drawImage(this.hpBg, 0, 0, w, h);
+    // GLASS: hit, the board shakes for half a second (its own picture drawn again a few pixels over), flashes, and a ring
+    // spreads from where the ball struck it
+    const sk = s.shake, G = this.hpGlass;
+    if (sk && G) { const k = 1 - sk.t / 0.5, dx = Math.sin(sk.t * 70) * 3.2 * sk.k * k, dy = Math.cos(sk.t * 55) * 1.6 * sk.k * k, d0 = this.d || 1, m = 6;
+      c.save(); c.beginPath(); c.rect(G.bl - m, G.bt - m, G.bw + m * 2, G.bh + m * 2); c.clip();
+      c.drawImage(this.hpBg, (G.bl - m) * d0, (G.bt - m) * d0, (G.bw + m * 2) * d0, (G.bh + m * 2) * d0, G.bl - m + dx, G.bt - m + dy, G.bw + m * 2, G.bh + m * 2);
+      c.fillStyle = 'rgba(255,255,255,' + (0.35 * k * k) + ')'; c.fillRect(G.bl + dx, G.bt + dy, G.bw, G.bh);
+      c.strokeStyle = 'rgba(255,255,255,' + (0.9 * k) + ')'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(sk.x + dx, sk.y + dy, g.rw * (0.3 + sk.t * 2.2), g.rw * (0.22 + sk.t * 1.6), 0, 0, 7); c.stroke();
+      c.restore(); }
+    // the rim and net shake with the board, or on their own when the ball hits the rim
+    const wb = (sk ? Math.sin(sk.t * 70) * 2.4 * sk.k * (1 - sk.t / 0.5) : 0) + (s.wob ? Math.sin(s.wob * 80) * 2 * s.wob / 0.4 : 0);
     // the bulbs round the scoreboard chase
     const B = this.hpBox, n = 14, ph = Math.floor((performance.now() / 120)) % 3;
     for (let i = 0; i < n; i++) { const x = g.cx - B.sw / 2 + 8 + i * (B.sw - 16) / (n - 1); for (const y of [B.st - 5, B.st + B.sh + 5]) { const on = (i + (y > B.st ? 1 : 0)) % 3 === ph; c.fillStyle = on ? '#ffe27a' : '#5a4a20'; c.beginPath(); c.arc(x, y, on ? 3.2 : 2.4, 0, 7); c.fill(); } }
@@ -5695,18 +5737,53 @@ const Arcade = {
       if (front) for (let k = 1; k <= 3; k++) { const y = g.hy + L * k / 3.4, ww = g.rw * (1 - k * 0.12); c.beginPath(); c.moveTo(g.cx - ww, y); for (let i = -4; i <= 4; i++) c.lineTo(g.cx + i * ww / 4, y + (i % 2 ? 3 : -3)); c.stroke(); } };
     const rim = (front) => { const lw = Math.max(3, g.rw * 0.14); c.strokeStyle = front ? '#ff6a14' : '#b8460a'; c.lineWidth = lw; c.beginPath(); c.ellipse(g.cx, g.hy, g.rw, g.rw * 0.28, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke();
       if (front) { c.strokeStyle = 'rgba(255,220,180,0.7)'; c.lineWidth = lw * 0.3; c.beginPath(); c.ellipse(g.cx, g.hy - lw * 0.2, g.rw, g.rw * 0.28, 0, 0.3, 1.2); c.stroke(); } };
+    // HOOPS 2: the flight ends where the flick sent it (ex, ey), then what happens there shows why it missed
+    const H = this.h, S = Math.sin, PI = Math.PI;
     const at = sh => {
-      const t2 = Math.min(1, sh.t), arc = this.h * 0.32 * Math.min(1.3, sh.P);
-      let x = sh.x0 + (sh.x1 - sh.x0) * t2, gy = g.by + (g.hy - g.by) * Math.min(1, t2 * Math.min(1, sh.P)), y = gy - arc * Math.sin(Math.PI * t2), r = g.br * (1 - 0.55 * t2);
-      if (sh.t > 1) { const u = sh.t - 1; if (sh.res === 'in') { y = g.hy + u * this.h * 0.7; x = g.cx; gy = g.hy + g.rw * 2; } else { x += sh.side * u * g.rw * 2.2; y = g.hy + u * u * this.h * 0.9; gy = Math.max(gy, y); } }
-      return [x, y, r, gy, sh.t * 9 * sh.side];
+      if (sh.arc === undefined) {   // the highest flights stay under the scoreboard (they flew through it): checked along the flight once
+        let a = H * 0.32 * Math.min(1.3, sh.P); const top = this.hpBox ? this.hpBox.st + this.hpBox.sh + 4 : 0;
+        for (let k = 1; k < 20; k++) { const q = k / 20, room = g.by + (sh.ey - g.by) * q - (g.br + (sh.er - g.br) * q) - top; a = Math.min(a, room / S(PI * q)); }
+        sh.arc = Math.max(0, a);
+      }
+      const t2 = Math.min(1, sh.t), arc = sh.arc;
+      let x = sh.x0 + (sh.ex - sh.x0) * t2, y = g.by + (sh.ey - g.by) * t2 - arc * S(PI * t2), r = g.br + (sh.er - g.br) * t2, gy = g.by + (g.hy - g.by) * t2 * sh.u, back = 0;
+      if (sh.t > 1) {
+        const u = sh.t - 1; gy = 0;
+        if (sh.res === 'in' || sh.res === 'bank') {
+          back = 1; const pre = sh.res === 'bank' ? 0.2 : sh.roll ? 0.3 : 0;
+          if (u < pre && sh.res === 'bank') { const k = u / pre; x = sh.ex + (g.cx - sh.ex) * k; y = sh.ey + (g.hy - sh.ey) * k; }
+          else if (u < pre) { const a = (sh.side > 0 ? 0 : PI) + sh.side * (u / pre) * PI * 1.4, k = 1 - u / pre; x = g.cx + Math.cos(a) * g.rw * 0.62 * (0.4 + 0.6 * k); y = g.hy + S(a) * g.rw * 0.16 - g.rw * 0.05; }
+          else { x = g.cx; y = g.hy + (u - pre) * H * 0.7; }
+        } else if (sh.res === 'rim') { x += sh.side * u * g.rw * 2.2; y = g.hy - S(Math.min(1, u / 0.35) * PI) * g.rw * 0.5 + u * u * H * 0.9; }
+        else if (sh.res === 'front') { x += sh.side * u * g.rw * 0.3; y = sh.ey - S(Math.min(1, u / 0.4) * PI) * g.rw * 0.9 + u * u * H * 1.1; r = sh.er * (1 + u * 0.8); }
+        else if (sh.res === 'board') { x += (g.cx - sh.ex) * u * 0.3; y = sh.ey - S(Math.min(1, u / 0.5) * PI) * g.rw * 0.6 + u * u * H * 1.0; r = sh.er * (1 + u * 1.2); }
+        else if (sh.res === 'short') { gy = y = sh.ey + u * u * (H - sh.ey) * 1.2 - S(Math.min(1, u / 0.3) * PI) * g.br * 0.7; r = sh.er + (g.br - sh.er) * Math.min(1, u * 1.2); }
+        else { back = 1; x += sh.side * u * g.rw * 0.4; y = g.hy + u * u * H * 0.5; r = sh.er * (1 - u * 0.2); }   // wide: beside the rim, falling behind it
+      }
+      return [x, y, r, gy, sh.t * 9 * sh.side, back];
     };
     // shadows on the ramp under the balls in the air
     for (const sh of s.shots) { const [x, , r, gy] = at(sh); if (gy > g.hy + g.rw) { c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, gy + r * 0.6, r * 0.9, r * 0.3, 0, 0, 7); c.fill(); } }
-    rim(false); net(false);
-    for (const sh of s.shots) if (sh.t > 1 && sh.res === 'in') { const [x, y, r, , rot] = at(sh); this.drawSpr(c, this.ballSpr(r), x, y, r, rot); }
-    net(true); rim(true);
-    for (const sh of s.shots) if (!(sh.t > 1 && sh.res === 'in')) { const [x, y, r, , rot] = at(sh); this.drawSpr(c, this.ballSpr(r), x, y, r, rot); }
+    c.save(); c.translate(0, wb); rim(false); net(false); c.restore();
+    for (const sh of s.shots) { const q = at(sh); if (q[5]) this.drawSpr(c, this.ballSpr(q[2]), q[0], q[1], q[2], q[4]); }
+    c.save(); c.translate(0, wb); net(true); rim(true); c.restore();
+    for (const sh of s.shots) { const q = at(sh); if (!q[5]) this.drawSpr(c, this.ballSpr(q[2]), q[0], q[1], q[2], q[4]); }
+    // what happened, in one word, under the hoop (green made, amber missed)
+    if (s.call) { const a = Math.min(1, s.call.life / 0.35), fs = Math.round(Math.max(22, Math.min(46, g.rw * 0.72))), y = g.hy + g.rw * 2.9 - (1.3 - s.call.life) * 10;
+      c.save(); c.globalAlpha = a; c.font = '900 ' + fs + 'px system-ui, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.lineWidth = Math.max(4, fs * 0.16); c.strokeStyle = 'rgba(0,0,0,0.85)'; c.strokeText(s.call.txt, g.cx, y); c.fillStyle = s.call.ok ? '#5dff8a' : '#ffb340'; c.fillText(s.call.txt, g.cx, y); c.restore(); }
+    // the power gauge while you flick (and the last flick's mark for a moment): dark too soft, amber short,
+    // green good, blue off the glass and in, red too hard. On the side away from your finger.
+    const dd = s.drag, gp = dd && dd.y0 - dd.y > 6 ? (dd.y0 - dd.y) / (H * 0.55) : null, lp = s.lastP;
+    if (gp !== null || lp) {
+      const gx = (dd ? dd.x0 : g.cx) > g.cx ? Math.max(12, g.cx - g.rampB - 4) : Math.min(w - 12, g.cx + g.rampB + 4), yb = H * 0.9, yt = H * 0.4, gh = yb - yt, Y = p => yb - Math.min(1.6, Math.max(0, p)) / 1.6 * gh, bw = 10;
+      c.save(); c.globalAlpha = gp !== null ? 1 : Math.min(1, lp.life / 0.4);
+      c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(gx - bw / 2 - 3, yt - 3, bw + 6, gh + 6);
+      for (const [a, b, col] of [[0, 0.7, '#3a3a44'], [0.7, 0.8, '#e0a030'], [0.8, 1.22, '#39d353'], [1.22, 1.45, '#3a8dff'], [1.45, 1.6, '#e0453a']]) { c.fillStyle = col; c.fillRect(gx - bw / 2, Y(b), bw, Y(a) - Y(b)); }
+      const mp = gp !== null ? gp : lp.P, my = Y(mp); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1.5;
+      const dr = gx < g.cx ? 1 : -1; c.beginPath(); c.moveTo(gx + dr * (bw / 2 + 10), my - 6); c.lineTo(gx + dr * (bw / 2 + 1), my); c.lineTo(gx + dr * (bw / 2 + 10), my + 6); c.closePath(); c.fill(); c.stroke(); c.fillRect(gx - bw / 2, my - 1.5, bw, 3);
+      c.restore();
+    }
     // the balls waiting for you in the tray at the front
     const tr = g.br * 0.62; for (let i = 0; i < s.balls; i++) this.drawSpr(c, this.ballSpr(tr), g.cx + (i - (s.balls - 1) / 2) * tr * 2.15, h - tr * 1.05, tr, i * 0.9);
     const d = s.drag; if (d && d.y0 - d.y > 6) { c.strokeStyle = 'rgba(255,216,102,0.85)'; c.lineWidth = 3; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(d.x0, d.y0); c.lineTo(d.x, d.y); c.stroke(); c.setLineDash([]); }
@@ -5887,7 +5964,7 @@ const Announcer = {
       if (!Snd.on || Save.data.settings.amb === false || Venue.now !== 'arena' || !R3.active || !('speechSynthesis' in window)) return;
       const s = window.speechSynthesis, u = new SpeechSynthesisUtterance(String(t).slice(0, 120)); u.rate = 1; u.pitch = 0.9; u.volume = 0.9; u.lang = 'en-US';
       let want = ''; try { want = localStorage.getItem('rr_voice') || ''; } catch (e) { }
-      if (want) { const v = s.getVoices().find(x => x.voiceURI === want); if (v) { u.voice = v; u.lang = v.lang; } }
+      if (want) { const v = s.getVoices().find(x => x.voiceURI === want); if (v) { u.voice = v; u.lang = String(v.lang || 'en-US').replace(/_/g, '-'); } }   // VOICE 2: Android says en_AU, a line needs en-AU
       s.cancel(); s.speak(u); this.last = t;
     } catch (e) { }
   }
