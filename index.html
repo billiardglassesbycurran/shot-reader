@@ -1267,6 +1267,45 @@ input[type=range]::-moz-range-thumb {
   .sb-games{ grid-template-columns:1fr 1fr 1fr; }
 }
 
+/* PAST MATCHES: the door in the game sheet (its own row upright, a third
+   button in the one row sideways, so the sheet is no taller there), the list,
+   one player's record. Every button 44 high. */
+.sbs-btns{ flex-wrap:wrap; }
+.sbs-btns .sbp-open{ flex:1 1 100%; }
+.sbp-open, .sbp-tools button{ background:#0b1811; color:var(--gold-lt); border:1px solid var(--gold-dim); }
+.sbp-tools button{ color:var(--cream); border-color:var(--border); }
+.sbp-link{ display:block; min-height:44px; margin:2px auto 0; padding:0 10px; background:none; border:none; cursor:pointer;
+  color:#5df0a5; font:700 15px 'Barlow Condensed',sans-serif; letter-spacing:.5px; }
+.sbp-card{ width:min(440px,94vw); }
+.sbp-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--border); }
+.sbp-m{ flex:1; min-width:0; }
+.sbp-d{ font:700 11px 'Barlow Condensed',sans-serif; letter-spacing:.8px; color:var(--text-muted); }
+.sbp-s{ display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; font:700 17px 'Barlow Condensed',sans-serif; color:var(--cream); }
+.sbp-s b{ white-space:nowrap; }
+.sbp-nm{ display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:0 2px; background:none; border:none;
+  color:var(--text-dim); font:inherit; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+button.sbp-nm{ cursor:pointer; text-decoration:underline dotted rgba(255,255,255,.35); text-underline-offset:4px; }
+.sbp-nm.w{ color:#5df0a5; }
+.sbp-del{ flex:none; min-width:44px; min-height:44px; padding:0 6px; border-radius:10px; cursor:pointer;
+  background:none; border:1px solid var(--border); color:var(--text-dim); font:700 14px 'Barlow Condensed',sans-serif; }
+.sbp-del.arm, .sbp-clear.arm{ background:#2a1414; color:#ff9d7a; border-color:#7a3a2a; }
+.sbp-clear{ display:block; width:100%; min-height:44px; margin-top:8px; border-radius:10px; cursor:pointer; background:none;
+  border:1px solid #7a3a2a; color:#ff9d7a; font:700 14px 'Barlow Condensed',sans-serif; letter-spacing:.5px; }
+.sbp-all{ min-height:44px; margin:-6px 0 2px -4px; padding:0 4px; background:none; border:none; cursor:pointer;
+  color:#e8c07a; font:700 14px 'Barlow Condensed',sans-serif; letter-spacing:.6px; }
+.sbp-who .nm{ font:700 26px 'Barlow Condensed',sans-serif; color:#5df0a5; line-height:1.1; overflow-wrap:anywhere; }
+.sbp-who .rec{ font:700 15px 'Barlow Condensed',sans-serif; color:var(--cream); letter-spacing:.4px; }
+.sbp-vs{ margin:8px 0 10px; }
+.sbp-vs div{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-top:1px dashed var(--border);
+  font:700 15px 'Barlow Condensed',sans-serif; color:var(--text-dim); letter-spacing:.4px; }
+.sbp-vs span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sbp-vs b{ color:var(--cream); white-space:nowrap; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .sbs-btns{ flex-wrap:nowrap; }
+  .sbs-btns .sbp-open{ flex:1; }
+  .sbs-btns button{ font-size:14px; padding:0 4px; }
+}
+
 /* ── SCAN PAGE: only what is useful right now ─────────────────────── */
 .sug-game{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:2px 0 8px; padding:0 14px;
   background:#0b1811; border:1px solid var(--gold-dim); border-radius:22px; cursor:pointer;
@@ -3236,7 +3275,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.0855</span>
+    <span id="app-ver" hidden>· V12.12.1229</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -14829,6 +14868,7 @@ var sbGame = null;          // set on first visit from the reader's game
 var sbRace = {};            // the player's own targets, per game
 var _sbHist = [];           // snapshots for UNDO
 var _sbWinShown = false;    // the winner screen shows once per win
+var _sbWinRec = null;       // id of the saved record of the match on the board, once won
 function sbDef() { return SB_GAMES[sbGame] || SB_GAMES['8ball']; }
 function sbTarget() { var t = sbRace[sbGame]; return (typeof t === 'number' && t > 0) ? t : sbDef().race; }
 function sbVal(i) { return sbDef().kind === 'racks' ? players[i].racks : players[i].score; }
@@ -14846,7 +14886,8 @@ function sbHeadline() {
 /* UNDO. A tap at a bar table is easy to get wrong, and the board is the only
    record of the match, so every change can be taken back. */
 function sbSnap() {
-  _sbHist.push(JSON.stringify({ p: players, a: activePlayer, g: groupFilter, f: (typeof _foulStreak === 'number') ? _foulStreak : 0 }));
+  _sbHist.push(JSON.stringify({ p: players, a: activePlayer, g: groupFilter, f: (typeof _foulStreak === 'number') ? _foulStreak : 0,
+                               w: _sbWinShown, r: _sbWinRec }));
   if (_sbHist.length > 60) _sbHist.shift();
 }
 function sbUndo() {
@@ -14856,12 +14897,19 @@ function sbUndo() {
   activePlayer = s.a; groupFilter = s.g;
   if (typeof _foulStreak === 'number') _foulStreak = s.f;
   _sbCloseOverlays();
-  if (sbVal(0) < sbTarget() && sbVal(1) < sbTarget()) _sbWinShown = false;
+  /* PAST MATCHES: the match this undo steps back over is no longer won, so
+     its saved record goes (the winning tap was a mistake). Undoing a NEW
+     MATCH brings the finished match back WITH its record, so the next tap
+     does not save it twice. */
+  var cur = _sbWinRec;
+  if (typeof s.w === 'boolean') { _sbWinShown = s.w; _sbWinRec = s.r || null; }
+  if (cur && cur !== _sbWinRec) sbPastDrop(cur);
+  if (sbVal(0) < sbTarget() && sbVal(1) < sbTarget()) sbUnwin();
   syncPlayersUI(); saveSettings(); renderScoreboard();
   sbStatus('Last tap undone', 'gold');
 }
 function _sbCloseOverlays() {
-  ['sb-setup', 'sb-winner', 'sb-confirm'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+  ['sb-setup', 'sb-winner', 'sb-confirm', 'sb-past'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
 }
 
 /* Scoring from the board. Each one snapshots first, so UNDO always works. */
@@ -14907,7 +14955,7 @@ function sbPoint(n) {
 function sbCheckWin() {
   if (_sbWinShown) return;
   var t = sbTarget();
-  for (var i = 0; i < 2; i++) if (sbVal(i) >= t) { _sbWinShown = true; sbShowWinner(i); return; }
+  for (var i = 0; i < 2; i++) if (sbVal(i) >= t) { _sbWinShown = true; sbPastSave(i); sbShowWinner(i); return; }
 }
 function sbShowWinner(i) {
   _sbCloseOverlays();
@@ -14920,6 +14968,7 @@ function sbShowWinner(i) {
       '<div class="who"></div>' +
       '<div class="line">' + sbVal(i) + ' \u2013 ' + sbVal(o) + '</div>' +
       '<div class="sb-note">' + sbDef().name.charAt(0) + sbDef().name.slice(1).toLowerCase() + ', ' + sbHeadline().split(' \u00b7 ')[1].toLowerCase() + '.</div>' +
+      (_sbWinRec ? '<button class="sbp-link" onclick="sbPastOpen()">&#10003; Saved to past matches &rsaquo;</button>' : '') +
       '<div class="sb-rn-btns">' +
         '<button onclick="sbNewMatch()" style="background:#0d2e1c;color:#5df0a5;border:1px solid #34c96a">NEW MATCH</button>' +
         '<button onclick="sbUndo()" style="background:#1a2a1f;color:#cdddd0;border:1px solid var(--border)">&#8617; UNDO LAST TAP</button>' +
@@ -14934,7 +14983,7 @@ function sbNewMatch() {
   sbSnap();
   players.forEach(function (x) { x.score = 0; x.fouls = 0; x.racks = 0; x.group = 'all'; });
   if (typeof _foulStreak === 'number') _foulStreak = 0;
-  activePlayer = 0; _sbWinShown = false;
+  activePlayer = 0; _sbWinShown = false; _sbWinRec = null;
   if (gameMode === '8ball') groupFilter = 'all';
   _sbCloseOverlays();
   syncPlayersUI(); saveSettings(); renderScoreboard();
@@ -14988,7 +15037,8 @@ function sbRenderSetup() {
         '<div class="val">' + t + '<small>' + sbTargetWords(t).replace(/^\d+ /, '').toUpperCase() + '</small></div>' +
         '<button onclick="sbStep(1)" aria-label="Higher">+</button>' +
       '</div>' +
-      '<div class="sb-rn-btns">' +
+      '<div class="sb-rn-btns sbs-btns">' +
+        '<button class="sbp-open" onclick="sbPastOpen()">&#128203; PAST MATCHES</button>' +
         '<button onclick="sbNewMatch()" style="background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">NEW MATCH</button>' +
         '<button onclick="sbSetupDone()" style="background:#0d2e1c;color:#5df0a5;border:1px solid #34c96a">DONE</button>' +
       '</div>' +
@@ -15001,7 +15051,7 @@ function sbPickGame(k) {
   if (!SB_GAMES[k] || k === sbGame) return;
   var started = players.some(function (x) { return x.score || x.racks || x.fouls || (x.group && x.group !== 'all'); });
   sbGame = k;
-  if (started) sbNewMatch(); else { _sbWinShown = false; saveSettings(); renderScoreboard(); }
+  if (started) sbNewMatch(); else { _sbWinShown = false; _sbWinRec = null; saveSettings(); renderScoreboard(); }
   if (!document.getElementById('sb-setup')) openSbSetup(); else sbRenderSetup();
 }
 /* Lowering the race to or below a player's score wins the match - say so
@@ -15014,8 +15064,223 @@ function sbStep(dir) {
   var min = (sbGame === 'straight') ? 25 : 1, max = (sbGame === 'straight') ? 500 : 99;
   t = Math.max(min, Math.min(max, t + dir * step));
   sbRace[sbGame] = t;
-  if (sbVal(0) < t && sbVal(1) < t) _sbWinShown = false;
+  if (sbVal(0) < t && sbVal(1) < t) sbUnwin();
   saveSettings(); renderScoreboard(); sbRenderSetup();
+}
+
+/* ── PAST MATCHES (Dec 12 2026, Adam: "Build it") ─────────────────────
+   Every match the board sees WON is saved on this phone (localStorage
+   rr_sb_matches, newest first, 200 at most) - date, game, race, both names,
+   the score, who won. Nothing is sent anywhere. A record is taken back when
+   the win is: UNDO below the race, or the race raised past both scores
+   (sbUnwin). Tap a name in the list for that player's record against each
+   opponent. Back up writes a file; Restore ADDS a file's matches to the
+   list (never replaces it). Saved data and a restored file are both OUTSIDE
+   text: every record goes through sbPastClean, and names reach the page
+   through escHtml / textContent only. */
+var SB_PAST_KEY = 'rr_sb_matches', SB_PAST_MAX = 200, SB_PAST_APP = 'shot-reader-scoreboard';
+var _sbPastWho = null;      // a player's name key while their record is shown
+var _sbPastArm = null;      // the delete (or clear-all) waiting for its second tap
+var _sbPastMsg = '';
+function sbPastKey(n) { return String(n || '').trim().toLowerCase(); }
+function sbPastClean(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  var t = x.t, g = x.g, r = x.r, n = x.n, s = x.s, w = x.w;
+  if (typeof t !== 'number' || !isFinite(t) || t <= 0 || t > 1e14) return null;
+  if (typeof g !== 'string' || !Object.prototype.hasOwnProperty.call(SB_GAMES, g)) return null;
+  if (typeof r !== 'number' || r !== Math.floor(r) || r < 1 || r > 500) return null;
+  if (!Array.isArray(n) || n.length !== 2 || !Array.isArray(s) || s.length !== 2) return null;
+  if (w !== 0 && w !== 1) return null;
+  var nm = [], sc = [];
+  for (var k = 0; k < 2; k++) {
+    if (typeof n[k] !== 'string') return null;
+    nm.push(n[k].replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 14));
+    if (typeof s[k] !== 'number' || s[k] !== Math.floor(s[k]) || s[k] < -9999 || s[k] > 9999) return null;
+    sc.push(s[k]);
+  }
+  var id = (typeof x.id === 'string' && /^[a-z0-9]{1,24}$/.test(x.id)) ? x.id : t.toString(36);
+  return { id: id, t: t, g: g, r: r, n: nm, s: sc, w: w };
+}
+function sbPastLoad() {
+  var raw; try { raw = JSON.parse(localStorage.getItem(SB_PAST_KEY) || '[]'); } catch (_) { raw = []; }
+  return sbPastTidy(Array.isArray(raw) ? raw : []);
+}
+/* clean, one of each id, newest first, 200 at most */
+function sbPastTidy(arr) {
+  var seen = {}, out = [];
+  for (var i = 0; i < arr.length && out.length < 2000; i++) {
+    var r = sbPastClean(arr[i]); if (!r || seen['$' + r.id]) continue;
+    seen['$' + r.id] = 1; out.push(r);
+  }
+  out.sort(function (a, b) { return b.t - a.t; });
+  return out.slice(0, SB_PAST_MAX);
+}
+function sbPastStore(list) { try { localStorage.setItem(SB_PAST_KEY, JSON.stringify(list)); return true; } catch (_) { return false; } }
+function sbPastSave(i) {
+  var t = Date.now();
+  var rec = sbPastClean({ id: t.toString(36) + Math.floor(Math.random() * 46656).toString(36), t: t, g: sbGame, r: sbTarget(),
+    n: [(players[0].name || ''), (players[1].name || '')], s: [sbVal(0), sbVal(1)], w: i });
+  if (!rec) return;
+  var list = sbPastLoad(); list.unshift(rec);
+  if (sbPastStore(list.slice(0, SB_PAST_MAX))) _sbWinRec = rec.id;
+}
+function sbPastDrop(id) {
+  var list = sbPastLoad(), keep = list.filter(function (r) { return r.id !== id; });
+  if (keep.length !== list.length) sbPastStore(keep);
+}
+/* the match on the board is no longer won: its record goes */
+function sbUnwin() {
+  _sbWinShown = false;
+  if (_sbWinRec) { sbPastDrop(_sbWinRec); _sbWinRec = null; }
+}
+function sbPastName(r, k) { return r.n[k] || ('Player ' + (k + 1)); }
+function sbPastDate(t) {
+  var d = new Date(t), o = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  try { return d.toLocaleDateString(undefined, o); } catch (_) { return d.toDateString(); }
+}
+function sbPastOpen() {
+  _sbCloseOverlays();
+  _sbPastWho = null; _sbPastArm = null; _sbPastMsg = '';
+  var w = document.createElement('div');
+  w.id = 'sb-past'; w.className = 'sb-rn';
+  w.onclick = function (e) { if (e.target === w) { _sbCloseOverlays(); return; } sbPastClick(e); };
+  document.body.appendChild(w);
+  sbPastRender(true);
+}
+function sbPastRender(first) {
+  var w = document.getElementById('sb-past'); if (!w) return;
+  var all = sbPastLoad(), who = _sbPastWho;
+  var list = who ? all.filter(function (r) { return sbPastKey(r.n[0]) === who || sbPastKey(r.n[1]) === who; }) : all;
+  if (who && !list.length) { _sbPastWho = who = null; list = all; }
+  var h = '';
+  if (!all.length) {
+    h += '<div class="sb-note">No matches yet. When someone wins a match on the board, it is saved here, on this phone.</div>';
+  } else if (who) {
+    /* one player's record: overall, then against each opponent */
+    var shown = '', won = 0, vs = {}, order = [];
+    list.forEach(function (r) {
+      var me = sbPastKey(r.n[0]) === who ? 0 : 1, op = 1 - me;
+      if (!shown) shown = r.n[me];
+      if (r.w === me) won++;
+      var ok = sbPastKey(r.n[op]);
+      if (!vs['$' + ok]) { vs['$' + ok] = { nm: r.n[op] || 'No name', w: 0, l: 0 }; order.push('$' + ok); }
+      vs['$' + ok][r.w === me ? 'w' : 'l']++;
+    });
+    order.sort(function (a, b) { return (vs[b].w + vs[b].l) - (vs[a].w + vs[a].l); });
+    h += '<button class="sbp-all" data-act="all">&lsaquo; ALL MATCHES</button>' +
+         '<div class="sbp-who"><div class="nm">' + escHtml(shown.toUpperCase()) + '</div>' +
+         '<div class="rec">Won ' + won + ' of ' + list.length + '</div></div>' +
+         '<div class="sbp-vs">' + order.map(function (k) {
+           var v = vs[k];
+           return '<div><span>vs ' + escHtml(v.nm.toUpperCase()) + '</span><b>' + v.w + ' &ndash; ' + v.l + '</b></div>';
+         }).join('') + '</div>';
+  }
+  var unnamed = false, named = false;
+  h += list.map(function (r) {
+    var nb = function (k) {
+      var nm = escHtml(sbPastName(r, k).toUpperCase()), cls = 'sbp-nm' + (r.w === k ? ' w' : '');
+      var cup = r.w === k ? '<span aria-label="won">&#127942;</span> ' : '';
+      if (!r.n[k]) { unnamed = true; return '<span class="' + cls + '">' + cup + nm + '</span>'; }
+      named = true;
+      return '<button class="' + cls + '" data-act="who" data-who="' + escHtml(sbPastKey(r.n[k])) + '">' + cup + nm + '</button>';
+    };
+    var d = SB_GAMES[r.g];
+    return '<div class="sbp-row"><div class="sbp-m">' +
+             '<div class="sbp-d">' + escHtml(sbPastDate(r.t)) + ' &middot; ' + d.name + ' &middot; ' +
+               ((d.kind === 'racks' || r.g === 'straight') ? 'RACE TO ' : 'FIRST TO ') + r.r + '</div>' +
+             '<div class="sbp-s">' + nb(0) + '<b>' + r.s[0] + ' &ndash; ' + r.s[1] + '</b>' + nb(1) + '</div>' +
+           '</div><button class="sbp-del' + (_sbPastArm === r.id ? ' arm' : '') + '" data-act="del" data-id="' + r.id + '" aria-label="Delete this match">' +
+             (_sbPastArm === r.id ? 'DELETE?' : '&#10005;') + '</button></div>';
+  }).join('');
+  if (all.length && !who) {
+    h += '<div class="sb-note">' + (named ? 'Tap a name for their record against each player.' : '') +
+         (unnamed ? (named ? ' ' : '') + 'Name the players on the board to keep head-to-head records.' : '') + '</div>';
+  }
+  w.innerHTML =
+    '<div class="sb-rn-card sbp-card" role="dialog" aria-label="Past matches"' + (first ? '' : ' style="animation:none"') + '>' +
+      '<div class="sb-h"><h4>&#128203; Past matches</h4><button class="sb-rules" data-act="close" aria-label="Close past matches">&#10005;</button></div>' +
+      h +
+      '<div class="sb-rn-btns sbp-tools">' +
+        (all.length ? '<button data-act="save">&#8615; BACK UP</button>' : '') +
+        '<button data-act="load">&#8613; RESTORE</button>' +
+      '</div>' +
+      (all.length && !who ? '<button class="sbp-clear' + (_sbPastArm === '*' ? ' arm' : '') + '" data-act="clear">' +
+        (_sbPastArm === '*' ? 'TAP AGAIN TO DELETE ALL ' + all.length : 'CLEAR ALL') + '</button>' : '') +
+      '<div class="sb-note" id="sbp-msg" role="status"></div>' +
+      '<div class="sb-rn-btns"><button data-act="close" style="background:#0d2e1c;color:#5df0a5;border:1px solid #34c96a">DONE</button></div>' +
+    '</div>';
+  var m = document.getElementById('sbp-msg'); if (m) m.textContent = _sbPastMsg;
+}
+var _sbPastArmT = 0;
+function sbPastArm(id) {
+  _sbPastArm = id; clearTimeout(_sbPastArmT);
+  _sbPastArmT = setTimeout(function () { if (_sbPastArm === id) { _sbPastArm = null; sbPastRender(); } }, 3500);
+}
+function sbPastClick(e) {
+  var b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null; if (!b) return;
+  var act = b.getAttribute('data-act');
+  if (act === 'close') { _sbCloseOverlays(); return; }
+  if (act !== 'del' && act !== 'clear') _sbPastArm = null;
+  _sbPastMsg = '';
+  if (act === 'who') {
+    _sbPastWho = b.getAttribute('data-who') || null; sbPastRender();
+    var c = document.querySelector('#sb-past .sb-rn-card'); if (c) c.scrollTop = 0;
+    return;
+  }
+  if (act === 'all') { _sbPastWho = null; }
+  else if (act === 'del') {
+    var id = b.getAttribute('data-id');
+    if (_sbPastArm !== id) sbPastArm(id);
+    else { _sbPastArm = null; sbPastDrop(id); if (id === _sbWinRec) _sbWinRec = null; _sbPastMsg = 'Match deleted.'; }
+  } else if (act === 'clear') {
+    if (_sbPastArm !== '*') sbPastArm('*');
+    else { _sbPastArm = null; sbPastStore([]); _sbWinRec = null; _sbPastMsg = 'All past matches deleted.'; }
+  } else if (act === 'save') { sbPastBackup(); }
+  else if (act === 'load') { sbPastFile().click(); return; }
+  sbPastRender();
+}
+function sbPastBackup() {
+  var all = sbPastLoad(); if (!all.length) return;
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  var name = 'shot-reader-matches-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json';
+  try {
+    var blob = new Blob([JSON.stringify({ app: SB_PAST_APP, v: 1, saved: d.toISOString(), matches: all })], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (_) {} a.remove(); }, 2000);
+    _sbPastMsg = 'Backup saved: ' + name + ' (' + all.length + ' match' + (all.length === 1 ? '' : 'es') + ').';
+  } catch (_) { _sbPastMsg = 'This browser would not save the file.'; }
+}
+function sbPastFile() {
+  var f = document.getElementById('sbp-file');
+  if (!f) {
+    f = document.createElement('input'); f.type = 'file'; f.id = 'sbp-file'; f.accept = '.json,application/json'; f.hidden = true;
+    f.onchange = function () { var x = f.files && f.files[0]; f.value = ''; if (x) sbPastRestore(x); };
+    document.body.appendChild(f);
+  }
+  return f;
+}
+function sbPastRestore(file) {
+  var done = function (msg) { _sbPastMsg = msg; sbPastRender(); };
+  if (!file || file.size > 2000000) { done('That file is too big to be a match backup.'); return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    var o = null; try { o = JSON.parse(String(rd.result)); } catch (_) {}
+    if (!o || typeof o !== 'object' || o.app !== SB_PAST_APP || !Array.isArray(o.matches)) { done('That file isn’t a Shot Reader match backup.'); return; }
+    var cur = sbPastLoad(), have = {}, add = 0, bad = 0, dup = 0;
+    cur.forEach(function (r) { have['$' + r.id] = 1; });
+    o.matches.slice(0, 2000).forEach(function (x) {
+      var r = sbPastClean(x);
+      if (!r) bad++; else if (have['$' + r.id]) dup++; else { have['$' + r.id] = 1; cur.push(r); add++; }
+    });
+    var list = sbPastTidy(cur);
+    if (add && !sbPastStore(list)) { done('Couldn’t save on this phone - storage is full.'); return; }
+    done('Added ' + add + ' match' + (add === 1 ? '' : 'es') + (dup ? ' (' + dup + ' already here)' : '') + (bad ? ', ' + bad + ' unreadable skipped' : '') + '.' +
+         (cur.length > SB_PAST_MAX ? ' Only the newest ' + SB_PAST_MAX + ' are kept.' : ''));
+  };
+  rd.onerror = function () { done('That file could not be read.'); };
+  rd.readAsText(file);
 }
 
 var _sbPrevTwoPlayer = null;
@@ -17932,6 +18197,10 @@ try {
           <div><div class="help-item-title">Undo, Start over, New match</div><div class="help-item-desc"><strong>↩ UNDO</strong> takes back the last tap. <strong>↺ START OVER</strong> asks first, then clears both scores &mdash; and UNDO can still bring them back. When someone reaches the number, the board says who won.</div></div>
         </div>
         <div class="help-item">
+          <div class="help-icon">📋</div>
+          <div><div class="help-item-title">Past matches</div><div class="help-item-desc">Every match the board sees won is saved on this phone: the date, the game, both names and the score. Open them from the game sheet (tap the game at the top) or from the winner screen. Tap a name to see that player&rsquo;s record against each opponent &mdash; name the players first. Tap <strong>✕</strong> twice to delete one. <strong>BACK UP</strong> saves them to a file; <strong>RESTORE</strong> adds a backup&rsquo;s matches back. Nothing is sent anywhere.</div></div>
+        </div>
+        <div class="help-item">
           <div class="help-icon">📏</div>
           <div><div class="help-item-title">Read across the room</div><div class="help-item-desc">The numbers fill the screen, upright or sideways. <strong>✕ EXIT SCOREBOARD</strong> goes back to the menu.</div></div>
         </div>
@@ -18109,7 +18378,7 @@ try {
   <div id="sb-head">
     <div id="sb-title">SCOREBOARD</div>
     <button id="sb-context" onclick="openSbSetup()" aria-label="Change the game or start a new match">&nbsp;</button>
-    <div id="sb-hint">&#9998; Tap a name to rename &middot; tap the game to change it or start a new match</div>
+    <div id="sb-hint">&#9998; Tap a name to rename &middot; tap the game to change it, start a new match or see past matches</div>
   </div>
   <div id="sb-turn">
     <span style="color:var(--green-soft);font-size:clamp(16px,5vw,22px)">&#9654;</span>
