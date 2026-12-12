@@ -1267,6 +1267,42 @@ input[type=range]::-moz-range-thumb {
   .sb-games{ grid-template-columns:1fr 1fr 1fr; }
 }
 
+/* THE GAME BUTTON SIDEWAYS (Dec 12 2026, found building the handicap):
+   START OVER and EXIT sit in the top-right corner, and on phones up to ~670
+   wide the game button ran UNDER them (measured at 568x320: its right edge
+   at 367, theirs began at 268 - a tap on its middle hit START OVER; the
+   published page too). Under 800 wide EXIT drops its second word, the
+   heading keeps clear of the corner, and a heading still too long is cut
+   with "..." rather than slid under anything. The gap kept for the corner
+   is MEASURED (sbHeadFit): a fixed 270 was short of the two buttons' 284 at
+   784 wide. Under 800 wide the word SCOREBOARD goes from both. */
+#sb-context{ min-width:0; }
+#sb-context .sbc-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #sb-title{ flex:none; }
+  #sb-context{ flex:0 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 800px) {
+  .sbx-w{ display:none; }
+  #sb-title{ display:none; }
+}
+
+/* HANDICAP: the switch sits in the RACE TO line, a 44px tap box pulled into
+   its spacing, so the sheet is no taller with it off; with it on, two
+   steppers - stacked upright, side by side sideways (no taller there). */
+.sbh-lbl{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.sbh-tog{ flex:none; min-height:44px; margin:-14px -6px -14px 0; padding:0 6px; background:none; border:none; cursor:pointer;
+  color:var(--text-muted); font:700 13px 'Barlow Condensed',sans-serif; letter-spacing:1px; }
+.sbh-tog.on{ color:#5df0a5; }
+.sbh-two{ display:flex; flex-direction:column; gap:6px; }
+.sbh-two .val{ min-width:0; }
+.sbh-two .val small{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .sbh-two{ flex-direction:row; gap:12px; }
+  .sbh-two .sb-step{ flex:1; min-width:0; gap:6px; }
+  .sbh-two .sb-step button{ flex:0 0 46px; }
+}
+
 /* PAST MATCHES: the door in the game sheet (its own row upright, a third
    button in the one row sideways, so the sheet is no taller there), the list,
    one player's record. Every button 44 high. */
@@ -3275,7 +3311,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.1229</span>
+    <span id="app-ver" hidden>· V12.12.1259</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -14871,16 +14907,25 @@ var _sbWinShown = false;    // the winner screen shows once per win
 var _sbWinRec = null;       // id of the saved record of the match on the board, once won
 function sbDef() { return SB_GAMES[sbGame] || SB_GAMES['8ball']; }
 function sbTarget() { var t = sbRace[sbGame]; return (typeof t === 'number' && t > 0) ? t : sbDef().race; }
+/* HANDICAP (Dec 12 2026, Adam): each player races to their own number, as
+   leagues play it (6 against 4). sbHcap[game] = [player 1's, player 2's]
+   while it is on for that game; off = both race to sbTarget(). Every
+   "has someone won" question asks sbTargetOf(i), never sbTarget(). */
+var sbHcap = {};
+function sbHc() { var h = sbHcap[sbGame]; return (Array.isArray(h) && h.length === 2) ? h : null; }
+function sbTargetOf(i) { var h = sbHc(); return h ? h[i] : sbTarget(); }
+function sbBelow() { return sbVal(0) < sbTargetOf(0) && sbVal(1) < sbTargetOf(1); }
+function sbRaceRange() { return sbGame === 'straight' ? [25, 500, 25] : [1, 99, 1]; }
 function sbVal(i) { return sbDef().kind === 'racks' ? players[i].racks : players[i].score; }
 function sbTargetWords(n) {
   var d = sbDef(), u = d.unit.toLowerCase();
   return n + ' ' + u + (n === 1 ? '' : 's');
 }
 function sbHeadline() {
-  var d = sbDef(), t = sbTarget();
+  var d = sbDef(), t = sbTarget(), h = sbHc();
   /* "Race to" is what players say for racks and for straight pool; the
-     ball-count games are "first to". */
-  return d.name + ' \u00b7 ' + ((d.kind === 'racks' || sbGame === 'straight') ? 'RACE TO ' : 'FIRST TO ') + t;
+     ball-count games are "first to". A handicap reads "RACE TO 6 / 4". */
+  return d.name + ' \u00b7 ' + ((d.kind === 'racks' || sbGame === 'straight') ? 'RACE TO ' : 'FIRST TO ') + (h ? h[0] + ' / ' + h[1] : t);
 }
 
 /* UNDO. A tap at a bar table is easy to get wrong, and the board is the only
@@ -14904,7 +14949,7 @@ function sbUndo() {
   var cur = _sbWinRec;
   if (typeof s.w === 'boolean') { _sbWinShown = s.w; _sbWinRec = s.r || null; }
   if (cur && cur !== _sbWinRec) sbPastDrop(cur);
-  if (sbVal(0) < sbTarget() && sbVal(1) < sbTarget()) sbUnwin();
+  if (sbBelow()) sbUnwin();
   syncPlayersUI(); saveSettings(); renderScoreboard();
   sbStatus('Last tap undone', 'gold');
 }
@@ -14927,7 +14972,7 @@ function sbAddRack(i) {
     }
   }
   syncPlayersUI(); saveSettings();
-  sbStatus(playerName(i) + ' wins the ' + sbDef().unit.toLowerCase() + ' \u2014 ' + players[i].racks + ' of ' + sbTarget(), 'live');
+  sbStatus(playerName(i) + ' wins the ' + sbDef().unit.toLowerCase() + ' \u2014 ' + players[i].racks + ' of ' + sbTargetOf(i), 'live');
   renderScoreboard(); sbCheckWin();
 }
 function sbSetGroup(val) {
@@ -14947,15 +14992,14 @@ function sbPoint(n) {
     var pl = P();
     pl.score += n;
     pl.fouls = n > 0 ? 0 : pl.fouls + 1;
-    sbStatus((n > 0 ? '' : 'Foul \u2014 ') + playerName(activePlayer) + ': ' + pl.score + ' of ' + sbTarget(), n > 0 ? 'live' : 'warn');
+    sbStatus((n > 0 ? '' : 'Foul \u2014 ') + playerName(activePlayer) + ': ' + pl.score + ' of ' + sbTargetOf(activePlayer), n > 0 ? 'live' : 'warn');
     saveSettings();
   }
   renderScoreboard(); sbCheckWin();
 }
 function sbCheckWin() {
   if (_sbWinShown) return;
-  var t = sbTarget();
-  for (var i = 0; i < 2; i++) if (sbVal(i) >= t) { _sbWinShown = true; sbPastSave(i); sbShowWinner(i); return; }
+  for (var i = 0; i < 2; i++) if (sbVal(i) >= sbTargetOf(i)) { _sbWinShown = true; sbPastSave(i); sbShowWinner(i); return; }
 }
 function sbShowWinner(i) {
   _sbCloseOverlays();
@@ -15021,7 +15065,7 @@ function openSbSetup() {
 }
 function sbRenderSetup() {
   var w = document.getElementById('sb-setup'); if (!w) return;
-  var t = sbTarget(), d = sbDef();
+  var t = sbTarget(), d = sbDef(), h = sbHc();
   var games = SB_ORDER.map(function (k) {
     return '<button class="' + (k === sbGame ? 'on' : '') + '" onclick="sbPickGame(\'' + k + '\')">' + SB_GAMES[k].name + '</button>';
   }).join('');
@@ -15031,12 +15075,19 @@ function sbRenderSetup() {
       '<div class="sb-h"><h4>&#127921; Game &amp; match</h4><button class="sb-rules" onclick="sbRules()" aria-label="Rules of ' + d.name + '">&#128220; RULES &rsaquo;</button></div>' +
       '<div class="sb-games">' + games + '</div>' +
       '<div class="sb-note">Changing the game starts a new match. Names are kept.</div>' +
-      '<div class="sb-lbl">' + (d.kind === 'racks' || sbGame === 'straight' ? 'RACE TO' : 'FIRST TO') + '</div>' +
-      '<div class="sb-step">' +
+      '<div class="sb-lbl sbh-lbl"><span>' + (d.kind === 'racks' || sbGame === 'straight' ? 'RACE TO' : 'FIRST TO') + '</span>' +
+        '<button class="sbh-tog' + (h ? ' on' : '') + '" onclick="sbHcapSet(' + (h ? 0 : 1) + ')" aria-pressed="' + (h ? 'true' : 'false') + '">HANDICAP: ' + (h ? 'ON' : 'OFF') + '</button></div>' +
+      (h ? '<div class="sbh-two">' + [0, 1].map(function (i) {
+        return '<div class="sb-step">' +
+          '<button onclick="sbStepP(' + i + ',-1)" aria-label="Lower for player ' + (i + 1) + '">&minus;</button>' +
+          '<div class="val">' + h[i] + '<small>' + escHtml(playerName(i).toUpperCase()) + '</small></div>' +
+          '<button onclick="sbStepP(' + i + ',1)" aria-label="Higher for player ' + (i + 1) + '">+</button>' +
+        '</div>'; }).join('') + '</div>'
+      : '<div class="sb-step">' +
         '<button onclick="sbStep(-1)" aria-label="Lower">&minus;</button>' +
         '<div class="val">' + t + '<small>' + sbTargetWords(t).replace(/^\d+ /, '').toUpperCase() + '</small></div>' +
         '<button onclick="sbStep(1)" aria-label="Higher">+</button>' +
-      '</div>' +
+      '</div>') +
       '<div class="sb-rn-btns sbs-btns">' +
         '<button class="sbp-open" onclick="sbPastOpen()">&#128203; PAST MATCHES</button>' +
         '<button onclick="sbNewMatch()" style="background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">NEW MATCH</button>' +
@@ -15064,7 +15115,30 @@ function sbStep(dir) {
   var min = (sbGame === 'straight') ? 25 : 1, max = (sbGame === 'straight') ? 500 : 99;
   t = Math.max(min, Math.min(max, t + dir * step));
   sbRace[sbGame] = t;
-  if (sbVal(0) < t && sbVal(1) < t) sbUnwin();
+  if (sbBelow()) sbUnwin();
+  saveSettings(); renderScoreboard(); sbRenderSetup();
+}
+/* Sideways, START OVER and EXIT are lifted into the top-right corner: keep
+   the heading clear of them by their real width (the screen's size, a
+   bigger font and the words all change it). */
+function sbHeadFit() {
+  var hd = document.getElementById('sb-head'), e = document.getElementById('sb-end');
+  if (!hd || !e) return;
+  hd.style.paddingRight = (scoreMode && getComputedStyle(e).position === 'absolute') ? (Math.ceil(e.getBoundingClientRect().width) + 12) + 'px' : '';
+}
+window.addEventListener('resize', function () { if (scoreMode) sbHeadFit(); });
+/* one player's own race, with the handicap on */
+function sbStepP(i, dir) {
+  var h = sbHc(); if (!h || (i !== 0 && i !== 1)) return;
+  var R = sbRaceRange();
+  h[i] = Math.max(R[0], Math.min(R[1], h[i] + dir * R[2]));
+  if (sbBelow()) sbUnwin();
+  saveSettings(); renderScoreboard(); sbRenderSetup();
+}
+/* on: both start at the race the board had; off: back to one race */
+function sbHcapSet(on) {
+  if (on) { var t = sbTarget(); sbHcap[sbGame] = [t, t]; } else delete sbHcap[sbGame];
+  if (sbBelow()) sbUnwin();
   saveSettings(); renderScoreboard(); sbRenderSetup();
 }
 
@@ -15099,7 +15173,12 @@ function sbPastClean(x) {
     sc.push(s[k]);
   }
   var id = (typeof x.id === 'string' && /^[a-z0-9]{1,24}$/.test(x.id)) ? x.id : t.toString(36);
-  return { id: id, t: t, g: g, r: r, n: nm, s: sc, w: w };
+  var out = { id: id, t: t, g: g, r: r, n: nm, s: sc, w: w };
+  /* a handicap match keeps both races; a bad pair is dropped, not the match */
+  var hh = x.h;
+  if (Array.isArray(hh) && hh.length === 2 && hh.every(function (v) { return typeof v === 'number' && v === Math.floor(v) && v >= 1 && v <= 500; }))
+    out.h = [hh[0], hh[1]];
+  return out;
 }
 function sbPastLoad() {
   var raw; try { raw = JSON.parse(localStorage.getItem(SB_PAST_KEY) || '[]'); } catch (_) { raw = []; }
@@ -15119,7 +15198,7 @@ function sbPastStore(list) { try { localStorage.setItem(SB_PAST_KEY, JSON.string
 function sbPastSave(i) {
   var t = Date.now();
   var rec = sbPastClean({ id: t.toString(36) + Math.floor(Math.random() * 46656).toString(36), t: t, g: sbGame, r: sbTarget(),
-    n: [(players[0].name || ''), (players[1].name || '')], s: [sbVal(0), sbVal(1)], w: i });
+    n: [(players[0].name || ''), (players[1].name || '')], s: [sbVal(0), sbVal(1)], w: i, h: sbHc() ? sbHc().slice() : undefined });
   if (!rec) return;
   var list = sbPastLoad(); list.unshift(rec);
   if (sbPastStore(list.slice(0, SB_PAST_MAX))) _sbWinRec = rec.id;
@@ -15188,7 +15267,7 @@ function sbPastRender(first) {
     var d = SB_GAMES[r.g];
     return '<div class="sbp-row"><div class="sbp-m">' +
              '<div class="sbp-d">' + escHtml(sbPastDate(r.t)) + ' &middot; ' + d.name + ' &middot; ' +
-               ((d.kind === 'racks' || r.g === 'straight') ? 'RACE TO ' : 'FIRST TO ') + r.r + '</div>' +
+               ((d.kind === 'racks' || r.g === 'straight') ? 'RACE TO ' : 'FIRST TO ') + (r.h ? r.h[0] + ' / ' + r.h[1] : r.r) + '</div>' +
              '<div class="sbp-s">' + nb(0) + '<b>' + r.s[0] + ' &ndash; ' + r.s[1] + '</b>' + nb(1) + '</div>' +
            '</div><button class="sbp-del' + (_sbPastArm === r.id ? ' arm' : '') + '" data-act="del" data-id="' + r.id + '" aria-label="Delete this match">' +
              (_sbPastArm === r.id ? 'DELETE?' : '&#10005;') + '</button></div>';
@@ -15320,7 +15399,8 @@ function renderScoreboard() {
   if (!box) return;
 
   var D = sbDef();
-  if (ctx) ctx.innerHTML = sbHeadline() + ' <span aria-hidden="true" style="opacity:.75">&#9998;</span>';
+  sbHeadFit();
+  if (ctx) ctx.innerHTML = '<span class="sbc-t">' + escHtml(sbHeadline()) + '</span> <span aria-hidden="true" style="opacity:.75">&#9998;</span>';
   var ub = document.getElementById('sb-undo'); if (ub) ub.disabled = !_sbHist.length;
   if (turn) turn.textContent = playerName(activePlayer) + '\u2019s shot';
 
@@ -15334,7 +15414,7 @@ function renderScoreboard() {
         pips += '<div class="sb-pip' + (k < Math.min(pl.fouls,2) ? ' on' : '') + '"></div>';
       mid = '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">'
           + '<div class="sb-big" style="color:' + (on ? '#5df0a5' : 'var(--cream)') + '">' + pl.score + '</div>'
-          + '<div style="text-align:right"><div class="sb-unit">' + unitWord + ' OF ' + sbTarget() + '</div>'
+          + '<div style="text-align:right"><div class="sb-unit">' + unitWord + ' OF ' + sbTargetOf(i) + '</div>'
           + (sbGame === 'straight'
               ? '<div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end">' + pips + '</div>'
                 + '<div class="sb-unit" style="margin-top:4px;color:' + (pl.fouls >= 2 ? '#ff9d7a' : 'var(--text-muted)') + '">FOULS</div>'
@@ -15343,7 +15423,7 @@ function renderScoreboard() {
     } else if (sbGame !== '8ball') {
       mid = '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">'
           + '<div class="sb-big" style="color:' + (on ? '#5df0a5' : 'var(--cream)') + '">' + pl.racks + '</div>'
-          + '<div class="sb-unit" style="padding-bottom:8px">RACKS WON OF ' + sbTarget() + '</div></div>';
+          + '<div class="sb-unit" style="padding-bottom:8px">RACKS WON OF ' + sbTargetOf(i) + '</div></div>';
     } else {
       var g = pl.group === 'solids' ? 'SOLIDS' : pl.group === 'stripes' ? 'STRIPES' : 'OPEN TABLE';
       var gc = pl.group === 'all' ? 'var(--text-dim)' : (on ? '#5df0a5' : 'var(--cream)');
@@ -15353,7 +15433,7 @@ function renderScoreboard() {
       mid = '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">'
           + '<div class="sb-big" style="color:' + (on ? '#5df0a5' : 'var(--cream)') + '">' + pl.racks + '</div>'
           + '<div style="text-align:right;min-width:0"><div class="sb-group" style="color:' + gc + '">' + g + '</div>'
-          + '<div class="sb-unit" style="margin-top:4px">GAMES WON OF ' + sbTarget() + '</div></div></div>';
+          + '<div class="sb-unit" style="margin-top:4px">GAMES WON OF ' + sbTargetOf(i) + '</div></div></div>';
     }
     var named = !!(players[i].name && players[i].name.trim());
     html += '<div class="sb-panel" style="background:' + (on ? '#12271a' : 'var(--surface)')
@@ -16335,6 +16415,7 @@ function saveSettings() {
       players: players,
       sbGame: sbGame,
       sbRace: sbRace,
+      sbHcap: sbHcap,
       diamonds: (document.getElementById('aim-diamonds')||{checked:false}).checked,
       sens:      document.getElementById('sens-slider').value,
       delay:     document.getElementById('delay-slider').value,
@@ -16376,6 +16457,11 @@ function loadSettings() {
     if (s.sbRace && typeof s.sbRace === 'object') Object.keys(s.sbRace).forEach(function (k) {
       if (SB_GAMES[k] && typeof s.sbRace[k] === 'number' && s.sbRace[k] > 0)
         sbRace[k] = Math.round(Math.min(k === 'straight' ? 500 : 99, s.sbRace[k])); });
+    if (s.sbHcap && typeof s.sbHcap === 'object' && !Array.isArray(s.sbHcap)) Object.keys(s.sbHcap).forEach(function (k) {
+      var v = s.sbHcap[k], mx = k === 'straight' ? 500 : 99;
+      if (Object.prototype.hasOwnProperty.call(SB_GAMES, k) && Array.isArray(v) && v.length === 2 &&
+          v.every(function (n) { return typeof n === 'number' && isFinite(n) && n >= 1; }))
+        sbHcap[k] = [Math.round(Math.min(mx, v[0])), Math.round(Math.min(mx, v[1]))]; });
     if (typeof s.activePlayer === 'number') activePlayer = s.activePlayer ? 1 : 0;
     if (Array.isArray(s.players) && s.players.length === 2) {
       for (var pi=0; pi<2; pi++) {
@@ -18178,7 +18264,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">🏆</div>
-          <div><div class="help-item-title">Pick the game</div><div class="help-item-desc">Tap the game line at the top: 8-Ball, 9-Ball, 10-Ball, Straight Pool, One-Pocket or Bank Pool, and how far the match goes. <strong>RULES ›</strong> in that sheet opens the rules of that game. The scoreboard&rsquo;s game is its own &mdash; it doesn&rsquo;t change how Scan &amp; Read reads shots.</div></div>
+          <div><div class="help-item-title">Pick the game</div><div class="help-item-desc">Tap the game line at the top: 8-Ball, 9-Ball, 10-Ball, Straight Pool, One-Pocket or Bank Pool, and how far the match goes. <strong>HANDICAP: ON</strong> gives each player their own race &mdash; 6 against 4, as leagues play it. <strong>RULES ›</strong> in that sheet opens the rules of that game. The scoreboard&rsquo;s game is its own &mdash; it doesn&rsquo;t change how Scan &amp; Read reads shots.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🎱</div>
@@ -18396,7 +18482,7 @@ try {
     <div id="sb-taps"></div>
     <div id="sb-end">
       <button id="sb-restart" onclick="sbConfirmRestart()">&#8634;&nbsp; START OVER</button>
-      <button id="sb-exit" onclick="exitScoreboard()">&#10005;&nbsp; EXIT SCOREBOARD</button>
+      <button id="sb-exit" onclick="exitScoreboard()" aria-label="Exit scoreboard">&#10005;&nbsp; EXIT<span class="sbx-w"> SCOREBOARD</span></button>
     </div>
   </div>
 </div>
