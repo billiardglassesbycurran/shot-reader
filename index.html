@@ -3222,7 +3222,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.11.0410</span>
+    <span id="app-ver" hidden>· V12.11.0616</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4873,6 +4873,15 @@ function _curlNodes(el) {
   if (!el) return;
   var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
   while ((n = w.nextNode())) { var v = _curl(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+}
+/* SCORE LINES (Dec 11 2026, a play-test: "Last tap undone" from the Big Scoreboard showed on Scan & Read). The status
+   line is the Scan page's and cannot be seen on the scoreboard or in Live (measured) - but every scoring tap wrote to
+   it, so the last one waited there for the next visit to Scan. Scoring words now go to it only while it is the page
+   on screen. */
+function sbStatus(msg, state) {
+  var c = document.body.classList;
+  if (c.contains('score-mode') || c.contains('live-mode')) return;
+  setStatus(msg, state);
 }
 function setStatus(msg, state) {
   msg = _curl(msg);
@@ -7413,7 +7422,7 @@ function dlBankShots() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   CORNER-5  (the "five and a half" system)
+   CORNER-5  (three-rail kicks; Dec 11 2026: no longer called "five and a half" - no source names it that)
    ───────────────────────────────────────────────────────────────────────
    This is a DIFFERENT KIND OF THING from everything else in this trainer,
    and the app says so rather than quietly mixing them.
@@ -7423,9 +7432,9 @@ function dlBankShots() {
    arrived at over decades for a three-cushion path, which only hold for a
    rolling cue ball with running English at a constant pace.
 
-   It also has to be calibrated. Dr Dave's benchmark reaches the corner
-   through third-rail 3 (5 - 2 = 3) on his table, where a "system-perfect"
-   table would give 5 - 3 = 2; the usual coaching is that most tables play
+   It also has to be calibrated. Dr Dave's worked example is 5 - 3 = 2
+   (third rail = departure - first rail); the same formula on every table, and
+   where the ball really lands is what differs. The usual coaching is that most tables play
    SHORT and need about half a diamond of adjustment. So the number this
    returns is useless until the player tells it how their own table runs,
    which is exactly what a player does when they walk up to a strange table.
@@ -10348,6 +10357,20 @@ function renderContactKey(info, ballType) {
 /* ═══════════════════════════════════════════
    SHOT SUGGESTION
 ═══════════════════════════════════════════ */
+/* The pocket a ball sent from B (table space) to the pocket P rolls over on the way, or undefined.
+   Dec 11 2026, a play-test: a side-pocket shot warned it "runs past the far side pocket" - its OWN pocket. The pocket
+   marks put a side pocket 0.02 behind the rail and cbPockets() puts it on the rail line, so the target sat 0.0197 from
+   itself and the old 0.01 test did not see it was the same pocket. Pockets are 0.5 apart, so anything within 0.05 of
+   the target is the target. */
+function pocketPassed(B, P) {
+  var mouth = 2.5 / (TABLE_LEN_IN[TABLE_SIZE] || 78), vx = P.fx - B.fx, vy = P.fy - B.fy, L2 = vx * vx + vy * vy;
+  if (!L2) return undefined;
+  return cbPockets().filter(function (q) {
+    if (Math.hypot(q.fx - P.fx, q.fy - P.fy) < 0.05) return false;
+    var t = ((q.fx - B.fx) * vx + (q.fy - B.fy) * vy) / L2;
+    return t > 0.02 && t < 0.98 && Math.hypot(B.fx + t * vx - q.fx, B.fy + t * vy - q.fy) < mouth;
+  })[0];
+}
 function suggestShot() {
   try { assignBallLabels(); } catch (_) {}
   const cue   = marks.find(m=>m.type==='cue');
@@ -10895,13 +10918,7 @@ function suggestShot() {
      drops - so warn, don't forbid: it may be the only shot on. */
   if (window._tHf && _scored && !_scored.blocked && cutAngle !== null && cutAngle < 85 && typeof cbPockets === 'function') {
     try {
-      var _B = geoP(_scored.ball), _P = geoP(_scored.pocket), _mouth = 2.5 / (TABLE_LEN_IN[TABLE_SIZE] || 78);
-      var _vx = _P.fx - _B.fx, _vy = _P.fy - _B.fy, _L2 = _vx * _vx + _vy * _vy;
-      var _past = cbPockets().filter(function (q) {
-        if (Math.hypot(q.fx - _P.fx, q.fy - _P.fy) < 0.01 || !_L2) return false;
-        var t = ((q.fx - _B.fx) * _vx + (q.fy - _B.fy) * _vy) / _L2;
-        return t > 0.02 && t < 0.98 && Math.hypot(_B.fx + t * _vx - q.fx, _B.fy + t * _vy - q.fy) < _mouth;
-      })[0];
+      var _past = pocketPassed(geoP(_scored.ball), geoP(_scored.pocket));
       if (_past) {
         var _pr = canonToRaw(_past);
         verdict += '\n\u26a0\ufe0f It runs past the ' + ((_pr && pocketCamName(_pr)) || (_past.corner ? 'corner pocket' : 'side pocket'))
@@ -13492,7 +13509,7 @@ function stopLiveStream() {
 /* Leaving clears the FLAG and the class together - a mode left true with its
    class gone wedges the screen. */
 function leaveLiveMode() {
-  liveMode = false; document.body.classList.remove('live-mode');
+  liveMode = false; document.body.classList.remove('live-mode'); setPageTitle('SCAN & READ');
   liveOrientUnlock(); liveSetUpright(false);
   if (_lvRAF) cancelAnimationFrame(_lvRAF); _lvRAF = null;
   _lvEngGen++; _lvEngBusy = false; _lvTap = null;
@@ -14640,6 +14657,8 @@ function hubGo(where) {
   if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
   hubRemember(where);
   statsView(where);
+  /* the header names the new screen at once (it waited 200 ms, and not at all if the menu came back in between) */
+  setPageTitle({ scan: 'SCAN & READ', table: 'TABLE MODE', score: 'SCOREBOARD', live: 'LIVE TRACKING' }[where] || 'SCAN & READ');
   closeHub();
   setTimeout(function(){
     if (hubOpen) return;   // the menu is up again: nothing may start underneath it (it left a camera running there)
@@ -14816,7 +14835,7 @@ function sbUndo() {
   _sbCloseOverlays();
   if (sbVal(0) < sbTarget() && sbVal(1) < sbTarget()) _sbWinShown = false;
   syncPlayersUI(); saveSettings(); renderScoreboard();
-  setStatus('Last tap undone', 'gold');
+  sbStatus('Last tap undone', 'gold');
 }
 function _sbCloseOverlays() {
   ['sb-setup', 'sb-winner', 'sb-confirm'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
@@ -14837,7 +14856,7 @@ function sbAddRack(i) {
     }
   }
   syncPlayersUI(); saveSettings();
-  setStatus(playerName(i) + ' wins the ' + sbDef().unit.toLowerCase() + ' \u2014 ' + players[i].racks + ' of ' + sbTarget(), 'live');
+  sbStatus(playerName(i) + ' wins the ' + sbDef().unit.toLowerCase() + ' \u2014 ' + players[i].racks + ' of ' + sbTarget(), 'live');
   renderScoreboard(); sbCheckWin();
 }
 function sbSetGroup(val) {
@@ -14857,7 +14876,7 @@ function sbPoint(n) {
     var pl = P();
     pl.score += n;
     pl.fouls = n > 0 ? 0 : pl.fouls + 1;
-    setStatus((n > 0 ? '' : 'Foul \u2014 ') + playerName(activePlayer) + ': ' + pl.score + ' of ' + sbTarget(), n > 0 ? 'live' : 'warn');
+    sbStatus((n > 0 ? '' : 'Foul \u2014 ') + playerName(activePlayer) + ': ' + pl.score + ' of ' + sbTarget(), n > 0 ? 'live' : 'warn');
     saveSettings();
   }
   renderScoreboard(); sbCheckWin();
@@ -14896,7 +14915,7 @@ function sbNewMatch() {
   if (gameMode === '8ball') groupFilter = 'all';
   _sbCloseOverlays();
   syncPlayersUI(); saveSettings(); renderScoreboard();
-  setStatus('New match \u2014 ' + sbHeadline().toLowerCase(), 'gold');
+  sbStatus('New match \u2014 ' + sbHeadline().toLowerCase(), 'gold');
 }
 
 /* START OVER asks first: one stray tap must not wipe a match. YES runs
@@ -14999,6 +15018,7 @@ function exitScoreboard() {
   _sbPrevTwoPlayer = null;
   if (!tableMode) releaseWakeLock();   // Table Mode may still want it
   syncPlayersUI();
+  setPageTitle('SCAN & READ');   // the page under every mode; the menu sets the next one
   openHub();                 // every destination returns to the menu
 }
 
@@ -15198,7 +15218,7 @@ function passTurn() {
   }
   hideSuggestion();
   syncPlayersUI(); saveSettings();
-  setStatus('\u25b6 ' + playerName(activePlayer) + '\u2019s shot', 'gold');
+  sbStatus('\u25b6 ' + playerName(activePlayer) + '\u2019s shot', 'gold');
 }
 
 /* One place that redraws every player-dependent element. Called from every
@@ -15262,7 +15282,7 @@ function addRack(i) {
     if (typeof updateGroupFilterDesc === 'function') updateGroupFilterDesc();
   }
   syncPlayersUI(); saveSettings();
-  setStatus(playerName(i) + ' wins the ' + (gameMode === '8ball' ? 'game' : 'rack') + ' \u2014 ' + players[i].racks + ' total', 'live');
+  sbStatus(playerName(i) + ' wins the ' + (gameMode === '8ball' ? 'game' : 'rack') + ' \u2014 ' + players[i].racks + ' total', 'live');
 }
 
 
@@ -15291,17 +15311,17 @@ function bumpRun(n) {
   if (n > 0) {
     pl.fouls = 0;                       // a potted ball ends any foul sequence
     pl.score += n;
-    setStatus((twoPlayer ? playerName(activePlayer) + ' \u2014 ' : '') + 'Score: ' + pl.score, 'live');
+    sbStatus((twoPlayer ? playerName(activePlayer) + ' \u2014 ' : '') + 'Score: ' + pl.score, 'live');
   } else {
     pl.fouls++;
     if (pl.fouls >= 3) {
       pl.score -= 16;                   // the foul's own point + the 15 penalty
       pl.fouls = 0;
-      setStatus((twoPlayer ? playerName(activePlayer) + ': ' : '') + 'third consecutive foul \u2014 16 off (1 + 15) and a full re-rack. Score: ' + pl.score, 'warn');
+      sbStatus((twoPlayer ? playerName(activePlayer) + ': ' : '') + 'third consecutive foul \u2014 16 off (1 + 15) and a full re-rack. Score: ' + pl.score, 'warn');
     } else {
       pl.score -= 1;
       var _who = twoPlayer ? (playerName(activePlayer) + ' \u2014 ') : '';
-      setStatus(pl.fouls === 2
+      sbStatus(pl.fouls === 2
         ? '\u26a0\ufe0f ' + _who + 'second foul in a row \u2014 one more costs 16 and a re-rack. Score: ' + pl.score
         : _who + 'Foul \u2014 score: ' + pl.score, 'warn');
     }
@@ -16346,7 +16366,7 @@ function enterTableMode() {
    Anything that leaves Table Mode must run this first. */
 function leaveTableMode() {
   if (!tableMode) return;
-  tableMode = false;
+  tableMode = false; setPageTitle('SCAN & READ');
   document.body.classList.remove('table-mode');
   document.body.classList.remove('tm-read');   // class AND flag, or the next screen inherits it
   document.body.classList.remove('tm-col');
@@ -17918,7 +17938,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">5️⃣</div>
-          <div><div class="help-item-title">Corner-5 (&ldquo;five and a half&rdquo;)</div><div class="help-item-desc">A three-rail system players settled on over decades: departure &minus; arrival = aim. It is not geometry &mdash; it holds for a rolling cue ball with running English at an even pace, and every table plays a little differently. Shoot its benchmark shot and tap <strong>Plays short</strong>, <strong>Normal</strong> or <strong>Plays long</strong> to fit it to your table.</div></div>
+          <div><div class="help-item-title">Corner-5</div><div class="help-item-desc">A three-rail system players settled on over decades: departure &minus; arrival = aim. It is not geometry &mdash; it holds for a rolling cue ball with running English at an even pace, and every table plays a little differently. Shoot its benchmark shot and tap <strong>Plays short</strong>, <strong>Normal</strong> or <strong>Plays long</strong> to fit it to your table.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">⛶</div>
@@ -18211,7 +18231,7 @@ try {
     <p class="ab-p">Family opticians since 1952 &mdash; and the makers of custom billiard glasses.</p>
 
     <div class="ab-k">WHY BILLIARD GLASSES</div>
-    <p class="ab-p">Down on a shot, you end up looking <b>over the top</b> of ordinary glasses. Ours have lenses shaped to sit above your brow line, so you look <b>through the lens</b> on every shot.</p>
+    <p class="ab-p">Down on a shot, your eyes look up toward your brow line &mdash; <b>over the top</b> of ordinary glasses. Ours have lenses shaped and set high enough to cover that, so you look <b>through the lens</b> on every shot.</p>
     <p class="ab-p">Each pair is made for one player: your stance, your dominant eye and your prescription decide where the lenses are centered. The frames are rimless.</p>
 
     <div class="ab-k">HOW TO ORDER</div>
@@ -18534,7 +18554,7 @@ try {
 
     <details class="rl" data-g="8ball">
       <summary>🎱 8-Ball</summary>
-      <div>Fifteen balls: one player pockets the <strong>solids (1&ndash;7)</strong>, the other the <strong>stripes (9&ndash;15)</strong>. After the break the <strong>table is &ldquo;open&rdquo;</strong> &mdash; groups are not yours until someone legally pockets a called ball, and while it is open you may hit <strong>any ball first except the 8</strong>. Pocket your whole group, then legally pocket the <strong>8-ball in a called pocket</strong> to win. Pocketing the 8 early, sinking it in the wrong pocket, or fouling on the 8 loses the game &mdash; but the <strong>8 on the break is not a loss</strong>: the breaker may re-rack or have it spotted. On each shot you must hit a legal ball first, then drive any ball to a rail or pocket one; otherwise it is a foul and your opponent gets <strong>ball in hand anywhere on the table</strong>.</div>
+      <div>Fifteen balls: one player pockets the <strong>solids (1&ndash;7)</strong>, the other the <strong>stripes (9&ndash;15)</strong>. After the break the <strong>table is &ldquo;open&rdquo;</strong> &mdash; groups are not yours until someone legally pockets a called ball, and while it is open you may hit <strong>any ball first except the 8</strong>. Pocket your whole group, then legally pocket the <strong>8-ball in a called pocket</strong> to win. Pocketing the 8 early, in the wrong pocket, or on a foul loses the game &mdash; but the <strong>8 on the break is not a loss</strong>: the breaker may re-rack or have it spotted. On each shot you must hit a legal ball first, then drive any ball to a rail or pocket one; otherwise it is a foul and your opponent gets <strong>ball in hand anywhere on the table</strong>.</div>
     </details>
     <details class="rl" data-g="9ball">
       <summary>🔢 9-Ball</summary>
@@ -18596,7 +18616,7 @@ try {
       <div class="dl-bank" id="dl-bank"></div>
       <p class="dl-note">A bank is the same mirror, used on the <em>object</em> ball: reflect the <b>pocket</b> across the rail, and the line from your ball to that reflection crosses the cushion at the contact point. The difference is that you still have to deliver it &mdash; so the cut angle from the cue ball is shown, and anything past about 80&deg; is left out because it is not a shot.</p>
 
-      <div class="dl-ex-head">Corner&#8209;5 &middot; the &ldquo;five and a half&rdquo; system</div>
+      <div class="dl-ex-head">Corner&#8209;5 &middot; three&#8209;rail kicks</div>
       <div class="dl-c5">
         <p class="dl-note" style="margin-top:0"><b style="color:var(--gold-lt)">This one is not geometry.</b> Everything above is provable &mdash; angle in equals angle out, true on any table. Corner&#8209;5 is an <em>empirical</em> system: numbers players settled on over decades for a three&#8209;cushion path. It only holds for a <b>rolling cue ball with running English at a constant pace</b>, and it has to be matched to the table you are standing at.</p>
         <div class="dl-c5-eq">DEPARTURE &minus; ARRIVAL = <b>AIM</b></div>
@@ -18613,13 +18633,13 @@ try {
             <button type="button" id="dl-c5-l" onclick="dlC5Set(0.5)">Plays long</button>
           </div>
         </div>
-        <p class="dl-fine"><b>Why you have to set that.</b> A &ldquo;system&#8209;perfect&rdquo; table gives 5 &minus; 3 = 2, but real cloth and rubber rarely do. Dr Dave&rsquo;s own benchmark runs 5 &minus; 2 = 3, and most tables are said to play short. Shoot the benchmark once &mdash; from the 5, aim at the 2 &mdash; see where the cue ball actually lands on the third rail, then set this to match. Until you do, treat the number as a starting point, not an answer.</p>
+        <p class="dl-fine"><b>Why you have to set that.</b> The formula is the same on every table; the cloth and rubber decide where the cue ball really goes. Shoot one test kick: from the 5, aim at the 3. The formula says it reaches the 2 on the third rail (5 &minus; 3 = 2). Short of the 2? Tap <b>Plays short</b>. Past it? <b>Plays long</b>. Most tables are said to play short. Until you set it, treat the number as a starting point, not an answer.</p>
       </div>
 
       <div class="dl-ex-head">A worked example</div>
       <ol class="dl-steps" id="dl-steps"></ol>
       <p class="dl-note">This is the <em>mirror method</em> (also called equal&#8209;distance): reflect the ball you want to hit across the rail, draw a line from the cue ball to that reflection, and where it crosses the cushion is your contact point &mdash; angle in equals angle out. It is the simplest of the kicking systems and the one to learn first.</p>
-      <p class="dl-fine"><b>What the table does to it.</b> Cushions are rubber under cloth, not mirrors, so the real line runs short or long with speed, spin and the table itself. Three adjustments worth knowing: <b>slow roll</b> with the target well off the cushion tracks the line of diamonds closely; <b>fast or short</b> kicks come up short of it, because the cue ball has no time to bend forward after the rebound &mdash; measure from the cushion nose or the worn rail groove instead; and running English opens the angle while reverse shortens it. Diamond&#8209;brand tables are known to kick noticeably short, so aim further down&#8209;table on those.<br><br><b>Hit versus pot.</b> Mirroring the ball itself gives you a <em>full hit</em> &mdash; which is what you want for a legal contact or a safety, and what this lesson draws. To actually pocket the ball you mirror the <em>ghost&#8209;ball</em> position instead: the spot the cue ball must arrive at to send the object ball where you want it.<br><br><b>Beyond one rail.</b> When a single cushion won&rsquo;t reach, the two named systems to look up are the <b>Plus System</b> for two&#8209;rail kicks off a short rail, and <b>Corner&#8209;5</b> for two, three and four rails off a long rail &mdash; a different, subtraction&#8209;based method with its own numbering. Neither is calculated here; this lesson covers the one&#8209;rail case.</p>
+      <p class="dl-fine"><b>What the table does to it.</b> Cushions are rubber under cloth, not mirrors, so the real line runs short or long with speed, spin and the table itself. Three adjustments worth knowing: <b>slow roll</b> with the target well off the cushion tracks the line of diamonds closely; <b>fast or short</b> kicks come up short of it, because the cue ball has no time to bend forward after the rebound &mdash; measure from the cushion nose or the worn rail groove instead; and running English opens the angle while reverse shortens it. Diamond&#8209;brand tables are known to kick noticeably short, so aim further down&#8209;table on those.<br><br><b>Hit versus pot.</b> Mirroring the ball itself gives you a <em>full hit</em> &mdash; which is what you want for a legal contact or a safety, and what this lesson draws. To actually pocket the ball you mirror the <em>ghost&#8209;ball</em> position instead: the spot the cue ball must arrive at to send the object ball where you want it.<br><br><b>Two and three rails.</b> The two&#8209; and three&#8209;rail routes above are the same mirror method carried round more cushions: exact on paper, but every extra cushion adds the table&rsquo;s own error, so trust them a little less each rail. Players also use two named systems for these: <b>Corner&#8209;5</b> for three rails off a long rail, worked out below, and the <b>Plus System</b> for two&#8209;rail kicks off a short rail, which this lesson does not calculate.</p>
     </div>
   </div>
 </div>

@@ -403,13 +403,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
       <button class="btn gold" id="pResume">Resume</button>
       <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button><button class="btn" id="pWalk">Walk the room</button></div>
       <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button><button class="btn" id="pSet">Settings</button><button class="btn" id="pCue">Cue rack</button></div>
-      <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8">
-        Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>
-        In the shot view drag sideways to swing the cue and up or down to change your height. Use the Fine Aim strip for small corrections.<br>
-        Pull the power bar and release to shoot.<br>
-        Tap the cue-ball button for spin.<br>
-        Blue ring on the cue ball = ball in hand: drag it.
-      </div>
+      <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8"></div>
       <button class="btn" id="pQuit">Quit to menu</button>
     </div>
   </div>
@@ -1077,6 +1071,13 @@ function mkShot(o) {
   return shot;
 }
 
+/* 2D HELP: the pause menu's Controls, one text for each way of drawing (fixed words, no player text). */
+const PHELP_3D = 'Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>' +
+  'In the shot view drag sideways to swing the cue and up or down to change your height. Use the Fine Aim strip for small corrections.<br>' +
+  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin.<br>Blue ring on the cue ball = ball in hand: drag it.';
+const PHELP_2D = 'Tap the table to point the cue, or drag to swing it. Use the Fine Aim strip for small corrections.<br>' +
+  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin.<br>Blue ring on the cue ball = ball in hand: drag it.<br>' +
+  'Classic 2D shows the table from above. The rooms, walking round them and the View button are in 3D (Settings, Graphics).';
 const DRILLS = [
   { id: 'straight', name: 'Straight In', desc: 'Dead-straight pots. Find the center of the cue ball and the center of the pocket.',
     thr: [3, 4, 5], shots: [
@@ -1215,7 +1216,7 @@ class Match {
         respot(sim, 8); res.msgs.push('8-ball on the break — re-spotted');
       } else if (eight) {
         if (wasOnEight && !foul && eight.p === this.called) rackWin = me;
-        else { rackWin = opp; res.msgs.push(wasOnEight ? (foul ? 'Foul on the 8 — loss of rack' : '8-ball in the wrong pocket') : '8-ball potted early'); }
+        else { rackWin = opp; res.msgs.push(wasOnEight ? (foul ? 'Foul while potting the 8 — loss of rack' : '8-ball in the wrong pocket') : '8-ball potted early'); }
       }
       if (rackWin === null) {
         const others = potted.filter(e => e.n !== 8);
@@ -4950,6 +4951,10 @@ const Game = {
     let tgt = null, bd = 1e9;
     for (const n of this.legal) { const b = sim.ball(n); if (!b || !b.on) continue; const d = Math.hypot(b.x - c.x, b.y - c.y); if (d < bd) { bd = d; tgt = b; } }
     if (mode.isBreak) this.aim = 0; else if (tgt) this.aim = Math.atan2(tgt.y - c.y, tgt.x - c.x);
+    /* DRILL AIM (Dec 11 2026, a play-test: Straight In was made 2 of 2 without touching the aim). The line above points at the
+       ball's middle - on a dead-straight drill shot that IS the answer, so Straight In, Stop, Follow and Draw only tested power.
+       In a set of shots (drills and the set challenges) the cue now starts 4-9 degrees off to a random side; matches keep it. */
+    if (!mode.isBreak && tgt && mode.kind === 'set' && this.human) this.aim += (Math.random() < 0.5 ? -1 : 1) * (0.07 + Math.random() * 0.09);
     this.aimShown = this.aim; this.guideDirty = true; this.cuePull = 0;
     UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human);
     if (this.human) {
@@ -6920,13 +6925,15 @@ function awardSolo(kind, cfg, mode) {
 }
 function playDrill(id) {
   const d = DRILLS.find(x => x.id === id);
+  UI.quitTo = () => UI.career('train');   // Quit to menu: back to Career's drills (it was left as the last match's - often home)
   Game.start(new ShotSet(d, careerPlayer()), mode => {
-    UI.result({ title: mode.stars ? 'Drill complete' : 'Keep practising', bad: !mode.stars, stars: mode.stars, lines: awardSolo('drill', d, mode), again: () => playDrill(id), againLabel: 'Try again', back: () => UI.career('train') });
+    UI.result({ title: mode.stars ? 'Drill complete' : 'Keep practicing', bad: !mode.stars, stars: mode.stars, lines: awardSolo('drill', d, mode), again: () => playDrill(id), againLabel: 'Try again', back: () => UI.career('train') });
   });
 }
 function playChall(id) {
   const d = CHALLENGES.find(x => x.id === id);
   const mode = d.type === 'set' ? new ShotSet(d, careerPlayer()) : new SoloClear(d, careerPlayer());
+  UI.quitTo = () => UI.career('chall');
   Game.start(mode, m => {
     UI.result({ title: m.failed ? 'Out of misses' : m.stars ? 'Challenge complete' : 'No stars this time', bad: !m.stars, stars: m.stars, lines: awardSolo('chall', d, m), again: () => playChall(id), againLabel: 'Try again', back: () => UI.career('chall') });
   });
@@ -7056,7 +7063,8 @@ Object.assign(UI.acts, {
   setProGuide: d => { Save.data.settings.proGuide = d.v === 'full' ? 'full' : 'short'; Save.store(); Game.guideDirty = true; UI.settings(); },   // PRO GUIDE
   setAmb: d => { Save.data.settings.amb = d.v !== 'off'; Save.store(); Amb.sync(); try { if (d.v === 'off' && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } UI.settings(); },   // ROOM LIFE
   setSurf: d => { Save.data.settings.surf = d.v === 'drawn' ? 'drawn' : 'photo'; Save.store(); if (R3.ready && R3.surfaces) R3.surfaces(); UI.settings(); },   // POLY HAVEN
-  setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings(); },
+  setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings();
+    if (!R3.active) UI.toast('Saved. The rooms are seen in 3D: Classic 2D shows the table from above.', 'info'); },   // 2D HELP: a tap changed nothing you could see
   askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
   doReset: () => { Save.data = Save.blank(); Save.store(); Gfx.apply(); UI.layout(); UI.home(); }
 });
@@ -7230,7 +7238,8 @@ function boot() {
   dcv.addEventListener('pointercancel', e => Darts.cancel(e));
   $('btnMenu').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') pause(true); });
   $('pResume').addEventListener('click', () => pause(false));
-  $('pHelp').addEventListener('click', () => { $('pauseHelp').classList.toggle('hidden'); });
+  $('pHelp').addEventListener('click', () => {   // 2D HELP (Dec 11 2026, a play-test): the panel was fixed 3D text - a View button and walking - in Classic 2D too
+    $('pauseHelp').innerHTML = R3.active ? PHELP_3D : PHELP_2D; $('pauseHelp').classList.toggle('hidden'); });
   $('pSet').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') UI.settings(); });
   $('pSound').addEventListener('click', () => { const s = Save.data.settings; s.sound = !s.sound; Snd.on = s.sound; Save.store(); $('pSound').textContent = 'Sound: ' + (s.sound ? 'On' : 'Off'); });
   $('pQuit').addEventListener('click', () => { pause(false); const f = UI.quitTo || (() => UI.home()); Game.stop(); f(); });
