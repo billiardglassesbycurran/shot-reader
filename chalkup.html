@@ -4397,6 +4397,7 @@ const Actors = (function () {
     const hg = gMerge([new THREE.BoxGeometry(11, 1.4, 1.1).translate(0, 0.7, 0), new THREE.BoxGeometry(1.3, 5.2, 1.1).translate(-4.6, 2.6, 0), new THREE.BoxGeometry(1.3, 5.2, 1.1).translate(4.6, 2.6, 0),
       new THREE.BoxGeometry(1.3, 4.6, 1.1).translate(-1.5, 2.3, 0), new THREE.BoxGeometry(1.3, 4.6, 1.1).translate(1.5, 2.3, 0)]);
     P.rakeH = add(hg, mat('#9a9da3', 0.35, 0), rk);
+    const xg = new THREE.CylinderGeometry(1.4, 1.45, 1, 10); xg.translate(0, 0.5, 0); P.ext = add(xg, mat('#17171a', 0.5), g); P.ext.visible = false;   // BRIDGE 2: a cue extension for the longest reaches (length set by scale.y)
     // name plate with portrait
     const pc = a.plateC = document.createElement('canvas'); pc.width = 320; pc.height = 80;
     const pt = a.plateT = new THREE.CanvasTexture(pc); pt.encoding = THREE.sRGBEncoding;
@@ -4562,7 +4563,31 @@ const Actors = (function () {
     // level with the grip hand and the shooting arm had nowhere to go but up, like a fin. A long reach still lies as flat as before.
     // BRIDGE (Dec 9 2026, Adam: "Still issues with arms"): MEASURED, lying flatter on a long reach gained the shoulders 5 cm
     // and dropped them 16 - level with the grip hand, so the shooting arm could only fold out like a wing. Now barely flatter.
-    const pitch = e * (1.07 + Math.min(0.12, a.extra * 0.004)) + 0.07 * wk;
+    let pitch = e * (1.07 + Math.min(0.12, a.extra * 0.004)) + 0.07 * wk;
+    // BRIDGE 2 (Dec 11 2026, Adam's screenshot of a bridge-stick shot: "Possible to fix arms and hands?"): MEASURED, with the
+    // bridge stick the player still lay flat over the rail as on any shot, so the cue hand sat by the belly and its elbow stood
+    // up behind the back. A player on the bridge stands up: the back is now only as low as reaching the butt of the cue needs.
+    // Where even lying flat the butt is out of reach (the cue ball further out than the cue is long), the player stands up and
+    // screws on an EXTENSION, as a real player does (a.xt; drawn in the shot below). Looks only: the shot is the same.
+    a.xt = false;
+    if (o && o.cueTip) {   // BRIDGE: can the left hand reach the cloth by the ball? Judged from where the shoulder is DOWN on the shot,
+      // never from the stood-up one (judged from that, standing up made every reach a bridge-stick reach)
+      t2.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e)); t1.set(-lean / 50, Math.cos(pitch), Math.sin(pitch)).normalize(); t3.copy(t2).addScaledVector(t1, -t2.dot(t1)).normalize();
+      cB.copy(hipC).addScaledVector(t1, 46.5).addScaledVector(t3, a.sw).sub(o.bridge); t1.copy(o.cueDir).setY(0).normalize();
+      const ba = t1.dot(cB), bdi = ba * ba - (cB.lengthSq() - 54 * 54), bt = bdi >= 0 ? Math.max(0, ba - Math.sqrt(bdi)) : Math.max(0, ba);
+      a.rk = a.rk ? !(bdi >= 0 && bt < 20) : (bdi < 0 || bt > 28);
+    }
+    if (o && o.cueTip && a.rk && e > 0.01) {
+      cA.copy(o.cueTip).addScaledVector(o.cueDir, 141); t2.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e));
+      const lo = 0.55 * e, hi = Math.min(pitch, 0.9 * e); a.xt = true;   // lying flatter than this over the rail looked cramped: past it, the extension
+      for (let k = 0; k <= 12; k++) {
+        const p = lo + (hi - lo) * k / 12;
+        t1.set(-lean / 50, Math.cos(p), Math.sin(p)).normalize(); t3.copy(t2).addScaledVector(t1, -t2.dot(t1)).normalize();
+        cB.copy(hipC).addScaledVector(t1, 46.5).addScaledVector(t3, -a.sw);
+        if (cB.distanceTo(cA) <= 46) { pitch = p; a.xt = false; break; }
+      }
+      if (a.xt) pitch = 0.75 * e;
+    }
     spine.set(-lean / 50, Math.cos(pitch), Math.sin(pitch)).normalize();
     shC.copy(hipC).addScaledVector(spine, 50);
     sx.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e));
@@ -4594,7 +4619,7 @@ const Actors = (function () {
     const sw2 = Math.sin(a.ph * Math.PI * 2) * 13 * wk;
     wL.copy(shL); wL.x += 3; wL.y -= 53; wL.z += -sw2 + 2;
     wR.copy(shR); wR.x -= 3; wR.y -= 45; wR.z += 11;
-    const shot = !!(o && o.cueTip); let rf = 0, rake = false;
+    const shot = !!(o && o.cueTip); let rf = 0, rake = false, xt = false;
     if (shot) {
       cU.copy(o.cueDir).normalize();   // along the cue, from the tip to the butt
       // right hand: on the butt of the cue, sliding to wherever the arm can reach. AVATARS 2: the wrist
@@ -4605,9 +4630,10 @@ const Actors = (function () {
       const cl2 = o.cueDir.lengthSq(), pb = o.pull || 0; t2.subVectors(shR, o.cueTip); const us = t2.dot(o.cueDir) / cl2, us0 = us + pb;
       cA.copy(o.cueTip).addScaledVector(o.cueDir, us); const pp = cA.distanceTo(shR), dyS = shR.y - cA.y;
       const DD = 40 + 13 * Math.max(0, Math.min(1, (24 - dyS) / 12));
-      let u = Math.max(74, Math.min(141, us0 + Math.sqrt(Math.max(0, DD * DD - pp * pp))));
+      let u = a.rk ? (a.xt ? Math.max(141, us + 8) : 141) : Math.max(74, Math.min(141, us0 + Math.sqrt(Math.max(0, DD * DD - pp * pp))));   // BRIDGE 2: on the bridge stick the hand holds the butt
       const umax = us + Math.sqrt(Math.max(0, 54 * 54 - pp * pp)); if (u > umax) u = Math.max(60, umax);
       rf = Math.max(0, Math.min(1, (us - u) / 12));   // BRIDGE: the butt is ahead of the shoulder - the arm reaches forward, elbow down
+      if (u > 146.5) { cA.copy(o.cueTip).addScaledVector(o.cueDir, 145.5); cB.copy(o.cueTip).addScaledVector(o.cueDir, u + 6); span(P.ext, cA, cB); P.ext.position.copy(cA); P.ext.scale.set(1, cA.distanceTo(cB), 1); xt = true; }   // BRIDGE 2: the extension
       cA.copy(o.cueTip).addScaledVector(o.cueDir, u);
       cA.y += HAND.gy; cA.x += cU.z * HAND.gz; cA.z -= cU.x * HAND.gz; wR.lerp(cA, a.onCue);
       // left hand: the bridge on the cloth. The cue runs in the groove between thumb and knuckle, so the
@@ -4617,7 +4643,7 @@ const Actors = (function () {
       // reach the arm cannot make takes the bridge stick (rake): its head under the cue, the left hand on its shaft.
       cB.copy(o.bridge); t2.set(cU.x, 0, cU.z).normalize(); t3.subVectors(shL, cB);
       const ba = t2.dot(t3), bdi = ba * ba - (t3.lengthSq() - 54 * 54), bt = bdi >= 0 ? Math.max(0, ba - Math.sqrt(bdi)) : Math.max(0, ba);
-      a.rk = a.rk ? !(bdi >= 0 && bt < 20) : (bdi < 0 || bt > 28); rake = a.rk && e > 0.55;
+      rake = a.rk && e > 0.55;   // a.rk: decided with the pitch, above (BRIDGE 2)
       if (a.rk) {   // the hand on the shaft, in front of the shoulder and just over the cloth
         cB.copy(shL).addScaledVector(t2, -26); cB.y = (BED + 8) / a.hs;
       } else {
@@ -4626,7 +4652,7 @@ const Actors = (function () {
       }
       wL.lerp(cB, e);
     }
-    P.rake.visible = rake;
+    P.rake.visible = rake; P.ext.visible = xt && e > 0.55;
     if (a.hands) a.hands(wL, wR, time);   // VENUE EXTRAS: the bartender's hands are on the bar
     // AVATARS 2: each hand is turned to what it is doing and wears the shape for it
     t1.set(0.7, -0.35 * e, -0.6 + 0.4 * e);
@@ -4648,7 +4674,8 @@ const Actors = (function () {
     else { cD.set(0, 0, 1); handAt(P.hL, end, cD, hF, false, 'relax'); }
     { const kd = shot ? e * a.onCue * Math.max(0, Math.min(1, (44 - wR.distanceTo(shR)) / 12)) : 0;   // ARMS 2: a hand close under the shoulder: the elbow goes out to the side, not up like a fin
       t1.set(-0.35 + 0.27 * a.onCue * e - 1.1 * kd, 0.9 * a.onCue + 0.1 * e - 0.75 * kd, -1 + 0.55 * a.onCue * e);
-      if (rf > 0) { t2.set(-0.7, -1, 0.2); t1.lerp(t2, rf * e * a.onCue); } }
+      if (rf > 0) { t2.set(-0.7, -1, 0.2); t1.lerp(t2, rf * e * a.onCue); }
+      if (rake) { t2.set(-1, -0.25, 0.1); t1.lerp(t2, e * a.onCue); } }   // BRIDGE 2: the cue arm's elbow out to the side, the forearm along the cue
     if (shot && e > 0.01) armUp(shR, wR, t1, (BED + 3.8 + 6) / a.hs, e * a.onCue);
     limb(P.uaR, P.faR, shR, wR, 29, 27, t1);
     hF.subVectors(end, mid).normalize();
