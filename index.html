@@ -3311,7 +3311,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.1259</span>
+    <span id="app-ver" hidden>· V12.12.0244</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -15284,6 +15284,7 @@ function sbPastRender(first) {
         (all.length ? '<button data-act="save">&#8615; BACK UP</button>' : '') +
         '<button data-act="load">&#8613; RESTORE</button>' +
       '</div>' +
+      (all.length && !who ? '<div class="sb-note sbp-keep">Keep the file on another device or email it to yourself too. We don&rsquo;t store your matches, so we can&rsquo;t get them back for you.</div>' : '') +
       (all.length && !who ? '<button class="sbp-clear' + (_sbPastArm === '*' ? ' arm' : '') + '" data-act="clear">' +
         (_sbPastArm === '*' ? 'TAP AGAIN TO DELETE ALL ' + all.length : 'CLEAR ALL') + '</button>' : '') +
       '<div class="sb-note" id="sbp-msg" role="status"></div>' +
@@ -18284,7 +18285,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📋</div>
-          <div><div class="help-item-title">Past matches</div><div class="help-item-desc">Every match the board sees won is saved on this phone: the date, the game, both names and the score. Open them from the game sheet (tap the game at the top) or from the winner screen. Tap a name to see that player&rsquo;s record against each opponent &mdash; name the players first. Tap <strong>✕</strong> twice to delete one. <strong>BACK UP</strong> saves them to a file; <strong>RESTORE</strong> adds a backup&rsquo;s matches back. Nothing is sent anywhere.</div></div>
+          <div><div class="help-item-title">Past matches</div><div class="help-item-desc">Every match the board sees won is saved on this phone: the date, the game, both names and the score. Open them from the game sheet (tap the game at the top) or from the winner screen. Tap a name to see that player&rsquo;s record against each opponent &mdash; name the players first. Tap <strong>✕</strong> twice to delete one. <strong>BACK UP</strong> saves them to a file; <strong>RESTORE</strong> adds a backup&rsquo;s matches back. Keep the file on another device or email it to yourself too: nothing is sent anywhere and we don&rsquo;t store your matches, so we can&rsquo;t get them back for you.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">📏</div>
@@ -18392,7 +18393,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">💾</div>
-          <div><div class="help-item-title">Your progress</div><div class="help-item-desc">Saved on this phone only. In the game&rsquo;s Settings, <strong>Back up progress</strong> saves a file you can keep, and <strong>Restore a backup</strong> brings it back &mdash; worth doing now and then, because a browser can clear what a web page saved.</div></div>
+          <div><div class="help-item-title">Your progress</div><div class="help-item-desc">Saved on this phone only. In the game&rsquo;s Settings, <strong>Back up progress</strong> saves a file you can keep, and <strong>Restore a backup</strong> brings it back &mdash; worth doing now and then, because a browser can clear what a web page saved. Keep the file on another device or email it to yourself too: we don&rsquo;t store your progress, so we can&rsquo;t get it back for you.</div></div>
         </div>
         </div>
       </div>
