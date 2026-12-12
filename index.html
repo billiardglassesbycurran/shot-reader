@@ -2791,6 +2791,20 @@ body.hub-mode #modes-hub {
   color:#eadfc8; font:600 15px 'Barlow Condensed',sans-serif; max-width:88vw; width:max-content; text-align:center;
   pointer-events:none; box-shadow:0 10px 34px rgba(0,0,0,.6); }
 #upd-note.on { display:block; }
+/* UPDATE ASK (Dec 12 2026, Adam: "detect a new version first then user can say yes or no") */
+#upd-ask { display:none; position:fixed; inset:0; z-index:99991; background:rgba(0,0,0,.62); align-items:center; justify-content:center;
+  padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal)); }
+#upd-ask.on { display:flex; }
+#upd-ask .ua-card { background:linear-gradient(180deg,#1d150c,#120c06); border:1px solid #9c7a34; border-radius:16px; padding:18px 18px 16px;
+  width:min(340px,100%); max-height:100%; overflow:auto; color:#eadfc8; font-family:'Barlow Condensed',sans-serif; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.7); }
+#upd-ask h3 { margin:0 0 6px; color:#e8c46a; font-size:22px; letter-spacing:.6px; }
+#upd-ask p { margin:0 0 6px; font-size:16px; line-height:1.3; }
+#upd-ask .ua-warn { color:#e0b25a; font-size:15px; }
+#upd-ask .ua-ver { color:#a8987a; font-size:14px; margin-bottom:14px; }
+#upd-ask .ua-btns { display:flex; gap:10px; }
+#upd-ask button { flex:1; min-height:44px; border-radius:10px; font:700 16px 'Barlow Condensed',sans-serif; letter-spacing:.4px; cursor:pointer; }
+#upd-ask .ua-yes { background:#c8963e; color:#0b1811; border:none; }
+#upd-ask .ua-no { background:none; color:#c9a227; border:1px solid #3a2c18; }
 .hub-util button { flex:1; min-height:44px; background:none; border:1px solid #3a2c18;
   border-radius:10px; color:#c9a227; font-family:'Barlow Condensed',sans-serif; font-weight:700;
   font-size:12.5px; letter-spacing:.6px; cursor:pointer; }
@@ -3222,7 +3236,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.0826</span>
+    <span id="app-ver" hidden>· V12.12.0855</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12353,7 +12367,9 @@ function finishUpdate() {
    installed iPhone app has no pull-to-refresh. updCheck fetches the page on the site past every cache (sw.js lets
    ?sr-check through untouched, so with no connection it says so - never the phone's own copy) and compares its version
    stamp with this one's (#app-ver). By hand (the menu's UPDATE): says what it found in #upd-note, and a different version
-   reloads onto it (finishUpdate). By itself (opening the app, coming back to it, at most every 30 min): silent unless
+   is OFFERED (#upd-ask, Dec 12 2026, Adam: "detect a new version first then user can say yes or no ... mention that newer
+   updates come with better improvements and features"): Update now reloads onto it (finishUpdate), Not now keeps this one. It
+   also says an update cannot be undone (Adam, same day) - true: the phone keeps only the newest copy. By itself (opening the app, coming back to it, at most every 30 min): silent unless
    there is one, then the update bar shows. Fixed words only. */
 var _updBusy = false, _updLast = 0, _updNoteT = 0;
 function updNote(t, ms) {
@@ -12377,13 +12393,20 @@ function updCheck(byHand) {
     var site = updVer(s);
     if (!site) { if (byHand) updNote('Can’t check right now. Try again later.', 3000); return; }
     if (site === mine) { if (byHand) updNote('You have the latest version · ' + mine, 2600); return; }
-    if (byHand) { updNote('New version found · updating…'); setTimeout(finishUpdate, 700); }
+    if (byHand) { var n = document.getElementById('upd-note'); if (n) n.classList.remove('on'); updAsk(site, mine); }
     else { var t = document.getElementById('update-toast'); if (t) t.style.display = 'flex'; }
   }).catch(function () {
     clearTimeout(to); _updBusy = false;
     if (byHand) updNote(navigator.onLine === false ? 'No connection. You’re on the copy saved on this phone.' : 'Can’t check right now. Try again later.', 3200);
   });
 }
+function updAsk(site, mine) {
+  var a = document.getElementById('upd-ask'); if (!a) { finishUpdate(); return; }
+  document.getElementById('ua-ver').textContent = 'You have ' + mine + ' · new: ' + site;   // both read from the stamps, as text
+  a.classList.add('on'); try { document.getElementById('ua-yes').focus(); } catch (_) {}
+}
+function updAskClose() { var a = document.getElementById('upd-ask'); if (a) a.classList.remove('on'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') updAskClose(); });
 function updAuto() { if (document.visibilityState === 'visible' && Date.now() - _updLast > 30 * 60 * 1000) updCheck(false); }
 document.addEventListener('visibilitychange', updAuto);
 window.addEventListener('load', function () { setTimeout(updAuto, 4000); });
@@ -18046,7 +18069,7 @@ try {
         </div>
         <div class="help-item" id="help-upd">
           <div class="help-icon">&#8635;</div>
-          <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version each time you open it or come back to it, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or updates on the spot.</div></div>
+          <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version each time you open it or come back to it, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or asks whether to update now.</div></div>
         </div>
         <div class="help-item" id="help-fit">
           <div class="help-icon">📐</div>
@@ -18660,6 +18683,13 @@ try {
   <button class="x-btn" onclick="this.parentElement.style.display='none'" aria-label="Close">✕</button>
 </div>
 <div id="upd-note" role="status" aria-live="polite"></div>
+<div id="upd-ask" role="dialog" aria-modal="true" aria-labelledby="ua-t" onclick="if (event.target === this) updAskClose()">
+  <div class="ua-card"><h3 id="ua-t">New version available</h3>
+    <p>Each update brings improvements and new features.</p>
+    <p class="ua-warn">Once you update, you can’t go back to this version.</p>
+    <div class="ua-ver" id="ua-ver"></div>
+    <div class="ua-btns"><button class="ua-no" onclick="updAskClose()">Not now</button><button class="ua-yes" id="ua-yes" onclick="updAskClose(); finishUpdate()">Update now</button></div></div>
+</div>
 <!-- WELCOME + TOUR OVERLAYS -->
 <div class="welcome-overlay" id="welcome-overlay">
   <div class="welcome-card">
