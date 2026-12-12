@@ -448,7 +448,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkRemote">Remote</button></div>
     <div id="wkSay"></div>
     <div id="wkPad"><div id="wkKnob"></div></div>
-    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn hidden" id="wkCue">Cue rack</button><button class="btn hidden" id="wkHoops">Basketball</button><button class="btn hidden" id="wkHockey">Air hockey</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
+    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn gold hidden" id="wkGus">Talk to Gus</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn hidden" id="wkCue">Cue rack</button><button class="btn hidden" id="wkHoops">Basketball</button><button class="btn hidden" id="wkHockey">Air hockey</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
     <div id="lights" class="hidden">
       <label class="lt-row" for="ltT"><span id="ltTn">Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
       <label class="lt-row" for="ltR"><span>Room lights</span><b id="ltRv">100%</b></label><input type="range" id="ltR" min="0" max="150" step="5" value="100">
@@ -2302,19 +2302,24 @@ const R3 = (function () {
   function arcPts(cx, cz, r, a0, a1, n) { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } return o; }
   const PK = []; // visual pocket circles in table coords
   (function () {
-    const c = 3.2, rc = 7.0, so = 6.0, rs = 6.6;
+    // POCKET HOLES (Dec 12 2026, Adam: "The rails still extend into the pocket"): each hole's round back now runs
+    // through the back corners of the two cushion ends beside it (corner 1.8 / -5 from the rail line, side 5.25 from the
+    // middle at -5), so the cushions end AT the hole, as on a real table. It was wider (corner 7.0, side 6.6): the round
+    // back reached 1.3-1.7 cm past each cushion end, which seemed to poke into the hole. Looks only - where a ball drops
+    // is POCKETS, which is not touched.
+    const c = 3.2, so = 6.0, rc = Math.hypot(1.8 + c, 5 - c), rs = Math.hypot(5.25, so - 5);
     PK.push({ x: -c, z: -c, r: rc }, { x: CXc, z: -so, r: rs }, { x: TW + c, z: -c, r: rc }, { x: -c, z: TH + c, r: rc }, { x: CXc, z: TH + so, r: rs }, { x: TW + c, z: TH + c, r: rc });
   })();
   // outline of the cloth bed (inner=true) or of the opening in the wooden frame (inner=false)
-  function outline(inner) {
-    const D = CUSH, pts = [], N = 14;
+  function outline(inner, grow) {
+    const D = CUSH, pts = [], G = grow || 0, N = G ? 40 : 14;   // the wood's cut finer, so its flat pieces do not reach in
     const rect = [[-D, -D], [TW + D, -D], [TW + D, TH + D], [-D, TH + D]];
     const inRect = (x, z) => x > -D - 1e-6 && x < TW + D + 1e-6 && z > -D - 1e-6 && z < TH + D + 1e-6;
     // walk clockwise (in table coords: top edge left->right, right edge, bottom right->left, left edge)
     const order = [0, 1, 2, 5, 4, 3];
     const edgeOf = [[0, 1], [1], [1, 2], [2, 3], [2], [3, 0]];
     for (let k = 0; k < 6; k++) {
-      const P = PK[order[k]];
+      const P0 = PK[order[k]], P = G ? { x: P0.x, z: P0.z, r: P0.r + G } : P0;
       // angles where the circle crosses the rectangle boundary
       const hits = [];
       for (let i = 0; i < 720; i++) {
@@ -2356,7 +2361,6 @@ const R3 = (function () {
     const railT = tex(1024, 256, woodDraw('#5a2c14', '#200b02', '#b8743a'), true, [1 / 110, 1 / 46]);
     M.rail = std({ map: railT, roughness: 0.32, metalness: 0.0, envMapIntensity: 0.55 });
     M.dark = std({ color: 0x24140b, map: railT, roughness: 0.45, envMapIntensity: 0.4 });
-    M.pocket = std({ color: 0x070707, roughness: 0.85, side: THREE.BackSide, envMapIntensity: 0.05 });
     M.liner = std({ color: 0x141210, roughness: 0.5, envMapIntensity: 0.35 });
     // bed
     const bed = mesh(new THREE.ShapeGeometry(shapeFrom(outline(true)), 1), M.cloth, false, true);
@@ -2384,18 +2388,91 @@ const R3 = (function () {
     const fs = new THREE.Shape(), o = OUT, rr0 = 9, x0 = -o - CXc, x1 = TW + o - CXc, y0 = -(TH + o - CZc), y1 = -(-o - CZc);
     fs.moveTo(x0 + rr0, y0); fs.lineTo(x1 - rr0, y0); fs.quadraticCurveTo(x1, y0, x1, y0 + rr0); fs.lineTo(x1, y1 - rr0); fs.quadraticCurveTo(x1, y1, x1 - rr0, y1);
     fs.lineTo(x0 + rr0, y1); fs.quadraticCurveTo(x0, y1, x0, y1 - rr0); fs.lineTo(x0, y0 + rr0); fs.quadraticCurveTo(x0, y0, x0 + rr0, y0);
-    const hole = new THREE.Path(); outline(false).forEach((p, i) => { const x = p[0] - CXc, y = -(p[1] - CZc); i ? hole.lineTo(x, y) : hole.moveTo(x, y); }); hole.closePath();
+    // POCKET HOLES: the wood is cut 0.5 wider than the hole (the bevel takes 0.45 back), so its wall stands just behind the
+    // pocket's dark lining and the lip covers the seam; cut to the hole, wood showed in front of the lining; at 0.7 its own
+    // wall showed as a strip beside each cushion end
+    const hole = new THREE.Path(); outline(false, 0.5).forEach((p, i) => { const x = p[0] - CXc, y = -(p[1] - CZc); i ? hole.lineTo(x, y) : hole.moveTo(x, y); }); hole.closePath();
     fs.holes.push(hole);
     const depth = 13, bt = 0.45;
     const frame = mesh(new THREE.ExtrudeGeometry(fs, { depth, bevelEnabled: true, bevelThickness: bt, bevelSize: 0.45, bevelSegments: 2, curveSegments: 8 }), M.rail, true, true);
     frame.geometry.rotateX(-Math.PI / 2); frame.position.y = RAIL_H - depth - bt; g.add(frame);
-    // pockets: dark wells and liner rings
+    // POCKET HOLES (Dec 12 2026, Adam: "The holes are not really holes they're on the same plane as the felt", with two
+    // photos of real pockets: black inside, a dark liner lip round the BACK of the hole on the wood). MEASURED in close
+    // pictures: inside each pocket the lit wood of the rail's cut-out showed (the old dark well sat INSIDE that wood,
+    // being wider than the hole), the 'floor' was the lit top of the table's body box 9 cm down, and a shiny grey ring
+    // went all the way round, across the mouth in mid-air - a wooden cup. Now a dark lining just inside the hole: up to
+    // the rail top where the wood is, from just under the cloth at the mouth (so the cloth and cushions still show),
+    // fading to black with depth; a black floor just above the body box; the lip only over the wood, dark. The lining is
+    // unlit on purpose - the inside of a pocket is in shade. It stands at the hole's edge; the wood is cut 0.5 wider, in 40
+    // pieces, so it is just behind it (the bevel narrows the cut-out 0.45). Looks only. Two draws for all six holes (were twelve).
+    const pkC = [], pkP = [], pkI = [], pkF = [], pkFI = [], PN = 48, PY = [null, -1.2, -3.5, -9];
+    const pkIn = (x, z) => x > -CUSH && x < TW + CUSH && z > -CUSH && z < TH + CUSH;
+    const pkShade = y => { const f = y >= 0 ? 1 : Math.max(0, 1 + y / 6) ** 2; return [0.011 * f, 0.009 * f, 0.008 * f]; };
+    const lipM = std({ color: 0x050404, roughness: 0.42, envMapIntensity: 0.22, side: THREE.DoubleSide });   // black rubber, as in Adam's photos
     for (let i = 0; i < 6; i++) {
-      const P = PK[i];
-      const well = mesh(new THREE.CylinderGeometry(P.r + 0.5, P.r * 0.75, 15, 24, 1, true), M.pocket); well.position.copy(V(P.x, P.z, RAIL_H - 7.5)); g.add(well);
-      const bot = mesh(new THREE.CircleGeometry(P.r, 20), std({ color: 0x030303, roughness: 1 })); bot.rotation.x = -Math.PI / 2; bot.position.copy(V(P.x, P.z, RAIL_H - 14.5)); g.add(bot);
-      const ring = mesh(new THREE.TorusGeometry(P.r + 0.35, 0.7, 8, 28), M.liner, false, true); ring.rotation.x = Math.PI / 2; ring.position.copy(V(P.x, P.z, RAIL_H + 0.05)); ring.scale.z = 0.55; g.add(ring);
+      const P = PK[i], r = P.r - 0.03, b0 = pkP.length / 3, out = [];
+      // the hole, cut off where the cushions end (Adam, same day: "the green rails on either side of the pockets go into
+      // the pocket diameter a bit"): the circle ran on under each cushion's angled end, which then hung over the black.
+      // Now the hole's edge follows each end's line, so the end's face goes straight down into the hole, as on a table.
+      let ring = [];
+      for (let k = 0; k < PN; k++) { const a = k / PN * Math.PI * 2; out.push(!pkIn(P.x + Math.cos(a) * P.r, P.z + Math.sin(a) * P.r)); ring.push([P.x + Math.cos(a) * P.r, P.z + Math.sin(a) * P.r, out[k]]); }
+      const orig = ring.map(p => p.slice());
+      for (const cp of CUSHION_POLYS) for (const [A, B, C] of [[cp[0], cp[1], cp[3]], [cp[3], cp[2], cp[0]]]) {
+        const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), side = (x, z) => (dx * (z - A[1]) - dy * (x - A[0])) / L;
+        const t = Math.max(0, Math.min(1, ((P.x - A[0]) * dx + (P.z - A[1]) * dy) / (L * L)));
+        if (Math.hypot(A[0] + dx * t - P.x, A[1] + dy * t - P.z) > P.r) continue;   // this cushion end is not at this pocket
+        // the frame's rounded top edge moves its wall along the rail 0.45 out from under the cushion, so beside the cushion's
+        // back corner a stretch of wood showed on the pocket side (found by a ray through the strip: 0.28 inside the rail
+        // line; its wall stands 0.43 out). A black piece 0.5 out, in front of it, from the hole's edge to under the cushion.
+        { const ex = (C[0] - A[0]), ez = (C[1] - A[1]), el = Math.hypot(ex, ez), ux = ex / el, uz = ez / el;
+          let nx = -uz, nz = ux; if (nx * (B[0] - A[0]) + nz * (B[1] - A[1]) < 0) { nx = -nx; nz = -nz; }
+          const ox = A[0] + nx * 0.5, oz = A[1] + nz * 0.5, fx = ox - P.x, fz = oz - P.z, bq = fx * ux + fz * uz, dq = bq * bq - (fx * fx + fz * fz - P.r * P.r);
+          const t0 = dq >= 0 ? -bq - Math.sqrt(dq) : -0.6, t1 = 0.8, s0 = pkF.length / 3;
+          for (const [tt, yy] of [[t0, -9], [t1, -9], [t1, RAIL_H - 0.02], [t0, RAIL_H - 0.02]]) { const v = V(ox + ux * tt, oz + uz * tt, yy); pkF.push(v.x, v.y, v.z); }
+          pkFI.push(s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3); }
+        // only the part under the cushion moves (onto the end's line); the back of the hole, in the wood, stays round -
+        // cut along the whole line, the wood behind each end showed again
+        const sc = side(P.x, P.z) > 0 ? 1 : -1;
+        ring = ring.map(p => { if (p[2] || side(p[0], p[1]) * sc >= 0) return p;
+          const u = Math.max(0, Math.min(1, ((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / (L * L))); return [A[0] + dx * u, A[1] + dy * u, false]; });
+      }
+      // what was moved left the cloth's round cut-out open under each cushion's nose (a brown sliver of the table's body
+      // showed under the overhang): a black cap just under the cloth over that strip, in the floor's draw
+      for (let k = 0; k < PN; k++) { const k2 = (k + 1) % PN, a = ring[k], b = ring[k2];
+        if (a[0] === orig[k][0] && a[1] === orig[k][1] && b[0] === orig[k2][0] && b[1] === orig[k2][1]) continue;
+        const s0 = pkF.length / 3; for (const p of [orig[k], a, b, orig[k2]]) { const v = V(p[0], p[1], -0.06); pkF.push(v.x, v.y, v.z); } pkFI.push(s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3); }
+      // the lining stands just inside the hole's edge all round (the wood is cut wider, behind it); pulled in further, a
+      // reddish strip of the table's body showed under the cloth's edge, and wood beside each cushion end
+      ring = ring.map((p, k) => p[0] === orig[k][0] && p[1] === orig[k][1] ? [P.x + (p[0] - P.x) * r / P.r, P.z + (p[1] - P.z) * r / P.r, p[2]] : p);
+      const RN = ring.length, f1 = pkF.length / 3;
+      for (let k = 0; k <= RN; k++) {
+        const [x, z, wood] = ring[k % RN], top = wood ? RAIL_H : -0.04;
+        for (let j = 0; j < PY.length; j++) { const y = j ? Math.min(PY[j], top - 0.5) : top, v = V(x, z, y); pkP.push(v.x, v.y, v.z); pkC.push(...pkShade(y)); }
+        if (k < RN) for (let j = 0; j < PY.length - 1; j++) { const q = b0 + k * PY.length + j, n = q + PY.length; pkI.push(q, n, q + 1, q + 1, n, n + 1); }
+        const fv = V(x, z, PY[PY.length - 1]); pkF.push(fv.x, fv.y, fv.z);
+      }
+      const c = V(P.x, P.z, PY[PY.length - 1]), ci = pkF.length / 3; pkF.push(c.x, c.y, c.z);
+      for (let k = 0; k < RN; k++) pkFI.push(ci, f1 + k + 1, f1 + k);
+      // the lip: over the wood, its middle line ending exactly at the cushions' back edge (found to a quarter degree;
+      // on the 7.5-degree grid above it stopped up to 0.7 cm short and the room showed through a gap there)
+      const LR = P.r + 0.55, LN = 1440, lo = []; for (let k = 0; k < LN; k++) { const a = k / LN * Math.PI * 2; lo.push(!pkIn(P.x + Math.cos(a) * LR, P.z + Math.sin(a) * LR)); }
+      let s = lo.findIndex((w, k) => w && !lo[(k + LN - 1) % LN]); if (s < 0) s = 0;
+      let n = 0; while (n < LN && lo[(s + n) % LN]) n++;
+      const a0 = s / LN * Math.PI * 2, arc = n / LN * Math.PI * 2;
+      // a black sheet just under the rail top between the hole and the wider wood cut, 8 degrees past each cushion's back
+      // corner, so nothing lit shows down the seam there (the cushion has no back face)
+      { const A0 = a0 - 0.14, A1 = a0 + arc + 0.14, NS = 40, s0 = pkF.length / 3;
+        for (let k = 0; k <= NS; k++) { const a = A0 + (A1 - A0) * k / NS; for (const rr of [P.r - 0.03, P.r + 0.6]) { const v = V(P.x + Math.cos(a) * rr, P.z + Math.sin(a) * rr, RAIL_H - 0.25); pkF.push(v.x, v.y, v.z); } }
+        for (let k = 0; k < NS; k++) { const q = s0 + k * 2; pkFI.push(q, q + 1, q + 3, q, q + 3, q + 2); } }
+      const lg = new THREE.TorusGeometry(LR, 1.15, 10, 32, arc); lg.rotateZ(a0);
+      const lip = mesh(lg, lipM, false, true); lip.userData.noWalk = 1; lip.rotation.x = Math.PI / 2; lip.position.copy(V(P.x, P.z, RAIL_H + 0.1)); lip.scale.z = 0.5; g.add(lip);
     }
+    const pkG = new THREE.BufferGeometry(); pkG.setAttribute('position', new THREE.Float32BufferAttribute(pkP, 3)); pkG.setAttribute('color', new THREE.Float32BufferAttribute(pkC, 3)); pkG.setIndex(pkI);
+    // none of it is a walking box: it is all inside the table's own, and the lining's box (nearly the table's size)
+    // nested in the table's could hold a walker inside after the pushes (1 step in 20,000, the basement)
+    const pkW = mesh(pkG, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); pkW.userData.noWalk = 1; g.add(pkW);
+    const pfG = new THREE.BufferGeometry(); pfG.setAttribute('position', new THREE.Float32BufferAttribute(pkF, 3)); pfG.setIndex(pkFI);
+    const pkB = mesh(pfG, new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide })); pkB.userData.noWalk = 1; g.add(pkB);
     // sights (diamonds)
     const dg = new THREE.CircleGeometry(0.95, 4), dm = new THREE.MeshStandardMaterial({ color: 0xf2ead6, roughness: 0.25, emissive: 0x2a2620 });
     const dOff = CUSH + (OUT - CUSH) / 2, addD = (x, z) => { const d = mesh(dg, dm); d.rotation.x = -Math.PI / 2; d.position.copy(V(x, z, RAIL_H + 0.02)); g.add(d); };
@@ -3786,7 +3863,7 @@ const R3 = (function () {
     for (const root of [S.tableG, S.venueG && S.venueG[name]]) {
       if (!root) continue; root.updateMatrixWorld(true);
       root.traverse(o => {
-        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || o.userData.noWalk) return;
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, wm1); add(o.geometry, wm2.multiplyMatrices(o.matrixWorld, wm1)); } }
         else add(o.geometry, o.matrixWorld);
@@ -4705,6 +4782,10 @@ const Actors = (function () {
 
   // ---------- where to stand ----------
   const inRect = (x, z, m) => Math.abs(x) < HX + m && Math.abs(z) < HZ + m;
+  // LEFTY (Dec 12 2026, Adam: "right hand or left hand. And that determines holding the cue stick stance"): the side a
+  // player stands is 1 (cue in the right hand) or -1 (the whole figure mirrored: cue in the left). A player's own hand is
+  // the side they take whenever the room lets them; the other is used only where it is clearly easier, as before.
+  function handOf(a) { return a.look && a.look.hand === 1 ? -1 : 1; }
   function stance(a, cx, cz, th) {
     const dx = Math.cos(th), dz = Math.sin(th), lx = dz, lz = -dx;
     let best = null;
@@ -4713,7 +4794,7 @@ const Actors = (function () {
     for (const hand of [1, -1]) for (const lat of [24, 34, 46]) {
       let s = 108; const ox = cx + lx * lat * hand, oz = cz + lz * lat * hand;
       while (s < 340 && inRect(ox - dx * s, oz - dz * s, 15)) s += 3;
-      const cost = (s - 108) + (lat - 24) * 0.9 + (hand < 0 ? 9 : 0) + (hand !== a.hand ? 16 : 0) + Math.abs(lat - a.lat) * 0.15;
+      const cost = (s - 108) + (lat - 24) * 0.9 + (hand !== handOf(a) ? 9 : 0) + (hand !== a.hand ? 16 : 0) + Math.abs(lat - a.lat) * 0.15;
       if (!best || cost < best.cost) best = { cost, s, lat, hand, x: ox - dx * s, z: oz - dz * s };
     }
     best.dx = dx; best.dz = dz; best.lx = lx * best.hand; best.lz = lz * best.hand; best.yaw = Math.atan2(dx, dz);
@@ -4775,8 +4856,8 @@ const Actors = (function () {
       a.g.position.set(a.x, S.FLOOR, a.z); a.g.rotation.y = 0; pose(a, time, S.focus ? NPCO : null);
     }
     if (A.preview) {
-      const a = A.preview; a.g.visible = !!S.preview; a.rx = a.x; a.rz = a.z; a.hand = 1; a.onCue = 0; a.bend = 0; a.walk = 0;
-      a.yaw = S.PV.yaw + Math.sin(time * 0.55) * 0.55; a.g.position.set(a.x, S.FLOOR, a.z); a.g.rotation.y = a.yaw; a.g.scale.set(a.hs, a.hs, a.hs);
+      const a = A.preview; a.g.visible = !!S.preview; a.rx = a.x; a.rz = a.z; a.hand = handOf(a); a.onCue = 0; a.bend = 0; a.walk = 0;
+      a.yaw = S.PV.yaw + Math.sin(time * 0.55) * 0.55; a.g.position.set(a.x, S.FLOOR, a.z); a.g.rotation.y = a.yaw; a.g.scale.set(a.hs * a.hand, a.hs, a.hs);   // LEFTY: a left-hander carries the cue in the left hand
       if (S.preview) pose(a, time, null);
     }
     const playing = G.state !== 'off' && G.sim && A.list.length;
@@ -4804,7 +4885,7 @@ const Actors = (function () {
         if (shooter) A.shooterEngaged = a.eng;
       } else if (shooter) { a.eng = false; A.shooterEngaged = false; }
       else { const sp = SPOTS[a.idx % 2]; speed = walkTo(a, sp[0], sp[1], 125, dt); if (a.arrived) a.yawT = Math.atan2(-a.x, -a.z); a.eng = false; }
-      if (!a.eng && !shooter) a.hand = 1;
+      if (!a.eng) a.hand = handOf(a);   // LEFTY: walking up to a shot, a player is on their own side (the stance holds a side once taken)
       turn(a, dt, a.eng ? 9 : 7);
       a.bend += ((down ? 1 : 0) - a.bend) * Math.min(1, dt * (down ? 5 : 4)); if (Math.abs(a.bend - (down ? 1 : 0)) < 0.004) a.bend = down ? 1 : 0;
       const wkT = Math.min(1, speed / 90) * (1 - sm(a.bend)); a.walk += (wkT - a.walk) * Math.min(1, dt * 8);
@@ -6474,6 +6555,11 @@ const Walk = {
     if (R3.venue === 'hall' && !this.arcSet && R3.arcShow) { this.arcSet = 1; R3.arcShow({ best: Arcade.save().hoops | 0 }); }
     const cl = R3.cooler, cn = !!(cl && R3.venue === 'basement' && !w.seat && Math.hypot(w.x - cl[0], w.z - cl[1]) < 115);   // COOLER: beside it
     if (cn !== this.cn) { this.cn = cn; $('wkBeer').classList.toggle('hidden', !cn); }
+    // GUS (Dec 12 2026, Adam: "Gus the bartender does nothing when I approach him. I should be able to talk to him and get a
+    // drink"): within 85 of the counter, standing or on a bar stool (the counter is 440 wide, its front 131 from the wall;
+    // the walk starts 104 from it, so the button is not up before you walk over)
+    const gn = !!(R3.venue === 'bar' && R3.ROOM && Bar.here() && Math.abs(w.x) < 240 && w.z < -R3.ROOM.z + 216);
+    if (gn !== this.gn) { this.gn = gn; $('wkGus').classList.toggle('hidden', !gn); }
     const mine = Game.state === 'aim' && Game.human;
     if (!this.sayT && mine !== this.mine) { this.mine = mine; this.say(mine ? 'Your shot. The table waits for you.' : ''); }
   },
@@ -6828,7 +6914,7 @@ const UI = {
     const old = $('avPanel'), y = old ? old.scrollTop : 0;
     this.screen('<div class="avwrap"><div class="avview" id="avView">' + (R3.active ? '' : '<div class="note">Switch Graphics to 3D in Settings to see your character here.</div>') + '</div>' +
       '<div class="avpanel card" id="avPanel"><div class="top"><h1>Your player</h1><button class="btn sm" data-act="lookRandom">Shuffle</button><button class="btn sm gold" data-act="avatarDone">' + (this.avNew ? 'Start career' : 'Done') + '</button></div>' +
-      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair color', sw('hairC', HAIRC)) +
+      row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Shoots', seg('hand', [0, 1], ['Right-handed', 'Left-handed'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair color', sw('hairC', HAIRC)) +
       row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top color', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
       row('Build', seg('build', [0, 1, 2], BUILDS)) + row('Height', seg('height', [0, 1, 2], HEIGHTS)) +
       row('Cue', sw('cue', ['#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#8a5a14', '#2b2b2b'], c.cue)) +
@@ -7053,7 +7139,7 @@ Object.assign(UI.acts, {
   createCareer: () => { const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.data.troph = []; trophyNew(true); Save.store(); Backup.keep(); UI.tab = 'train'; UI.avatar(true); },
   avatar: () => UI.avatar(false),
   avatarDone: () => { Save.store(); UI.career(UI.avNew ? 'train' : 'player'); },
-  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body') ? +d.v : d.v; hairFit(c.look); Save.store(); UI.avatar(); },
+  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body' || d.k === 'hand') ? +d.v : d.v; hairFit(c.look); Save.store(); UI.avatar(); },
   lookRandom: () => { Save.data.career.look = randomLook(); Save.store(); UI.avatar(); },
   photoAdd: d => { UI.photoFor = d.id; const f = $('photoIn'); f.value = ''; f.click(); },
   photoDel: d => { delete Save.data.photos[d.id]; Save.store(); Actors.refreshPlates(); if (UI.photoDone) UI.photoDone(); },
@@ -7245,6 +7331,7 @@ function boot() {
     acv.addEventListener('pointerup', e => Arcade.up(e));
     acv.addEventListener('pointercancel', e => Arcade.cancel(e)); }
   $('wkBeer').addEventListener('click', () => { Snd.ui(); Walk.beer(); });
+  $('wkGus').addEventListener('click', () => { Snd.ui(); Walk.beer(); });   // GUS: the bar's own sheet - the 21 question first
   $('wkLights').addEventListener('click', () => { Snd.ui(); if (Lights.on) Lights.close(); else Lights.open(); });
   for (const id of ['ltT', 'ltR']) { $(id).addEventListener('input', () => Lights.input(false)); $(id).addEventListener('change', () => Lights.input(true)); }
   $('ltReset').addEventListener('click', () => { Snd.ui(); Lights.reset(); });
