@@ -3375,7 +3375,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.1157</span>
+    <span id="app-ver" hidden>· V12.13.0527</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -5127,7 +5127,8 @@ function playChime(type) {
        never closed, and browsers cap how many may be open - so after a few
        scans (Table Mode makes many) the chime quietly stopped. */
     const ctx = window._chimeCtx || (window._chimeCtx = new (window.AudioContext || window.webkitAudioContext)());
-    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    /* resume() answers with a promise: a phone whose audio device fails (Bluetooth gone) rejects it - caught, never an error on the page */
+    if (ctx.state === 'suspended' && ctx.resume) { const rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
@@ -12437,8 +12438,17 @@ function hubRemember(where) {
   try { localStorage.setItem('rr_last_mode', where); } catch (_) {}
   hubMarkLast();
 }
+/* NEW TAG (Dec 13 2026, Adam: "make users excited for it"): the game's row says NEW until the player has opened the
+   game since its last big addition (GAME_NEW names it - change the word to show NEW again after the next one). A mark,
+   not a sentence; junk in storage just shows NEW until the game is opened. */
+var GAME_NEW = 'tricks1';
+function gameNewSync() {
+  var t = document.getElementById('hub-game-tag'); if (!t) return;
+  var seen = false; try { seen = localStorage.getItem('rr_game_new') === GAME_NEW; } catch (_) {}
+  t.textContent = seen ? 'GAME' : 'NEW \u00b7 TRICK SHOTS';
+}
 function refreshHubState() {
-  hubMarkLast();
+  hubMarkLast(); gameNewSync();
   var st = document.getElementById('hub-start');
   var seen = false; try { seen = localStorage.getItem('rr_read_once') === '1'; } catch (_) {}
   if (st) st.hidden = seen;
@@ -13425,7 +13435,7 @@ function eyeMeterOn() {
   if (!eyeMeterAllowed() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   var m; try { m = { ctx: new AC() }; } catch (_) { return; }
-  _eyeMtr = m; try { m.ctx.resume(); } catch (_) {}            /* from the Start tap: iPhones need it */
+  _eyeMtr = m; try { var rp = m.ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); } catch (_) {}            /* from the Start tap: iPhones need it; a failed audio device is caught */
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
     if (_eyeMtr !== m) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
     m.stream = st; m.an = m.ctx.createAnalyser(); m.an.fftSize = 1024; m.buf = new Float32Array(m.an.fftSize);
@@ -15008,7 +15018,7 @@ function hubGo(where) {
   /* Curran Opticians: the shop, over the hub as well. */
   if (where === 'about') { statsView(where); aboutOpen(); return; }
   /* Chalk Up Billiards: the game, over the hub like the three above. */
-  if (where === 'game') { if (GAME_ON) { hubRemember(where); statsView(where); gameOpen(); } return; }
+  if (where === 'game') { if (GAME_ON) { hubRemember(where); statsView(where); try { localStorage.setItem('rr_game_new', GAME_NEW); } catch (_) {} gameNewSync(); gameOpen(); } return; }
   /* Live Tracking is open to everyone (LIVE_OPEN). Switched back to a
      private beta: no code on this device, no entry, and the hub stays open
      behind the code sheet. */
@@ -17858,7 +17868,7 @@ window.addEventListener('appinstalled', function () {
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
   { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live on camera. Phone sideways, all 6 pockets in view. It uses more battery than the rest of the app.' },
-  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, four rooms to walk round, darts, an arcade, trophies.' },
+  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk round, an arcade.' },
   { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
@@ -18187,7 +18197,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">4️⃣</div>
-          <div><div class="help-item-title">Playing something other than 8-Ball?</div><div class="help-item-desc">It starts on <strong>8-Ball</strong>. Tap the <strong>🎱 game button</strong> on the answer for 9-Ball or Straight Pool &mdash; it reads the shot again straight away, and remembers your choice.</div></div>
+          <div><div class="help-item-title">Playing something other than 8-Ball?</div><div class="help-item-desc">It starts on <strong>8-Ball</strong>. Tap the <strong>🎱 game button</strong> on the answer for 9-Ball or Straight Pool &mdash; it reads the shot again straight away, and remembers your choice. In 8-Ball the same sheet sets <strong>Open table</strong>, <strong>Solids</strong> or <strong>Stripes</strong>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">5️⃣</div>
@@ -18208,7 +18218,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🧭</div>
-          <div><div class="help-item-title">Tour, Rules and Guide</div><div class="help-item-desc">The three buttons at the top of the menu. <strong>Tour</strong> walks you through the menu; Scan &amp; Read has its own (<strong>👋 Tour Scan and Read Mode</strong>). <strong>Rules</strong> has short rules for six games. <strong>Guide</strong> is this page.</div></div>
+          <div><div class="help-item-title">Tour, Rules, Guide and Update</div><div class="help-item-desc">The four buttons at the top of the menu. <strong>Tour</strong> walks you through the menu; Scan &amp; Read has its own (<strong>👋 Tour Scan and Read Mode</strong>). <strong>Rules</strong> has short rules for six games. <strong>Guide</strong> is this page. <strong>↻ Update</strong> checks for a newer version.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🟢</div>
@@ -18216,7 +18226,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📱</div>
-          <div><div class="help-item-title">Turn it sideways</div><div class="help-item-desc">On its side the menu shows two columns of four, with Tour, Rules and Guide in the top bar &mdash; still one screen, nothing to scroll.</div></div>
+          <div><div class="help-item-title">Turn it sideways</div><div class="help-item-desc">On its side the menu shows two columns of four, with Tour, Rules, Guide and Update in the top bar &mdash; still one screen, nothing to scroll.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🔢</div>
@@ -18276,7 +18286,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">⚡</div>
-          <div><div class="help-item-title">Quick Setup &amp; Advanced Tuning</div><div class="help-item-desc"><strong>Quick Setup</strong> holds the game and the table size &mdash; set them once and leave them. In Advanced, <strong>📐 Perspective Mode</strong> sits above it, and <strong>⚙ Advanced Tuning</strong> below it holds what you rarely touch: auto-scan, the person check, sensitivity, still delay, sound and voice, coaching, spin and the aiming aids. Tap the row to open or close it.</div></div>
+          <div><div class="help-item-title">Quick Setup &amp; Advanced Tuning</div><div class="help-item-desc"><strong>Quick Setup</strong> holds the game (and in Advanced, the table size) &mdash; set it once and leave it. In Advanced, <strong>📐 Perspective Mode</strong> sits above it, and <strong>⚙ Advanced Tuning</strong> below it holds what you rarely touch: auto-scan, the person check, sensitivity, still delay, sound and voice, coaching, spin and the aiming aids. Tap the row to open or close it.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">💬</div>
@@ -18304,7 +18314,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">⛶</div>
-          <div><div class="help-item-title">Enlarge — look without touching</div><div class="help-item-desc">Tap <strong>⛶ Enlarge</strong> above the table to see the whole layout full-screen, lines and all. It&rsquo;s view-only — nothing can be marked or moved — so it&rsquo;s safe to study the shot up close. Tap anywhere to close.</div></div>
+          <div><div class="help-item-title">Enlarge — look without touching</div><div class="help-item-desc">Tap <strong>⛶ Enlarge</strong> above the table to see the whole layout full-screen, lines and all. It&rsquo;s view-only — nothing can be marked or moved — so it&rsquo;s safe to study the shot up close. Zoom with the slider, drag to look around, and tap the picture to close.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🎬</div>
@@ -18633,7 +18643,7 @@ try {
         <div class="help-item">
           <div class="help-icon">&#128266;</div>
           <div><div class="help-item-title">Hearing the shot called out</div><div class="help-item-desc">In Table Mode the app can <strong>say the shot out loud</strong> &mdash; &ldquo;Solid into the far left corner. This one is easy.&rdquo; &mdash; so you don&rsquo;t have to look at the screen at all. It&rsquo;s tied to the <strong>&#128276; Sound &amp; spoken shot calls</strong> switch in Advanced Tuning: chimes on means it speaks, chimes off means it stays quiet. It only speaks when the call actually changes, so it won&rsquo;t repeat itself at you. <strong>Change the voice</strong> (or switch speaking on and off) from any mode that talks: <strong>VOICE</strong> in Live and in Table Mode, <strong>Change the spoken voice</strong> in the Eye Check, or <strong>&#128483;&#65039; Read-aloud voice</strong> in Advanced Tuning. The choices are the voices on your phone (&#9654; Test plays one), and the game&rsquo;s arena announcer uses it too.</div>
-          <div class="help-item-desc" style="margin-top:8px"><strong>What it actually says.</strong> Three parts, every time &mdash; which ball, which pocket, and how hard it reckons the shot is:<br>
+          <div class="help-item-desc" style="margin-top:8px"><strong>What it actually says.</strong> Three parts &mdash; which ball, which pocket, and how hard it reckons the shot is:<br>
           &ldquo;<em><strong>Solid</strong> into the <strong>far left corner</strong>. <strong>This one is easy.</strong></em>&rdquo;<br>
           The ball is <em>solid</em>, <em>stripe</em> or <em>eight ball</em>. The pocket is named <strong>from where the phone stands</strong>: <em>far</em> is the end of the table away from the phone, <em>near</em> the end beside it, and <em>left</em> and <em>right</em> are as you see them standing behind the phone &mdash; so <em>far left corner</em>, <em>near right corner</em>, <em>far side pocket</em>, or <em>left side pocket</em> when the long rails run away from you. Naming the pocket is what tells you which ball: usually only one of that kind is lined up for it. The big read on screen uses the same words. The last part is one of four, depending on the difficulty score: <em>This one is easy</em> (1&ndash;3), <em>Moderate shot</em> (4&ndash;5), <em>Tough shot</em> (6&ndash;8), or <em>Very low percentage. A safety may be smarter</em> (9&ndash;10). If the path is blocked it says so instead: &ldquo;<em>The stripe is blocked. Check the kick or combo option.</em>&rdquo;<br>
           <strong>It only talks &mdash; it doesn&rsquo;t listen.</strong> There are no voice commands and the microphone is never used. On an older iPhone, or an Android without Google Text-to-Speech installed, there may be no voice available &mdash; everything else still works.</div></div>
@@ -18684,7 +18694,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🧰</div>
-          <div><div class="help-item-title">The other tools</div><div class="help-item-desc"><strong>🔄 CAMERA</strong> switches between your phone&rsquo;s back cameras (one is usually wide-angle). <strong>🔦 LIGHT</strong> shows when your phone has a flashlight. <strong>🔊 VOICE</strong> picks the voice or turns speaking off. <strong>🎱</strong> changes the game. In Straight Pool, <strong>SCORE POTS</strong> counts balls as they drop; <strong>↩</strong> takes one back. <strong>✕ EXIT LIVE</strong> goes back to the menu.</div></div>
+          <div><div class="help-item-title">The other tools</div><div class="help-item-desc"><strong>🔄 CAMERA</strong> switches between your phone&rsquo;s back cameras (one is usually wide-angle). <strong>🔦 LIGHT</strong> shows when your phone has a flashlight. <strong>🔊 VOICE</strong> picks the voice or turns speaking off. <strong>🎱</strong> changes the game. In Straight Pool, <strong>SCORE POTS</strong> counts balls as they drop; <strong>⇄</strong> passes the turn and <strong>↩</strong> takes one back. <strong>✕ EXIT LIVE</strong> goes back to the menu.</div></div>
         </div>
         </div>
       </div>
@@ -18700,7 +18710,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🎱</div>
-          <div><div class="help-item-title">Rack games</div><div class="help-item-desc">A race: tap <strong>+1</strong> for whoever wins each rack, first to the number wins (8-Ball starts at 5, 9- and 10-Ball at 7). In 8-Ball, tap Solids or Stripes once the table is open.</div></div>
+          <div><div class="help-item-title">Rack games</div><div class="help-item-desc">A race: tap <strong>+1</strong> for whoever wins each rack, first to the number wins (8-Ball starts at 5, 9- and 10-Ball at 7). In 8-Ball, tap <strong>▶ SOLIDS</strong> or <strong>▶ STRIPES</strong> when the player at the table takes a group.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">➕</div>
@@ -18808,7 +18818,11 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🏁</div>
-          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; three made-up ones, then Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. <strong>Play the Computer</strong>: a quick match against a club player, any game and table size, without touching your career. <strong>2 players</strong> on one phone, and a <strong>free table</strong> with drills and challenges. Play the Computer, two players and exhibitions offer five games: 8-Ball, 9-Ball, 10-Ball (every shot called), Straight Pool (to 25, 50 or 100 points) and One-Pocket. The players&rsquo; ratings are invented, not real statistics.</div></div>
+          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; three made-up ones, then Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. <strong>Play the Computer</strong>: a quick match against a club player, any game and table size, without touching your career. <strong>2 players</strong> on one phone, a <strong>free table</strong>, and drills and challenges inside Career. Play the Computer, two players and exhibitions offer five games: 8-Ball, 9-Ball, 10-Ball (every shot called), Straight Pool (to 25, 50 or 100 points) and One-Pocket. The players&rsquo; ratings are invented, not real statistics.</div></div>
+        </div>
+        <div class="help-item" id="help-tricks">
+          <div class="help-icon">🎯</div>
+          <div><div class="help-item-title">Trick Shots</div><div class="help-item-desc">Nine laid-out shots on the game&rsquo;s home screen, three tries each, and Brian Pauley shows you how. <strong>JUMP</strong> raises the cue so the cue ball hops a ball in its way: the <strong>JUMP ARC</strong> card shows the hop from the side, and the green on the power bar is the pull that works. The <strong>Jump Draw</strong> jumps the 8, pots the 1 and brings the cue ball back with full draw. Jumps are only in Trick Shots; matches are played with a level cue.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧊</div>
@@ -18816,7 +18830,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🏆</div>
-          <div><div class="help-item-title">Trophies and cues</div><div class="help-item-desc">Trophies are won for what you do &mdash; your first win, beating a boss, three stars on a drill, a big darts score, a break and run against the computer. <strong>Your Stats</strong> on the game&rsquo;s home screen keeps your record against the computer: wins by game, balls potted, your best run. They open better cues in the <strong>cue rack</strong>, each with its own strengths and weaknesses. Win every trophy for <strong>The Curran</strong>: gold, no weakness, and its chalk never wears off.</div></div>
+          <div><div class="help-item-title">Trophies and cues</div><div class="help-item-desc">Trophies are won for what you do &mdash; your first win, beating a boss, three stars on a drill, a big darts score, a break and run against the computer. <strong>Your Stats</strong> on the game&rsquo;s home screen keeps your record against the computer: wins by game, balls potted, your best run. Trophies open better cues in the <strong>cue rack</strong>, each with its own strengths and weaknesses. Win every trophy for <strong>The Curran</strong>: gold, no weakness, and its chalk never wears off. Put your player in <strong>billiard glasses</strong> and they see the shot better: longer aim lines, and the full guide even against a pro.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🏛️</div>
@@ -18824,7 +18838,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">☰</div>
-          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, and in the dive bar or basement <strong>darts</strong> and a drink (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play).</div></div>
+          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, <strong>Lights</strong>, and the room&rsquo;s games: <strong>darts</strong> and a drink in the dive bar and basement (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play), <strong>shuffleboard</strong> in the dive bar, <strong>basketball</strong> and <strong>air hockey</strong> in the pool hall. Walking has its own ☰ with the same list.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🚶</div>
@@ -18864,7 +18878,7 @@ try {
         </div>
         <div class="help-item" id="help-upd">
           <div class="help-icon">&#8635;</div>
-          <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version each time you open it or come back to it, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or asks whether to update now.</div></div>
+          <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version by itself now and then, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or asks whether to update now.</div></div>
         </div>
         <div class="help-item" id="help-fit">
           <div class="help-icon">📐</div>
@@ -18968,7 +18982,7 @@ try {
          over the hub - see gameOpen. GAME_ON = false takes the row away. -->
     <button class="hub-row" id="hub-game" data-hub="game" onclick="hubGo('game')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T8" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#4a5568"/><stop offset=".6" stop-color="#262d3a"/><stop offset="1" stop-color="#10141c"/></radialGradient><linearGradient id="hb3K8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a0"/><stop offset="1" stop-color="#c8944a"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T8)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><ellipse cx="28" cy="56" rx="19" ry="3.6" fill="#000" opacity=".4"/><path d="M9 32 27 40V58L9 50Z" fill="#1f63ad"/><path d="M27 40 45 32V50L27 58Z" fill="#2f86dc"/><path d="M9 32 27 24 45 32 27 40Z" fill="#7fc8ff"/><ellipse cx="27" cy="32" rx="9.5" ry="4.2" fill="#2f7fc8"/><ellipse cx="27" cy="32.8" rx="6.2" ry="2.5" fill="#1d5f9e"/><path d="M9 32 27 40 45 32" fill="none" stroke="#bfe4ff" stroke-opacity=".7" stroke-width="1"/><path d="M12 38.5 24 43.8v9L12 47.5Z" fill="#f6efe2" opacity=".2"/><path d="M55.5 6.5 33.5 28.5" stroke="url(#hb3K8)" stroke-width="5.4" stroke-linecap="round"/><path d="M37.6 24.4 33.9 28.1" stroke="#f6efe2" stroke-width="5.4" stroke-linecap="butt"/><path d="M33.9 28.1 32.4 29.6" stroke="#3b82c8" stroke-width="5.4" stroke-linecap="round"/></svg></span>
-      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold">GAME</span></b><span>A pool world to play and explore</span></span>
+      <span class="hub-txt"><b>CHALK UP BILLIARDS <span class="hub-tag gold" id="hub-game-tag">GAME</span></b><span>A pool world to play and explore</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 

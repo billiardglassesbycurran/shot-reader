@@ -39,6 +39,23 @@ body.plainlook #vig{display:none}
 body.port #hud{height:58px}
 #btnMenu{width:38px;border-radius:8px;background:rgba(255,255,255,.06);font-size:18px;flex:none}
 /* MENU HINT: a pointer to ☰ until the player has opened it once */
+/* BRIAN TEACHES: his tip at the start of a trick, under the top bar */
+#tkTip{position:absolute;left:6px;top:54px;z-index:6;max-width:min(330px,calc(100vw - 80px));display:flex;align-items:flex-start;gap:9px;padding:9px 12px 9px 9px;border-radius:14px;border:1px solid var(--gold2);background:rgba(20,16,11,.94);color:#efe6d2;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.5);font:inherit}
+body.port #tkTip{top:66px}
+body.land #tkTip{left:66px;max-width:min(380px,calc(100vw - 150px))}
+#tkTip .ava{width:40px;height:40px;flex:none;font-size:14px}
+#tkTip .tt{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35}
+#tkTip b{color:var(--gold2);font-size:11px;letter-spacing:.12em}
+.tkc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid rgba(227,181,74,.5);border-radius:14px;background:rgba(227,181,74,.07);margin-bottom:10px}
+.tkc .ava{width:56px;height:56px;flex:none}
+.tkc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tkc .who{font-size:11px;letter-spacing:.12em;color:var(--gold2);font-weight:800}
+.tkc p{margin:0;font-size:15px;line-height:1.4}
+.tkc .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.tkc .row small{margin-right:auto;color:#b9ad95;font-size:12px}
+.tkc .btn{min-height:44px;padding:0 16px}
+button.tkc{width:100%;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.tkc .ava{width:44px;height:44px}
 #menuHint{position:absolute;left:6px;top:54px;z-index:6;max-width:min(270px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-start;gap:2px;
   padding:9px 13px;min-height:44px;border-radius:11px;background:#2a2008;border:1px solid var(--gold2);color:#f1e9d6;text-align:left;font-size:13px;line-height:1.35;
   box-shadow:0 6px 18px rgba(0,0,0,.55);animation:mhIn .35s ease-out}
@@ -82,6 +99,14 @@ body.port #power{right:0;top:58px;bottom:70px;width:54px}
 #pFill{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#3fb37a,#e3b54a 55%,#e2584c)}
 #pTicks{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 9.5%,rgba(255,255,255,.16) 9.5% 10%)}
 #pKnob{position:absolute;left:1px;right:1px;top:0;height:26px;margin-top:0;border-radius:13px;background:linear-gradient(#fbe9b9,#c9993a);box-shadow:0 2px 6px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#3b2a08;font-size:10px;font-weight:800}
+/* JUMP ARC: the pull that clears, green on the power bar; the side view of the hop */
+#pJump{position:absolute;inset:0;pointer-events:none}
+#pJump i{position:absolute;left:0;right:0;background:rgba(79,209,106,.42);border-top:2px solid #6fe08a;border-bottom:2px solid #6fe08a;box-sizing:border-box}
+#jArc{position:absolute;z-index:3;width:min(236px,60vw);height:100px;border-radius:12px;background:rgba(10,8,6,.74);border:1px solid rgba(227,181,74,.5);pointer-events:none}
+body.port #jArc{left:8px;bottom:78px}
+body.land #jArc{left:66px;bottom:8px;width:214px;height:92px}
+body.land.jumpon #jumpBtn{position:fixed;left:4px;bottom:6px;z-index:4}
+body.land.jumpon #power{bottom:60px}
 #pLbl{font-size:9px;letter-spacing:.12em;color:#b9ad95;text-transform:uppercase}
 
 #side{position:absolute;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;touch-action:none}
@@ -100,6 +125,10 @@ body.port #side{left:0;right:0;bottom:0;height:70px;flex-direction:row}
 #chalkBtn.low{animation:chalkLow 1.1s ease-in-out infinite}
 #chalkBtn.rub{transform:scale(.93) rotate(-5deg)}
 #chalkBtn:disabled{opacity:.45;animation:none}
+/* TRICK SHOTS: the JUMP button, beside chalk, only in a trick shot */
+#jumpBtn{width:50px;height:50px;flex:none;border-radius:9px;border:1px solid var(--line);padding:0;color:#eaf3ff;background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;touch-action:none}
+#jumpBtn small{font-size:9px;font-weight:800;letter-spacing:.08em}#jumpBtn b{font-size:13px}
+#jumpBtn.on{background:linear-gradient(145deg,#f3c95b,#d9a22c 60%,#a8761a);color:#1a1206;border-color:#f3c95b;box-shadow:0 0 10px rgba(243,201,91,.55)}
 @keyframes chalkLow{50%{box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(240,165,60,.75)}}
 #chalkPuff{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(circle,rgba(190,220,255,.95),rgba(110,165,230,.55) 45%,rgba(110,165,230,0) 70%)}
 #chalkPuff.go{animation:chalkPuff .55s ease-out forwards}
@@ -178,6 +207,9 @@ body.port #think{top:64px}
 .item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:var(--panel);border:1px solid var(--line);text-align:left;width:100%}
 .item .tx{flex:1;min-width:0}
 .item .tx b{display:block;font-size:15px}
+.note.bgperk{text-align:left;margin:-2px 0 2px;color:#e3b54a}
+.tile b i.tnew{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;color:#1a1206;background:#e3b54a;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}   /* NEW until Brian's lesson is seen */
+.item .tx b i.tkj{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;color:#1a1206;background:#e3b54a;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}   /* TRICK SHOTS */
 .item .tx small{display:block;color:#b9ad95;font-size:12px;line-height:1.35;margin-top:2px}
 .item.locked{opacity:.45}
 .procard.locked{opacity:.45}
@@ -218,6 +250,13 @@ label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);backg
 .swatches button.on{border-color:#fff}
 .help li{margin:6px 0;line-height:1.45;font-size:14px}
 .help ul{padding-left:20px;margin:6px 0}
+/* HOW TO PLAY: one part a subject, tap to open */
+.help details.hp{border-top:1px solid var(--line)}.help details.hp:first-child{border-top:0}
+.help details.hp summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;font-size:15px;color:var(--gold2);list-style:none}
+.help details.hp summary::-webkit-details-marker{display:none}
+.help details.hp summary::after{content:'+';font-size:20px;font-weight:700;color:var(--gold2);flex:none}
+.help details.hp[open] summary::after{content:'−'}
+.help details.hp > b{display:block;margin-top:4px}
 
 .sep{font-style:normal}
 body.port .sep{display:block;height:0;overflow:hidden}
@@ -296,6 +335,15 @@ body.land #dartSide .prow{flex-direction:column}
 body.land #arc{flex-direction:row}
 #arcBox{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
 #arcCv{position:absolute;left:0;top:0;touch-action:none}
+/* HOW TO PLAY (Dec 13 2026, Adam: "I find shuffleboard very difficult to figure out how to play"): a card over the game */
+#arcHow{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;touch-action:auto;overflow:auto}
+#arcHow .ahc{max-width:360px;width:100%;max-height:100%;overflow:hidden;background:#1b1610;border:1px solid rgba(227,181,74,.5);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;color:#efe6d2}
+#arcHow b{font-size:16px;letter-spacing:.06em;color:#e3b54a;text-align:center}
+#arcHow ol{margin:0;padding-left:20px;font-size:14px;line-height:1.45;overflow:auto;min-height:0;flex:0 1 auto}
+#arcHow .btn{flex:none}
+body.land #arcHow .ahc{max-width:560px}#arcHow li{margin:3px 0}
+#arcHow .btn{min-height:44px}
+@media (max-height:420px){#arcHow ol{font-size:13px;line-height:1.35}#arcHow .ahc{padding:10px 14px;gap:5px}}
 #arcSide{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:rgba(0,0,0,.35);border-top:1px solid var(--line)}
 body.land #arcSide{width:220px;justify-content:center;border-top:0;border-left:1px solid var(--line)}
 body.land #arcSide .prow{flex-direction:column}
@@ -344,9 +392,10 @@ body.walking #toasts{top:104px}
 body.wk-seated #wkPad,body.remote #wkPad,body.remote #wkAct,body.lights #wkPad,body.lights #wkAct,body.wk-knock #wkPad,body.wk-knock #wkAct{display:none}
 @media (max-height:420px){#wkPad{width:104px;height:104px;left:12px;bottom:12px}#wkKnob{width:46px;height:46px;margin:-23px 0 0 -23px}#wkAct{bottom:42px;right:12px;gap:6px}}
 /* LIGHTS: the two dimmers */
-#lights{position:absolute;width:248px;padding:12px 14px;border-radius:18px;background:rgba(20,16,12,.93);border:1px solid rgba(255,235,190,.22);box-shadow:0 12px 32px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px;cursor:default;touch-action:pan-y}
+#lights{position:absolute;z-index:16;pointer-events:auto;width:248px;padding:12px 14px;border-radius:18px;background:rgba(20,16,12,.93);border:1px solid rgba(255,235,190,.22);box-shadow:0 12px 32px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px;cursor:default;touch-action:pan-y}
 body:not(.land) #lights{left:50%;bottom:14px;transform:translateX(-50%)}
 body.land #lights{right:12px;bottom:12px}   /* in the corner: centred, it covered the caption on a small phone on its side */
+body.lights:not(.walking) #power,body.lights:not(.walking) #side{visibility:hidden}   /* SHORTCUTS: opened from ☰ over the table, nothing to tap under it */
 #lights .lt-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#f1e9d6;margin-top:4px}
 #lights .lt-row b{color:#e3b54a}
 #lights input{width:100%;height:30px;margin:0;accent-color:#e3b54a;touch-action:pan-x}
@@ -387,20 +436,22 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="mid"><div id="midT"></div><div id="midS"></div></div>
     <div class="pl r" id="pl1"><div class="hd"><div class="pa"></div><div class="sc"></div><div class="nm"></div></div><div class="bl"></div></div>
   </div>
-  <div id="power"><div id="pTrack"><div id="pFill"></div><div id="pTicks"></div><div id="pKnob"></div></div><div id="pLbl">Pull</div></div>
-  <div id="side"><button id="spinBtn" aria-label="Spin"><span id="spinDot"></span></button><button id="chalkBtn" aria-label="Chalk the cue"><small>CHALK</small><span id="chalkBar"><i id="chalkFill"></i></span></button><div id="wheel"></div><button id="viewBtn" class="hidden" aria-label="Change view"><small>VIEW</small><b>Shot</b></button></div>
+  <canvas id="jArc" class="hidden" aria-hidden="true"></canvas>
+  <div id="power"><div id="pTrack"><div id="pFill"></div><div id="pTicks"></div><div id="pJump" class="hidden"></div><div id="pKnob"></div></div><div id="pLbl">Pull</div></div>
+  <div id="side"><button id="spinBtn" aria-label="Spin"><span id="spinDot"></span></button><button id="chalkBtn" aria-label="Chalk the cue"><small>CHALK</small><span id="chalkBar"><i id="chalkFill"></i></span></button><button id="jumpBtn" class="hidden" aria-label="Jump shot" aria-pressed="false"><small>JUMP</small><b>OFF</b></button><div id="wheel"></div><button id="viewBtn" class="hidden" aria-label="Change view"><small>VIEW</small><b>Shot</b></button></div>
   <div id="think" class="hidden">Thinking…</div>
   <div id="chalkPuff"></div>
   <div id="toasts"></div>
   <div id="banner"></div>
+  <button id="tkTip" class="hidden" aria-label="Close the tip"><span id="tkTipA"></span><span class="tt"><b>BRIAN</b><span id="tkTipT"></span></span></button>
   <button id="menuHint" class="hidden" aria-label="Open the menu"><b>☰ More in here</b><span id="menuHintS"></span></button>
 
   <div id="spinPanel" class="sheet hidden">
     <div class="card">
       <b>Cue-ball spin</b>
       <div id="spinBall"><div id="spinLimit"></div><div id="spinPt"></div></div>
-      <div class="spinlab">Top = follow · Bottom = draw · Sides = english<br>The dashed circle is your limit. It grows with your Spin rating.</div>
-      <div class="row"><button class="btn sm" id="spinCentre">Centre</button><button class="btn sm gold" id="spinDone">Done</button></div>
+      <div class="spinlab">Top = follow · Bottom = draw · Sides = English<br>The dashed circle is your limit. It grows with your Spin rating.</div>
+      <div class="row"><button class="btn sm" id="spinCentre">Center</button><button class="btn sm gold" id="spinDone">Done</button></div>
     </div>
   </div>
 
@@ -416,7 +467,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div class="card">
       <b style="text-align:center;letter-spacing:.14em">PAUSED</b>
       <button class="btn gold" id="pResume">Resume</button>
-      <div id="pVenue" class="prow"><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pMedia">Music &amp; TV</button><button class="btn" id="pWalk">Walk the room</button></div>
+      <div id="pVenue" class="prow"><button class="btn" id="pWalk">Walk the room</button><button class="btn" id="pMedia">Music &amp; TV</button><button class="btn" id="pLights">Lights</button><button class="btn" id="pDarts">Play darts</button><button class="btn" id="pDrink">Order a drink</button><button class="btn" id="pShuffle">Shuffleboard</button><button class="btn" id="pHoops">Basketball</button><button class="btn" id="pHockey">Air hockey</button></div>
       <div class="prow"><button class="btn" id="pHelp">Controls</button><button class="btn" id="pSound">Sound: On</button><button class="btn" id="pSet">Settings</button><button class="btn" id="pCue">Cue rack</button></div>
       <div id="pauseHelp" class="hidden" style="font-size:13px;line-height:1.5;color:#d8ceb8"></div>
       <button class="btn" id="pQuit">Quit to menu</button>
@@ -455,26 +506,28 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
       <div class="dhead"><b id="arcName">BASKETBALL</b><span id="arcSub"></span></div>
       <div class="dsum"><span id="arcLbl">Score <b id="arcScore">0</b></span><span id="arcBest"></span></div>
       <div class="note" id="arcMsg"></div>
-      <div class="prow"><button class="btn gold hidden" id="arcAgain">Play again</button><button class="btn" id="arcBack">‹ Back</button></div>
+      <div class="prow"><button class="btn gold hidden" id="arcAgain">Play again</button><button class="btn" id="arcHowBtn">How to play</button><button class="btn" id="arcBack">‹ Back</button></div>
     </div>
+    <div id="arcHow" class="hidden"><div class="ahc"><b id="ahT"></b><ol id="ahL"></ol><button class="btn gold" id="ahOk">Got it</button></div></div>
   </div>
   <!-- WALK: walk the room on your own feet, sit down, and a remote for the room's music and TV (3-D only) -->
   <div id="walk" class="hidden">
-    <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkRemote">Remote</button></div>
+    <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkMenu" aria-label="Menu">☰</button><button class="btn" id="wkRemote">Remote</button></div>
     <div id="wkSay"></div>
     <div id="wkPad"><div id="wkKnob"></div></div>
     <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn gold hidden" id="wkGus">Talk to Gus</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn hidden" id="wkCue">Cue rack</button><button class="btn hidden" id="wkHoops">Basketball</button><button class="btn hidden" id="wkHockey">Air hockey</button><button class="btn hidden" id="wkShuffle">Shuffleboard</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
-    <div id="lights" class="hidden">
-      <label class="lt-row" for="ltT"><span id="ltTn">Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
-      <label class="lt-row" for="ltR"><span>Room lights</span><b id="ltRv">100%</b></label><input type="range" id="ltR" min="0" max="150" step="5" value="100">
-      <div class="lt-b"><button class="btn" id="ltReset">Reset</button><button class="btn gold" id="ltDone">Done</button></div>
-    </div>
     <div id="remote" class="hidden">
       <div id="rmDev"><button id="rmMusic" data-k="music" class="on">JUKEBOX</button><button id="rmTv" data-k="tv">TV</button></div>
       <div id="rmLcd"><div id="rmL1"></div><div id="rmL2"></div><div id="rmL3"></div></div>
       <div id="rmKeys"><button class="rk red" data-k="pow">POWER</button><button class="rk" data-k="mute">MUTE</button><button class="rk" data-k="files">FILES</button><button class="rk" data-k="prev" id="rmPrev">‹ PREV</button><button class="rk" data-k="play" id="rmPlay">PLAY</button><button class="rk" data-k="next" id="rmNext">NEXT ›</button><button class="rk" data-k="vdn">VOL −</button><button class="rk" data-k="vup">VOL +</button><button class="rk done" data-k="done">DONE</button></div>
     </div>
   </div>
+  <!-- LIGHTS: over the walk or, from the ☰ menu, over the table (SHORTCUTS, Dec 13 2026) -->
+  <div id="lights" class="hidden">
+      <label class="lt-row" for="ltT"><span id="ltTn">Lamp over the table</span><b id="ltTv">100%</b></label><input type="range" id="ltT" min="20" max="150" step="5" value="100">
+      <label class="lt-row" for="ltR"><span>Room lights</span><b id="ltRv">100%</b></label><input type="range" id="ltR" min="0" max="150" step="5" value="100">
+      <div class="lt-b"><button class="btn" id="ltReset">Reset</button><button class="btn gold" id="ltDone">Done</button></div>
+    </div>
 </div>
 
 <!-- VENUE MEDIA: the player's own songs and video, played from the device. Outside #game: it also opens from Settings. -->
@@ -571,6 +624,17 @@ const PH = {
   MU_C: 0.18,       // cushion friction
   DT: 1 / 120
 };
+// JUMP (Dec 13 2026, Adam: "a trick shots part. Where you jump balls"): only Trick Shots ever strikes with the cue raised,
+// so in every other mode z and vz stay 0 and the physics is exactly as it was. EL the raised cue (radians, about 55
+// degrees); KJ how much of the stroke comes back up off the slate; KH how much carries forward; a landing keeps E of its
+// fall, and one slower than MINB (cm/s) stays down. Set by measuring which trick shots can be made.
+// CUE BALL CONTROL (Dec 13 2026, Adam: "a cue ball control. Like jumping a shot but then cue ball comes backwards"), from
+// Dr. Dave Alciatore's jump-shot pages: a raised cue hit low gives backspin, but driven into the slate the ball loses most
+// of it (KS is what is kept, against a level shot at the same pace), and every landing grips the ball (MU, the cloth's
+// grip while it lands), wearing backspin off and turning it to topspin. So a jump draws back only when the cue ball meets
+// the object ball before the bounces have worn the backspin away. MU stands in for the old flat 8% a landing (KL): a ball
+// with no spin loses the same at its first landing.
+const JUMP = { EL: 0.96, KJ: 0.21, KH: 0.9, E: 0.45, MINB: 30, KS: 0.6, MU: 0.17 };
 let HEAD_X = TW / 4, FOOT_X = TW * 3 / 4, MID_Y = TH / 2;
 
 // ---- table geometry -------------------------------------------------
@@ -626,7 +690,7 @@ function tableSize(ft) {
 }
 
 function makeBall(n, x, y) {
-  return { n, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, on: true, sink: null, M: null, dirty: true };
+  return { n, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, z: 0, vz: 0, on: true, sink: null, M: null, dirty: true };   // JUMP: z the height off the cloth
 }
 
 class Sim {
@@ -647,7 +711,9 @@ class Sim {
       railAfter: false,   // any cushion contact after first ball contact
       cueRailsBefore: 0,  // cue ball cushion hits before first contact
       rails: {},          // n -> nose-cushion hits this shot
-      cueCush: 0          // total cue-ball cushion hits
+      cueCush: 0,         // total cue-ball cushion hits
+      touch: [],          // JUMP: every ball the cue ball touched, in order
+      air: 0              // JUMP: the cue ball's highest point off the cloth (cm)
     };
   }
   add(n, x, y) {
@@ -661,21 +727,22 @@ class Sim {
   clone() {
     const s = new Sim(false);
     for (const b of this.balls) {
-      s.balls.push({ n: b.n, x: b.x, y: b.y, vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy, wz: b.wz, on: b.on, sink: null, M: null, dirty: false });
+      s.balls.push({ n: b.n, x: b.x, y: b.y, vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy, wz: b.wz, z: b.z || 0, vz: b.vz || 0, on: b.on, sink: null, M: null, dirty: false });
     }
     return s;
   }
   onTable() { return this.balls.filter(b => b.on && b.n !== 0).map(b => b.n); }
   lowest() { let m = 99; for (const b of this.balls) if (b.on && b.n !== 0 && b.n < m) m = b.n; return m === 99 ? null : m; }
-  moving() { for (const b of this.balls) if (b.on && (b.vx !== 0 || b.vy !== 0)) return true; return false; }
-  settle() { for (const b of this.balls) { b.vx = b.vy = b.wx = b.wy = b.wz = 0; } }
+  moving() { for (const b of this.balls) if (b.on && (b.vx !== 0 || b.vy !== 0 || b.vz || b.z)) return true; return false; }
+  settle() { for (const b of this.balls) { b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.z = b.vz = 0; } }
 
   // a: side offset (+ = right english), b: vertical offset (+ = follow), both in ball radii
-  strike(th, v, a, b) {
+  strike(th, v, a, b, el) {
     const c = this.balls[0];
     const cs = Math.cos(th), sn = Math.sin(th);
-    c.vx = v * cs; c.vy = v * sn;
-    const s = 2.5 * b * v;
+    c.vx = v * cs; c.vy = v * sn; let vs = v;
+    if (el > 0) { const k = Math.cos(el) * JUMP.KH; c.vx *= k; c.vy *= k; c.vz = v * Math.sin(el) * JUMP.KJ; c.z = 0; vs = v * k * JUMP.KS; }   // JUMP: driven into the slate, it comes up off it, with less spin
+    const s = 2.5 * b * vs;
     c.wy = s * cs / R; c.wx = -s * sn / R;
     c.wz = -2.5 * v * a / R;
   }
@@ -710,9 +777,21 @@ class Sim {
     for (let i = 0; i < nb; i++) {
       const b = balls[i];
       if (!b.on) continue;
-      if (b.vx === 0 && b.vy === 0 && b.wx === 0 && b.wy === 0) {
+      if (b.vx === 0 && b.vy === 0 && b.wx === 0 && b.wy === 0 && !b.z && !b.vz) {
         if (b.wz !== 0) { const d = PH.SPIN_DECEL * h; b.wz = b.wz > d ? b.wz - d : b.wz < -d ? b.wz + d : 0; }
         continue;
+      }
+      if (b.z > 0 || b.vz > 0) {   // JUMP: in the air - no cloth, only gravity; it bounces when it lands
+        b.x += b.vx * h; b.y += b.vy * h; b.vz -= G * h; b.z += b.vz * h;
+        if (b.n === 0 && b.z > this.ev.air) this.ev.air = b.z;
+        if (b.z <= 0) {
+          b.z = 0; const vin = -b.vz, up = vin > JUMP.MINB; if (this.visual) this.sounds.push({ k: 3, s: vin });
+          // CUE BALL CONTROL: the cloth grips the ball as it lands - the slip at its foot is cut, the pace and the spin with it
+          const ux = b.vx - R * b.wy, uy = b.vy + R * b.wx, um = Math.sqrt(ux * ux + uy * uy);
+          if (um > 1e-6 && vin > 0) { const p = Math.min(JUMP.MU * (up ? 1 + JUMP.E : 1) * vin, um / 3.5), ex = ux / um, ey = uy / um; b.vx -= p * ex; b.vy -= p * ey; b.wx -= 2.5 * p * ey / R; b.wy += 2.5 * p * ex / R; }
+          b.vz = up ? vin * JUMP.E : 0;
+        }
+        act.push(i); continue;
       }
       const ux = b.vx - R * b.wy, uy = b.vy + R * b.wx;
       const um = Math.sqrt(ux * ux + uy * uy);
@@ -742,7 +821,8 @@ class Sim {
         if (j < i && (b2.vx !== 0 || b2.vy !== 0 || b2.wx !== 0 || b2.wy !== 0)) continue;
         const dx = b2.x - b1.x, dy = b2.y - b1.y;
         if (dx > 2 * R || dx < -2 * R || dy > 2 * R || dy < -2 * R) continue;
-        const d2 = dx * dx + dy * dy;
+        const d2 = dx * dx + dy * dy, dz = (b1.z || 0) - (b2.z || 0);
+        if (dz) { if (d2 + dz * dz < D2) this.collide3(b1, b2, dx, dy, dz); continue; }   // JUMP: one is in the air
         if (d2 >= D2 || d2 === 0) continue;
         this.collide(b1, b2, dx, dy, Math.sqrt(d2));
       }
@@ -776,6 +856,7 @@ class Sim {
     const dw = 2.5 * Jt / R;
     b1.wz -= dw; b2.wz -= dw;
     const ev = this.ev;
+    if (b1.n === 0 || b2.n === 0) { const o = b1.n === 0 ? b2 : b1; if (ev.touch.indexOf(o.n) < 0) ev.touch.push(o.n); }   // JUMP
     if (ev.first === null && (b1.n === 0 || b2.n === 0)) {
       const o = b1.n === 0 ? b2 : b1, c = b1.n === 0 ? b1 : b2;
       ev.first = o.n;
@@ -787,7 +868,30 @@ class Sim {
     if (this.trace) { this.trace.push([b1.n, b1.x, b1.y, 0]); this.trace.push([b2.n, b2.x, b2.y, 0]); }
   }
 
+  // JUMP: one ball in the air meets another - the push is along the line of centres in 3-D; the one in the air gives
+  // way (the other sits on the cloth, which takes any push down). Clipping the top of a ball throws the jumper up.
+  collide3(b1, b2, dx, dy, dz) {
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, nx = dx / d, ny = dy / d, nz = -dz / d;
+    const up = (b1.z || 0) >= (b2.z || 0) ? b1 : b2, s = up === b1 ? -1 : 1, ov = 2 * R - d + 1e-6;
+    up.x += s * nx * ov; up.y += s * ny * ov; up.z = Math.max(0, (up.z || 0) + s * nz * ov);
+    const vn = (b1.vx - b2.vx) * nx + (b1.vy - b2.vy) * ny + ((b1.vz || 0) - (b2.vz || 0)) * nz;
+    if (vn <= 0) return;
+    const J = (1 + PH.E_BB) / 2 * vn;
+    b1.vx -= J * nx; b1.vy -= J * ny; b1.vz = (b1.vz || 0) - J * nz;
+    b2.vx += J * nx; b2.vy += J * ny; b2.vz = (b2.vz || 0) + J * nz;
+    for (const b of [b1, b2]) if (!(b.z > 0) && b.vz < 0) b.vz = 0;
+    const ev = this.ev;
+    if (b1.n === 0 || b2.n === 0) {
+      const o = b1.n === 0 ? b2 : b1, c = b1.n === 0 ? b1 : b2;
+      if (ev.touch.indexOf(o.n) < 0) ev.touch.push(o.n);
+      if (ev.first === null) { ev.first = o.n; const m = Math.hypot(o.vx, o.vy) || 1; ev.firstDir = [o.vx / m, o.vy / m]; ev.firstPos = [c.x, c.y]; }
+    }
+    if (this.visual) this.sounds.push({ k: 0, s: vn });
+    if (this.trace) { this.trace.push([b1.n, b1.x, b1.y, 0]); this.trace.push([b2.n, b2.x, b2.y, 0]); }
+  }
+
   edges(b) {
+    if (b.z > R) { this.walls(b); return; }   // JUMP: high over a pocket it carries on; the cushions still stop it
     // pockets first
     for (let p = 0; p < 6; p++) {
       const P = POCKETS[p], dx = b.x - P.x, dy = b.y - P.y;
@@ -799,6 +903,9 @@ class Sim {
       for (let p = 0; p < 6; p++) { const P = POCKETS[p], d = (b.x - P.x) ** 2 + (b.y - P.y) ** 2; if (d < bd) { bd = d; best = p; } }
       this.sinkBall(b, best); return;
     }
+    this.walls(b);
+  }
+  walls(b) {
     for (let i = 0; i < SEGS.length; i++) {
       const S = SEGS[i];
       let t = ((b.x - S.ax) * S.dx + (b.y - S.ay) * S.dy) / S.l2;
@@ -1089,8 +1196,8 @@ function tourMigrate() {
     if (was > n) {
       c.tour = n;
       const made = PROS.filter(p => p.made).map(p => 'boss_' + p.id);
-      // (the record's five trophies came later still - a save this old cannot have them: YOUR STATS, Dec 12 2026)
-      if (was >= n + TOUR_V1.length && trophyList().every(t => t.got || t.id === 'tour' || t.id === 'house' || made.includes(t.id) || /^(w10|w14|w1p|bnr|run14)$/.test(t.id))) c.grail = 1;
+      // (the record's five trophies, and the 50 TROPHIES' 28, came later still - a save this old cannot have them)
+      if (was >= n + TOUR_V1.length && trophyList().every(t => t.got || t.id === 'tour' || t.id === 'house' || made.includes(t.id) || TROPHY_LATER.includes(t.id))) c.grail = 1;
     }
     c.tv = TOUR_V;
   }
@@ -1162,9 +1269,9 @@ function mkShot(o) {
 /* 2D HELP: the pause menu's Controls, one text for each way of drawing (fixed words, no player text). */
 const PHELP_3D = 'Tap the table to point the cue. The View button switches between your shot view, walking round the table, and overhead.<br>' +
   'In the shot view drag sideways to swing the cue and up or down to change your height. Use the Fine Aim strip for small corrections.<br>' +
-  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin.<br>Blue ring on the cue ball = ball in hand: drag it.';
+  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin. Hold CHALK every couple of shots.<br>Blue ring on the cue ball = ball in hand: drag it.';
 const PHELP_2D = 'Tap the table to point the cue, or drag to swing it. Use the Fine Aim strip for small corrections.<br>' +
-  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin.<br>Blue ring on the cue ball = ball in hand: drag it.<br>' +
+  'Pull the power bar and release to shoot.<br>Tap the cue-ball button for spin. Hold CHALK every couple of shots.<br>Blue ring on the cue ball = ball in hand: drag it.<br>' +
   'Classic 2D shows the table from above. The rooms, walking round them and the View button are in 3D (Settings, Graphics).';
 const DRILLS = [
   { id: 'straight', name: 'Straight In', desc: 'Dead-straight pots. Find the center of the cue ball and the center of the pocket.',
@@ -1231,6 +1338,53 @@ const CHALLENGES = [
       mkShot({ obj: [127, 25], p: 1, cut: 50, dist: 80 }), mkShot({ obj: [215, 100], p: 5, cut: -50, dist: 75 }),
       mkShot({ obj: [45, 30], p: 0, cut: 60, dist: 85 }), mkShot({ obj: [190, 63.5], p: 2, cut: 35, dist: 130 })] }
 ];
+
+/* TRICK SHOTS (Dec 13 2026, Adam: "a trick shots part. Where you jump balls and perform different trick shots").
+   Eight laid-out shots, three tries each, stars for how many go in (like the drills; always on the 9 ft table).
+   Four are JUMP shots: the JUMP button raises the cue (JUMP in the physics) - it exists only here, so a match plays
+   exactly as before. Every layout was FOUND makeable by a search through aim, power and spin, and the jump ones
+   cannot be made with the cue level (verify holds both). tkLine: the line from a ball to a pocket - its ghost-ball
+   spot g, the cue ball 'back' behind it, at(k) a point k along the way from the cue ball, perp the sideways step. */
+function tkLine(p, obj, back, turn) {
+  const P = POCKETS[p]; let dx = P.ax - obj[0], dy = P.ay - obj[1]; const d = Math.hypot(dx, dy); dx /= d; dy /= d;
+  const g = [obj[0] - dx * 2 * R, obj[1] - dy * 2 * R], t = (turn || 0) * Math.PI / 180;
+  const ix = dx * Math.cos(t) - dy * Math.sin(t), iy = dx * Math.sin(t) + dy * Math.cos(t), cue = [g[0] - ix * back, g[1] - iy * back];
+  return { dx, dy, g, cue, at: (k, s) => [cue[0] + ix * k - iy * (s || 0), cue[1] + iy * k + ix * (s || 0)] };
+}
+const TRICKS = (() => {
+  const W = 2 * R + 0.05, L = [];
+  const add = (id, name, desc, shot) => L.push({ id, name, desc, trick: true, thr: [1, 2, 3], shots: [shot, shot, shot] });
+  { const a = tkLine(2, [226, 24], 0), b = [a.g[0], a.g[1]], c = [b[0] - a.dx * W, b[1] - a.dy * W], u = tkLine(2, c, 70, 24);
+    add('train', 'The Train', 'Three balls frozen in a line. Hit the 1 and the 3 goes in.',
+      { cue: u.cue, balls: [[3, 226, 24], [2, b[0], b[1]], [1, c[0], c[1]]], first: 1, targets: [3], note: 'Hit the 1 · pot the 3' }); }
+  { const a = tkLine(5, [214, 96], 90);
+    add('hop', 'Hop Over', 'The 8 is in the way. Tap JUMP, then hit it hard to hop over it.',
+      { cue: a.cue, balls: [[1, 214, 96], [8, ...a.at(32)]], first: 1, targets: [1], over: [8], jump: 1, note: 'Jump the 8' }); }
+  { const C = [100, 70], nn = [-0.438, -0.899], o1 = [C[0] + nn[0] * 2 * R, C[1] + nn[1] * 2 * R], inc = [-0.945, -0.326];
+    add('carom', 'Carom', 'Hit the 1 and let the cue ball carry on into the 2.',
+      { cue: [C[0] - inc[0] * 60, C[1] - inc[1] * 60], balls: [[1, o1[0], o1[1]], [2, 40, 100]], first: 1, targets: [2], note: 'Off the 1, into the 2' }); }
+  { const a = tkLine(1, [150, 22], 80, 22);
+    add('side', 'Side Hop', 'Jump the 8 and cut the 1 into the side pocket.',
+      { cue: a.cue, balls: [[1, 150, 22], [8, ...a.at(30)]], first: 1, targets: [1], over: [8], jump: 1, note: 'Jump the 8 · side pocket' }); }
+  { const a = tkLine(0, [42, 30], 85);
+    add('wall', 'Over the Wall', 'Three balls wall off the 1. Jump the wall.',
+      { cue: a.cue, balls: [[1, 42, 30], [8, ...a.at(30)], [9, ...a.at(30, W)], [10, ...a.at(30, -W)]], first: 1, targets: [1], over: [8, 9, 10], jump: 1, note: 'Jump the wall' }); }
+  add('kick', 'Kick It', 'No way through. Bounce off two cushions first and pot the 1.',
+    { cue: [150, 40], balls: [[1, 10, 117], [8, 128, 50], [9, 134, 56], [10, 122, 44]], first: 1, targets: [1], kick: 2, note: 'Two cushions first' });
+  { const d2 = [-0.117, 0.993], o2 = [127 - d2[0] * 20, 126.4 - d2[1] * 20], g2 = [o2[0] - d2[0] * 2 * R, o2[1] - d2[1] * 2 * R], inc = [0.611, 0.791];
+    add('double', 'Two at Once', 'Pot the 2 in the side and let the cue ball knock in the 1. One shot.',
+      { cue: [g2[0] - inc[0] * 50, g2[1] - inc[1] * 50], balls: [[2, o2[0], o2[1]], [1, 247, 120]], first: 2, targets: [1, 2], one: 1, note: 'Both in one shot' }); }
+  { const a = tkLine(2, [214, 32], 100);
+    add('long', 'Long Jump', 'Clear two balls in a row. It takes your hardest jump.',
+      { cue: a.cue, balls: [[1, 214, 32], [8, ...a.at(30)], [9, ...a.at(30 + W)]], first: 1, targets: [1], over: [8, 9], jump: 1, note: 'Jump both' }); }
+  // CUE BALL CONTROL (Dec 13 2026, Adam): jump, pot, and the cue ball comes back. Found by searching layouts with the game's own
+  // physics: straight in, so with no backspin the cue ball follows the 1 into the pocket; only full draw at the right pull
+  // (about 0.80-0.86 at the tricks' 70 ratings) brings it back 30 cm into the ring, and half draw never does.
+  { const a = tkLine(2, [225.5, 11.8], 140);
+    add('jdraw', 'Jump Draw', 'Jump the 8, pot the 1, and bring the cue ball back into the ring.',
+      { cue: a.cue, balls: [[1, 225.5, 11.8], [8, ...a.at(26)]], first: 1, targets: [1], over: [8], jump: 1, zone: [...a.at(110), 12], draw: 1, note: 'Jump · pot · draw back' }); }
+  return L;
+})();
 const DRILL_XP = 40, CHALL_XP = 90;
 
 const DATA = { PROS, CLUB, DRILLS, CHALLENGES, Stat };
@@ -1570,6 +1724,7 @@ class ShotSet {
     this.kind = 'set'; this.cfg = cfg; this.player = player;
     this.idx = -1; this.results = []; this.over = false; this.needRack = true; this.stars = 0;
     this.turn = 0; this.bih = false; this.kitchen = false; this.isBreak = false; this.called = null;
+    this.jump = !!(cfg.trick && cfg.shots[0].jump); this.air = 0;   // TRICK SHOTS: the JUMP button's state, and the highest hop that went in
   }
   get shot() { return this.cfg.shots[this.idx]; }
   startRack(sim) {
@@ -1591,9 +1746,13 @@ class ShotSet {
     let fail = null;
     if (cueIn) fail = 'Scratch';
     else if (ev.first === null) fail = 'No ball hit';
+    else if (d.over && d.over.indexOf(ev.first) >= 0) fail = 'Hit the ' + ev.first + ' — jump over it';   // TRICK SHOTS
     else if (d.first && ev.first !== d.first) fail = 'Hit the ' + d.first + ' first';
+    else if (d.kick && ev.cueRailsBefore < d.kick) fail = d.kick + ' cushions before the ' + d.first;
+    else if (d.jump && ev.cueRailsBefore) fail = 'No cushions — jump it';
     const got = ev.pocketed.filter(e => this.left.indexOf(e.n) >= 0);
     if (!fail && !got.length) fail = 'Missed';
+    if (!fail && d.one && got.length < this.left.length) fail = 'Only one went in';
     if (!fail && d.bank && got.some(e => !e.rails)) fail = 'No cushion — must be a bank';
     let done = false, ok = false;
     if (fail) { done = true; res.msgs.push(fail); res.foul = cueIn; }
@@ -1603,9 +1762,9 @@ class ShotSet {
         done = true; ok = true;
         if (d.zone) {
           const c = sim.cue();
-          if (Math.hypot(c.x - d.zone[0], c.y - d.zone[1]) > d.zone[2]) { ok = false; res.msgs.push('Potted — but the cue ball missed the ring'); }
+          if (Math.hypot(c.x - d.zone[0], c.y - d.zone[1]) > d.zone[2]) { ok = false; res.msgs.push(d.draw ? 'Potted — but the cue ball didn’t come back into the ring' : 'Potted — but the cue ball missed the ring'); }
         }
-        if (ok) res.msgs.push(['Nice shot', 'Clean', 'Textbook', 'Good shot'][Math.floor(Math.random() * 4)]);
+        if (ok) { res.msgs.push(['Nice shot', 'Clean', 'Textbook', 'Good shot'][Math.floor(Math.random() * 4)]); if (ev.air > this.air) this.air = ev.air; }
       } else { res.good = true; res.msgs.push('Keep going'); }
     }
     if (done) {
@@ -2106,6 +2265,7 @@ const Snd = {
     this.tone(5600 * k, 5300 * k, 0.016, 0.07 * v * h);
     this.tone(900 * k, 520, 0.02, 0.1 * v); },
   cushion(s) { if (!this.ok()) return; const v = Math.min(1, s / 500); if (v < 0.02) return; this.burst(240, 0.8, 0.09, 0.5 * v + 0.03, 'lowpass'); this.tone(120, 60, 0.07, 0.18 * v); },
+  land(s) { if (!this.ok()) return; const v = Math.min(1, s / 160); if (v < 0.05) return; this.burst(180, 0.9, 0.06, 0.45 * v, 'lowpass'); this.tone(95, 55, 0.08, 0.3 * v); },   // JUMP: a ball dropping back onto the slate
   // HEAVY POCKET (Dec 9 2026, Adam: "when the ball falls into the pocket it should sound heavy"): no bright click any
   // more - a deep thud as the ball drops, a dull second one as it lands in the pocket, and a low roll after it
   pocket(s) { if (!this.on || !this.ctx || this.ctx.state !== 'running') return; const v = 0.6 + 0.4 * Math.min(1, (s || 0) / 300), live = () => this.on && this.ctx && this.ctx.state === 'running';
@@ -2376,14 +2536,17 @@ const Render = {
     g.fillStyle = 'rgba(0,0,0,0.34)';
     for (const b of sim.balls) {
       if (!b.on) continue;
-      const p = V.w2s(b.x, b.y);
-      g.beginPath(); g.ellipse(p[0] + rs * 0.32, p[1] + rs * 0.42, rs * 1.02, rs * 0.98, 0, 0, 7); g.fill();
+      const p = V.w2s(b.x, b.y), hz = b.z || 0;   // JUMP: the shadow stays on the cloth and falls further off as the ball rises
+      g.beginPath(); g.ellipse(p[0] + rs * (0.32 + hz * 0.09), p[1] + rs * (0.42 + hz * 0.12), rs * 1.02, rs * 0.98, 0, 0, 7); g.fill();
     }
     // balls
     const rp = rs * dpr;
     g.setTransform(1, 0, 0, 1, 0, 0);
     for (const b of sim.balls) {
-      if (b.on) {
+      if (b.on && b.z > 0) {   // JUMP: seen from above a ball in the air is a little bigger
+        const p = V.w2s(b.x, b.y), c = Sprites.get(b, rp), sc = 1 + b.z * 0.022;
+        g.drawImage(c, p[0] * dpr - c.width * sc / 2, p[1] * dpr - c.height * sc / 2, c.width * sc, c.height * sc);
+      } else if (b.on) {
         const p = V.w2s(b.x, b.y), c = Sprites.get(b, rp);
         g.drawImage(c, Math.round(p[0] * dpr - c.width / 2), Math.round(p[1] * dpr - c.height / 2));
       } else if (b.sink && b.sink.t < 0.28) {
@@ -2408,7 +2571,7 @@ const Render = {
   },
 
   guides(g, G) {
-    const gd = G.guide, st = G.stats, mode = G.mode, sim = G.sim;
+    const gd = G.guide, st = G.seeStats(), mode = G.mode, sim = G.sim;   // BILLIARD GLASSES: what the shooter sees
     let k = 1;
     if (mode.moneyBall && mode.moneyBall(sim)) k = Stat.clutch(st);
     const lw = Math.max(0.28, 1.2 / View.s);
@@ -2416,16 +2579,26 @@ const Render = {
     // cue-ball line to first contact (or first cushion)
     g.strokeStyle = 'rgba(255,255,255,0.78)'; g.lineWidth = lw;
     const pre = gd.pre, stop = Stat.kickGuide(st) ? pre.length : gd.preCush;
+    if (gd.arc) {   // JUMP ARC: seen from above the hop is dashed while the ball is in the air, with a ring where it lands
+      const A = gd.arc;
+      for (let i = 1; i < A.length; i++) {
+        const air = A[i][2] > 0.05 || A[i - 1][2] > 0.05;
+        g.setLineDash(air ? [1.4, 1.2] : []); g.beginPath(); g.moveTo(A[i - 1][0], A[i - 1][1]); g.lineTo(A[i][0], A[i][1]); g.stroke();
+        if (A[i - 1][2] > 0.05 && A[i][2] <= 0.05) { g.setLineDash([]); g.beginPath(); g.arc(A[i][0], A[i][1], R * 0.45, 0, 7); g.stroke(); }
+      }
+      g.setLineDash([]);
+    } else {
     g.beginPath(); g.moveTo(pre[0][0], pre[0][1]);
     for (let i = 1; i < stop; i++) g.lineTo(pre[i][0], pre[i][1]);
     g.stroke();
+    }
     const end = pre[stop - 1];
     const shown = stop === pre.length;
     if (shown || !gd.hit) {
       g.beginPath(); g.arc(end[0], end[1], R, 0, 7); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = lw; g.stroke();
     }
     if (gd.hit && shown) {
-      const pg = proGuide(mode);   // PRO GUIDE
+      const pg = proGuide(mode) && !G.glasses;   // PRO GUIDE (BILLIARD GLASSES: the whole guide stays)
       // object-ball line
       const L = pg ? Math.min(PRO_STUB, Stat.objGuide(st) * k) : Stat.objGuide(st) * k;
       this.poly(g, gd.obj, L, Stat.bankGuide(st) && !pg ? 99 : gd.objCush, 'rgba(255,214,90,0.9)', lw * 1.15);
@@ -3961,17 +4134,20 @@ const R3 = (function () {
 
   // ---------- guides ----------
   function ribbon(pts, maxLen, maxIdx, width, mat, dash) {
-    const pos = []; let acc = 0, y = 0.12;
+    const pos = []; let acc = 0;
     for (let i = 1; i < pts.length && i <= maxIdx; i++) {
       let ax = pts[i - 1][0], az = pts[i - 1][1], bx = pts[i][0], bz = pts[i][1];
       let d = Math.hypot(bx - ax, bz - az); if (d < 1e-4) continue;
+      const ha = 0.12 + (pts[i - 1][2] || 0), hb = 0.12 + (pts[i][2] || 0), dT = d;   // JUMP ARC: a point's third number lifts the line
+      const yAt = s => ha + (hb - ha) * s / dT;
       const ux = (bx - ax) / d, uz = (bz - az) / d;
       let stop = false;
       if (acc + d > maxLen) { d = maxLen - acc; bx = ax + ux * d; bz = az + uz * d; stop = true; }
       const nx = -uz * width / 2, nz = ux * width / 2;
       const emit = (s0, s1) => {
         const x0 = ax + ux * s0 - CXc, z0 = az + uz * s0 - CZc, x1 = ax + ux * s1 - CXc, z1 = az + uz * s1 - CZc;
-        pos.push(x0 + nx, y, z0 + nz, x0 - nx, y, z0 - nz, x1 - nx, y, z1 - nz, x0 + nx, y, z0 + nz, x1 - nx, y, z1 - nz, x1 + nx, y, z1 + nz);
+        const y0 = yAt(s0), y1 = yAt(s1);
+        pos.push(x0 + nx, y0, z0 + nz, x0 - nx, y0, z0 - nz, x1 - nx, y1, z1 - nz, x0 + nx, y0, z0 + nz, x1 - nx, y1, z1 - nz, x1 + nx, y1, z1 + nz);
       };
       if (!dash) emit(0, d);
       else { let s = 0; while (s < d) { const ph = (acc + s) % dash; const run = Math.min(d - s, (ph < dash * 0.55 ? dash * 0.55 - ph : dash - ph)); if (ph < dash * 0.55) emit(s, s + run); s += Math.max(run, 0.01); } }
@@ -3987,18 +4163,18 @@ const R3 = (function () {
     S.ghost.visible = false;
     const gd = G.guide; S.lastGuide = gd; S.lastGuideCamT = S.cam.mode + (S.cam.t > 0.5 ? 'h' : 'l');
     if (!gd) return;
-    const st = G.stats, mode = G.mode;
+    const st = G.seeStats(), mode = G.mode;   // BILLIARD GLASSES
     let k = 1; if (mode.moneyBall && mode.moneyBall(G.sim)) k = Stat.clutch(st);
     // keep lines readable: about 2 px wide at the cue ball
     const dist = S.camera.position.distanceTo(S.balls[0].position), ppc = S.h / (2 * Math.tan(S.camera.fov * Math.PI / 360) * Math.max(dist, 30));
     const wdt = Math.min(1.5, Math.max(0.32, 2.0 / ppc));
     const pre = gd.pre, stop = Stat.kickGuide(st) ? pre.length : gd.preCush, shown = stop === pre.length;
     const add = m => { if (m) gg.add(m); };
-    add(ribbon(pre, 1e9, stop - 1, wdt, S.gm.white));
-    const end = pre[stop - 1];
-    if (shown || !gd.hit) { S.ghost.visible = true; S.ghost.position.copy(V(end[0], end[1], R)); }
+    if (gd.arc) add(ribbon(gd.arc, 1e9, 1e9, wdt, S.gm.white)); else add(ribbon(pre, 1e9, stop - 1, wdt, S.gm.white));   // JUMP ARC: the line rises with the hop
+    const end = pre[stop - 1], endZ = gd.arc ? gd.arc[gd.arc.length - 1][2] : 0;
+    if (shown || !gd.hit) { S.ghost.visible = true; S.ghost.position.copy(V(end[0], end[1], R + endZ)); }
     if (gd.hit && shown) {
-      const pg = proGuide(mode);   // PRO GUIDE
+      const pg = proGuide(mode) && !G.glasses;   // PRO GUIDE (BILLIARD GLASSES: the whole guide stays)
       add(ribbon(gd.obj, pg ? Math.min(PRO_STUB, Stat.objGuide(st) * k) : Stat.objGuide(st) * k, Stat.bankGuide(st) && !pg ? 9999 : gd.objCush, wdt * 1.15, S.gm.gold));
       const L2 = pg ? 0 : Stat.cueGuide(st) * k; if (L2 > 2) add(ribbon(gd.post, L2, 9999, wdt, S.gm.dash, 3.2));
     }
@@ -4402,8 +4578,9 @@ const R3 = (function () {
       for (const b of sim.balls) {
         const m = S.balls[b.n]; if (!m) continue;
         if (b.on) {
-          m.visible = true; m.position.set(b.x - CXc, R, b.y - CZc); m.scale.setScalar(1);
-          if (blobs && bi < 16) { S.blobX.makeScale(bk, 1, bk).setPosition(b.x - CXc, 0.04, b.y - CZc); S.blobI.setMatrixAt(bi++, S.blobX); }
+          const hz = b.z || 0, sk = bk * Math.max(0.45, 1 - hz / 22);   // JUMP: a ball in the air, its shadow left on the cloth and smaller
+          m.visible = true; m.position.set(b.x - CXc, R + hz, b.y - CZc); m.scale.setScalar(1);
+          if (blobs && bi < 16) { S.blobX.makeScale(sk, 1, sk).setPosition(b.x - CXc, 0.04, b.y - CZc); S.blobI.setMatrixAt(bi++, S.blobX); }
         } else if (b.sink && b.sink.t < 0.3) {
           const k = b.sink.t / 0.3, P = PK[b.sink.p], e = Math.min(1, k * 1.5);
           m.visible = true; m.position.set(b.sink.x + (P.x - b.sink.x) * e - CXc, R - k * k * 13, b.sink.y + (P.z - b.sink.y) * e - CZc);
@@ -4424,9 +4601,12 @@ const R3 = (function () {
     if (playing && G.cueVis > 0.02 && (G.aiming() ? !(S.walk && G.human) && (G.human || Actors.shooterEngaged) : !Actors.list.length)) {
       const c = G.cueAt(), th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th), a = G.spin.a, b = G.spin.b;
       cue.visible = true;
-      const back = R + 0.6 + G.cuePull;
+      const back = R + 0.6 + G.cuePull, el = G.aiming() || G.state === 'stroke' ? G.jumpEl() : 0;   // TRICK SHOTS: a jump cue is raised steeply
+      if (el) { const ce = Math.cos(el), se = Math.sin(el); cue.position.set(c.x - CXc - dx * back * ce, R + 0.3 * R + back * se, c.y - CZc - dz * back * ce); cue.rotation.set(0, -th, -el); }
+      else {
       cue.position.set(c.x - CXc - dx * back - dz * a * R, R + b * R + back * 0.07, c.y - CZc - dz * back + dx * a * R);
       cue.rotation.set(0, -th, -0.07);
+      }
       S.cueLookSet(G.cueLook, G.cueColor || '#7a1f1f');   // CUES
       S.cueTipSet(G.human && typeof Chalk === 'object' && Chalk.who ? Chalk.lv : 60);   // TIP: the chalk on it
     } else cue.visible = false;
@@ -5213,6 +5393,7 @@ const Actors = (function () {
       const DD = 40 + 13 * Math.max(0, Math.min(1, (24 - dyS) / 12));
       let u = a.rk ? (a.xt ? Math.max(141, us + 8) : 141) : Math.max(74, Math.min(141, us0 + Math.sqrt(Math.max(0, DD * DD - pp * pp))));   // BRIDGE 2: on the bridge stick the hand holds the butt
       const umax = us + Math.sqrt(Math.max(0, 54 * 54 - pp * pp)); if (u > umax) u = Math.max(60, umax);
+      if (o.jump && u > 92) u = 92;   // TRICK SHOTS: over a raised jump cue the hand holds it like a dart, by the ear
       rf = Math.max(0, Math.min(1, (us - u) / 12));   // BRIDGE: the butt is ahead of the shoulder - the arm reaches forward, elbow down
       if (u > 146.5) { cA.copy(o.cueTip).addScaledVector(o.cueDir, 145.5); cB.copy(o.cueTip).addScaledVector(o.cueDir, u + 6); span(P.ext, cA, cB); P.ext.position.copy(cA); P.ext.scale.set(1, cA.distanceTo(cB), 1); xt = true; }   // BRIDGE 2: the extension
       cA.copy(o.cueTip).addScaledVector(o.cueDir, u);
@@ -5404,8 +5585,8 @@ const Actors = (function () {
       let o = null;
       a.st = (a.st || 0) + ((atTable && a.eng && a.sr ? 1 : 0) - (a.st || 0)) * Math.min(1, dt * 4);   // STRETCH: onto the rail and off it again
       if (atTable && a.eng) {
-        const tip = S.cue.position, th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th);
-        toLocal(a, tip.x, tip.y, tip.z, O.cueTip); toLocal(a, tip.x - dx, tip.y + 0.07, tip.z - dz, O.cueDir); O.cueDir.sub(O.cueTip);
+        const tip = S.cue.position, th = G.aimShown, jel = G.jumpEl(), ce = jel ? Math.cos(jel) : 1, dx = Math.cos(th) * ce, dz = Math.sin(th) * ce;   // TRICK SHOTS: a jump cue's own slope
+        toLocal(a, tip.x, tip.y, tip.z, O.cueTip); toLocal(a, tip.x - dx, tip.y + (jel ? Math.sin(jel) : 0.07), tip.z - dz, O.cueDir); O.cueDir.sub(O.cueTip); O.jump = !!jel;
         toLocal(a, cx - dx * (R + 20), 3.1, cz - dz * (R + 20), O.bridge); O.pull = G.cuePull / a.hs;   // ARMS 2
         O.rest = f => { // ARMS: a bridge hand whose wrist lands on the cushion or the rail rests on top of it, not inside it
           const c0 = Math.cos(a.yaw), s0 = Math.sin(a.yaw), lx = f.x * a.hs * a.hand, lz = f.z * a.hs;
@@ -5480,7 +5661,7 @@ const Chalk = {
     document.getElementById('chalkFill').style.width = (this.who ? this.lv : this.START) + '%';
     b.setAttribute('aria-label', 'Chalk the cue: ' + (z === 'low' ? 'too little' : z === 'over' ? 'too much' : 'just right'));
   },
-  down() { if (!this.can() || !this.who) return; this.holding = true; this.sndT = 0; this.lv = this.lv + this.TAP; Snd.chalk(); this.sync(); },
+  down() { if (!this.can() || !this.who) return; this.holding = true; this.sndT = 0; this.lv = this.lv + this.TAP; Snd.chalk(); this.sync(); if (!Save.data.feat.chalked) { feat('chalked'); trophyToast(); } },
   up() { if (!this.holding) return; this.holding = false; this.sync(); },
   tick(dt) {
     if (!this.holding) return;
@@ -5537,16 +5718,16 @@ const Game = {
     this.mode = mode; this.onEnd = onEnd; this.sim = new Sim(true);
     this.state = 'off'; this.paused = false; this.cueVis = 0; this.hitAt = null; Chalk.reset();
     Replay.clear(); Venue.refresh(); Media.show();
-    Actors.setup(mode.players || (mode.player ? [mode.player] : []));
+    { const cast = (mode.players || (mode.player ? [mode.player] : [])).slice(), co = mode.cfg && mode.cfg.trick && tkCoach(); if (co) cast.push(co); Actors.setup(cast); }   // BRIAN TEACHES: he stands by and watches the trick shots
     Rec.start(mode);   // YOUR STATS
     if (R3.active) { R3.cam.snap = true; R3.cam.oa = 1.15; }
     UI.showGame(true);
     this.nextRack(); wallScore();
     Darts.hint();
-    if (proGuide(mode)) UI.toast('Pro match: short aim guide (Settings to change)', 'info');   // PRO GUIDE
+    if (proGuide(mode)) UI.toast(mode.players.some(p => p.kind === 'human' && p.look && p.look.glasses === 2) ? 'Pro match: your billiard glasses keep the full aim guide' : 'Pro match: short aim guide (Settings to change)', 'info');   // PRO GUIDE, BILLIARD GLASSES
   },
   stop() { if (Rec.on) { Rec.on = false; Save.store(); }   // YOUR STATS: balls and runs of a match quit part way are kept; the match is not counted
-    if (R3.ready && R3.wallScore) R3.wallScore(null); this.state = 'off'; this.mode = null; this.sim = null; this.guide = null; Actors.clear(); Venue.refresh(); UI.showGame(false); },
+    if (R3.ready && R3.wallScore) R3.wallScore(null); TkTip.stop(); this.state = 'off'; this.mode = null; this.sim = null; this.guide = null; Actors.clear(); Venue.refresh(); UI.showGame(false); UI.jumpBtn(); Lights.close(); },
   // screen point -> table coordinates (null when a 3D ray misses the table plane)
   pt(x, y) { return R3.active ? R3.tablePoint(x, y) : View.s2w(x, y); },
   pxs() { return R3.active ? R3.pxPerCm() : View.s; },
@@ -5564,7 +5745,8 @@ const Game = {
     const sim = this.sim, mode = this.mode;
     sim.settle(); sim.resetEvents();
     const sh = mode.shooter();
-    this.human = sh.kind !== 'ai'; this.stats = this.human ? Cue.stats(sh.stats) : sh.stats; this.cueColor = (this.human && Cue.cur().col) || sh.cue || '#7a1f1f'; this.cueLook = this.human ? Cue.lookOf(Cue.cur(), sh.cue) : null;   // CUES
+    this.human = sh.kind !== 'ai'; this.stats = this.human ? Cue.stats(sh.stats) : sh.stats; this.glasses = this.human && !!sh.look && sh.look.glasses === 2;   // BILLIARD GLASSES
+    this.cueColor = (this.human && Cue.cur().col) || sh.cue || '#7a1f1f'; this.cueLook = this.human ? Cue.lookOf(Cue.cur(), sh.cue) : null;   // CUES
     this.spin = { a: 0, b: 0 }; this.power = 0; this.manualCall = false; mode.called = null; this.charging = false;
     this.legal = mode.legalTargets(sim);
     const c = sim.cue();
@@ -5577,12 +5759,12 @@ const Game = {
        In a set of shots (drills and the set challenges) the cue now starts 4-9 degrees off to a random side; matches keep it. */
     if (!mode.isBreak && tgt && mode.kind === 'set' && this.human) this.aim += (Math.random() < 0.5 ? -1 : 1) * (0.07 + Math.random() * 0.09);
     this.aimShown = this.aim; this.guideDirty = true; this.cuePull = 0;
-    UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human);
+    UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human); UI.jumpBtn();
     if (this.human) {
       this.state = 'aim';
       const g = mode.kind === 'match' ? mode.game : '';
       if (mode.bih) UI.toast(mode.kitchen ? 'Place the cue ball behind the line' + (mode.isBreak ? ', then break' : '') + (g === '1p' && mode.isBreak ? ' — tap the foot pocket you want' : '') : 'Ball in hand — drag the cue ball anywhere', 'info');
-      else if (g === '8' && mode.needsCall(sim)) UI.toast('On the 8 — tap a pocket to call it', 'info');
+      else if (g === '8' && mode.needsCall(sim)) UI.toast('On the 8: your aim calls the pocket. Tap one to change it', 'info');
       // MORE GAMES: say once a match how calling works
       if (mode.callShot && !mode.callTold && mode.needsCall(sim)) { mode.callTold = 1; UI.toast('Call shot: the aim calls the ball and pocket (gold ring). Tap a pocket to change it', 'info'); }
     } else {
@@ -5606,6 +5788,7 @@ const Game = {
         if (this.keys.left || this.keys.right) { this.aim += (this.keys.right ? 1 : -1) * dt * (this.keys.shift ? 0.6 : 0.06); this.guideDirty = true; }
         if (this.charging) { this.power = Math.min(1, this.power + dt * 0.7); UI.power(this.power); this.guideDirty = true; }
         this.aimShown = this.aim; this.cuePull = this.power * 22;
+        this.jumpTick();   // JUMP ARC
         if (this.guideDirty) { this.computeGuide(); this.guideDirty = false; }
         break;
       }
@@ -5643,7 +5826,7 @@ const Game = {
           const s = this.shot, c0 = sim.cue();
           this.hitAt = { x: c0.x, y: c0.y };   // CUE FIX: the stick stays where the ball was struck
           { const P = mode.players && mode.players[mode.turn]; Replay.start(sim, P ? P.name : mode.player ? mode.player.name : ''); }   // REPLAY
-          sim.strike(s.th, s.v, s.a, s.b);
+          sim.strike(s.th, s.v, s.a, s.b, s.el);
           Snd.strike(Math.min(1, s.v / 900)); Chalk.hit(this.hitAt);
           this.state = 'roll'; this.acc = 0; this.restT = 0; this.guide = null;
         }
@@ -5654,7 +5837,7 @@ const Game = {
         this.acc += dt; let n = 0;
         while (this.acc >= PH.DT && n++ < 8) { sim.tick(); Replay.tick(sim); this.acc -= PH.DT; }
         if (this.acc > PH.DT) this.acc = 0;
-        for (const s of sim.sounds) { if (s.k === 0) Snd.ball(s.s); else if (s.k === 1) Snd.cushion(s.s); else { Snd.pocket(s.s); if (R3.dogPerk) R3.dogPerk(); } }
+        for (const s of sim.sounds) { if (s.k === 0) Snd.ball(s.s); else if (s.k === 1) Snd.cushion(s.s); else if (s.k === 3) Snd.land(s.s); else { Snd.pocket(s.s); if (R3.dogPerk) R3.dogPerk(); } }
         if (sim.sounds.length) { if (sim.sounds.some(s => s.k === 2)) UI.hud(); sim.sounds.length = 0; }
         let sinking = false;
         for (const b of sim.balls) if (b.sink && b.sink.t < 0.3) { b.sink.t += dt; sinking = true; }
@@ -5680,15 +5863,15 @@ const Game = {
     this.computeGuide(p.v);
   },
 
-  fire(th, v, a, b) {
+  fire(th, v, a, b, el) {
     const mode = this.mode;
-    this.shot = { th, v, a, b };
+    this.shot = { th, v, a, b, el: el || 0 };
     this.aim = this.aimShown = th;
     mode.beforeShot(this.sim);
     this.sim.resetEvents();
     this.pull0 = this.cuePull; this.strokeT = 0; this.state = 'stroke';
     this.drag = null; this.charging = false;
-    UI.closeSpin();
+    UI.closeSpin(); TkTip.stop(); if (this.arcShown) UI.jumpArc(); if (this.jumpKey) { this.jumpKey = ''; this.jumpWin = null; UI.jumpBand(null); }   // JUMP ARC: off once the shot is played
   },
 
   // CUE FIX: where the stick is drawn. While aiming and striking, at the cue ball; after the hit, where the ball WAS struck.
@@ -5704,8 +5887,62 @@ const Game = {
     const cue = Cue.cur(), v = Stat.vmax(this.stats) * powCurve(this.power) * (mode.isBreak ? cue.brk : 1);   // CUES: the break cue on the break
     const cfx = Chalk.shot(this.spin, this.stats);   // CHALK: what the tip does to this shot
     const sq = -cue.sq * Math.max(-1, Math.min(1, this.spin.a / Stat.maxSpin(this.stats)));   // CUES: squirt - side spin pushes the ball off the aim a little
-    this.fire(this.aim + cfx.dth + sq, v * cfx.kv, this.spin.a * cfx.ks, this.spin.b * cfx.ks);
+    this.fire(this.aim + cfx.dth + sq, v * cfx.kv, this.spin.a * cfx.ks, this.spin.b * cfx.ks, this.jumpEl());
     UI.power(0);
+  },
+  // BILLIARD GLASSES (Dec 13 2026, Adam: "for those that wear billiard glasses have a special ability. In regards to seeing
+  // the shot better"). A human shooter whose player wears Billiard glasses (look.glasses 2) SEES more: the aim lines are
+  // drawn as if Accuracy and Position were 20 higher, banks and kicks are shown, and against a pro the whole guide stays.
+  // Only the lines change - the shot itself, the physics and the stats are untouched.
+  seeStats() {
+    const s = this.stats; if (!this.glasses || !s) return s;
+    return Object.assign({}, s, { acc: Math.min(100, s.acc + 20), pos: Math.min(100, s.pos + 20), str: Math.max(s.str, 78) });
+  },
+  // JUMP ARC (Dec 13 2026, Adam: "For trick shots. Needs to be an arch shot gauge/guide"): which pulls of the power bar
+  // send the cue ball over the ball in the way and onto the ball to hit - the game's own physics, each pull from 20% to
+  // 100% in steps of 2, worked out 0.18 s after the aim, spin or JUMP last changed. Shown as green on the power bar.
+  jumpRest() { const w = this.jumpWin; if (!w || !w.length) return 0.8; let b = w[0]; for (const x of w) if (x[1] - x[0] > b[1] - b[0]) b = x; return (b[0] + b[1]) / 2; },
+  jumpGood(ev, d) {
+    if (ev.first === null || ev.cueRailsBefore) return false;
+    if (d.over && d.over.includes(ev.first)) return false;
+    return d.first == null || ev.first === d.first;
+  },
+  // what a jump shot at rest comes to: 'made', 'scratch', 'miss' (a target stayed up) or 'ring' (made, the cue ball outside the ring)
+  jumpEnd(s, d) {
+    const c = s.cue(), pot = s.ev.pocketed.map(e => e.n);
+    if (!c.on || pot.includes(0)) return 'scratch';
+    if (!d.targets.every(n => pot.includes(n))) return 'miss';
+    return d.zone && Math.hypot(c.x - d.zone[0], c.y - d.zone[1]) > d.zone[2] ? 'ring' : 'made';
+  },
+  // the pulls that MAKE the trick: clear the ball in the way, pot every target, no scratch, and on the Jump Draw end in the ring.
+  // (A straight jump picks up topspin as it lands and can follow its ball into the pocket - so clearing is not enough.)
+  jumpWindow() {
+    const m = this.mode, d = m && m.shot, el = this.jumpEl(); if (!el || !d || !this.human) return null;
+    const ok = [], vm = Stat.vmax(this.stats), N = 80, st = 0.8 / N;
+    for (let i = 0; i <= N; i++) {
+      const s = this.sim.clone(); s.resetEvents(); s.strike(this.aim, vm * powCurve(0.2 + i * st), this.spin.a, this.spin.b, el);
+      for (let t = 0; t < 900 && s.ev.first === null && s.ev.cueRailsBefore === 0 && s.cue().on && s.moving(); t++) s.tick();
+      let good = this.jumpGood(s.ev, d);
+      if (good) { for (let t = 0; t < 3000 && s.moving(); t++) s.tick(); good = this.jumpEnd(s, d) === 'made'; }
+      ok.push(good);
+    }
+    const out = []; let a = -1;
+    for (let i = 0; i <= N + 1; i++) { if (i <= N && ok[i]) { if (a < 0) a = i; } else if (a >= 0) { if (i - a > 1) out.push([Math.max(0.2, 0.2 + a * st - st / 2), Math.min(1, 0.2 + (i - 1) * st + st / 2)]); a = -1; } }
+    return out;
+  },
+  jumpTick() {
+    const want = this.state === 'aim' && this.human && !!this.jumpEl();
+    if (!want) { if (this.jumpKey) { this.jumpKey = ''; this.jumpWin = null; UI.jumpBand(null); } return; }
+    const key = [this.aim.toFixed(5), this.spin.a.toFixed(3), this.spin.b.toFixed(3), this.mode.idx, this.mode.tries || 0].join();
+    const now = performance.now();
+    if (key !== this.jumpKey) { this.jumpKey = key; this.jumpDue = now + 180; if (this.jumpWin) { this.jumpWin = null; UI.jumpBand(null); } }
+    else if (this.jumpDue && now >= this.jumpDue) { this.jumpDue = 0; this.jumpWin = this.jumpWindow(); UI.jumpBand(this.jumpWin); if (this.power <= 0.03) this.guideDirty = true; }
+  },
+  // TRICK SHOTS: the cue is raised only in a trick shot with JUMP on - every other shot in the game is struck level
+  jumpEl() { const m = this.mode; return m && m.cfg && m.cfg.trick && m.jump ? JUMP.EL : 0; },
+  jumpToggle() {
+    const m = this.mode; if (!m || !m.cfg || !m.cfg.trick || this.state !== 'aim' || !this.human) return;
+    m.jump = !m.jump; this.guideDirty = true; UI.jumpBtn(); UI.toast(m.jump ? 'Jump on: let go in the green on the power bar to hop' : 'Jump off: a level cue', 'info');
   },
   setPower(p) { if (this.state !== 'aim' || !this.human) return; this.power = Math.max(0, Math.min(1, p)); this.guideDirty = true; },
 
@@ -5745,20 +5982,22 @@ const Game = {
 
   // run the real physics ahead on a copy to draw honest aim lines
   computeGuide(vOverride) {
-    const sim = this.sim, c = sim.cue();
-    const v = vOverride || Stat.vmax(this.stats) * powCurve(this.power > 0.03 ? this.power : 0.45);
+    const sim = this.sim, c = sim.cue(), jel = this.jumpEl();
+    // JUMP ARC: before the bar is pulled a jump shot is shown at the middle of the pull that clears (0.8 if none is known)
+    const v = vOverride || Stat.vmax(this.stats) * powCurve(this.power > 0.03 ? this.power : jel ? this.jumpRest() : 0.45);
     const s = sim.clone(); s.resetEvents(); s.trace = [];
-    s.strike(this.aim, v, this.spin.a, this.spin.b);
-    const gd = { pre: [[c.x, c.y]], preCush: 0, hit: false, obj: null, objCush: 9999, post: null, first: null, dir: null };
+    s.strike(this.aim, v, this.spin.a, this.spin.b, jel);
+    const gd = { pre: [[c.x, c.y]], preCush: 0, hit: false, obj: null, objCush: 9999, post: null, first: null, dir: null, arc: jel ? [[c.x, c.y, 0]] : null };
     const cb = s.cue();
     let i = 0;
     for (; i < 600; i++) {
-      s.trace.length = 0; s.tick();
+      s.trace.length = 0; s.tick(); if (gd.arc) gd.arc.push([cb.x, cb.y, cb.z || 0]);   // JUMP ARC: where the cue ball is, and how high
       for (const t of s.trace) if (t[0] === 0 && t[3]) { gd.pre.push([t[1], t[2]]); if (!gd.preCush) gd.preCush = gd.pre.length; }
       if (s.ev.first !== null) { gd.pre.push(s.ev.firstPos); gd.hit = true; break; }
       if (!cb.on || !s.moving() || s.ev.cueCush > 3) { gd.pre.push(cb.on ? [cb.x, cb.y] : [POCKETS[s.ev.pocketed[0].p].x, POCKETS[s.ev.pocketed[0].p].y]); break; }
     }
     if (i === 600) gd.pre.push([cb.x, cb.y]);
+    gd.rails = s.ev.cueRailsBefore;   // JUMP ARC: a cushion before the first ball
     if (!gd.preCush) gd.preCush = gd.pre.length;
     if (gd.hit) {
       const n = s.ev.first, o = s.ball(n), o0 = sim.ball(n);
@@ -5776,7 +6015,7 @@ const Game = {
         if (!s.moving()) break;
       }
     }
-    this.guide = gd;
+    this.guide = gd; if (jel || this.arcShown) UI.jumpArc();   // JUMP ARC: the side view
     // auto-call the pocket the 8 is heading for unless the player chose one
     const mode = this.mode;
     if (this.human && mode.callShot && mode.needsCall(sim)) {   // MORE GAMES: the call follows the aim (ball and pocket)
@@ -5877,18 +6116,25 @@ const Save = {
   load() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { this.mem = true; }
-    this.data = Object.assign(this.blank(), d || {});
-    this.data.settings = Object.assign({ sound: true, cloth: 'green', gfx: 'med', venue: 'auto' }, this.data.settings || {}); this.data.photos = this.data.photos || {};
+    const po = x => !!x && typeof x === 'object' && !Array.isArray(x);   // a plain object, or junk (strict mode throws on writing to a number)
+    this.data = Object.assign(this.blank(), po(d) ? d : {});
+    this.data.settings = Object.assign({ sound: true, cloth: 'green', gfx: 'med', venue: 'auto' }, po(this.data.settings) ? this.data.settings : {}); this.data.photos = po(this.data.photos) ? this.data.photos : {};
     this.data.settings.surf = this.data.settings.surf === 'drawn' ? 'drawn' : 'photo';
     this.data.settings.amb = this.data.settings.amb !== false;
     if (this.data.settings.proGuide !== 'full') this.data.settings.proGuide = 'short';   // PRO GUIDE: short unless Full was picked   // ROOM LIFE: room sound on unless switched off   // POLY HAVEN: anything else is Photo
     { const L = this.data.settings.lights, ok = {}, n = (x, lo) => Number.isInteger(x) && x >= lo && x <= 150 && x % 5 === 0;   // LIGHTS: [lamp %, room %] a room, or nothing
       if (L && typeof L === 'object' && !Array.isArray(L)) for (const v of ['hall', 'bar', 'basement', 'arena']) { const a = Object.prototype.hasOwnProperty.call(L, v) && L[v]; if (Array.isArray(a) && a.length === 2 && n(a[0], 20) && n(a[1], 0)) ok[v] = [a[0], a[1]]; }
       this.data.settings.lights = ok; }
-    this.data.pros = this.data.pros || {}; this.data.flags = this.data.flags || {};
+    this.data.pros = po(this.data.pros) ? this.data.pros : {}; this.data.flags = po(this.data.flags) ? this.data.flags : {};
+    { const c = this.data.career;   // a career that is not one goes; a real one missing a part gets it back - nothing earned is lost
+      if (!po(c) || typeof c.name !== 'string') this.data.career = null;
+      else { if (!po(c.stats)) c.stats = flatStats(START_STAT); for (const k of ['look', 'drills', 'chall', 'beat']) if (!po(c[k])) c[k] = {};
+        if (typeof c.cue !== 'string' || !/^#[0-9a-f]{6}$/i.test(c.cue)) c.cue = '#7a1f1f';
+        for (const [k, lo] of [['level', 1], ['xp', 0], ['sp', 0], ['tour', 0], ['wins', 0], ['losses', 0]]) if (!(Number.isFinite(c[k]) && c[k] >= lo)) c[k] = lo; } }
     const db = this.data.darts && this.data.darts.best; this.data.darts = { best: Number.isInteger(db) && db >= 0 && db <= 540 ? db : 0 };   // VENUE EXTRAS
     this.data.arcade = arcadeClean(this.data.arcade);
     this.data.rec = recClean(this.data.rec);   // YOUR STATS
+    this.data.trick = trickClean(this.data.trick); this.data.feat = featClean(this.data.feat);   // TRICK SHOTS, 50 TROPHIES
     if (typeof this.data.cueId !== 'string' || !/^[a-z]{2,12}$/.test(this.data.cueId)) delete this.data.cueId;   // CUES: an id or nothing   // ARCADE: best basket score, air hockey wins and losses
     const tr = d && d.troph; this.data.troph = Array.isArray(tr) ? tr.filter(x => typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x)).slice(0, 64) : null;   // TROPHIES: null = never counted
   },
@@ -5904,6 +6150,7 @@ const MenuHint = {
   done() { if (!this.seen()) { Save.data.flags.menu = 1; Save.store(); } this.hide(); },
   show() {
     if (this.seen() || Game.state === 'off' || !$('coach').classList.contains('hidden') || !$('pause').classList.contains('hidden') || $('game').classList.contains('hidden')) return;
+    if (!$('tkTip').classList.contains('hidden')) { this.soon(1000); return; }   // BRIAN TEACHES: his tip sits in the same place - wait for it
     $('menuHintS').textContent = R3.active ? 'Settings, walk the room, cues, music & TV and more' : 'Settings, cues, music & TV and more';
     $('menuHint').classList.remove('hidden'); $('btnMenu').classList.add('hint');
     $('toasts').style.top = Math.round($('menuHint').getBoundingClientRect().bottom + 8) + 'px';   // toasts go under it, not behind it
@@ -5939,7 +6186,7 @@ const Backup = {
       for (const [L, s] of [[DRILLS, c.drills], [CHALLENGES, c.chall]]) { if (!obj(s)) return null; for (const k of Object.keys(s)) if (!L.some(x => x.id === k) || !int(s[k], 0, 3)) return null; }
       if (!obj(c.look) || Object.keys(c.look).length > 30 || Object.values(c.look).some(v => !(Number.isFinite(v) || (typeof v === 'string' && /^[#\w .-]{0,24}$/.test(v))))) return null;
     }
-    const pros = obj(d.pros) ? d.pros : {}, photos = obj(d.photos) ? d.photos : {}, out = { v: 1, career: c || null, pros: {}, photos: {}, flags: {}, darts: d.darts, arcade: d.arcade, rec: d.rec, cueId: d.cueId, troph: d.troph };
+    const pros = obj(d.pros) ? d.pros : {}, photos = obj(d.photos) ? d.photos : {}, out = { v: 1, career: c || null, pros: {}, photos: {}, flags: {}, darts: d.darts, arcade: d.arcade, rec: d.rec, trick: d.trick, feat: d.feat, cueId: d.cueId, troph: d.troph };
     for (const k of Object.keys(pros)) if (/^[a-z0-9_]{1,24}$/.test(k) && int(pros[k], 0, 99)) out.pros[k] = pros[k];
     for (const k of Object.keys(photos)) if (/^[a-z0-9_]{1,24}$/.test(k) && typeof photos[k] === 'string' && photos[k].length < 3e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photos[k])) out.photos[k] = photos[k];
     out.when = typeof d.saved === 'string' && /^\d{4}-\d\d-\d\d/.test(d.saved) ? d.saved.slice(0, 10) : '';
@@ -5954,7 +6201,7 @@ const Backup = {
     const d = this.pending; this.pending = null; if (!d) return;
     const keepS = Save.data.settings; delete d.when; d.settings = keepS;
     try { localStorage.setItem(Save.KEY, JSON.stringify(d)); } catch (e) { UI.toast('This browser would not store it', 'bad'); return; }
-    Save.load(); tourMigrate(); if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); }   // MORE PROS
+    Save.load(); tourMigrate(); if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); } trophyQuietOnce();   // MORE PROS, 50 TROPHIES
     try { Actors.refreshPlates(); } catch (e) { } if (R3.trophyCase) R3.trophyCase(trophyKinds());   // TROPHY CASE
     this.keep(); UI.toast('Progress restored', 'good'); UI.settings();
   }
@@ -5978,8 +6225,16 @@ const REC_G = ['8', '9', '10', '14', '1p'];
 function recClean(r) {
   const o = r && typeof r === 'object' && !Array.isArray(r) ? r : {}, n = (x, hi) => Number.isInteger(x) && x >= 0 && x <= hi ? x : 0, g = {};
   for (const k of REC_G) { const x = o.g && typeof o.g === 'object' && Object.prototype.hasOwnProperty.call(o.g, k) ? o.g[k] : null; const p = n(x && x.p, 1e6); g[k] = { p, w: Math.min(p, n(x && x.w, 1e6)) }; }
-  return { g, balls: n(o.balls, 1e8), run: n(o.run, 9999), bnr: n(o.bnr, 1e6), racks: n(o.racks, 1e6) };
+  return { g, balls: n(o.balls, 1e8), run: n(o.run, 9999), bnr: n(o.bnr, 1e6), racks: n(o.racks, 1e6), brkwin: n(o.brkwin, 1e6), shut: n(o.shut, 1e6), hill: n(o.hill, 1e6), ft: n(o.ft, 7) };
 }
+// TRICK SHOTS: the best stars on each trick (known ids, 0-3); 50 TROPHIES: a few things done once (or counted) that
+// the record does not hold - chalked, met Tobi, Gus's lines heard, a bullseye, the highest jump that went in (whole mm; shown in inches).
+function trickClean(t) { const o = {}; if (t && typeof t === 'object' && !Array.isArray(t)) for (const d of TRICKS) { const v = Object.prototype.hasOwnProperty.call(t, d.id) ? t[d.id] : 0; if (Number.isInteger(v) && v > 0 && v <= 3) o[d.id] = v; } return o; }
+const inch = cm => (cm / 2.54).toFixed(1) + ' in';   // JUMP ARC: heights on screen are in inches
+function featClean(f) { const o = f && typeof f === 'object' && !Array.isArray(f) ? f : {}, n = (x, hi) => Number.isInteger(x) && x >= 0 && x <= hi ? x : 0; return { chalked: n(o.chalked, 1), tobi: n(o.tobi, 1), gus: n(o.gus, 999), bull: n(o.bull, 1), air: n(o.air, 400) }; }
+function feat(k) { const f = Save.data.feat; if (k === 'gus') f.gus = Math.min(999, f.gus + 1); else f[k] = 1; Save.store(); }
+function trophyQuietOnce() { if (!Save.data.flags.t50) { Save.data.flags.t50 = 1; trophyNew(true); Save.store(); } }   // the new ones a player already has from the record, counted quietly once (not a page of them on the next result)
+function trophyToast() { for (const n of trophyNew()) UI.toast('🏆 Trophy: ' + n, 'good'); }
 const Rec = {
   on: false, h: -1, run: 0, inn: false, bnr: false,
   start(m) {
@@ -5996,12 +6251,17 @@ const Rec = {
     const got = res.foul ? 0 : Math.max(0, m.stats[h].pots - pre.pots);
     this.run += got; r.balls = Math.min(1e8, r.balls + got); if (this.run > r.run) r.run = Math.min(9999, this.run);
     if (rackGame && res.rackWinner === h && this.bnr) r.bnr++;   // won in the inning that began with the break
+    if (rackGame && pre.brk && res.rackWinner === h) r.brkwin++;   // 50 TROPHIES: the rack won by the break shot itself
     if (res.foul || m.turn !== h || res.rackWinner !== undefined || m.over) { this.inn = false; this.run = 0; }
   },
   end(m) {
     if (!this.on || m !== Game.mode) return;
-    this.on = false; const g = Save.data.rec.g[m.game]; if (!g) return;
-    g.p++; if (m.winner === this.h) g.w++; Save.store();
+    this.on = false; const r = Save.data.rec, g = r.g[m.game]; if (!g) return;
+    g.p++; if (m.winner === this.h) g.w++;
+    r.ft |= { 7: 1, 8: 2, 9: 4 }[tableFt()] || 0;   // 50 TROPHIES: every table size finished on
+    if (m.winner === this.h && m.score) { const o = m.score[1 - this.h], race = m.raceTo || 0;
+      if (race >= 3 && o <= 0) r.shut++; if (m.game !== '14' && race >= 2 && o === race - 1) r.hill++; }
+    Save.store();
   }
 };
 function aiPlayer(o) { return { id: o.id, name: o.name, kind: 'ai', stats: o.stats, color: o.color, cue: o.color }; }
@@ -6127,6 +6387,7 @@ const Bar = {
       s = this.chatQ.shift(); this.chatLast = s;
     }
     this.chatSaid = s; this.show('chat');
+    if (Save.data.feat.gus < 999) { feat('gus'); if (Save.data.feat.gus === 10) trophyToast(); }   // 50 TROPHIES: Regular
     if (this.JOKE.some(j => s.indexOf(j) === 0)) setTimeout(() => { if (this.on && this.step === 'chat' && this.chatSaid === s) Snd.fx('laugh', 0.45); }, 450);
   },
   cooler() { return Venue.now === 'basement'; },
@@ -6268,6 +6529,7 @@ const Darts = {
   land(x, y) {
     if (!this.on || this.st === 'over' || this.st === 'gap' || this.hits.length >= this.PER) return null;
     const s = dartScore(x, y); this.hits.push({ x, y, s }); this.total += s.pts;
+    if (s.pts === 50) feat('bull');   // 50 TROPHIES: Bullseye
     this.pop = { x, y, t: 0, txt: !s.pts ? 'Miss' : s.m > 1 && s.n !== 25 ? this.label(s) + ' = ' + s.pts : s.n === 25 && s.m === 2 ? 'Bull 50' : String(s.pts) };
     Snd.thunk();
     if (this.hits.length >= this.PER) { this.st = 'gap'; this.wait = 1.2; } else this.st = 'aim';
@@ -6465,7 +6727,11 @@ const srand2 = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // ARCA
 // weight's radius, Z3 / Z2 / FOUL the 3 line, 2 line and foul line from the far edge, A the slowing (units a second
 // squared), K how far a full push goes (1.12 = past the end), MAXA the widest line, TO the game, HP / HA the house's spread
 // in pace and line, HK how often it tries to knock your leading weight off
-const SHUF = { L: 7, V0: 0.4, R: 0.058, Z3: 0.4, Z2: 1.0, FOUL: 2.2, A: 2.2, K: 1.12, MAXA: 0.075, TO: 15, HP: 0.1, HA: 0.02, HK: 0.35 };   // the house: a player as careful as it wins about half (measured, 200 games a setting)
+const SHUF = { L: 7, V0: 0.4, R: 0.058, Z3: 0.4, Z2: 1.0, FOUL: 2.2, A: 2.2, K: 1.12, MAXA: 0.075, TO: 15, HP: 0.1, HA: 0.02, HK: 0.35,
+  // HOW TO PLAY: where a straight push of each length stops, as parts of the POWER bar [from, to, colour, label]
+  bands() { const p = v => (v - this.V0) / ((this.L - this.V0) * this.K), L = this.L, R = this.R;
+    return [[0, p(L - this.FOUL + R), 'rgba(160,160,160,0.25)', ''], [p(L - this.FOUL + R), p(L - this.Z2 + R), '#3f6f96', '1'], [p(L - this.Z2 + R), p(L - this.Z3 + R), '#5c9e6a', '2'],
+      [p(L - this.Z3 + R), p(L - R), '#4fd16a', '3'], [p(L - R), p(L), '#f3c95b', ''], [p(L), 1, '#c0392b', '']]; } };   // the house: a player as careful as it wins about half (measured, 200 games a setting)
 const Arcade = {
   on: false, kind: null, w: 0, lastTs: 0, pid: null,
   near(k) {   // standing at that machine, in the pool hall, walking (the shuffleboard: in the dive bar, on the room side of the table)
@@ -6480,10 +6746,28 @@ const Arcade = {
     if (this.on || (k !== 'hoops' && k !== 'hockey' && k !== 'shuffle') || Game.state === 'off') return;
     this.on = true; this.kind = k; Game.paused = true; $('pause').classList.add('hidden'); $('arc').classList.remove('hidden');
     $('arcName').textContent = k === 'hoops' ? 'BASKETBALL' : k === 'hockey' ? 'AIR HOCKEY' : 'SHUFFLEBOARD';
-    this.lastTs = 0; this.fit(); this.reset();
+    this.lastTs = 0; this.fit(); this.reset(); this.how(!(Save.data.flags.how && Save.data.flags.how[k]));   // HOW TO PLAY: the first time each game is opened
   },
+  // HOW TO PLAY (Dec 13 2026, Adam: "I find shuffleboard very difficult to figure out how to play"): the steps, fixed
+  // words; shown the first time a game is opened and from its How to play button. The game waits while it is up.
+  HOW: {
+    shuffle: l => ['SHUFFLEBOARD · FIRST TO 15', ['Put your thumb near the ' + (l ? 'left end' : 'bottom') + ' of the table. Push it ' + (l ? 'right' : 'up') + ' toward the far end, then let go.',
+      'The longer the push, the further the weight slides. The POWER bar beside the table shows where it will stop: let go in the green 3.',
+      'Slant your push a little to steer.',
+      'When all eight weights are down, the side with the weight furthest down the table scores every weight past the other side’s best: 3, 2 or 1 by zone, 4 hanging over the edge. Short of the foul line or off the table counts nothing.',
+      'Knock the house’s blue weights off to stop them scoring.']],
+    hoops: () => ['BASKETBALL · 45 SECONDS', ['Put your thumb near the bottom and flick up toward the hoop.', 'The flick’s line is your aim and its length your power. The bar beside the ramp turns green for a good shot.',
+      'Seven balls roll back to you. 2 points a basket, 3 in the last ten seconds.', 'Missed? The word under the hoop says why: SHORT, LONG, LEFT or RIGHT.']],
+    hockey: () => ['AIR HOCKEY · FIRST TO 7', ['Drag your red mallet. It stays in your half.', 'Hit the puck into the far goal and guard your own.', 'Whoever is scored on serves next.']]
+  },
+  how(on) {
+    this.howOn = !!on; $('arcHow').classList.toggle('hidden', !on); if (!on) return;
+    const t = this.HOW[this.kind](!!(this.shM && this.shM.land)); $('ahT').textContent = t[0];
+    const L = $('ahL'); L.textContent = ''; for (const s of t[1]) L.appendChild(Object.assign(document.createElement('li'), { textContent: s }));
+  },
+  howDone() { const F = Save.data.flags; F.how = F.how && typeof F.how === 'object' ? F.how : {}; if (!F.how[this.kind]) { F.how[this.kind] = 1; Save.store(); } this.how(false); this.lastTs = 0; },
   close(resume) {
-    if (!this.on) return; this.on = false; this.pid = null; $('arc').classList.add('hidden');
+    if (!this.on) return; this.on = false; this.pid = null; $('arc').classList.add('hidden'); this.how(false);
     if (resume) Game.paused = false;
   },
   fit() {
@@ -6502,7 +6786,7 @@ const Arcade = {
       $('arcSub').textContent = 'First to ' + SHUF.TO + ' · Frame ' + s.frame;
       $('arcLbl').innerHTML = ''; $('arcLbl').append('You ', Object.assign(document.createElement('b'), { textContent: s.a + ' : ' + s.b }), ' House');
       $('arcBest').textContent = 'Won ' + (a.sw | 0) + ' · Lost ' + (a.sl | 0);
-      $('arcMsg').textContent = over ? (s.a > s.b ? 'You win!' : 'The house wins.') : s.state === 'score' ? s.banner : s.state === 'aim' ? (s.tip || 'Push ' + (land ? 'right' : 'up') + ' and let go: the line is your aim, the length your power. Furthest weight scores.') : 'The house is sliding.';
+      $('arcMsg').textContent = over ? (s.a > s.b ? 'You win!' : 'The house wins.') : s.state === 'score' ? s.banner : s.state === 'aim' ? (s.tip || 'Push ' + (land ? 'right' : 'up') + ' from your end and let go in the green 3 on the POWER bar.') : 'The house is sliding.';
       $('arcAgain').classList.toggle('hidden', !over); return;
     }
     if (this.kind === 'hoops') {
@@ -6533,7 +6817,7 @@ const Arcade = {
   frame(ts) {
     const dt = this.lastTs ? Math.min(0.05, Math.max(0, (ts - this.lastTs) / 1000)) : 0.016; this.lastTs = ts;
     if (!this.w) this.fit(); if (!this.w) return;
-    if (this.kind === 'hoops') this.hpStep(dt); else if (this.kind === 'hockey') this.hkStep(dt); else this.shStep(dt);
+    if (this.howOn) { /* HOW TO PLAY: the game waits */ } else if (this.kind === 'hoops') this.hpStep(dt); else if (this.kind === 'hockey') this.hkStep(dt); else this.shStep(dt);
     const g = $('arcCv').getContext('2d'); g.setTransform(this.d, 0, 0, this.d, 0, 0);
     if (this.kind === 'hoops') this.hpDraw(g); else if (this.kind === 'hockey') this.hkDraw(g); else this.shDraw(g);
   },
@@ -6542,7 +6826,7 @@ const Arcade = {
     if (this.kind === 'hoops') { if (this.hp.score > (a.hoops | 0)) { a.hoops = this.hp.score; this.hp.newBest = true; Snd.good(); } }
     else if (this.kind === 'hockey') { if (this.hk.a > this.hk.b) { a.won = (a.won | 0) + 1; Snd.good(); } else a.lost = (a.lost | 0) + 1; }
     else if (this.sh.a > this.sh.b) { a.sw = (a.sw | 0) + 1; Snd.good(); } else a.sl = (a.sl | 0) + 1;   // SHUFFLEBOARD
-    Save.store(); this.screens(); this.sync();
+    Save.store(); this.screens(); this.sync(); trophyToast();   // 50 TROPHIES: the side games have trophies now
   },
 
   // ---------- BASKETBALL ----------
@@ -7026,11 +7310,21 @@ const Arcade = {
       }
     }
     // the power gauge beside the table (your last throw marked), and the weights still to throw
-    const G = 0.11 + 0.08, gl = (SHUF.L - m.VB + m.MB + m.VA) * k * 0.62, gw = 10;
+    const G = 0.11 + 0.08, gl = (SHUF.L - m.VB + m.MB + m.VA) * k * 0.62, gw = 14;
     const gx = m.land ? m.o + 0.05 * k : m.c + (0.5 + G) * k + 12, gy = m.land ? m.c + (0.5 + G) * k + 12 : m.o - 0.05 * k - gl;
     const gW = m.land ? gl : gw, gH = m.land ? gw : gl;
-    c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(gx, gy, gW, gH); c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 1; c.strokeRect(gx + 0.5, gy + 0.5, gW - 1, gH - 1);
-    if (a && a.pull > 0) { c.fillStyle = a.pull > 0.97 ? '#e84a3a' : '#e3b54a'; if (m.land) c.fillRect(gx, gy, gl * a.pull, gw); else c.fillRect(gx, gy + gl * (1 - a.pull), gw, gl * a.pull); }
+    c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(gx, gy, gW, gH);
+    // HOW TO PLAY: the bar is marked with where a straight push stops - short, 1, 2, 3, 4 over the edge, off the end
+    const seg = (p0, p1) => m.land ? [gx + gl * p0, gy, gl * (p1 - p0), gw] : [gx, gy + gl * (1 - p1), gw, gl * (p1 - p0)];
+    for (const [p0, p1, col, lab] of SHUF.bands()) {
+      const r = seg(p0, p1); c.fillStyle = col; c.fillRect(r[0], r[1], r[2], r[3]);
+      if (lab && gl * (p1 - p0) >= 11) { c.fillStyle = '#0c0a07'; c.font = '800 10px system-ui, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lab, r[0] + r[2] / 2, r[1] + r[3] / 2 + 0.5); }
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 1; c.strokeRect(gx + 0.5, gy + 0.5, gW - 1, gH - 1);
+    if (a && a.pull > 0) {   // the push: a bright line across the bar at its length, the bar behind it lit
+      const r = seg(0, a.pull); c.fillStyle = 'rgba(255,255,255,0.28)'; c.fillRect(r[0], r[1], r[2], r[3]);
+      c.fillStyle = '#ffffff'; if (m.land) c.fillRect(gx + gl * a.pull - 1.5, gy - 4, 3, gw + 8); else c.fillRect(gx - 4, gy + gl * (1 - a.pull) - 1.5, gw + 8, 3);
+    }
     if (s.lastPull != null) { c.fillStyle = '#ffffff'; if (m.land) c.fillRect(gx + gl * s.lastPull - 1, gy - 3, 2, gw + 6); else c.fillRect(gx - 3, gy + gl * (1 - s.lastPull) - 1, gw + 6, 2); }
     c.fillStyle = 'rgba(255,233,168,0.75)'; c.font = '700 10px system-ui, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
     if (m.land) c.fillText('POWER', gx + gl / 2, gy + gw + 3); else { c.save(); c.translate(gx + gw / 2, gy + gl + 4); c.fillText('POWER', 0, 0); c.restore(); }
@@ -7456,7 +7750,7 @@ const Walk = {
   lookDown(e) { this.look = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now() }; },
   // TROPHY CASE: a tap (no drag) on a cup, or the mouse resting on one, names it in the caption
   trophyTap(x, y) { const t = R3.trophyAt && R3.trophyAt(x, y); if (t) { this.say('🏆 ' + t.name + ' · ' + t.desc, 4); this.tHov = null; return true; }
-    if (R3.dogAt && R3.dogAt(x, y)) { this.say('🐾 Tobi · Adam’s dog, keeping an eye on the table', 4); if (R3.dog) R3.dog.t = 0; return true; }   // TOBI
+    if (R3.dogAt && R3.dogAt(x, y)) { this.say('🐾 Tobi · Adam’s dog, keeping an eye on the table', 4); if (R3.dog) R3.dog.t = 0; if (!Save.data.feat.tobi) { feat('tobi'); trophyToast(); } return true; }   // TOBI
     return false; },
   trophyHover(e) {
     if (e.pointerType !== 'mouse' || this.look) return; const t = R3.trophyAt && R3.trophyAt(e.clientX, e.clientY);
@@ -7487,13 +7781,14 @@ const Lights = {
   // what hangs over the table in each room (Dec 7 2026, Adam: the arena has no lamp - "its more of a overhead light")
   NAME: { hall: 'Lamp over the table', bar: 'Lamp over the table', basement: 'Shop lights over the table', arena: 'Overhead light' },
   get(v) { const L = Save.data && Save.data.settings && Save.data.settings.lights, a = L && Object.prototype.hasOwnProperty.call(L, v) && L[v]; return Array.isArray(a) ? [a[0] / 100, a[1] / 100] : [1, 1]; },
-  open() {
+  open(fromMenu) {
     if (this.on || !R3.active) return; Remote.close(); this.on = true;
+    this.menu = !!fromMenu; if (this.menu) { $('pause').classList.add('hidden'); Game.paused = true; }   // SHORTCUTS: from ☰, over the paused table
     const lv = this.get(R3.venue); $('ltT').value = Math.round(lv[0] * 100); $('ltR').value = Math.round(lv[1] * 100); this.label();
     $('ltTn').textContent = Object.prototype.hasOwnProperty.call(this.NAME, R3.venue) ? this.NAME[R3.venue] : 'Light over the table';
     $('lights').classList.remove('hidden'); document.body.classList.add('lights');
   },
-  close() { if (!this.on) return; this.on = false; $('lights').classList.add('hidden'); document.body.classList.remove('lights'); },
+  close() { if (!this.on) return; this.on = false; $('lights').classList.add('hidden'); document.body.classList.remove('lights'); if (this.menu) { this.menu = false; Game.paused = false; } },
   label() { const t = +$('ltT').value, r = +$('ltR').value; $('ltTv').textContent = t + '%'; $('ltRv').textContent = r ? r + '%' : 'Off'; },
   input(save) {
     const f = (x, lo) => Math.max(lo, Math.min(150, Math.round((+x || 0) / 5) * 5)), t = f($('ltT').value, 20), r = f($('ltR').value, 0), v = R3.venue, L = Save.data.settings.lights;
@@ -7604,7 +7899,7 @@ const UI = {
       set(P0, m.cfg.name, '', 'Shot ' + Math.min(n, m.idx + 1) + ' of ' + n, true);
       let d = ''; for (let i = 0; i < n; i++) d += '<i class="dot ' + (i < m.results.length ? (m.results[i] ? 'y' : 'n') : (i === m.idx ? 'cur' : '')) + '"></i>';
       $('midT').textContent = 'Made ' + m.results.filter(Boolean).length; $('midS').innerHTML = d;
-      set(P1, m.player.name, '', m.shot && m.shot.bank ? 'Bank required' : m.zone ? 'Stop in the ring' : m.shot && m.shot.first ? 'Hit the ' + m.shot.first + ' first' : '', false, m.player);
+      set(P1, m.player.name, '', m.shot && m.shot.note ? m.shot.note : m.shot && m.shot.bank ? 'Bank required' : m.zone ? 'Stop in the ring' : m.shot && m.shot.first ? 'Hit the ' + m.shot.first + ' first' : '', false, m.player);
     } else {
       const c = m.cfg, on = sim.onTable();
       set(P0, c.name, '', m.free ? 'Free practice' : (c.order === 'any' ? 'Any order' : 'Lowest ball first'), true);
@@ -7640,6 +7935,73 @@ const UI = {
   },
   openSpin() { if (Game.state !== 'aim' || !Game.human) return; $('spinPanel').classList.remove('hidden'); this.spinPanelSync(); },
   closeSpin() { $('spinPanel').classList.add('hidden'); },
+  jumpBtn() {   // TRICK SHOTS: shown in a trick shot only; gold while the cue is raised
+    const b = $('jumpBtn'); if (!b) return; const m = Game.mode, t = !!(m && m.cfg && m.cfg.trick);
+    b.classList.toggle('hidden', !t); const on = t && !!m.jump; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? 'ON' : 'OFF';
+    b.disabled = !(t && Game.human); document.body.classList.toggle('jumpon', t);
+    this.jumpArc(); if (!(t && m.jump)) this.jumpBand(null);   // JUMP ARC
+  },
+  // JUMP ARC (Dec 13 2026, Adam: "For trick shots. Needs to be an arch shot gauge/guide")
+  jumpBand(w) {   // the pulls that clear, green on the power bar (from Game.jumpWindow)
+    const el = $('pJump'); if (!el) return; el.textContent = '';
+    el.classList.toggle('hidden', !(w && w.length)); if (!w) return;
+    for (const [a, b] of w) { const d = document.createElement('i'); d.style.top = (a * 100) + '%'; d.style.height = ((b - a) * 100) + '%'; el.appendChild(d); }
+  },
+  jumpArc() {   // the hop seen from the side, true to scale along the shot: the cue ball's path, the balls in its way, a verdict
+    const cv = $('jArc'), G = Game, gd = G.guide, m = G.mode, d = m && m.shot;
+    const on = !!(cv && G.state === 'aim' && G.human && G.jumpEl() && gd && gd.arc && gd.arc.length > 1 && d);
+    G.arcShown = on; if (!cv) return; cv.classList.toggle('hidden', !on); if (!on) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const sim = G.sim, cb = gd.arc[0], ux = Math.cos(G.aim), uy = Math.sin(G.aim);
+    const along = (x, y) => (x - cb[0]) * ux + (y - cb[1]) * uy, side = (x, y) => -(x - cb[0]) * uy + (y - cb[1]) * ux;
+    const P = gd.arc.map(p => [along(p[0], p[1]), p[2]]), hitS = gd.hit ? P[P.length - 1][0] : null;
+    const near = sim.balls.filter(b => b.on && b.n !== 0 && Math.abs(side(b.x, b.y)) < 2 * R && along(b.x, b.y) > R && along(b.x, b.y) < 160);
+    let span = hitS !== null ? hitS : 0; for (const b of near) span = Math.max(span, along(b.x, b.y));
+    if (!span) { let land = 0; for (let i = 1; i < P.length; i++) if (P[i - 1][1] > 0.05 && P[i][1] <= 0.05) land = P[i][0]; span = land || Math.min(P[P.length - 1][0], 100); }
+    span = Math.max(30, Math.min(160, span + 3 * R));
+    const pts = P.filter(p => p[0] <= span); let peak = 0; for (const p of pts) peak = Math.max(peak, p[1]);
+    const L = 10, B = 12, T = 24, pw = W - 20, ph = H - T - B, k = pw / span, kv = Math.min(k, ph / Math.max(2 * R + peak, 3.2 * R));
+    const X = s => L + s * k, Y = h => H - B - h * kv;
+    // the cloth
+    c.fillStyle = 'rgba(46,120,74,.55)'; c.fillRect(4, Y(0), W - 8, 4); c.fillStyle = '#4ea86f'; c.fillRect(4, Y(0) - 1, W - 8, 2);
+    const ball = (s, h, n, ghost) => {
+      c.beginPath(); c.ellipse(X(s), Y(h), R * k, R * kv, 0, 0, 7);
+      if (ghost) { c.setLineDash([2, 2]); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]); return; }
+      const rgb = BALL_RGB[n > 8 ? n - 8 : n] || [240, 236, 226];
+      c.fillStyle = n === 0 ? '#f3efe4' : n > 8 ? '#f3efe4' : 'rgb(' + rgb.join(',') + ')'; c.fill();
+      if (n > 8) { c.save(); c.clip(); c.fillStyle = 'rgb(' + rgb.join(',') + ')'; c.fillRect(X(s) - R * k, Y(h) - R * kv * 0.5, 2 * R * k, R * kv); c.restore(); }
+      if (n && R * Math.min(k, kv) >= 5) { c.fillStyle = n === 8 ? '#fff' : '#111'; c.font = '700 ' + Math.round(R * kv * 0.95) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), X(s), Y(h) + 0.5); }
+    };
+    for (const b of near) ball(along(b.x, b.y), R, b.n);
+    ball(0, R, 0);
+    // where the cue ball goes: its center, in gold; where it lands, a tick on the cloth
+    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(R + p[1])) : c.moveTo(X(p[0]), Y(R + p[1])));
+    c.strokeStyle = '#f3c95b'; c.lineWidth = 2; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
+    for (let i = 1; i < pts.length; i++) if (pts[i - 1][1] > 0.05 && pts[i][1] <= 0.05) { c.fillStyle = '#fff'; c.fillRect(X(pts[i][0]) - 1, Y(0) - 5, 2, 7); }
+    // the cue ball as it passes each ball in the way (outline): clear of it, or into it
+    const zAt = s => { for (let i = 1; i < pts.length; i++) if (pts[i][0] >= s) { const a = pts[i - 1], b = pts[i], t = (s - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * t; } return null; };
+    for (const b of near) { const s = along(b.x, b.y); if (hitS !== null && s > hitS + R) continue; const z = zAt(s); if (z !== null) ball(s, R + z, 0, true); }
+    if (hitS !== null) ball(hitS, R + pts[pts.length - 1][1], 0, true);
+    if (peak > 0.5) { const pk = pts.reduce((a, p) => p[1] > a[1] ? p : a, pts[0]); c.fillStyle = '#f3c95b'; c.font = '700 10px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(inch(peak), X(pk[0]), Math.max(T + 9, Y(R + pk[1] + R) - 2)); }
+    // title and verdict
+    const good = gd.hit && G.jumpGood({ first: gd.first, cueRailsBefore: gd.rails }, d);
+    // over the ball in the way: what the shot comes to at this pull (one run to rest, a fraction of a millisecond)
+    let ring = null;
+    if (good) {
+      const pl = G.power > 0.03 ? G.power : G.jumpRest(), s = G.sim.clone(); s.resetEvents(); s.strike(G.aim, Stat.vmax(G.stats) * powCurve(pl), G.spin.a, G.spin.b, G.jumpEl());
+      for (let t = 0; t < 3000 && s.moving(); t++) s.tick();
+      const end = G.jumpEnd(s, d);
+      ring = end === 'scratch' ? ['SCRATCHES', '#ff7a6a'] : end === 'miss' ? ['MISSES THE POCKET', '#f3c95b']
+        : end === 'ring' ? (d.draw && G.spin.b > -0.9 * Stat.maxSpin(G.stats) ? ['NEEDS MORE DRAW', '#f3c95b'] : ['MISSES THE RING', '#f3c95b'])
+        : [d.zone ? 'INTO THE RING' : 'CLEARS', '#6fe08a'];
+    }
+    const say = good ? ring : gd.rails ? ['CUSHION FIRST', '#ff7a6a'] : gd.hit && d.over && d.over.includes(gd.first) ? ['HITS THE ' + gd.first, '#ff7a6a'] : gd.hit ? ['HITS THE ' + gd.first, '#f3c95b'] : ['MISSES', '#f3c95b'];
+    const pull = G.power > 0.03 ? G.power : G.jumpRest(); cv.dataset.say = say[0];
+    c.textBaseline = 'top'; c.font = '800 10px system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#e3b54a'; c.fillText('JUMP ARC · ' + Math.round(pull * 100) + '%', 9, 7);
+    c.textAlign = 'right'; c.font = '800 11px system-ui, sans-serif'; c.fillStyle = say[1]; c.fillText(say[0], W - 9, 6);
+  },
   toast(msg, cls) {
     const box = $('toasts'), el = document.createElement('div');
     el.className = 'toast ' + (cls || ''); el.textContent = msg; box.appendChild(el);
@@ -7669,6 +8031,7 @@ const UI = {
       '<button class="tile hero" data-act="career"><b>Career</b><span>' + (c ? esc(c.name) + ' · Level ' + c.level + ' · continue your climb' : (PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour')) + '</span></button>' +
       (PROS_ON ? '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' : '<button class="tile soon" id="proSoon" disabled aria-disabled="true"><b>Pro Mode <i>COMING SOON</i></b><span>Play as a billiards pro</span></button>') +
       '<button class="tile" data-act="cpu"><b>Play the Computer</b><span>Any game, any table, against a club player</span></button>' +   // PLAY THE COMPUTER
+      (() => { const t = Save.data.trick, n = TRICKS.filter(d => t[d.id] > 0).length; return '<button class="tile" data-act="tricks"><b>Trick Shots' + (Save.data.flags.tkc ? '' : ' <i class="tnew">NEW</i>') + '</b><span>Jump shots, caroms and more · ' + n + ' of ' + TRICKS.length + ' made</span></button>'; })() +   // TRICK SHOTS
       '<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span><em class="wip">PHONE VS PHONE <br>IN THE WORKS</em></button>' +   // Dec 10 2026, Adam: a small 'in the works' box for two-phone play
       '<button class="tile half" data-act="freeMenu"><b>Free Table</b><span>No rules, no pressure</span></button>' +
       '<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, rooms, backup</span></button>' +
@@ -7711,27 +8074,40 @@ const UI = {
       (c ? box(c.level, 'CAREER LEVEL') + box(c.wins, 'CAREER WINS') : '') + box(Darts.best(), 'DARTS BEST') + box(A.hoops, 'BASKETBALL BEST') + box(A.won + ' – ' + A.lost, 'AIR HOCKEY W – L') + box(A.sw + ' – ' + A.sl, 'SHUFFLEBOARD W – L') + '</div>' +
       '<div class="note">Saved on this device only. Settings → Back up progress keeps a copy.</div>');
   },
+  tricks() {   // TRICK SHOTS: the eight, best stars on each; JUMP marks the ones that need the raised cue
+    const t = Save.data.trick, co = tkCoach();
+    // BRIAN TEACHES: his lesson opens by itself the first time; after it, one row brings it back
+    if (co && this.tkPage === undefined) this.tkPage = Save.data.flags.tkc ? -1 : 0;
+    const pg = co ? this.tkPage : -1, who = '<div class="who">BRIAN “SUPERMAN” PAULEY</div>';
+    const lesson = !co ? '' : pg < 0 ? '<button class="tkc" data-act="tkc" data-v="open">' + ava(co) + '<div class="tx">' + who + '<b>Tips from Brian ›</b></div></button>'
+      : '<div class="tkc">' + ava(co) + '<div class="tx">' + who + '<p>' + esc(TK_LESSON[pg]) + '</p><div class="row"><small>' + (pg + 1) + ' of ' + TK_LESSON.length + '</small>' +
+        (pg > 0 ? '<button class="btn" data-act="tkc" data-v="back">Back</button>' : '<button class="btn" data-act="tkc" data-v="done">Skip</button>') +
+        '<button class="btn gold" data-act="tkc" data-v="' + (pg < TK_LESSON.length - 1 ? 'next">Next' : 'done">Got it') + '</button></div></div></div>';
+    this.screen(this.head('Trick Shots', 'home') + lesson + '<div class="note" style="text-align:left">Three tries at each. The <b>JUMP</b> button raises the cue: let go in the <b>green</b> on the power bar and the cue ball hops. Everyone shoots with the same 70 ratings here.</div>' +
+      '<div class="list">' + TRICKS.map(d => '<button class="item' + (t[d.id] === 3 ? ' done' : '') + '" data-act="trick" data-v="' + d.id + '"><div class="tx"><b>' + d.name + (d.shots[0].jump ? ' <i class="tkj">JUMP</i>' : '') + '</b><small>' + d.desc + '</small></div>' + starsHtml(t[d.id] || 0) + '</button>').join('') + '</div>');
+  },
   trophies() {   // TROPHIES: won ones in gold, the rest dimmed with what it takes
     const L = trophyList(), n = L.filter(t => t.got).length;
     this.screen(this.head('Trophies', 'home') + '<div class="note">' + n + ' of ' + L.length + ' won. Saved on this device only.</div><div class="list">' +
       L.map(t => '<div class="item trophy' + (t.got ? ' got' : '') + '"><div class="tro">' + (t.got ? '🏆' : '🔒') + '</div><div class="tx"><b>' + esc(t.name) + '</b><small>' + esc(t.desc) + '</small></div></div>').join('') + '</div>');
   },
+  // HOW TO PLAY (rebuilt Dec 13 2026, Adam: "Needs to mention chalking and mini games and more"): one part a subject, shut
+  // until tapped (details/summary), so the page is short and each part can be found. Fixed words only.
   help(back) {
+    const sec = (t, body, open) => '<details class="hp"' + (open ? ' open' : '') + '><summary>' + t + '</summary>' + body + '</details>';
     this.screen(this.head('How to Play', back || 'home') + '<div class="card help">' +
-      '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk round the table to each shot.</li></ul>' +
-      '<b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul>' +
-      '<b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button to chalk the tip; each shot wears some off. Keep the bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>. Too much throws the shot a little. A center hit never miscues.</li></ul>' +
-      '<b>During a match</b><ul><li>Tap <b>☰</b> to pause. From there: <b>Settings</b>, <b>Controls</b>, <b>Sound</b>, and what the room offers.</li></ul>' +
-      '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
-      '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
-      '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
-      '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' +
-      '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' +
-      '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>' +
-      '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, leveling up, at darts, and in the newer games against the computer.</li><li><b>Play the Computer</b> is a quick match against a club player (or a pro you have unlocked) in any game, on any table size. It does not change your career. <b>Your Stats</b> keeps your record against the computer in every mode.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>' +
-      '<b>Cues</b><ul><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings. So does the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the pool hall and the arena (Settings, <b>Table size</b>).</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>, Gus: tap <b>☰</b>, then <b>Order a drink</b>, or walk up to the bar. <b>Chat with Gus</b> for pool tips and bar talk. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The dive bar has a <b>shuffleboard</b> table along the wall: walk up beside it and tap <b>Shuffleboard</b>. Push toward the far end and let go; the furthest weight scores, 3, 2 or 1 by its zone, 4 hanging over the edge. First to 15 against the house.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
-      '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
+      sec('Getting started', '<ul><li>Pick a way to play on the home screen: <b>Career</b> builds your own player, <b>Play the Computer</b> is a quick match, <b>2 Players</b> passes one phone, <b>Free Table</b> and <b>Trick Shots</b> are for practice.</li><li>On your turn: tap the table to point the cue, pull the power bar, let go.</li><li>Tap <b>☰</b> (top left) any time: the room, settings and more are in there.</li></ul>', true) +
+      sec('Aim and shoot', '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk round the table to each shot.</li></ul><b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul><b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li></ul>') +
+      sec('Spin and chalk', '<ul><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button (or press C). Each shot wears some off.</li><li>Keep its bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>; the button pulses amber when you are low. Too much throws the shot a little. A center hit never miscues.</li></ul>') +
+      sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li>JUMP is only in Trick Shots. Matches are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
+      sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
+      sec('Mini games', '<ul><li><b>Darts</b> (dive bar, basement): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li>In 3D you can also walk up to each one. Shuffleboard, basketball and air hockey each have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
+      sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>. The stick walks; drag anywhere else to look round.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar, the <b>Cooler</b> by the basement couch, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>Tap Tobi, the dog on the basement rug, or a cup in the basement&#39;s trophy case.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
+      sec('The rooms', '<ul><li>The room suits the match, or pick one in Settings. So does the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the pool hall and the arena (Settings, Table size).</li><li>Gus tends the dive bar: <b>Order a drink</b>, or <b>Chat with Gus</b> for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Each room has its own background sound (Settings, Room sound).</li></ul>') +
+      sec('Rules', '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' + '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' + '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' + '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' + '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' + '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>') +
+      sec('Career and Pro Mode', '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '</ul>') +
+      sec('Trophies, cues and saving', '<ul><li><b>Trophies</b> (home screen): 50 to win, for your career, drills and challenges, trick shots, your record against the computer, the mini games and a few things around the rooms. The basement&#39;s trophy case shows every one you win.</li><li><b>Play the Computer</b> is a quick match against a club player (or a pro you have unlocked) in any game, on any table size. It does not change your career. <b>Your Stats</b> keeps your record against the computer in every mode.</li><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li><li><b>Billiard glasses</b> (Your player, Glasses): you see the shot better. Longer aim lines, banks and kicks shown, and the full guide even against a pro.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>') +
+      sec('Your ratings', '<ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul>') + '</div>');
   },
 
   settings() {
@@ -7749,7 +8125,7 @@ const UI = {
       '<div>' + lab + 'GRAPHICS</div><div class="seg">' + [['high', '3D High'], ['med', '3D Medium'], ['low', '3D Low'], ['2d', 'Classic 2D']].map(o => '<button data-act="setGfx" data-v="' + o[0] + '" class="' + (g === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       (Gfx.failed ? '<div class="note" style="text-align:left;margin-top:6px;color:#ffc9c2">3D graphics could not start in this browser, so the game is using Classic 2D.</div>' : '<div class="note" style="text-align:left;margin-top:6px">If play feels slow, the game steps the detail down by itself. Classic 2D is the lightest.</div>') + '</div>' +
       '<div>' + lab + 'SOUND</div><div class="seg"><button data-act="setSound" data-v="1" class="' + (s.sound ? 'on' : '') + '">On</button><button data-act="setSound" data-v="0" class="' + (!s.sound ? 'on' : '') + '">Off</button></div></div>' +
-      '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join('') + '</div></div>' +
+      '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + (k === 'grey' ? 'Gray' : k[0].toUpperCase() + k.slice(1)) + '</button>').join('') + '</div></div>' +
       '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends and the first club players at the dive bar, the rest in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       '<div>' + lab + 'TABLE SIZE</div><div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="setTable" data-v="' + o[0] + '" class="' + (Table.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
@@ -7826,6 +8202,7 @@ const UI = {
       row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Shoots', seg('hand', [0, 1], ['Right-handed', 'Left-handed'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair color', sw('hairC', HAIRC)) +
       row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top color', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
       row('Glasses', seg('glasses', [0, 1, 2], ['None', 'Glasses', 'Billiard'])) + (L.glasses ? (fl => row('Frames', sw('glassC', fl, fl.indexOf(L.glassC) < 0 ? fl[0] : L.glassC)))(L.glasses === 2 ? FRAMEC_B : FRAMEC) : '') +
+      (L.glasses === 2 ? '<div class="note bgperk">Billiard glasses: you see the shot better. Longer aim lines, banks and kicks shown, and the full guide even against a pro.</div>' : '') +   // BILLIARD GLASSES
       row('Build', seg('build', [0, 1, 2], BUILDS)) + row('Height', seg('height', [0, 1, 2], HEIGHTS)) +
       row('Cue', sw('cue', ['#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#8a5a14', '#2b2b2b'], c.cue)) +
       row('Photo', '<div class="row" style="justify-content:flex-start;align-items:center">' + ava({ id: 'me', name: c.name, color: c.cue }) + '<button class="btn sm" data-act="photoAdd" data-id="me">' + (own ? 'Change photo' : 'Add photo') + '</button>' + (own ? '<button class="btn sm" data-act="photoDel" data-id="me">Remove</button>' : '') + '</div><div class="note" style="text-align:left">Shown on your name plate, the scoreboard and the versus screen. It stays on this device.</div>') +
@@ -7916,7 +8293,47 @@ function trophyList() {
     L.push(['w10', 'Ten Out', 'Win a 10-Ball match against the computer', w('10')], ['w14', 'Straight Shooter', 'Win a Straight Pool match against the computer', w('14')], ['w1p', 'Your Pocket', 'Win a One-Pocket match against the computer', w('1p')],
       ['bnr', 'Break and Run', 'Break and run a rack against the computer', !!r && r.bnr > 0], ['run14', 'Full Rack', 'Pot 14 balls in a row against the computer', !!r && r.run >= 14]); }
   const db = Darts.best(); L.push(['dart100', 'Ton Up', 'Score 100 or more at darts', db >= 100], ['dart300', 'Treble Trouble', 'Score 300 or more at darts', db >= 300]);
+  L.push(...trophyMore());   // 50 TROPHIES
   return L.map(r => ({ id: r[0], name: r[1], desc: r[2], got: !!r[3] || trophyKept(r[0]) }));   // KEPT
+}
+// 50 TROPHIES (Dec 13 2026, Adam: "Let's add more trophies 50 is good", and trophies for the trick shots). 28 more, every
+// one worked out from the save: Trick Shots' stars, the record against the computer (Rec), the side games and a few
+// things done once (feat). The names and the lines to reach are my picks, Adam's to change. TROPHY_LATER lists them
+// for tourMigrate (a save that old cannot have them).
+const TROPHY_LATER = ['w10', 'w14', 'w1p', 'bnr', 'run14', 'tk1', 'tkjump', 'tk3', 'tkall', 'tkmaster', 'tkhigh', 'w8', 'w9', 'all5', 'wins10', 'wins50',
+  'balls100', 'tkdraw', 'run5', 'run9', 'racks25', 'bnr5', 'brkwin', 'shut', 'hill', 'tables', 'bull', 'hoops', 'hockey', 'shuf', 'chalked', 'gus', 'tobi'];
+function trophyMore() {
+  const t = Save.data.trick || {}, ts = TRICKS.map(d => t[d.id] || 0), r = Save.data.rec, f = Save.data.feat || {}, a = Save.data.arcade || {};
+  const g = k => r ? r.g[k].w : 0, wins = REC_G.reduce((s, k) => s + g(k), 0), n = k => r ? r[k] : 0;
+  return [
+    ['tk1', 'Showtime', 'Make a trick shot', ts.some(s => s > 0)],
+    ['tkjump', 'Lift Off', 'Make a jump shot in Trick Shots', TRICKS.some((d, i) => d.shots[0].jump && ts[i] > 0)],
+    ['tk3', 'Trick Artist', '3 stars on a trick shot', ts.includes(3)],
+    ['tkall', 'Bag of Tricks', 'Make every trick shot', ts.every(s => s > 0)],
+    ['tkmaster', 'Trick Shot Master', '3 stars on every trick shot', ts.every(s => s === 3)],
+    ['tkdraw', 'Boomerang', 'Make the Jump Draw: jump, pot and draw back into the ring', (t.jdraw | 0) > 0],
+    ['tkhigh', 'Sky High', 'Jump the cue ball 4 inches high on a trick that goes in', (f.air | 0) >= 101],   // mm: 101 shows as 4.0 in
+    ['w8', 'Eight Ball', 'Win an 8-Ball match against the computer', g('8') > 0],
+    ['w9', 'Nine Ball', 'Win a 9-Ball match against the computer', g('9') > 0],
+    ['all5', 'All-Rounder', 'Win all five games against the computer', REC_G.every(k => g(k) > 0)],
+    ['wins10', 'Ten Wins', 'Win 10 matches against the computer', wins >= 10],
+    ['wins50', 'Fifty Wins', 'Win 50 matches against the computer', wins >= 50],
+    ['balls100', 'Century', 'Pot 100 balls against the computer', n('balls') >= 100],
+    ['run5', 'On a Roll', 'Pot 5 balls in a row against the computer', n('run') >= 5],
+    ['run9', 'Nine Straight', 'Pot 9 balls in a row against the computer', n('run') >= 9],
+    ['racks25', 'Rack Collector', 'Win 25 racks against the computer', n('racks') >= 25],
+    ['bnr5', 'Run-Out Artist', 'Break and run 5 racks against the computer', n('bnr') >= 5],
+    ['brkwin', 'Golden Break', 'Win a rack on the break shot against the computer', n('brkwin') > 0],
+    ['shut', 'Shutout', 'Win a race to 3 or more against the computer without losing a rack', n('shut') > 0],
+    ['hill', 'Hill-Hill', 'Win a match against the computer on the last rack', n('hill') > 0],
+    ['tables', 'Every Table', 'Finish a match against the computer on a 7, 8 and 9 ft table', n('ft') === 7],
+    ['bull', 'Bullseye', 'Hit the bullseye at darts', !!f.bull],
+    ['hoops', 'Swish', 'Score 20 at basketball', (a.hoops | 0) >= 20],
+    ['hockey', 'Air Hockey Champ', 'Beat the house at air hockey', (a.won | 0) > 0],
+    ['shuf', 'Shuffleboard Shark', 'Beat the house at shuffleboard', (a.sw | 0) > 0],
+    ['chalked', 'Chalk Up', 'Chalk your cue', !!f.chalked],   // not 'chalk': the chalk LEVEL is never saved, and verify looks for that word
+    ['gus', 'Regular', 'Hear 10 of Gus’s lines at the bar', (f.gus | 0) >= 10],
+    ['tobi', 'Good Boy', 'Say hello to Tobi in the basement', !!f.tobi]];
 }
 // The ones won since the last call, as names; quiet = mark them without telling (the first start after an update)
 function trophyNew(quiet) {
@@ -7930,8 +8347,8 @@ function trophyNew(quiet) {
 }
 // TROPHY CASE: what stands in the basement's case - one cup a won trophy
 // how rare: 0 the hard ones (top shelves), 2 the easy ones (bottom), 1 the rest
-const TROPHY_RARE = id => /^(boss_|tour$|house$|drills$|challs$|lv10$|dart300$|protour$|run14$)/.test(id) ? 0 : /^(first|drill)$/.test(id) ? 2 : 1;
-function trophyKinds() { return trophyList().filter(t => t.got).map(t => ({ k: /^boss_|^tour$|^house$/.test(t.id) ? 'gold' : /^dart/.test(t.id) ? 'bronze' : 'silver', r: TROPHY_RARE(t.id), name: t.name, desc: t.desc })); }
+const TROPHY_RARE = id => /^(boss_|tour$|house$|drills$|challs$|lv10$|dart300$|protour$|run14$|tkmaster$|tkall$|all5$|wins50$|tkdraw$|run9$|bnr5$)/.test(id) ? 0 : /^(first|drill|tk1|chalked|gus|tobi|balls100|w8|w9|run5)$/.test(id) ? 2 : 1;
+function trophyKinds() { return trophyList().filter(t => t.got).map(t => ({ k: /^boss_|^tour$|^house$/.test(t.id) ? 'gold' : /^(dart|bull$|hoops$|hockey$|shuf$)/.test(t.id) ? 'bronze' : 'silver', r: TROPHY_RARE(t.id), name: t.name, desc: t.desc })); }
 R3.trophyKinds = trophyKinds;
 const trophyLines = lines => { for (const n of trophyNew()) lines.push(['🏆 Trophy', n]); return lines; };
 
@@ -8037,6 +8454,64 @@ function playPro(id, opp, game, race, tourIdx) {
 }
 
 // PLAY THE COMPUTER: you (your career player if there is one, else 70s) against the chosen opponent; nothing on the career changes
+// TRICK SHOTS: three tries at one trick; the best stars are kept (Save.data.trick), the highest jump that went in too
+// BRIAN TEACHES (Dec 13 2026, Adam: "For trick shots let's have Brian pauley avatar teach this mode for new users"). Brian
+// Pauley - a trick-shot player, in the game with his yes (PRO_OK) - teaches Trick Shots: a short lesson on the Trick Shots
+// screen (opens by itself the first time, flags.tkc; a row brings it back), a tip from him at the start of each trick, and in
+// 3D his figure stands by the table and watches. Fixed words, mine - Adam's (and Brian's) to change. Nothing about how the
+// tricks play. Without him in the game (PRO_OK) there is no coach and Trick Shots is as before.
+function tkCoach() { const p = PROS_ON && proById('pauly'); return p ? { id: p.id, name: p.name, kind: 'ai', stats: p.stats, color: p.color, cue: p.color, coach: 1 } : null; }
+const TK_LESSON = [
+  'Hi, I’m Brian. Trick shots are my thing, so let me show you how these work.',
+  'Nine tricks, three tries each. Every one you make earns a star.',
+  'See a JUMP tag? Tap the JUMP button and the cue goes up, so the cue ball can hop.',
+  'The JUMP ARC card shows the hop from the side. When it says CLEARS, let go in the green on the power bar.',
+  'Save the Jump Draw for last. Hit low with full draw and the cue ball jumps, pots the 1 and comes back to you.',
+  'Start with The Train. Have fun out there!'];
+const TK_TIP = {
+  train: 'Hit the 1 full. The 2 passes it on and the 3 drops.',
+  hop: 'Tap JUMP, aim at the 1 and let go in the green. The 8 never sees it coming.',
+  carom: 'Glance off the 1 and let the cue ball run on into the 2.',
+  side: 'JUMP on. Cut the 1 into the side pocket and let go in the green.',
+  wall: 'Three balls in a wall. Let go in the green and you clear them all.',
+  kick: 'Two cushions first, then the 1. Follow the white line round the rails.',
+  double: 'Hit the 2 first. One stroke, and both balls have to drop.',
+  long: 'Two balls in a row need a longer hop. Stay in the green.',
+  jdraw: 'Chalk up and set full draw: tap the spin ball, then low. JUMP on and let go in the green. It comes back.'
+};
+const TkTip = {
+  t: 0, id: '',
+  start(id) {   // waits for How to Shoot and the ☰ hint to go, then shows for 8 s; a tap or the shot closes it
+    this.stop(); const co = tkCoach(); if (!co || !TK_TIP[id]) return; this.id = id; const mode = Game.mode;
+    const tryShow = () => {
+      if (Game.mode !== mode || Game.state === 'off') return;
+      const busy = Game.state !== 'aim' || !$('coach').classList.contains('hidden') || !$('menuHint').classList.contains('hidden') || !$('pause').classList.contains('hidden') || !$('screen').classList.contains('hidden');   // the ☰ hint waits for the tip in turn (MenuHint.show)
+      if (busy) { this.t = setTimeout(tryShow, 400); return; }
+      $('tkTipA').innerHTML = ava(co); $('tkTipT').textContent = TK_TIP[id]; $('tkTip').classList.remove('hidden');
+      $('toasts').style.top = Math.round($('tkTip').getBoundingClientRect().bottom + 8) + 'px';   // toasts go under it
+      this.t = setTimeout(() => this.stop(), 8000);
+    };
+    this.t = setTimeout(tryShow, 600);
+  },
+  stop() { clearTimeout(this.t); this.t = 0; if (!$('tkTip').classList.contains('hidden')) { $('tkTip').classList.add('hidden'); if ($('menuHint').classList.contains('hidden')) $('toasts').style.top = ''; } }
+};
+function playTrick(id) {
+  const d = TRICKS.find(x => x.id === id); if (!d) { UI.tricks(); return; }
+  const c = Save.data.career, pl = { id: c ? 'me' : 'you', name: c ? c.name : 'You', kind: 'human', stats: flatStats(70), cue: c ? c.cue : '#7a1f1f', color: c ? '#c9993a' : '#a33a2f', look: c ? c.look : undefined };
+  UI.quitTo = () => UI.tricks();
+  Game.start(new ShotSet(d, pl), m => {
+    const prev = Save.data.trick[d.id] || 0, air = Math.min(400, Math.floor(m.air * 10));   // JUMP ARC: kept in whole mm, shown in inches (Adam: "inches and feet not cm")
+    if (m.stars > prev) Save.data.trick[d.id] = m.stars;
+    if (m.made && air > Save.data.feat.air) Save.data.feat.air = air;
+    Save.store();
+    const lines = [['Made', m.made + ' of ' + d.shots.length]];
+    if (d.shots[0].jump && m.made) lines.push(['Highest hop', inch(air / 10)]);
+    if (m.stars > prev && prev) lines.push(['New best', m.stars + ' stars']);
+    TkTip.stop();
+    UI.result({ title: m.stars === 3 ? 'Trick shot!' : m.stars ? 'Made it' : 'Not this time', bad: !m.stars, stars: m.stars, lines: trophyLines(lines), again: () => playTrick(id), againLabel: 'Try again', back: () => UI.tricks() });
+  });
+  TkTip.start(id);   // BRIAN TEACHES
+}
 function playCpu() {
   const t = UI.cp, o = t && (CLUB.find(c => c.id === t.opp) || (proOpen(t.opp) ? proById(t.opp) : null));
   if (!o || GAMES.indexOf(t.game) < 0) { UI.cpu(); return; }
@@ -8090,6 +8565,13 @@ Object.assign(UI.acts, {
   exPts: d => { if (RACES14.indexOf(+d.v) >= 0) UI.ex.pts = +d.v; UI.proHub(UI.proId); },   // MORE GAMES
   exPlay: () => { const o = proById(UI.ex.opp) || CLUB.find(c => c.id === UI.ex.opp); if (o) playPro(UI.proId, o, UI.ex.game, UI.ex.game === '14' ? UI.ex.pts || 25 : UI.ex.race, null); },
   cpu: () => UI.cpu(), stats: () => UI.stats(),   // PLAY THE COMPUTER, YOUR STATS
+  tricks: () => UI.tricks(), trick: d => playTrick(d.v),
+  tkc: d => {   // BRIAN TEACHES: Next / Back / Got it / open the lesson again
+    const n = TK_LESSON.length, p = UI.tkPage | 0;
+    if (d.v === 'next') UI.tkPage = Math.min(n - 1, p + 1); else if (d.v === 'back') UI.tkPage = Math.max(0, p - 1); else if (d.v === 'open') UI.tkPage = 0;
+    else { UI.tkPage = -1; if (!Save.data.flags.tkc) { Save.data.flags.tkc = 1; Save.store(); } }
+    UI.tricks();
+  },   // TRICK SHOTS
   cpOpp: d => { UI.cp.opp = d.v; UI.cpu(); },
   cpGame: d => { if (GAMES.indexOf(d.v) >= 0) UI.cp.game = d.v; UI.cpu(); },
   cpRace: d => { if ([1, 2, 3, 5].indexOf(+d.v) >= 0) UI.cp.race = +d.v; UI.cpu(); },
@@ -8136,6 +8618,7 @@ UI.acts.exitApp = () => tellApp('chalkup:exit');
 function boot() {
   Save.load(); Snd.on = Save.data.settings.sound; tourMigrate();   // MORE PROS
   if (!Save.data.troph) { Save.data.troph = []; trophyNew(true); }   // TROPHIES: a save from before trophies - count what it has done, quietly
+  trophyQuietOnce();
   View.init($('cv'));
   Gfx.apply();
   UI.layout();
@@ -8207,6 +8690,7 @@ function boot() {
   // spin
   $('spinBtn').addEventListener('click', () => { Snd.ui(); UI.openSpin(); });
   // CHALK: hold to chalk, let go to stop
+  $('jumpBtn').addEventListener('click', () => { Snd.resume(); Game.jumpToggle(); });   // TRICK SHOTS
   const cb = $('chalkBtn'); cb.addEventListener('pointerdown', e => { e.preventDefault(); Snd.resume(); try { cb.setPointerCapture(e.pointerId); } catch (x) { } Chalk.down(); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cb.addEventListener(n, () => Chalk.up()));
   window.addEventListener('blur', () => Chalk.up());
@@ -8223,9 +8707,15 @@ function boot() {
   // pause menu
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
   const pause = on => {
+    if (on && Lights.on) { Lights.menu = false; Lights.close(); }   // ☰ over the Lights card: the card goes, the match stays paused
     Game.paused = on; $('pause').classList.toggle('hidden', !on);
     if (on) MenuHint.done();   // MENU HINT: the menu has been seen, however it was opened
-    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); }
+    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here() || Walk.on);
+      // SHORTCUTS (Dec 13 2026, Adam: "We have short cuts for certain things but not all things"): everything the room has
+      // is here as well as where it stands - Lights in 3D, the pool hall's two machines, the dive bar's shuffleboard
+      $('pLights').classList.toggle('hidden', !R3.active); $('pShuffle').classList.toggle('hidden', Venue.now !== 'bar');
+      $('pHoops').classList.toggle('hidden', Venue.now !== 'hall'); $('pHockey').classList.toggle('hidden', Venue.now !== 'hall');
+      $('pResume').textContent = Walk.on ? 'Back to walking' : 'Resume'; }
     else { Darts.close(); Arcade.close(); Cue.close(); Bar.close(); Media.close(); if (Game.state !== 'off') $('screen').classList.add('hidden'); }
   };
   // VENUE MEDIA: the player's songs and video
@@ -8246,6 +8736,9 @@ function boot() {
   $('mdBack').addEventListener('click', () => { Snd.ui(); Media.close(true); });
   document.addEventListener('visibilitychange', () => Media.hide(document.hidden));
   $('pDarts').addEventListener('click', () => { Snd.ui(); Darts.open(); });
+  for (const [id, k] of [['pHoops', 'hoops'], ['pHockey', 'hockey'], ['pShuffle', 'shuffle']]) $(id).addEventListener('click', () => { Snd.ui(); Arcade.open(k); });   // SHORTCUTS
+  $('pLights').addEventListener('click', () => { Snd.ui(); Lights.open(true); });
+  $('wkMenu').addEventListener('click', () => { Snd.ui(); Remote.close(); Lights.close(); Walk.padEnd(); Walk.look = null; pause(true); });
   // WALK: the look drag on the open room, the stick, the seat, the remote
   $('pWalk').addEventListener('click', () => { Snd.ui(); pause(false); Walk.open(); });
   const wk = $('walk'), wpad = $('wkPad');
@@ -8268,6 +8761,9 @@ function boot() {
   $('wkHockey').addEventListener('click', () => { Snd.ui(); Walk.arcade('hockey'); });
   $('wkShuffle').addEventListener('click', () => { Snd.ui(); Walk.arcade('shuffle'); });
   $('arcBack').addEventListener('click', () => { Snd.ui(); Arcade.close(true); });
+  $('tkTip').addEventListener('click', () => TkTip.stop());   // BRIAN TEACHES
+  $('arcHowBtn').addEventListener('click', () => { Snd.ui(); Arcade.pid = null; Arcade.how(true); });   // HOW TO PLAY
+  $('ahOk').addEventListener('click', () => { Snd.ui(); Arcade.howDone(); });
   $('arcAgain').addEventListener('click', () => { Snd.ui(); Arcade.reset(); });
   { const acv = $('arcCv');
     acv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.resume(); Arcade.down(e); try { acv.setPointerCapture(e.pointerId); } catch (x) { } });
@@ -8308,12 +8804,15 @@ function boot() {
   window.addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
     if (Game.state === 'off') return;
+    if (Walk.on && e.key === 'Escape' && Game.paused && !$('pause').classList.contains('hidden') && $('screen').classList.contains('hidden')) { pause(false); return; }   // SHORTCUTS: ☰ opened while walking
     if (Walk.on) { Walk.key(e, true); return; }
     if (e.key === 'ArrowLeft') Game.keys.left = true; else if (e.key === 'ArrowRight') Game.keys.right = true; else if (e.key === 'Shift') Game.keys.shift = true;
     else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (Game.state === 'aim' && Game.human && !e.repeat) Game.charging = true; }
     else if (e.key === 'v' || e.key === 'V') UI.cycleView();
     else if ((e.key === 'c' || e.key === 'C') && !e.repeat) { Chalk.down(); Chalk.up(); }
+    else if ((e.key === 'j' || e.key === 'J') && !e.repeat) Game.jumpToggle();
     else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && R3.active) { e.preventDefault(); R3.dragCam(0, e.key === 'ArrowUp' ? 14 : -14, Game); }
+    else if (e.key === 'Escape' && Lights.on && Lights.menu) Lights.close();   // SHORTCUTS: the Lights card over the table
     else if (e.key === 'Escape') { if (Game.charging) { Game.charging = false; Game.setPower(0); UI.power(0); } else if (Game.paused && !$('screen').classList.contains('hidden')) UI.acts.setBack(); else pause(!Game.paused); }
   });
   window.addEventListener('keyup', e => {
@@ -8325,13 +8824,13 @@ function boot() {
 
   let last = 0, t = 0;
   function loop(ts) {
+    requestAnimationFrame(loop);   // first: an error part-way through one frame must not stop every frame after it
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts; t += dt;
     for (let i = 0; i < (Game.timeScale || 1); i++) Game.update(dt);
     if (Walk.on) Walk.frame();
     if (Darts.on) Darts.frame(ts);   // VENUE EXTRAS: the board covers the table, so the table is not drawn under it
     else if (Arcade.on) Arcade.frame(ts);   // ARCADE: the same
     else if (R3.active) R3.frame(Game, t, dt); else Render.frame(Game, t);
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off');
