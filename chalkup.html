@@ -540,7 +540,7 @@ const SOUNDS = {
 // PHYSICS — units: centimetres, seconds. 9-foot table.
 // ============================================================
 const R = 2.8575;            // ball radius
-const TW = 254, TH = 127;    // playing surface, cushion nose to nose
+let TW = 254, TH = 127;    // playing surface, cushion nose to nose (TABLE SIZES: set by tableSize, 9 ft unless changed)
 const PH = {
   G: 981,
   MU_S: 0.2,        // sliding friction ball/cloth
@@ -551,13 +551,14 @@ const PH = {
   MU_C: 0.18,       // cushion friction
   DT: 1 / 120
 };
-const HEAD_X = TW / 4, FOOT_X = TW * 3 / 4, MID_Y = TH / 2;
+let HEAD_X = TW / 4, FOOT_X = TW * 3 / 4, MID_Y = TH / 2;
 
 // ---- table geometry -------------------------------------------------
 const POCKETS = [];   // {x,y,r, ax,ay (aim point), corner:bool, nx,ny (opening direction into table)}
 const SEGS = [];      // cushion segments {ax,ay,bx,by,dx,dy,l2,nose:bool}
 const CUSHION_POLYS = []; // for rendering
-(function buildTable() {
+function tableBuild() {
+  POCKETS.length = 0; SEGS.length = 0; CUSHION_POLYS.length = 0;
   const a = 8.2, s = 6.5, D = 5, cj = 6.4, sj = 1.25;
   function seg(ax, ay, bx, by, nose) {
     const dx = bx - ax, dy = by - ay;
@@ -590,7 +591,19 @@ const CUSHION_POLYS = []; // for rendering
   pk(-co, TH + co, cr, 2.2, TH - 2.2, true, q, -q);       // 3 bottom-left
   pk(mx, TH + so, sr, mx, TH - 0.6, false, 0, -1);        // 4 bottom-middle
   pk(TW + co, TH + co, cr, TW - 2.2, TH - 2.2, true, -q, -q); // 5 bottom-right
-})();
+}
+tableBuild();
+// TABLE SIZES (Dec 12 2026, Adam: "Add what you recommend. Just make it right"): 7, 8 and 9 ft tables, the playing
+// surface nose to nose - 78 x 39, 88 x 44 and 100 x 50 inches. Balls, pockets and cushions are the same on all three;
+// only the cloth between them changes. Set before a rack is laid (Game.start), never during one.
+const TSIZE = { 7: [198, 99], 8: [223.5, 111.75], 9: [254, 127] };
+function tableFt() { return TW === TSIZE[7][0] ? 7 : TW === TSIZE[8][0] ? 8 : 9; }
+function tableSize(ft) {
+  const d = TSIZE[ft] || TSIZE[9];
+  if (d[0] === TW) return false;
+  TW = d[0]; TH = d[1]; HEAD_X = TW / 4; FOOT_X = TW * 3 / 4; MID_Y = TH / 2;
+  tableBuild(); return true;
+}
 
 function makeBall(n, x, y) {
   return { n, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, on: true, sink: null, M: null, dirty: true };
@@ -658,6 +671,8 @@ class Sim {
     const n = Math.max(1, Math.ceil(vmax * DT / (0.3 * R)));
     const h = DT / n;
     for (let i = 0; i < n; i++) this.sub(h);
+    // MORE GAMES: did the cue ball cross the head string before it hit a ball (ball in hand behind the head string)
+    if (this.ev && this.ev.first === null && !this.ev.cueOut) { const c = this.balls[0]; if (c && c.n === 0 && c.on && c.x > HEAD_X) this.ev.cueOut = true; }
     if (this.visual) {
       for (const b of this.balls) {
         if (!b.on) continue;
@@ -911,6 +926,46 @@ function rack15(sim) {
   const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
   let i = 0;
   for (let r = 0; r < 5; r++) for (let k = 0; k <= r; k++) sim.add(nums[i++], FOOT_X + r * RACK_DX, MID_Y + (k - r / 2) * RACK_GAP);
+}
+// MORE GAMES: 10-Ball - a triangle of four rows, the 1 on the foot spot, the 10 in the middle of the third row
+function rack10(sim) {
+  sim.balls.length = 0;
+  sim.add(0, HEAD_X - 8, MID_Y);
+  const slots = [], rest = shuffle([2, 3, 4, 5, 6, 7, 8, 9]);
+  for (let r = 0; r < 4; r++) for (let k = 0; k <= r; k++) slots.push([FOOT_X + r * RACK_DX, MID_Y + (k - r / 2) * RACK_GAP]);
+  for (let i = 0; i < 10; i++) sim.add(i === 0 ? 1 : i === 4 ? 10 : rest.pop(), slots[i][0], slots[i][1]);
+}
+// MORE GAMES: Straight Pool's re-rack. The 14 pocketed balls go back in the triangle with the apex left empty; the cue
+// ball and the 15th ball stay where they are unless they are in the way (WPA 14.1: in the way = on the triangle's ground).
+// Returns what was moved. 15th ball in the way: the head spot (the middle of the table if the cue ball is on it).
+// Cue ball in the way: ball in hand behind the head string - but on the head spot if the 15th is behind the head string
+// (the middle of the table if the 15th is on the head spot). Both: the 15th on the foot spot, the empty apex, and the cue
+// ball in hand behind the head string.
+function rack14(sim) {
+  const slots = [];
+  for (let r = 0; r < 5; r++) for (let k = 0; k <= r; k++) slots.push([FOOT_X + r * RACK_DX, MID_Y + (k - r / 2) * RACK_GAP]);
+  // in the way = touching the rack's outline, which runs round the fifteen places (the empty apex included)
+  const inRack = b => b && b.on && slots.some(s => Math.hypot(b.x - s[0], b.y - s[1]) < 2 * R + 0.05);
+  const cue = sim.cue(), on = sim.balls.filter(b => b.on && b.n !== 0), last = on[0] || null;
+  const cueIn = inRack(cue), lastIn = !!last && inRack(last), moved = { cue: false, last: false };
+  let k = 1;
+  for (const b of sim.balls) {
+    if (b.n === 0 || b.on) continue;
+    b.on = true; b.sink = null; b.x = slots[k][0]; b.y = slots[k][1]; b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.dirty = true; k++;
+    if (k >= 15) break;
+  }
+  const put = (b, x, y) => { b.on = true; b.sink = null; b.x = x; b.y = y; b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.dirty = true; };
+  const headFree = b => spotFree(sim, HEAD_X, MID_Y, b), inK = b => b.x <= HEAD_X;
+  if (lastIn && cueIn) { put(last, FOOT_X, MID_Y); moved.last = moved.cue = 'kitchen'; }
+  else if (lastIn) {
+    if (headFree(last)) put(last, HEAD_X, MID_Y); else put(last, TW / 2, MID_Y);
+    moved.last = true;
+  } else if (cueIn) {
+    if (last && inK(last)) { if (headFree(cue)) put(cue, HEAD_X, MID_Y); else put(cue, TW / 2, MID_Y); moved.cue = 'spot'; }
+    else moved.cue = 'kitchen';
+  }
+  if (moved.cue === 'kitchen') { const p = nearestFree(sim, HEAD_X - 8, MID_Y, cue, true); put(cue, p[0], p[1]); }
+  return moved;
 }
 
 // ============================================================
@@ -1169,10 +1224,20 @@ const DATA = { PROS, CLUB, DRILLS, CHALLENGES, Stat };
 function groupOf(n) { return n >= 1 && n <= 7 ? 'solid' : n >= 9 ? 'stripe' : null; }
 function groupName(g) { return g === 'solid' ? 'Solids' : 'Stripes'; }
 
+// MORE GAMES (Dec 12 2026, Adam: "Add what you recommend. Just make it right"): 10-Ball, Straight Pool (14.1) and
+// One-Pocket beside 8- and 9-Ball, played by Shot Reader's own Rules page (WPA; One-Pocket as played in the U.S.). Kept
+// as simple as the game's 9-Ball already is: no push out, and a missed call in 10-Ball simply passes the turn (the
+// opponent is not offered the choice to hand it back). 8- and 9-Ball are untouched - their code below is as it was.
+// The call (10-Ball, Straight Pool) is ball and pocket: the aim line calls the ball it sends to a pocket, a tapped
+// pocket overrules the pocket, and no call is a safety.
+const CALL_GAME = { '10': 1, '14': 1 }, GAMES = ['8', '9', '10', '14', '1p'];
 class Match {
   constructor(cfg) {
     this.kind = 'match';
-    this.game = cfg.game;             // '8' | '9'
+    this.game = GAMES.indexOf(cfg.game) >= 0 ? cfg.game : '9';   // '8' | '9' | '10' | '14' (Straight Pool) | '1p' (One-Pocket)
+    this.callShot = !!CALL_GAME[this.game];
+    this.fouls = [0, 0]; this.calledBall = null;   // MORE GAMES: fouls in a row; the called ball
+    this.pk1 = [null, null]; this.cnt = [0, 0]; this.won1 = [[], []];   // One-Pocket: each player's pocket, balls (below 0 = owed), which balls
     this.players = cfg.players;       // [{name, kind:'human'|'ai', stats, color}]
     this.raceTo = cfg.raceTo || 1;
     this.score = [0, 0];
@@ -1184,10 +1249,12 @@ class Match {
   }
   startRack(sim) {
     this.rackNo++;
-    (this.game === '8' ? rack8 : rack9)(sim);
+    (this.game === '9' ? rack9 : this.game === '10' ? rack10 : rack8)(sim);   // MORE GAMES: Straight Pool and One-Pocket rack all fifteen
     this.turn = this.breaker;
     this.isBreak = true; this.open = true; this.groups = [null, null];
     this.bih = true; this.kitchen = true; this.called = null; this.needRack = false;
+    this.calledBall = null; this.pk1 = [null, null]; this.cnt = [0, 0]; this.won1 = [[], []];
+    if (this.game !== '14') this.fouls = [0, 0];   // Straight Pool's count runs on through its re-racks
   }
   shooter() { return this.players[this.turn]; }
   remaining(sim, pl) {
@@ -1197,16 +1264,39 @@ class Match {
   onEight(sim, pl) { const r = this.remaining(sim, pl); return !!r && r.length === 0; }
   legalTargets(sim) {
     const on = sim.onTable();
-    if (this.game === '9') { const l = sim.lowest(); return l === null ? [] : [l]; }
+    if (this.game === '9' || this.game === '10') { const l = sim.lowest(); return l === null ? [] : [l]; }
+    if (this.game === '14' || this.game === '1p') return on;
     if (this.isBreak) return on;
     if (this.open) { const r = on.filter(n => n !== 8); return r.length ? r : on; }
     if (this.onEight(sim, this.turn)) return [8];
     return this.remaining(sim, this.turn);
   }
-  needsCall(sim) { return this.game === '8' && !this.isBreak && this.onEight(sim, this.turn); }
-  moneyBall(sim) { return this.game === '8' ? this.needsCall(sim) : sim.lowest() === 9; }
+  needsCall(sim) {
+    if (this.game === '14') return true;              // MORE GAMES: Straight Pool calls every shot, the break included (or plays it safe)
+    if (this.game === '10') return !this.isBreak;
+    if (this.game === '1p') return this.isBreak;      // the breaker picks a foot pocket
+    return this.game === '8' && !this.isBreak && this.onEight(sim, this.turn);
+  }
+  callable() { return this.game === '1p' ? [2, 5] : [0, 1, 2, 3, 4, 5]; }
+  moneyBall(sim) {
+    const g = this.game;
+    if (g === '10') return sim.lowest() === 10;
+    if (g === '14') return this.score[this.turn] >= this.raceTo - 3;
+    if (g === '1p') return this.cnt[this.turn] >= 7;
+    return g === '8' ? this.needsCall(sim) : sim.lowest() === 9;
+  }
+  // MORE GAMES: how each pocket is marked on the table - 0 nothing, 1 can be called (it pulses), 2 called or yours (gold),
+  // 3 your opponent's (One-Pocket). aiming: the player is lining up (or, in a called game, the computer is)
+  pocketMarks(sim, aiming) {
+    const out = [0, 0, 0, 0, 0, 0];
+    if (this.game === '1p' && !this.isBreak && this.pk1[this.turn] !== null) { out[this.pk1[this.turn]] = 2; out[this.pk1[1 - this.turn]] = 3; return out; }
+    if (!aiming || !this.needsCall(sim)) return out;
+    for (const p of this.callable()) out[p] = this.called === p ? 2 : 1;
+    return out;
+  }
 
   resolve(sim, ev) {
+    if (this.game !== '8' && this.game !== '9') return this.resolveMore(sim, ev);   // MORE GAMES
     const res = { msgs: [], foul: false, good: false };
     const me = this.turn, opp = 1 - me, P = this.players;
     const potted = ev.pocketed.filter(e => e.n !== 0);
@@ -1276,9 +1366,107 @@ class Match {
     return res;
   }
   // snapshot the things resolve() needs from before the shot
-  beforeShot(sim) { this.legalTargets_before = this.legalTargets(sim); this.onEight_before = this.game === '8' && !this.isBreak && this.onEight(sim, this.turn); }
+  beforeShot(sim) {
+    this.legalTargets_before = this.legalTargets(sim); this.onEight_before = this.game === '8' && !this.isBreak && this.onEight(sim, this.turn);
+    // MORE GAMES: with the cue ball in hand behind the head string (Straight Pool and One-Pocket after a scratch) a ball
+    // behind the string may not be hit first unless the cue ball crosses it; never so in 8- or 9-Ball (the break only)
+    this.kRule = this.bih && this.kitchen && !this.isBreak;
+    this.behind = this.kRule ? sim.balls.filter(b => b.on && b.n !== 0 && b.x <= HEAD_X).map(b => b.n) : [];
+    if (this.game === '1p' && this.isBreak) this.pickPk = this.called === 2 || this.called === 5 ? this.called : sim.cue().y < MID_Y ? 2 : 5;
+  }
 
+  // MORE GAMES: 10-Ball, Straight Pool and One-Pocket
+  resolveMore(sim, ev) {
+    const res = { msgs: [], foul: false, good: false };
+    const g = this.game, me = this.turn, opp = 1 - me, P = this.players, st = this.stats[me], brk = this.isBreak;
+    const potted = ev.pocketed.filter(e => e.n !== 0), cueIn = ev.pocketed.some(e => e.n === 0), legalFirst = this.legalTargets_before;
+    st.shots++;
+    let foulWhy = null;
+    if (ev.first === null) foulWhy = 'no ball hit';
+    else if (legalFirst.indexOf(ev.first) < 0) foulWhy = 'must hit the ' + legalFirst[0] + ' first';
+    else if (this.kRule && this.behind.indexOf(ev.first) >= 0 && !ev.cueOut && !(ev.firstPos && ev.firstPos[0] > HEAD_X)) foulWhy = 'that ball was behind the head string';
+    else if (!potted.length && !ev.railAfter && !cueIn) foulWhy = 'no rail after contact';
+    if (cueIn) foulWhy = 'scratch';
+    let foul = !!foulWhy, cont = false, rackWin = null, cost = '';
+    const made = !foul && this.calledBall !== null && potted.some(e => e.n === this.calledBall && e.p === this.called);
+    if (g === '10') {
+      const ten = potted.find(e => e.n === 10);
+      if (brk) { cont = !foul && potted.length > 0; if (ten) { respot(sim, 10); res.msgs.push('10-ball on the break — re-spotted'); } }
+      else {
+        if (ten) {
+          if (made && this.calledBall === 10 && sim.onTable().length === 0) rackWin = me;
+          else { respot(sim, 10); res.msgs.push(made && this.calledBall === 10 ? 'The 10 wins only as the last ball — re-spotted' : '10-ball re-spotted'); }
+        }
+        cont = made;
+        if (!foul && !made && potted.length) res.msgs.push(this.calledBall === null ? 'A safety — the turn passes' : 'Not the called shot — the turn passes');
+      }
+      st.pots += potted.length;
+    } else if (g === '14') {
+      const n = potted.length, railed = Object.keys(ev.rails).filter(k => +k !== 0).length;
+      if (brk && !foul && !made && railed < 2) {   // a breaking violation: 2 off, not one of the three fouls in a row
+        this.score[me] -= 2; res.foul = true; res.msgs.push('Break foul — 2 balls must reach a cushion (−2)');
+      }
+      if (made) { this.score[me] += n; cont = true; st.pots += n; }
+      else {
+        for (const e of potted) respot(sim, e.n);
+        if (!foul && n) res.msgs.push(this.calledBall === null ? 'A safety — ' + (n > 1 ? 'they go' : 'it goes') + ' back on the spot' : 'Not the called shot — back on the spot');
+      }
+      if (foul) {
+        this.score[me] -= 1; this.fouls[me]++; cost = ' (−1)';
+        if (this.fouls[me] >= 3) { this.score[me] -= 15; this.fouls[me] = 0; cost = ' (−1)'; res.msgs.push('Third foul in a row: 15 more off. New rack, ' + P[me].name + ' breaks'); this.breaker = me; this.needRack = true; }
+      } else if (!res.foul) this.fouls[me] = 0;
+      if (this.score[me] >= this.raceTo) rackWin = me;
+    } else {   // One-Pocket
+      if (brk) { this.pk1[me] = this.pickPk; this.pk1[opp] = this.pickPk === 2 ? 5 : 2; }
+      const own = this.pk1[me], their = this.pk1[opp];
+      const mine = potted.filter(e => e.p === own), theirs = potted.filter(e => e.p === their), other = potted.filter(e => e.p !== own && e.p !== their);
+      const give = (pl, list) => { for (const e of list) { if (this.cnt[pl] < 0) respot(sim, e.n); else this.won1[pl].push(e.n); this.cnt[pl]++; } };
+      for (const e of other) respot(sim, e.n);
+      if (other.length) res.msgs.push((other.length > 1 ? other.length + ' balls' : 'A ball') + ' in another pocket — back on the spot');
+      give(opp, theirs);
+      if (theirs.length) res.msgs.push((theirs.length > 1 ? theirs.length + ' balls' : 'A ball') + ' in ' + P[opp].name + '’s pocket — counts for them');
+      if (foul) {
+        for (const e of mine) respot(sim, e.n);
+        if (this.cnt[me] > 0) { respot(sim, this.won1[me].pop()); cost = ' (a ball back)'; } else cost = ' (owes a ball)';
+        this.cnt[me]--; this.fouls[me]++;
+        if (this.fouls[me] >= 3) { rackWin = opp; res.msgs.push('Third foul in a row — ' + P[me].name + ' loses the game'); }
+      } else { give(me, mine); this.fouls[me] = 0; cont = mine.length > 0; st.pots += mine.length; }
+      if (rackWin === null) { if (this.cnt[me] >= 8) rackWin = me; else if (this.cnt[opp] >= 8) rackWin = opp; }
+    }
+
+    this.isBreak = false; this.kitchen = false; this.called = null; this.calledBall = null;
+    if (foul) { st.fouls++; res.foul = true; res.msgs.unshift('Foul — ' + foulWhy + cost); }
+    if (cueIn) { const c = sim.cue(); c.on = true; c.sink = null; const p = nearestFree(sim, HEAD_X - 8, MID_Y, c, g !== '10'); c.x = p[0]; c.y = p[1]; c.dirty = true; }
+    if (rackWin !== null) {
+      res.rackWinner = rackWin; res.good = rackWin === me;
+      if (g === '14') { this.over = true; this.winner = rackWin; return res; }   // Straight Pool is one long game, to the points
+      this.score[rackWin]++;
+      if (this.score[rackWin] >= this.raceTo) { this.over = true; this.winner = rackWin; }
+      else { this.breaker = 1 - this.breaker; this.needRack = true; }
+      return res;
+    }
+    res.good = cont;
+    if (cont) this.bih = false;
+    else {
+      this.turn = opp;
+      if (g === '10') { this.bih = foul; if (foul) res.msgs.push(P[opp].name + ' has ball in hand'); }
+      else { this.bih = this.kitchen = cueIn; if (cueIn) res.msgs.push(P[opp].name + ' has ball in hand behind the head string'); else if (foul) res.msgs.push(P[opp].name + ' plays the table as it lies'); }
+    }
+    // Straight Pool: the 14th ball down and the shooter carries on - re-rack the fourteen round the 15th
+    if (g === '14' && cont && !this.needRack) {
+      const left = sim.onTable().length;
+      if (left === 1) {
+        const mv = rack14(sim); res.rerack = true;
+        res.msgs.push('Re-rack — 14 balls back' + (mv.last ? ', the 15th ball moved' : '') + (mv.cue === 'kitchen' ? ', cue ball in hand behind the head string' : mv.cue ? ', cue ball moved' : ''));
+        if (mv.cue === 'kitchen') this.bih = this.kitchen = true;
+      } else if (left === 0) {   // the last two down on one shot: all fifteen back, the shooter breaks them from behind the head string
+        rack8(sim); res.rerack = true; this.isBreak = true; this.bih = this.kitchen = true; res.msgs.push('All fifteen back in the rack — break them');
+      }
+    }
+    return res;
+  }
   aiContext(sim) {
+    if (this.game !== '8' && this.game !== '9') return this.aiMore(sim);   // MORE GAMES
     const self = this, me = this.turn, game = this.game;
     const onEight = game === '8' && !this.isBreak && this.onEight(sim, me);
     return {
@@ -1320,6 +1508,40 @@ class Match {
     };
   }
 }
+
+// MORE GAMES: what the computer needs to plan a shot in 10-Ball, Straight Pool and One-Pocket. judge() takes the call
+// ({n, p}) the shot is played for; 'made' = the called ball in the called pocket with no foul; 'gift' = balls dropped in
+// the opponent's pocket (One-Pocket). myPk / oppPk limit the pockets a pot is looked for in (One-Pocket's own pocket).
+Match.prototype.aiMore = function (sim) {
+  const self = this, me = this.turn, opp = 1 - me, g = this.game, on0 = sim.onTable();
+  const kRule = this.bih && this.kitchen && !this.isBreak, behind = kRule ? sim.balls.filter(b => b.on && b.n !== 0 && b.x <= HEAD_X).map(b => b.n) : [];
+  const lowest = s => { const l = s.lowest(); return l === null ? [] : [l]; };
+  const myPk = g === '1p' && this.pk1[me] !== null ? [this.pk1[me]] : null, oppPk = g === '1p' && this.pk1[opp] !== null ? [this.pk1[opp]] : null;
+  return {
+    game: g, targets: this.legalTargets(sim), isBreak: this.isBreak, onEight: false, money: this.moneyBall(sim), callShot: this.callShot,
+    kitchen: kRule, myPk, oppPk,
+    judge(ev, targets, call) {
+      const pk = ev.pocketed.filter(e => e.n !== 0), potted = pk.map(e => e.n), cueIn = ev.pocketed.some(e => e.n === 0);
+      let foul = cueIn || ev.first === null || targets.indexOf(ev.first) < 0 || (!potted.length && !ev.railAfter);
+      if (!foul && kRule && behind.indexOf(ev.first) >= 0 && !ev.cueOut && !(ev.firstPos && ev.firstPos[0] > HEAD_X)) foul = true;
+      const made = !foul && !!call && call.n !== undefined && call.n !== null && pk.some(e => e.n === call.n && e.p === call.p);
+      let win = false, lose = false, good = [], gift = 0;
+      if (g === '1p') {
+        const mine = myPk ? pk.filter(e => e.p === myPk[0]) : [];
+        gift = oppPk ? pk.filter(e => e.p === oppPk[0]).length : 0;
+        if (!foul) { good = mine.map(e => e.n); if (self.cnt[me] + mine.length >= 8) win = true; }
+        if (self.cnt[opp] + gift >= 8 || (foul && self.fouls[me] >= 2)) lose = true;
+      } else {
+        good = made ? potted : [];
+        if (g === '10') win = made && call.n === 10 && on0.every(n => potted.indexOf(n) >= 0);
+        else win = made && self.score[me] + potted.length >= self.raceTo;
+      }
+      return { foul, win, lose, good, made, gift };
+    },
+    nextTargets(s) { return g === '10' ? lowest(s) : s.onTable(); },
+    oppTargets(s) { return g === '10' ? lowest(s) : s.onTable(); }
+  };
+};
 
 // ---- Solo: a set of single-attempt shots (drills) -----------------------
 class ShotSet {
@@ -1388,7 +1610,7 @@ class SoloClear {
   }
   startRack(sim) {
     const c = this.cfg;
-    if (c.rack === '8') rack8(sim); else if (c.rack === '9') rack9(sim); else if (c.rack === '15') rack15(sim);
+    if (c.rack === '8') rack8(sim); else if (c.rack === '9') rack9(sim); else if (c.rack === '10') rack10(sim); else if (c.rack === '15') rack15(sim);
     else { sim.balls.length = 0; sim.add(0, HEAD_X, MID_Y); for (const b of c.balls) sim.add(b[0], b[1], b[2]); }
     this.isBreak = !!c.rack; this.kitchen = this.isBreak; this.bih = this.isBreak || !!c.bihStart || this.free;
     this.needRack = false; this.timing = false;
@@ -1472,11 +1694,12 @@ const AI = (function () {
   }
 
   // direct pots available from the current cue position
-  function candidates(sim, targets) {
+  const ALLPK = [0, 1, 2, 3, 4, 5];
+  function candidates(sim, targets, pks) {   // MORE GAMES: pks = the pockets that count (One-Pocket: your own), all if none given
     const c = sim.cue(), out = [];
     for (const n of targets) {
       const o = sim.ball(n); if (!o || !o.on) continue;
-      for (let p = 0; p < 6; p++) {
+      for (const p of pks || ALLPK) {
         const P = POCKETS[p];
         let dx = P.ax - o.x, dy = P.ay - o.y; const d2 = Math.hypot(dx, dy); dx /= d2; dy /= d2;
         const cosA = -(dx * P.nx + dy * P.ny);
@@ -1497,8 +1720,8 @@ const AI = (function () {
     out.sort((a, b) => b.allow - a.allow);
     return out;
   }
-  function bestEase(sim, targets) {
-    const c = candidates(sim, targets);
+  function bestEase(sim, targets, pks) {
+    const c = candidates(sim, targets, pks);
     return c.length ? Math.min(c[0].allow, 1.2) : 0;
   }
   function potProb(allow, sigma) {
@@ -1590,7 +1813,8 @@ const AI = (function () {
       const spots = [];
       for (const n of ctx.targets) {
         const o = sim.ball(n); if (!o || !o.on) continue;
-        for (let p = 0; p < 6; p++) {
+        if (opts.kitchen && o.x <= HEAD_X + R) continue;   // MORE GAMES: from behind the head string, only balls past it
+        for (const p of ctx.myPk || ALLPK) {
           const P = POCKETS[p];
           let dx = P.ax - o.x, dy = P.ay - o.y; const d2 = Math.hypot(dx, dy); dx /= d2; dy /= d2;
           const cosA = -(dx * P.nx + dy * P.ny);
@@ -1601,6 +1825,7 @@ const AI = (function () {
             const an = Math.atan2(dy, dx) + off * DEG;
             for (const dist of [28, 45]) {
               const px = gx - Math.cos(an) * dist, py = gy - Math.sin(an) * dist;
+              if (opts.kitchen && px > HEAD_X) continue;
               if (!spotFree(sim, px, py, c)) continue;
               if (!clear(sim, px, py, gx, gy, n)) continue;
               spots.push({ px, py, q: (3 * (P.corner ? 1 : cosA) / Math.max(d2, 6)) * Math.cos(off * DEG) / dist - Math.abs(off) * 1e-5 });
@@ -1627,6 +1852,7 @@ const AI = (function () {
 
     function finish(r) {
       const out = { place: r.place || place, th: r.th, v: r.v, a: r.a || 0, b: r.b || 0, call: r.p === undefined ? null : r.p, kind: r.kind || 'pot', score: r.score };
+      out.cb = r.p === undefined || r.n === undefined ? null : r.n;   // MORE GAMES: the called ball
       if (!opts.noNoise) {
         out.th += gauss() * sAim * DEG;
         out.v = Math.min(vmax, Math.max(40, out.v * (1 + gauss() * sSpd)));
@@ -1637,7 +1863,7 @@ const AI = (function () {
 
     // evaluate pots from the given state
     function* choose(S) {
-      const cands = candidates(S, ctx.targets);
+      const cands = candidates(S, ctx.targets, ctx.myPk);
       if (!cands.length) return null;
       const nC = elite ? 8 : str > 88 ? 4 : str > 70 ? 3 : str > 45 ? 2 : 1;
       // weaker players sometimes just shoot at whatever they see
@@ -1680,7 +1906,7 @@ const AI = (function () {
         for (const k of [0.93, 1.07]) {
           const s = simulate(S, t.th, t.v * k, 0, t.b);
           yield;
-          const cd = { n: t.n };
+          const cd = { n: t.n, p: t.p };
           worst = Math.min(worst, value(s, cd));
         }
         t.score = Math.min(t.score, t.pPot * worst - (1 - t.pPot) * 40 - t.v * 0.012);
@@ -1690,7 +1916,7 @@ const AI = (function () {
         const t = fin[0], hit = [];
         for (let d = -0.6; d <= 0.601; d += 0.05) {
           const s = simulate(S, t.th + d * DEG, t.v, 0, t.b); yield;
-          if (s.ev.pocketed.some(e => e.n === t.n) && !ctx.judge(s.ev, ctx.targets).foul) hit.push(d);
+          if (s.ev.pocketed.some(e => e.n === t.n) && !ctx.judge(s.ev, ctx.targets, t).foul) hit.push(d);
         }
         if (hit.length) {   // the longest unbroken run of aims that pot it, and its middle
           let bs = 0, bl = 0, st = 0;
@@ -1701,27 +1927,30 @@ const AI = (function () {
       return fin[0];
     }
     function value(s, cd) {
-      const j = ctx.judge(s.ev, ctx.targets);
+      const j = ctx.judge(s.ev, ctx.targets, cd);
       if (j.lose) return -5000;
       if (j.foul) return -300;
       if (j.win) return 1500;
-      if (s.ev.pocketed.some(e => e.n === cd.n)) {
+      const gift = (j.gift || 0) * 150;   // MORE GAMES: a ball given to the opponent's pocket (One-Pocket)
+      // MORE GAMES: in a called game only the call counts; 8- and 9-Ball as before (j.made is not set there)
+      if (j.made !== undefined ? j.made : s.ev.pocketed.some(e => e.n === cd.n)) {
         const nt = ctx.nextTargets(s, j.good);
-        return 100 + (nt.length ? bestEase(s, nt) * 260 : 300);
+        return 100 + (nt.length ? bestEase(s, nt, ctx.myPk) * 260 : 300) - gift;
       }
-      return -60;
+      return -60 - gift;
     }
 
     // no pot on: make a legal hit and leave as little as possible
     function* safety(S) {
       const cb = S.cue(); let best = null;
       const consider = (th, v, s, kind) => {
-        const j = ctx.judge(s.ev, ctx.targets);
+        const j = ctx.judge(s.ev, ctx.targets, null);
         let val = j.lose ? -5000 : j.foul ? -400 : 0;
         if (j.win) val += 1500;
         if (!j.foul && !j.lose) {
           if (j.good.length) val += 120;
-          else val -= bestEase(s, ctx.oppTargets(s)) * (str > 60 ? 200 : 40);
+          else val -= bestEase(s, ctx.oppTargets(s), ctx.oppPk) * (str > 60 ? 200 : 40);
+          val -= (j.gift || 0) * 150;
         }
         if (!best || val > best.score) best = { th, v, a: 0, b: 0, score: val, kind };
       };
@@ -2080,12 +2309,13 @@ const Render = {
       g.fillStyle = 'rgba(255,205,70,0.10)'; g.beginPath(); g.arc(z[0], z[1], z[2], 0, 7); g.fill();
       g.strokeStyle = 'rgba(255,205,70,' + pulse + ')'; g.lineWidth = 0.5; g.setLineDash([2, 1.6]); g.beginPath(); g.arc(z[0], z[1], z[2], 0, 7); g.stroke(); g.setLineDash([]);
     }
-    // called pocket / pocket prompts
-    if (mode && G.state === 'aim' && mode.needsCall(sim)) {
+    // called pocket / pocket prompts (MORE GAMES: pocketMarks also shows One-Pocket's two pockets, gold yours, blue theirs)
+    const pmk = mode && mode.pocketMarks ? mode.pocketMarks(sim, G.state === 'aim' || (G.state === 'aiaim' && mode.callShot)) : null;
+    if (pmk) {
       for (let p = 0; p < 6; p++) {
-        const P = POCKETS[p], on = mode.called === p;
-        g.strokeStyle = on ? 'rgba(255,210,70,0.95)' : 'rgba(255,255,255,' + (0.18 + 0.12 * Math.sin(time * 5)) + ')';
-        g.lineWidth = on ? 1.1 : 0.5; g.beginPath(); g.arc(P.x + P.nx * 0.6, P.y + P.ny * 0.6, 8.2, 0, 7); g.stroke();
+        const P = POCKETS[p], k = pmk[p]; if (!k) continue;
+        g.strokeStyle = k === 2 ? 'rgba(255,210,70,0.95)' : k === 3 ? 'rgba(120,220,255,0.85)' : 'rgba(255,255,255,' + (0.18 + 0.12 * Math.sin(time * 5)) + ')';
+        g.lineWidth = k > 1 ? 1.1 : 0.5; g.beginPath(); g.arc(P.x + P.nx * 0.6, P.y + P.ny * 0.6, 8.2, 0, 7); g.stroke();
       }
     }
     // legal-ball marker when a single ball must be hit first
@@ -2212,7 +2442,8 @@ const PHOTO_CREDITS = {};   // a built-in photo that needs a credit gets it here
 // ============================================================
 const R3 = (function () {
   if (typeof THREE === 'undefined') return { active: false, ready: false, init() { return false; } };
-  const CXc = TW / 2, CZc = TH / 2, RAIL_H = 3.8, FLOOR = -79;
+  let CXc = TW / 2, CZc = TH / 2;   // TABLE SIZES: the table's middle, moved by S.setTable
+  const RAIL_H = 3.8, FLOOR = -79;
   const ROOM = { x: 540, z: 440, top: 250 };
   const V = (x, z, y) => new THREE.Vector3(x - CXc, y || 0, z - CZc);
   const QUAL = { high: { dpr: 2, shadow: 2048, fill: true }, med: { dpr: 1.6, shadow: 1024, fill: true }, low: { dpr: 1.15, shadow: 0, fill: false } };
@@ -2313,7 +2544,8 @@ const R3 = (function () {
   // ---------- geometry helpers ----------
   function arcPts(cx, cz, r, a0, a1, n) { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } return o; }
   const PK = []; // visual pocket circles in table coords
-  (function () {
+  function pkBuild() {   // TABLE SIZES: made again for a new size
+    PK.length = 0;
     // POCKET HOLES (Dec 12 2026, Adam: "The rails still extend into the pocket"): each hole's round back now runs
     // through the back corners of the two cushion ends beside it (corner 1.8 / -5 from the rail line, side 5.25 from the
     // middle at -5), so the cushions end AT the hole, as on a real table. It was wider (corner 7.0, side 6.6): the round
@@ -2321,7 +2553,8 @@ const R3 = (function () {
     // is POCKETS, which is not touched.
     const c = 3.2, so = 6.0, rc = Math.hypot(1.8 + c, 5 - c), rs = Math.hypot(5.25, so - 5);
     PK.push({ x: -c, z: -c, r: rc }, { x: CXc, z: -so, r: rs }, { x: TW + c, z: -c, r: rc }, { x: -c, z: TH + c, r: rc }, { x: CXc, z: TH + so, r: rs }, { x: TW + c, z: TH + c, r: rc });
-  })();
+  }
+  pkBuild();
   // outline of the cloth bed (inner=true) or of the opening in the wooden frame (inner=false)
   function outline(inner, grow) {
     const D = CUSH, pts = [], G = grow || 0, N = G ? 40 : 14;   // the wood's cut finer, so its flat pieces do not reach in
@@ -2362,6 +2595,7 @@ const R3 = (function () {
   function buildTable(scene) {
     const g = new THREE.Group(); scene.add(g);
     const M = S.mats;
+    if (!M.cloth) {   // TABLE SIZES: the table's materials are made once and kept when it is built again at a new size
     const clothT = tex(256, 256, (c, w, h) => {
       c.fillStyle = '#e6e6e6'; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 2600; i++) { c.strokeStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.03 + rnd() * 0.06) + ')'; c.lineWidth = 0.6; const x = rnd() * w, y = rnd() * h, l = 2 + rnd() * 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + l * (rnd() < 0.5 ? 1 : -1)); c.stroke(); }
@@ -2374,6 +2608,7 @@ const R3 = (function () {
     M.rail = std({ map: railT, roughness: 0.32, metalness: 0.0, envMapIntensity: 0.55 });
     M.dark = std({ color: 0x24140b, map: railT, roughness: 0.45, envMapIntensity: 0.4 });
     M.liner = std({ color: 0x141210, roughness: 0.5, envMapIntensity: 0.35 });
+    }
     // bed
     const bed = mesh(new THREE.ShapeGeometry(shapeFrom(outline(true)), 1), M.cloth, false, true);
     bed.geometry.rotateX(-Math.PI / 2);
@@ -2777,7 +3012,7 @@ const R3 = (function () {
   // WSC null = no two-player match on: the board's house rules and beads left where they were.
   let WSC = null; const LIVE = [];
   S.wallScore = function (sc) {
-    const k = sc ? [sc.a, sc.b, sc.sa, sc.sb, sc.to].join('|') : ''; if (k === S.wscKey) return; S.wscKey = k; WSC = sc;
+    const k = sc ? [sc.a, sc.b, sc.sa, sc.sb, sc.to, sc.lab].join('|') : ''; if (k === S.wscKey) return; S.wscKey = k; WSC = sc;
     for (const L of LIVE) { const cv = L.t.image; L.draw(cv.getContext('2d'), cv.width, cv.height); L.t.needsUpdate = true; }
   };
   S.wsc = () => WSC;
@@ -2948,10 +3183,11 @@ const R3 = (function () {
         [[WSC.a, WSC.sa, 108], [WSC.b, WSC.sb, 166]].forEach(([nm, n, y]) => {
           c.textAlign = 'left'; c.font = 'italic 700 26px Arial, Helvetica, sans-serif'; c.fillText(String(nm).slice(0, 11), 30, y);
           c.strokeStyle = 'rgba(240,238,225,0.88)'; c.lineWidth = 3; const x0 = 214;
+          if (WSC.pts) { c.font = 'italic 800 30px Arial, Helvetica, sans-serif'; c.fillText(String(n), x0, y); return; }   // MORE GAMES: Straight Pool's points as a number
           for (let i = 0; i < Math.min(n, 15); i++) { const gq = Math.floor(i / 5), j = i % 5, x = x0 + gq * 52 + j * 9;
             c.beginPath(); if (j < 4) { c.moveTo(x, y - 14); c.lineTo(x, y + 14); } else { c.moveTo(x - 40, y + 12); c.lineTo(x + 2, y - 12); } c.stroke(); }
           if (n > 15) { c.font = 'italic 700 22px Arial'; c.fillText('+' + (n - 15), x0 + 150, y); } });
-        c.textAlign = 'center'; c.font = 'italic 600 22px Arial, Helvetica, sans-serif'; c.fillText('Race to ' + WSC.to, w / 2, 222); return;
+        c.textAlign = 'center'; c.font = 'italic 600 22px Arial, Helvetica, sans-serif'; c.fillText(WSC.lab || 'Race to ' + WSC.to, w / 2, 222); return;
       }
       c.font = 'italic 800 44px Arial, Helvetica, sans-serif'; c.fillText('WINNER STAYS', w / 2, 74);
       c.font = 'italic 600 25px Arial, Helvetica, sans-serif'; c.fillText('Quarters on the rail', w / 2, 132); c.fillText('Call the 8', w / 2, 174);
@@ -2984,11 +3220,33 @@ const R3 = (function () {
     // looks only and change nothing about the pool game.
     const glassM = new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.08, envMapIntensity: 0.9, transparent: true, opacity: 0.3, depthWrite: false });
     const liq = (col, op) => std(Object.assign({ color: col, roughness: 0.25, envMapIntensity: 0.6 }, op ? { transparent: true, opacity: op } : {}));
-    const drinks = {}, put = (name, make) => { const d = new THREE.Group(); make(d); d.position.set(BARMAN.x + 24, FLOOR + 110, BARMAN.glassZ); d.visible = false; g.add(d); drinks[name] = d; };
+    const drinks = {}, put = (name, make) => { const d = new THREE.Group(); make(d); d.position.set(BARMAN.x + 24, FLOOR + 110.3, BARMAN.glassZ); d.visible = false; g.add(d); drinks[name] = d; };
     put('beer', d => { vCyl(d, 3.9, 3.2, 11.5, liq(0xd08a1a), 0, 6.2, 0, 16); vCyl(d, 4.0, 3.9, 2.4, liq(0xf4ead2), 0, 13.1, 0, 16); vCyl(d, 4.3, 3.5, 15, glassM, 0, 7.5, 0, 16); });
     put('whiskey', d => { vCyl(d, 3.6, 3.3, 3.2, liq(0x9a5412), 0, 2.2, 0, 16); vCyl(d, 4.1, 3.7, 8.5, glassM, 0, 4.25, 0, 16); });
     put('gt', d => { vCyl(d, 3.1, 2.9, 11, liq(0xdcefe6, 0.55), 0, 6, 0, 16); vCyl(d, 1.9, 1.9, 0.9, liq(0x6fae2e), 1.2, 12.2, 0, 10); vCyl(d, 3.5, 3.3, 14.5, glassM, 0, 7.25, 0, 16); });
     g.userData.drinks = drinks;
+    // COASTERS (Dec 12 2026, Adam: "Please add curran coasters on gus bar"): round card coasters printed in the
+    // shop's green - glasses, CURRAN, OPTICIANS, SINCE 1952 - one at each stool, one where a drink is set down, a
+    // small stack by the shelf. Looks only. Two draws for all of them (the print and the card's edge).
+    { const pr = tex(256, 256, (c, w, h) => {
+        c.clearRect(0, 0, w, h); c.fillStyle = '#e9dfc6'; c.beginPath(); c.arc(128, 128, 127, 0, 7); c.fill();
+        c.fillStyle = '#1d6b38'; c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fill();
+        c.strokeStyle = '#e9dfc6'; c.lineWidth = 3; c.beginPath(); c.arc(128, 128, 106, 0, 7); c.stroke();
+        c.lineWidth = 6; c.beginPath(); c.arc(98, 82, 19, 0, 7); c.stroke(); c.beginPath(); c.arc(158, 82, 19, 0, 7); c.stroke();
+        c.beginPath(); c.moveTo(117, 79); c.quadraticCurveTo(128, 70, 139, 79); c.stroke();
+        c.beginPath(); c.moveTo(79, 78); c.lineTo(62, 72); c.moveTo(177, 78); c.lineTo(194, 72); c.stroke();
+        c.fillStyle = '#e9dfc6'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        const fit = (t, px, y, max) => { c.font = 'bold ' + px + 'px Arial'; const m = c.measureText(t).width; if (m > max) c.font = 'bold ' + Math.floor(px * max / m) + 'px Arial'; c.fillText(t, 128, y); };
+        fit('CURRAN', 44, 148, 178); fit('OPTICIANS', 25, 178, 150); fit('SINCE 1952', 16, 203, 100);
+      }), top = new THREE.CircleGeometry(5.25, 28), edge = new THREE.CylinderGeometry(5.25, 5.25, 0.3, 28, 1, true);
+      top.rotateX(-Math.PI / 2); top.translate(0, 0.3, 0); edge.translate(0, 0.15, 0);
+      const spots = [[-195, 118, 0.3], [-65, 118, -0.5], [65, 118, 0.7], [195, 118, -0.2], [BARMAN.x + 24, BARMAN.glassZ + ROOM.z, 0.1]];
+      for (let k = 0; k < 5; k++) spots.push([-128 + (k % 2) * 0.6, 84 + (k % 3) * 0.4, (4 - k) * 0.9 + 0.2, k * 0.31]);   // the top one faces the stools
+      const cm = [[top, std({ map: pr, roughness: 0.85, envMapIntensity: 0.08, alphaTest: 0.5 })], [edge, std({ color: 0xe2d6ba, roughness: 0.9, envMapIntensity: 0.05 })]].map(([geo, mat]) => {
+        const m = new THREE.InstancedMesh(geo, mat, spots.length); m.receiveShadow = true; m.userData.noWalk = 1; m.frustumCulled = false; g.add(m); return m; }), ob = new THREE.Object3D();
+      spots.forEach((p, i) => { ob.position.set(p[0], FLOOR + 110 + (p[3] || 0), -ROOM.z + p[1]); ob.rotation.set(0, p[2], 0); ob.updateMatrix(); for (const m of cm) m.setMatrixAt(i, ob.matrix); });
+      for (const m of cm) m.instanceMatrix.needsUpdate = true;
+      g.userData.coasters = spots.length; }
     vPlant(g, 'dief', -480, FLOOR, -380, 100, 1.2); vPlant(g, 'geranium', 206, FLOOR + 110, -ROOM.z + 92, 60, 0.3);   // PLANTS: a corner, and the end of the bar
     return g;
   }
@@ -3490,7 +3748,7 @@ const R3 = (function () {
   function felt(mat, bed) {
     mat.userData.plain = mat.onBeforeCompile;
     mat.userData.felt = sh => {
-      sh.uniforms.uWearMap = { value: S.wearT || (S.wearT = wearTex()) }; sh.uniforms.uWear = S.uWear; sh.uniforms.uHalf = { value: new THREE.Vector2(TW / 2, TH / 2) };
+      sh.uniforms.uWearMap = { value: S.wearT || (S.wearT = wearTex()) }; sh.uniforms.uWear = S.uWear; sh.uniforms.uHalf = { value: S.uHalf || (S.uHalf = new THREE.Vector2(TW / 2, TH / 2)) };   // TABLE SIZES: one value, moved by S.setTable
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + FELT_V).replace('#include <project_vertex>', '#include <project_vertex>\n\tvTbl = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FELT_F)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (bed ? '\tdiffuseColor.rgb *= 1.0 + ( texture2D( uWearMap, vTbl / ( uHalf * 2.0 ) + 0.5 ).r - 0.502 ) * uWear;\n' : ''))
@@ -3611,7 +3869,7 @@ const R3 = (function () {
     S.mk.kitchen.rotation.x = -Math.PI / 2; S.mk.kitchen.position.copy(V(HEAD_X / 2, TH / 2, 0.05)); S.mk.kitchen.visible = false; S.scene.add(S.mk.kitchen);
     for (let p = 0; p < 6; p++) { const m = ring(PK[p].r + 1.2, PK[p].r + 2.2, basic(0xffffff, 0.3)); m.position.copy(V(PK[p].x, PK[p].z, RAIL_H + 0.6)); S.mk.pk.push(m); }
     S.guideG = new THREE.Group(); S.scene.add(S.guideG);
-    S.gm = { white: basic(0xffffff, 0.82), gold: basic(0xffd65a, 0.92), dash: basic(0xffffff, 0.6), ghost: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false }) };
+    S.gm = { white: basic(0xffffff, 0.82), gold: basic(0xffd65a, 0.92), opp: basic(0x78dcff, 0.8), dash: basic(0xffffff, 0.6), ghost: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false }) };
     S.ghost = mesh(new THREE.SphereGeometry(R, 20, 14), S.gm.ghost); S.ghost.visible = false; S.scene.add(S.ghost);
   }
 
@@ -3766,6 +4024,30 @@ const R3 = (function () {
     S.lookT = 0;   // LOOK: the shaders are rebuilt for the new detail - look at them again in a moment
     S.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
     if (S.w > 1) r.setSize(S.w, S.h, false);
+  };
+  // TABLE SIZES: after tableSize() changed the playing surface, build the 3-D table again at the new size. The room,
+  // the lamp and the lights stay; the table's materials are kept (made once in buildTable), its shapes are made again.
+  S.setTable = function () {
+    if (!S.ready || CXc === TW / 2) return;
+    CXc = TW / 2; CZc = TH / 2; S.CX = CXc; S.CZ = CZc; pkBuild();   // S.CX / S.CZ: the players stand by them (Actors)
+    const keep = new Set(Object.values(S.mats)), old = S.tableG;
+    if (old) {
+      S.scene.remove(old);
+      old.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        for (const m of o.material ? [].concat(o.material) : []) if (!keep.has(m)) { if (m.map) m.map.dispose(); m.dispose(); }
+      });
+    }
+    buildTable(S.scene);
+    const Q = QUAL[S.quality] || {}; if (S.floorShade) S.floorShade.visible = S.lookOn && !Q.shadow;
+    const mk = S.mk;
+    if (mk) {
+      mk.kitchen.geometry.dispose(); mk.kitchen.geometry = new THREE.PlaneGeometry(HEAD_X, TH); mk.kitchen.position.copy(V(HEAD_X / 2, TH / 2, 0.05));
+      for (let p = 0; p < 6; p++) mk.pk[p].position.copy(V(PK[p].x, PK[p].z, RAIL_H + 0.6));
+    }
+    if (S.uHalf) S.uHalf.set(TW / 2, TH / 2);
+    for (const k in WBOX) delete WBOX[k];   // the walking boxes held the old table
+    S.envKey = null; S.envSet(); Actors.sizeT();   // the reflections hold the cloth: made again at the new size
   };
   S.setCloth = function (name) {
     const c = CLOTHS[name] || CLOTHS.green;
@@ -4073,8 +4355,8 @@ const R3 = (function () {
     const z = playing && mode.zone;
     mk.zone.visible = mk.zoneFill.visible = !!z;
     if (z) { for (const m of [mk.zone, mk.zoneFill]) { m.position.set(z[0] - CXc, 0.07, z[1] - CZc); m.scale.setScalar(z[2]); } }
-    const call = playing && G.state === 'aim' && mode.needsCall(sim);
-    for (let p = 0; p < 6; p++) { const m = mk.pk[p]; m.visible = !!call; if (call) { const on = mode.called === p; m.material = on ? S.gm.gold : mk.pk0 || (mk.pk0 = m.material); if (!on) m.material.opacity = 0.2 + 0.15 * Math.sin(time * 5); } }
+    const pmk = playing && mode.pocketMarks ? mode.pocketMarks(sim, G.state === 'aim' || (G.state === 'aiaim' && mode.callShot)) : null;   // MORE GAMES
+    for (let p = 0; p < 6; p++) { const m = mk.pk[p], k = pmk ? pmk[p] : 0; m.visible = !!k; if (k) { m.material = k === 2 ? S.gm.gold : k === 3 ? S.gm.opp : mk.pk0 || (mk.pk0 = m.material); if (k === 1) m.material.opacity = 0.2 + 0.15 * Math.sin(time * 5); } }
     // actors
     Actors.update(G, time, dt * (G.timeScale || 1), S);
     if (S.pvLight.visible !== !!S.preview) S.pvLight.visible = !!S.preview;
@@ -4199,10 +4481,12 @@ const Photos = {
 };
 
 const Actors = (function () {
-  const NONE = { list: [], shooterEngaged: true, preview: null, setup() { }, clear() { }, update() { }, busy() { return false; }, setPreview() { }, refreshPlates() { } };
+  const NONE = { list: [], shooterEngaged: true, preview: null, setup() { }, clear() { }, update() { }, busy() { return false; }, setPreview() { }, refreshPlates() { }, sizeT() { } };
   if (typeof THREE === 'undefined') return NONE;
-  const V3 = THREE.Vector3, BED = 79, HX = TW / 2 + OUT, HZ = TH / 2 + OUT;
+  const V3 = THREE.Vector3, BED = 79;
+  let HX = TW / 2 + OUT, HZ = TH / 2 + OUT;
   const A = { list: [], shooterEngaged: true, preview: null, npc: null };
+  A.sizeT = () => { HX = TW / 2 + OUT; HZ = TH / 2 + OUT; };   // TABLE SIZES: the table's outer edge, for a new size
   const tv = () => new V3();
   const hipC = tv(), shC = tv(), spine = tv(), sx = tv(), shL = tv(), shR = tv(), hipL = tv(), hipR = tv(), mid = tv(), end = tv(), t1 = tv(), t2 = tv(), t3 = tv(), pole = tv(),
     X = tv(), Y = tv(), Z = tv(), UP = new V3(0, 1, 0), mtx = new THREE.Matrix4(), fL = tv(), fR = tv(), wL = tv(), wR = tv(), cA = tv(), cB = tv(), cD = tv(), headW = tv(), chestW = tv();
@@ -4645,6 +4929,54 @@ const Actors = (function () {
     cD.addScaledVector(t2, -cD.dot(t2)); if (cD.lengthSq() < 1e-6) cD.set(1, 0, 0).addScaledVector(t3, -t3.x).addScaledVector(t2, -t2.x); cD.normalize();
     pl.copy(cD).multiplyScalar(Math.sqrt(1 - s * s)).addScaledVector(t2, s);
   }
+  // STRETCH: sitting on the rail for a long reach - the hip forward and up onto it, the back flatter (radians, at full bend)
+  const STR = { z: 16, y: 9, p: 1.3 }, kK = tv(), kF = tv(), kP = tv(), kX = tv();
+  // the shortest distance between two segments (a0-a1, b0-b1)
+  function segSeg(a0, a1, b0, b1) {
+    const d1x = a1.x - a0.x, d1y = a1.y - a0.y, d1z = a1.z - a0.z, d2x = b1.x - b0.x, d2y = b1.y - b0.y, d2z = b1.z - b0.z, rx = a0.x - b0.x, ry = a0.y - b0.y, rz = a0.z - b0.z;
+    const A = d1x * d1x + d1y * d1y + d1z * d1z, E = d2x * d2x + d2y * d2y + d2z * d2z, f = d2x * rx + d2y * ry + d2z * rz, cl = v => Math.max(0, Math.min(1, v));
+    let s = 0, t = 0;
+    if (A < 1e-9 && E < 1e-9) { s = t = 0; }
+    else if (A < 1e-9) t = cl(f / E);
+    else { const c = d1x * rx + d1y * ry + d1z * rz; if (E < 1e-9) s = cl(-c / A); else { const bb = d1x * d2x + d1y * d2y + d1z * d2z, den = A * E - bb * bb; s = den > 1e-9 ? cl((bb * f - c * E) / den) : 0; t = (bb * s + f) / E; if (t < 0) { t = 0; s = cl(-c / A); } else if (t > 1) { t = 1; s = cl((bb - c) / A); } } }
+    const x = rx + d1x * s - d2x * t, y = ry + d1y * s - d2y * t, z = rz + d1z * s - d2z * t; return Math.sqrt(x * x + y * y + z * z);
+  }
+  // a knee on the rail's outer edge (kK) for this hip, the thigh along the rail one way (sg), the shin hanging outside (foot kF)
+  function kneeAt(hip, o, sg) {
+    const n = o.railN; t2.set(n.z * sg, 0, -n.x * sg);
+    cA.subVectors(hip, o.railP); const qt = cA.x * t2.x + cA.z * t2.z, qn = cA.x * n.x + cA.z * n.z, ky = o.railP.y + 4.5, dy = ky - hip.y;
+    kK.copy(o.railP).addScaledVector(t2, qt + Math.sqrt(Math.max(0, 44 * 44 - (2 - qn) * (2 - qn) - dy * dy))).addScaledVector(n, 2); kK.y = ky;
+    cA.subVectors(kK, hip); const L = cA.length(); if (L > 43.9) kK.copy(hip).addScaledVector(cA, 43.9 / L);
+    kF.copy(n).multiplyScalar(-22); kF.y = -37; kF.setLength(43); kF.add(kK);
+  }
+  // which knee goes up, and which way along the rail: the one whose thigh and shin keep furthest from the cue and the left
+  // arm (MEASURED: the cue-side thigh along the rail toward the cue was 0-1 cm from the cue on 5 shots of 7). The front
+  // (left) leg is preferred a little, as a player lifts the front leg; the choice holds unless another is clearly clearer.
+  function kneeUp(a, o) {
+    kX.copy(o.cueTip).addScaledVector(o.cueDir, 147);
+    let best = -1, bs = -1e9, cur = -1e9;
+    for (let i = 0; i < 4; i++) {
+      const hip = i < 2 ? hipL : hipR; kneeAt(hip, o, i % 2 ? -1 : 1);
+      const sc = Math.min(segSeg(hip, kK, o.cueTip, kX), segSeg(kK, kF, o.cueTip, kX), segSeg(hip, kK, shL, o.bridge), segSeg(kK, kF, shL, o.bridge)) + (i < 2 ? 3 : 0);
+      if (i === a.kc) cur = sc;
+      if (sc > bs) { bs = sc; best = i; }
+    }
+    if (a.kc === undefined || a.kc < 0 || bs > cur + 4) a.kc = best;
+    const hip = a.kc < 2 ? hipL : hipR; kneeAt(hip, o, a.kc % 2 ? -1 : 1); kP.subVectors(kK, hip).normalize();
+    return a.kc < 2 ? 1 : -1;
+  }
+  // a shoe: standing (yaw y0), or hanging off a knee on the rail (k), its toe down and out from the table
+  function footHang(f, y0, k, o) {
+    if (k > 0) { f.rotation.order = 'YXZ'; const n = o.railN; f.rotation.y = y0 + angDiff(Math.atan2(-n.x, -n.z), y0) * k; f.rotation.x = 1.1 * k; }
+    else { f.rotation.y = y0; if (f.rotation.x) f.rotation.x = 0; }
+  }
+  // how far short of the bridge the left hand falls, for the hip moved (dz forward, dy up) and the back at pitch p; past 1000: it cannot reach
+  function shortBy(a, e, lean, p, o, dz, dy) {
+    t2.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e)); t1.set(-lean / 50, Math.cos(p), Math.sin(p)).normalize(); t3.copy(t2).addScaledVector(t1, -t2.dot(t1)).normalize();
+    cB.copy(hipC); cB.z += dz; cB.y += dy; cB.addScaledVector(t1, 46.5).addScaledVector(t3, a.sw).sub(o.bridge); t1.copy(o.cueDir).setY(0).normalize();
+    const ba = t1.dot(cB), bdi = ba * ba - (cB.lengthSq() - 54 * 54);
+    return bdi >= 0 ? Math.max(0, ba - Math.sqrt(bdi)) : 1000 + Math.max(0, ba);
+  }
   // o: { cueTip, cueDir (local, per cm from the tip), bridge (local) } or nothing when the character is not at the table
   function pose(a, time, o) {
     const P = a.parts, bw = a.bw, e = sm(a.bend), wk = a.walk, lean = e * Math.max(0, a.lat - 10) * 0.75 * (1 - Math.max(0, Math.min(1, a.extra / 30)));   // ARMS 2: lying flat on a long reach, the shoulders stay off the cue's line
@@ -4663,11 +4995,15 @@ const Actors = (function () {
     a.xt = false;
     if (o && o.cueTip) {   // BRIDGE: can the left hand reach the cloth by the ball? Judged from where the shoulder is DOWN on the shot,
       // never from the stood-up one (judged from that, standing up made every reach a bridge-stick reach)
-      t2.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e)); t1.set(-lean / 50, Math.cos(pitch), Math.sin(pitch)).normalize(); t3.copy(t2).addScaledVector(t1, -t2.dot(t1)).normalize();
-      cB.copy(hipC).addScaledVector(t1, 46.5).addScaledVector(t3, a.sw).sub(o.bridge); t1.copy(o.cueDir).setY(0).normalize();
-      const ba = t1.dot(cB), bdi = ba * ba - (cB.lengthSq() - 54 * 54), bt = bdi >= 0 ? Math.max(0, ba - Math.sqrt(bdi)) : Math.max(0, ba);
-      a.rk = a.rk ? !(bdi >= 0 && bt < 20) : (bdi < 0 || bt > 28);
-    }
+      // STRETCH (Dec 12 2026, Adam: "Add what you recommend. Just make it right" - a leg up on the rail before the bridge
+      // stick): a reach the arm cannot make from the floor is tried again sitting on the rail (STR); only one that is too
+      // long even then takes the bridge stick. The same limits as before (28 to start, 20 to stop), each way.
+      const far = a.rk || a.sr ? shortBy(a, e, lean, pitch, o, 0, 0) >= 20 : shortBy(a, e, lean, pitch, o, 0, 0) > 28;
+      if (!far) a.rk = a.sr = false;
+      else { const b2 = shortBy(a, e, lean, STR.p * e, o, STR.z * e, STR.y * e), fits = a.sr ? b2 < 34 : a.rk ? b2 < 22 : b2 <= 28; a.sr = fits; a.rk = !fits; }
+    } else a.sr = false;
+    const st = (a.st || 0) * e;   // STRETCH: eased in by A.update - the hip slides up onto the rail and the back lies flatter
+    if (st > 0.001) { hipC.z += STR.z * st; hipC.y += STR.y * st; pitch += (STR.p * e - pitch) * (a.st || 0); }
     if (o && o.cueTip && a.rk && e > 0.01) {
       cA.copy(o.cueTip).addScaledVector(o.cueDir, 141); t2.set(Math.cos(0.3 * e), -0.3 * e, Math.sin(0.3 * e));
       const lo = 0.55 * e, hi = Math.min(pitch, 0.9 * e); a.xt = true;   // lying flatter than this over the rail looked cramped: past it, the extension
@@ -4700,12 +5036,15 @@ const Actors = (function () {
     // legs
     hipL.copy(hipC); hipL.x += 9.5 * bw; hipL.y -= 2; hipR.copy(hipC); hipR.x -= 9.5 * bw; hipR.y -= 2;
     gait(fL, 1, a.ph, wk, bw); gait(fR, -1, a.ph, wk, bw);
-    t1.set(19, 7, 24); fL.lerp(t1, e); t1.set(-9, 7, -14); fR.lerp(t1, e);
+    // STRETCH: one knee up on the rail - the leg and the way along the rail that keep it clearest of the cue and the bridge arm
+    const kl = st > 0.01 && o && o.railN ? kneeUp(a, o) : 0, kn = kl ? st : 0;   // kl: 1 the left leg, -1 the right
+    if (!kl) a.kc = -1;
+    t1.set(19, 7, 24 + 8 * (kl === -1 ? st : 0)); fL.lerp(t1, e); t1.set(-9, 7, -14 + 10 * (kl === 1 ? st : 0)); fR.lerp(t1, e);   // the standing foot a step in
     if (o && o.feet) { o.feet(fL); o.feet(fR); }
-    t1.set(0.1, 0.1, 1);
-    limb(P.thL, P.snL, hipL, fL, 44, 43, t1); P.ftL.position.set(end.x + 1.2 * e, end.y - 3.6, end.z + 5.5); P.ftL.rotation.y = 0.2 * e;
-    t1.set(-0.1, 0.1, 1);
-    limb(P.thR, P.snR, hipR, fR, 44, 43, t1); P.ftR.position.set(end.x - 2.5 * e, end.y - 3.6, end.z + 5.5 - 2 * e); P.ftR.rotation.y = -0.55 * e;
+    t1.set(0.1, 0.1, 1); if (kl === 1) { fL.lerp(kF, kn); t1.lerp(kP, kn); }
+    limb(P.thL, P.snL, hipL, fL, 44, 43, t1); P.ftL.position.set(end.x + 1.2 * e * (kl === 1 ? 1 - kn : 1), end.y - 3.6 + (kl === 1 ? 2 * kn : 0), end.z + 5.5 * (kl === 1 ? 1 - kn : 1)); footHang(P.ftL, 0.2 * e, kl === 1 ? kn : 0, o);
+    t1.set(-0.1, 0.1, 1); if (kl === -1) { fR.lerp(kF, kn); t1.lerp(kP, kn); }
+    limb(P.thR, P.snR, hipR, fR, 44, 43, t1); P.ftR.position.set(end.x - 2.5 * e * (kl === -1 ? 1 - kn : 1), end.y - 3.6 + (kl === -1 ? 2 * kn : 0), end.z + (5.5 - 2 * e) * (kl === -1 ? 1 - kn : 1)); footHang(P.ftR, -0.55 * e, kl === -1 ? kn : 0, o);
     // arms
     const sw2 = Math.sin(a.ph * Math.PI * 2) * 13 * wk;
     wL.copy(shL); wL.x += 3; wL.y -= 53; wL.z += -sw2 + 2;
@@ -4860,7 +5199,7 @@ const Actors = (function () {
     for (const m of a.mats) { m.opacity = o; if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr || o > 0.6; m.needsUpdate = true; } }
     a.parts.plate.material.opacity = o; a.g.visible = o > 0.03;
   }
-  const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null, rest: null }, ballW = tv();
+  const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null, rest: null, railP: tv(), railN: tv() }, ballW = tv();
 
   A.update = function (G, time, dt, S) {
     const bar = S.venue === 'bar' && S.venueG && S.venueG.bar;
@@ -4912,6 +5251,7 @@ const Actors = (function () {
       a.rx = a.x + (a.sx_ || 0) * e; a.rz = a.z + (a.sz_ || 0) * e;
       a.g.position.set(a.rx, S.FLOOR, a.rz); a.g.rotation.y = a.yaw; a.g.scale.set(a.hs * a.hand, a.hs, a.hs);
       let o = null;
+      a.st = (a.st || 0) + ((atTable && a.eng && a.sr ? 1 : 0) - (a.st || 0)) * Math.min(1, dt * 4);   // STRETCH: onto the rail and off it again
       if (atTable && a.eng) {
         const tip = S.cue.position, th = G.aimShown, dx = Math.cos(th), dz = Math.sin(th);
         toLocal(a, tip.x, tip.y, tip.z, O.cueTip); toLocal(a, tip.x - dx, tip.y + 0.07, tip.z - dz, O.cueDir); O.cueDir.sub(O.cueTip);
@@ -4921,6 +5261,11 @@ const Actors = (function () {
           const over = Math.max(Math.abs(a.rx + lx * c0 + lz * s0) - TW / 2, Math.abs(a.rz - lx * s0 + lz * c0) - TH / 2);
           return 3.8 * sm(Math.max(0, Math.min(1, (over + 9) / 5))) / a.hs;
         };
+        { // STRETCH: the rail in front of the player in the player's own frame - its outer edge (O.railP, at the rail's top) and inward normal (O.railN)
+          const zs = Math.abs(a.rz) - HZ > Math.abs(a.rx) - HX, sx = Math.sign(a.rx || 1), sz = Math.sign(a.rz || 1);
+          const ex = zs ? Math.max(-HX, Math.min(HX, a.rx)) : sx * HX, ez = zs ? sz * HZ : Math.max(-HZ, Math.min(HZ, a.rz));
+          toLocal(a, ex, 3.8, ez, O.railP); toLocal(a, ex - (zs ? 0 : sx), 3.8, ez - (zs ? sz : 0), O.railN); O.railN.sub(O.railP).setY(0).normalize();
+        }
         O.feet = f => { // keep shoes off the table
           const c0 = Math.cos(a.yaw), s0 = Math.sin(a.yaw), lx = f.x * a.hs * a.hand, lz = f.z * a.hs;
           let wx = a.rx + lx * c0 + lz * s0, wz = a.rz - lx * s0 + lz * c0;
@@ -5037,6 +5382,7 @@ const Game = {
   charging: false, keys: {}, hold: false,
 
   start(mode, onEnd) {
+    Table.apply(mode);   // TABLE SIZES: before anything is laid on it
     this.mode = mode; this.onEnd = onEnd; this.sim = new Sim(true);
     this.state = 'off'; this.paused = false; this.cueVis = 0; this.hitAt = null; Chalk.reset();
     Replay.clear(); Venue.refresh(); Media.show();
@@ -5056,7 +5402,7 @@ const Game = {
     this.mode.startRack(this.sim);
     if (this.mode.kind === 'match' && this.mode.rackNo > 0) {
       const m = this.mode;
-      UI.banner((m.game === '8' ? '8-Ball' : '9-Ball') + ' · Rack ' + m.rackNo, m.players[m.breaker].name + ' to break', 1.5);
+      UI.banner(gameName(m.game) + ' · Rack ' + m.rackNo, m.players[m.breaker].name + ' to break', 1.5);
     }
     this.beginTurn();
   },
@@ -5081,11 +5427,14 @@ const Game = {
     UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human);
     if (this.human) {
       this.state = 'aim';
-      if (mode.bih) UI.toast(mode.kitchen ? 'Place the cue ball behind the line, then break' : 'Ball in hand — drag the cue ball anywhere', 'info');
-      else if (mode.needsCall(sim)) UI.toast('On the 8 — tap a pocket to call it', 'info');
+      const g = mode.kind === 'match' ? mode.game : '';
+      if (mode.bih) UI.toast(mode.kitchen ? 'Place the cue ball behind the line' + (mode.isBreak ? ', then break' : '') + (g === '1p' && mode.isBreak ? ' — tap the foot pocket you want' : '') : 'Ball in hand — drag the cue ball anywhere', 'info');
+      else if (g === '8' && mode.needsCall(sim)) UI.toast('On the 8 — tap a pocket to call it', 'info');
+      // MORE GAMES: say once a match how calling works
+      if (mode.callShot && !mode.callTold && mode.needsCall(sim)) { mode.callTold = 1; UI.toast('Call shot: the aim calls the ball and pocket (gold ring). Tap a pocket to change it', 'info'); }
     } else {
       this.state = 'think'; this.thinkT = 0; this.plan = null;
-      this.planGen = AI.plan(sim, mode.aiContext(sim), this.stats, { bih: mode.bih && !mode.isBreak });
+      this.planGen = AI.plan(sim, mode.aiContext(sim), this.stats, { bih: mode.bih && !mode.isBreak, kitchen: !!(mode.bih && mode.kitchen && !mode.isBreak) });
     }
     UI.thinking(!this.human);
   },
@@ -5130,7 +5479,7 @@ const Game = {
         const k = Math.min(1, a.t), e = k * k * (3 - 2 * k);
         this.aimShown = a.a0 + a.da * e;
         this.cuePull = this.power * 22 * Math.max(0, (k - 0.55) / 0.45);
-        if (k >= 1) { mode.called = this.plan.call; this.fire(this.plan.th, this.plan.v, this.plan.a, this.plan.b); }
+        if (k >= 1) { mode.called = this.plan.call; mode.calledBall = this.plan.cb === undefined ? null : this.plan.cb; this.fire(this.plan.th, this.plan.v, this.plan.a, this.plan.b); }
         break;
       }
       case 'stroke': {
@@ -5174,6 +5523,7 @@ const Game = {
     this.spin = { a: p.a, b: p.b }; UI.spinDot(); UI.power(this.power);
     this.anim = { t: 0, a0: this.aimShown, da: angDiff(p.th, this.aimShown), dur: (R3.active ? 1.25 : 0.75) + Math.random() * 0.35 };
     this.aim = p.th; this.state = 'aiaim';
+    if (this.mode.callShot) { this.mode.called = p.call; this.mode.calledBall = p.cb; UI.hud(); }   // MORE GAMES: the computer's call shows as it lines up
     this.computeGuide(p.v);
   },
 
@@ -5197,7 +5547,7 @@ const Game = {
     if (this.state !== 'aim' || !this.human) return;
     const mode = this.mode;
     if (this.power < 0.03) { this.power = 0; UI.power(0); this.guideDirty = true; return; }
-    if (mode.needsCall(this.sim) && mode.called === null) { UI.toast('Tap a pocket to call the 8 first', 'info'); this.power = 0; UI.power(0); return; }
+    if (mode.needsCall(this.sim) && mode.called === null && !mode.callShot) { UI.toast(mode.game === '1p' ? 'Tap the foot pocket you want first' : 'Tap a pocket to call the 8 first', 'info'); this.power = 0; UI.power(0); return; }   // MORE GAMES: no call in 10-Ball or Straight Pool = a safety
     const cue = Cue.cur(), v = Stat.vmax(this.stats) * powCurve(this.power) * (mode.isBreak ? cue.brk : 1);   // CUES: the break cue on the break
     const cfx = Chalk.shot(this.spin, this.stats);   // CHALK: what the tip does to this shot
     const sq = -cue.sq * Math.max(-1, Math.min(1, this.spin.a / Stat.maxSpin(this.stats)));   // CUES: squirt - side spin pushes the ball off the aim a little
@@ -5273,7 +5623,23 @@ const Game = {
     this.guide = gd;
     // auto-call the pocket the 8 is heading for unless the player chose one
     const mode = this.mode;
-    if (this.human && !this.manualCall && mode.needsCall(sim)) {
+    if (this.human && mode.callShot && mode.needsCall(sim)) {   // MORE GAMES: the call follows the aim (ball and pocket)
+      const pk = s.ev.pocketed.filter(e => e.n !== 0), dirPk = n => {   // the pocket the first ball is sent toward, if it is near one
+        if (!gd.hit || gd.first !== n) return null; const o = sim.ball(n); let best = 0.9, out = null;
+        for (let p = 0; p < 6; p++) { const P = POCKETS[p], dx = P.ax - o.x, dy = P.ay - o.y, d = Math.hypot(dx, dy), cs = (dx * gd.dir[0] + dy * gd.dir[1]) / d; if (cs > best) { best = cs; out = p; } }
+        return out; };
+      const before = mode.called + ':' + mode.calledBall;
+      if (this.manualCall) {   // a tapped pocket stays; the ball is the one the aim sends there, else the first ball hit
+        const e = pk.find(e => e.p === mode.called); mode.calledBall = e ? e.n : gd.hit ? gd.first : null;
+      } else {
+        const e = pk.find(e => e.n === gd.first) || pk[0];
+        if (e) { mode.calledBall = e.n; mode.called = e.p; }
+        else { const p = gd.hit ? dirPk(gd.first) : null; mode.called = p; mode.calledBall = p === null ? null : gd.first; }
+      }
+      if (before !== mode.called + ':' + mode.calledBall) UI.hud();
+    } else if (this.human && mode.kind === 'match' && mode.game === '1p' && mode.isBreak && !this.manualCall) {
+      mode.called = sim.cue().y < MID_Y ? 2 : 5;   // One-Pocket: the foot pocket on the cue ball's side until one is tapped
+    } else if (this.human && !this.manualCall && mode.needsCall(sim) && mode.game === '8') {
       let call = null;
       if (gd.hit && gd.first === 8) {
         if (gd.objPocket !== undefined) call = gd.objPocket;
@@ -5295,7 +5661,7 @@ const Game = {
     const camView = R3.active && R3.cam.mode !== 'top', sc = this.pxs();
     if (canAim && w) {
       if (mode.needsCall(sim)) {
-        for (let p = 0; p < 6; p++) { const P = POCKETS[p]; if (Math.hypot(w[0] - P.x, w[1] - P.y) < Math.max(11, 26 / sc)) { mode.called = p; this.manualCall = true; Snd.ui(); return; } }
+        for (const p of mode.callable ? mode.callable() : [0, 1, 2, 3, 4, 5]) { const P = POCKETS[p]; if (Math.hypot(w[0] - P.x, w[1] - P.y) < Math.max(11, 26 / sc)) { mode.called = p; this.manualCall = true; Snd.ui(); this.guideDirty = true; return; } }
       }
       const dC = Math.hypot(w[0] - c.x, w[1] - c.y), slop = Math.max(2.4 * R, 24 / sc);
       if (mode.bih && dC < slop) { this.drag = { id, type: 'cue', dx: c.x - w[0], dy: c.y - w[1] }; return; }
@@ -5486,6 +5852,23 @@ const Venue = {
   },
   // the arena's crowd, after a good shot (k 0.5) or a rack won (k 1)
   cheer(k) { if (this.now !== 'arena') return; Snd.crowd(k); if (R3.active && R3.cheer) R3.cheer(k); }
+};
+
+// TABLE SIZES: which table a game is played on (Settings -> TABLE SIZE). Auto goes by the room: the dive bar's bar box
+// is 7 ft, the basement's table 8 ft, the pool hall and the arena 9 ft. Drills and set challenges are laid out on a
+// 9 ft table and always use one; matches and the free table take the setting.
+const Table = {
+  setting() { const v = Save.data && Save.data.settings && Save.data.settings.table; return v === 7 || v === 8 || v === 9 ? v : 'auto'; },
+  pick(mode) {
+    if (!mode || !(mode.kind === 'match' || (mode.kind === 'clear' && mode.free))) return 9;
+    const s = this.setting(); if (s !== 'auto') return s;
+    const room = Venue.pick(mode); return room === 'bar' ? 7 : room === 'basement' ? 8 : 9;
+  },
+  apply(mode) {
+    if (!tableSize(this.pick(mode))) return;
+    if (R3.ready && R3.setTable) R3.setTable();
+    if (View.area) View.layout(View.w, View.h, View.area);
+  }
 };
 
 // VENUE EXTRAS (added Dec 6 2026 in the Shot Reader copy of the game. Adam: "Create a side game of
@@ -6293,7 +6676,7 @@ const Arcade = {
 // ============================================================
 function wallScore() {
   if (!R3.ready || !R3.wallScore) return; const m = Game.mode, P = m && m.players;
-  R3.wallScore(m && m.kind === 'match' && P && P.length === 2 ? { a: P[0].name, b: P[1].name, sa: m.score[0], sb: m.score[1], to: m.raceTo } : null);
+  R3.wallScore(m && m.kind === 'match' && P && P.length === 2 ? { a: P[0].name, b: P[1].name, sa: m.score[0], sb: m.score[1], to: m.raceTo, lab: raceName(m.game, m.raceTo), pts: m.game === '14' } : null);
 }
 // Made on the spot (no sound files): low chatter and glasses in the dive bar, a quieter murmur in the pool hall, the
 // water heater's hum in the basement, a crowd between shots in the arena. Only during a match, in 3-D, with Sound on
@@ -6740,7 +7123,10 @@ const Gfx = {
     Media.show(); Media.sync();
   }
 };
-function gameName(g) { return g === '8' ? '8-Ball' : '9-Ball'; }
+function gameName(g) { return g === '8' ? '8-Ball' : g === '10' ? '10-Ball' : g === '14' ? 'Straight Pool' : g === '1p' ? 'One-Pocket' : '9-Ball'; }
+// MORE GAMES: Straight Pool is played to a number of points, the rest to a number of racks (games)
+function raceName(g, r) { return g === '14' ? 'To ' + r + ' points' : 'Race to ' + r; }
+const RACES14 = [25, 50, 100];
 function mb(n, off) { return '<i class="mb' + (n > 8 ? ' s' : '') + (off ? ' off' : '') + '" style="--c:' + ballCss(n) + '"></i>'; }
 function fmtTime(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
@@ -6804,11 +7190,18 @@ const UI = {
           const g = m.groups[i];
           if (!g) bl = m.isBreak ? '' : 'Open table';
           else { const lo = g === 'solid' ? 1 : 9; for (let n = lo; n < lo + 7; n++) bl += mb(n, on.indexOf(n) < 0); bl += mb(8, on.indexOf(8) < 0 || !m.onEight(sim, i)); }
-        }
+        } else if (m.game === '1p') {   // MORE GAMES: balls in your pocket (below 0 = owed), and which ring is yours
+          const c = m.cnt[i]; bl = c < 0 ? 'Owes ' + (-c) : c + ' of 8';
+          if (!m.isBreak && m.pk1[i] !== null) bl += ' · ' + (m.turn === i ? 'gold' : 'blue') + ' ring';
+        } else if (m.callShot && m.turn === i && !m.over && m.needsCall(sim)) {   // MORE GAMES: the call
+          bl = m.calledBall !== null && m.called !== null ? 'Call ' + mb(m.calledBall) + ' · gold ring' : m.isBreak ? '' : 'No call · a safety';
+        } else if (m.game === '14' && m.fouls[i]) bl = m.fouls[i] + (m.fouls[i] > 1 ? ' fouls' : ' foul') + ' in a row';
         set(i ? P1 : P0, m.players[i].name, m.score[i], bl, m.turn === i && !m.over, m.players[i]);
       }
-      $('midT').innerHTML = gameName(m.game) + '<i class="sep"> · </i><span style="white-space:nowrap">Race to ' + m.raceTo + '</span>';
-      if (m.game === '9') { let s = ''; for (let n = 1; n <= 9; n++) s += mb(n, on.indexOf(n) < 0); $('midS').innerHTML = s; }
+      $('midT').innerHTML = gameName(m.game) + '<i class="sep"> · </i><span style="white-space:nowrap">' + raceName(m.game, m.raceTo) + '</span>';
+      if (m.game === '9' || m.game === '10') { let s = ''; for (let n = 1; n <= +m.game; n++) s += mb(n, on.indexOf(n) < 0); $('midS').innerHTML = s; }
+      else if (m.game === '14') $('midS').textContent = m.isBreak ? 'Break' : on.length + (on.length === 1 ? ' ball' : ' balls');
+      else if (m.game === '1p') $('midS').textContent = m.isBreak ? 'Break · pick a pocket' : '8 to win';
       else $('midS').textContent = m.isBreak ? 'Break' : m.open ? 'Open' : '';
     } else if (m.kind === 'set') {
       const n = m.cfg.shots.length;
@@ -6907,9 +7300,12 @@ const UI = {
       '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' +
       '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' +
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
+      '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' +
+      '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' +
+      '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>' +
       '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, leveling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>' +
       '<b>Cues</b><ul><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>, Gus: tap <b>☰</b>, then <b>Order a drink</b>, or walk up to the bar. <b>Chat with Gus</b> for pool tips and bar talk. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings. So does the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the pool hall and the arena (Settings, <b>Table size</b>).</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>, Gus: tap <b>☰</b>, then <b>Order a drink</b>, or walk up to the bar. <b>Chat with Gus</b> for pool tips and bar talk. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -6930,6 +7326,8 @@ const UI = {
       '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + k[0].toUpperCase() + k.slice(1) + '</button>').join('') + '</div></div>' +
       '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends and the first club players at the dive bar, the rest in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
+      '<div>' + lab + 'TABLE SIZE</div><div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="setTable" data-v="' + o[0] + '" class="' + (Table.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
+      '<div class="note" style="text-align:left;margin-top:6px">Auto: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the pool hall and the arena. Drills and challenges are always on 9 ft.' + (inGame ? ' A new size starts with the next game.' : '') + '</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       (R3.active ? '<div>' + lab + 'ROOM SOUND</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setAmb" data-v="' + o[0] + '" class="' + ((s.amb !== false) === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Each room’s background sound, and the announcer in the arena.</div></div>' : '') +
       (PROS_ON ? '<div>' + lab + 'PRO AIM GUIDE</div><div class="seg">' + [['short', 'Short'], ['full', 'Full']].map(o => '<button data-act="setProGuide" data-v="' + o[0] + '" class="' + ((s.proGuide === 'full') === (o[0] === 'full') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Against a pro: a short line for the object ball and none for the cue ball after contact.</div></div>' : '') +
@@ -7036,7 +7434,8 @@ const UI = {
       tour.map((o, i) => { const done = i < prog, locked = i > prog; return '<button class="item boss' + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="proMatch" data-v="' + i + '"' + (locked ? ' disabled' : '') + '>' + ava(o) + '<div class="tx"><b>' + esc(o.name) + '</b><small>' + gameName(o.game) + ', race to 3</small></div><div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>'; }).join('') + '</div>' +
       '<div class="note" style="text-align:left">EXHIBITION</div><div class="card list">' +
       '<div class="seg">' + others.map(o => '<button data-act="exOpp" data-v="' + o.id + '" class="' + (this.ex.opp === o.id ? 'on' : '') + '">' + esc(o.name) + '</button>').join('') + '</div>' +
-      '<div class="seg">' + ['8', '9'].map(g => '<button data-act="exGame" data-v="' + g + '" class="' + (this.ex.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + [1, 3, 5].map(r => '<button data-act="exRace" data-v="' + r + '" class="' + (this.ex.race === r ? 'on' : '') + '">Race to ' + r + '</button>').join('') + '</div>' +
+      '<div class="seg">' + GAMES.map(g => '<button data-act="exGame" data-v="' + g + '" class="' + (this.ex.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + '</div>' +
+      '<div class="seg">' + (this.ex.game === '14' ? RACES14.map(r => '<button data-act="exPts" data-v="' + r + '" class="' + ((this.ex.pts || 25) === r ? 'on' : '') + '">' + r + ' points</button>') : [1, 3, 5].map(r => '<button data-act="exRace" data-v="' + r + '" class="' + (this.ex.race === r ? 'on' : '') + '">Race to ' + r + '</button>')).join('') + '</div>' +
       '<div class="row"><button class="btn gold" data-act="exPlay">Play Exhibition</button><button class="btn" data-act="free" data-v="9" data-who="pro">Practice Table</button></div></div>');
   },
 
@@ -7045,12 +7444,13 @@ const UI = {
     this.tp = this.tp || { game: '8', race: 1, n1: 'Player 1', n2: 'Player 2' };
     const t = this.tp;
     this.screen(this.head('2 Players', 'home') + '<div class="card list"><label class="f">Player 1<input id="tp1" maxlength="14" value="' + esc(t.n1) + '"></label><label class="f">Player 2<input id="tp2" maxlength="14" value="' + esc(t.n2) + '"></label>' +
-      '<div class="seg">' + ['8', '9'].map(g => '<button data-act="tpGame" data-v="' + g + '" class="' + (t.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + [1, 2, 3, 5].map(r => '<button data-act="tpRace" data-v="' + r + '" class="' + (t.race === r ? 'on' : '') + '">Race to ' + r + '</button>').join('') + '</div>' +
+      '<div class="seg">' + GAMES.map(g => '<button data-act="tpGame" data-v="' + g + '" class="' + (t.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + '</div>' +
+      '<div class="seg">' + (t.game === '14' ? RACES14.map(r => '<button data-act="tpPts" data-v="' + r + '" class="' + ((t.pts || 25) === r ? 'on' : '') + '">' + r + ' points</button>') : [1, 2, 3, 5].map(r => '<button data-act="tpRace" data-v="' + r + '" class="' + (t.race === r ? 'on' : '') + '">Race to ' + r + '</button>')).join('') + '</div>' +
       '<div class="note" style="text-align:left">Both players get the same ratings (70 across the board). Take turns on this device.</div>' +
       '<button class="btn gold" data-act="tpPlay">Rack \'em</button></div>');
   },
   freeMenu() {
-    this.screen(this.head('Free Table', 'home') + '<div class="card list"><div class="note" style="text-align:left">Ball in hand on every shot, balanced ratings, no fouls counted. The table re-racks when it is cleared.</div><div class="row"><button class="btn gold" data-act="free" data-v="8" data-who="guest">8-Ball rack</button><button class="btn gold" data-act="free" data-v="9" data-who="guest">9-Ball rack</button><button class="btn gold" data-act="free" data-v="15" data-who="guest">15 balls</button></div></div>');
+    this.screen(this.head('Free Table', 'home') + '<div class="card list"><div class="note" style="text-align:left">Ball in hand on every shot, balanced ratings, no fouls counted. The table re-racks when it is cleared.</div><div class="row"><button class="btn gold" data-act="free" data-v="8" data-who="guest">8-Ball rack</button><button class="btn gold" data-act="free" data-v="9" data-who="guest">9-Ball rack</button></div><div class="row"><button class="btn gold" data-act="free" data-v="10" data-who="guest">10-Ball rack</button><button class="btn gold" data-act="free" data-v="15" data-who="guest">15 balls</button></div></div>');
   },
 
   // ---------- versus & results ----------
@@ -7058,7 +7458,7 @@ const UI = {
     this.vsGo = go;
     const keys = STAT_KEYS;
     const side = p => '<div class="side">' + ava(p) + '<b>' + esc(p.name) + '</b><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div>' + keys.map(k => '<div class="st"><span>' + k.toUpperCase() + '</span><div class="bar"><i style="width:' + p.stats[k] + '%"></i></div><b>' + p.stats[k] + '</b></div>').join('') + '</div>';
-    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">' + (boss === 'BOSSES' ? 'BATTLE THE BOSSES' : 'BOSS FIGHT') + '</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · RACE TO ' + race + ' · ' + VENUES[Venue.pick({ kind: 'match', players: [me, opp] })].toUpperCase() + '</div>' +
+    this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">' + (boss === 'BOSSES' ? 'BATTLE THE BOSSES' : 'BOSS FIGHT') + '</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · ' + raceName(game, race).toUpperCase() + ' · ' + VENUES[Venue.pick({ kind: 'match', players: [me, opp] })].toUpperCase() + '</div>' +
       '<div class="card vs">' + side(me) + '<div class="mid">VS</div>' + side(opp) + '</div>' +
       '<div class="row"><button class="btn" data-act="vsBack">Back</button><button class="btn gold" data-act="vsGo">Break!</button></div><div style="flex:1"></div>');
   },
@@ -7233,22 +7633,24 @@ Object.assign(UI.acts, {
   upStat: d => { const c = Save.data.career; if (c.sp > 0 && c.stats[d.v] < MAX_STAT) { c.stats[d.v]++; c.sp--; Save.store(); const y = $('screen').scrollTop; UI.career('player'); $('screen').scrollTop = y; } },
   drill: d => playDrill(d.v),
   chall: d => playChall(d.v),
-  free: d => playFree(d.v, d.who),
+  free: d => playFree(['8', '9', '10', '15'].indexOf(d.v) >= 0 ? d.v : '9', d.who),
   tourMatch: d => playTour(+d.v),
   houseMatch: d => playHouse(+d.v),   // HOUSE MATCH
   proHub: d => UI.proHub(d.v),
   proMatch: d => { const o = proTour(UI.proId)[+d.v]; if (o) playPro(UI.proId, o, o.game, 3, +d.v); },
   exOpp: d => { UI.ex.opp = d.v; UI.proHub(UI.proId); },
-  exGame: d => { UI.ex.game = d.v; UI.proHub(UI.proId); },
+  exGame: d => { if (GAMES.indexOf(d.v) >= 0) UI.ex.game = d.v; UI.proHub(UI.proId); },
   exRace: d => { UI.ex.race = +d.v; UI.proHub(UI.proId); },
-  exPlay: () => { const o = proById(UI.ex.opp) || CLUB.find(c => c.id === UI.ex.opp); if (o) playPro(UI.proId, o, UI.ex.game, UI.ex.race, null); },
-  tpGame: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; UI.tp.game = d.v; UI.two(); },
+  exPts: d => { if (RACES14.indexOf(+d.v) >= 0) UI.ex.pts = +d.v; UI.proHub(UI.proId); },   // MORE GAMES
+  exPlay: () => { const o = proById(UI.ex.opp) || CLUB.find(c => c.id === UI.ex.opp); if (o) playPro(UI.proId, o, UI.ex.game, UI.ex.game === '14' ? UI.ex.pts || 25 : UI.ex.race, null); },
+  tpGame: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; if (GAMES.indexOf(d.v) >= 0) UI.tp.game = d.v; UI.two(); },
   tpRace: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; UI.tp.race = +d.v; UI.two(); },
+  tpPts: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; if (RACES14.indexOf(+d.v) >= 0) UI.tp.pts = +d.v; UI.two(); },
   tpPlay: () => {
     const t = UI.tp; t.n1 = ($('tp1').value || '').trim() || 'Player 1'; t.n2 = ($('tp2').value || '').trim() || 'Player 2';
     const a = { id: 'p1', name: t.n1, kind: 'human', stats: flatStats(70), cue: '#7a1f1f', color: '#a33a2f' }, b = { id: 'p2', name: t.n2, kind: 'human', stats: flatStats(70), cue: '#1f4f7a', color: '#2f6fa3' };
     UI.quitTo = () => UI.two();
-    Game.start(new Match({ game: t.game, players: [a, b], raceTo: t.race, firstBreak: 0 }), m => {
+    Game.start(new Match({ game: t.game, players: [a, b], raceTo: t.game === '14' ? t.pts || 25 : t.race, firstBreak: 0 }), m => {
       UI.result({ title: m.players[m.winner].name + ' wins', lines: [['Final score', m.score[0] + ' – ' + m.score[1]]], again: () => UI.acts.tpPlay(), againLabel: 'Rematch', back: () => UI.two() });
     });
   },
@@ -7262,6 +7664,7 @@ Object.assign(UI.acts, {
   setProGuide: d => { Save.data.settings.proGuide = d.v === 'full' ? 'full' : 'short'; Save.store(); Game.guideDirty = true; UI.settings(); },   // PRO GUIDE
   setAmb: d => { Save.data.settings.amb = d.v !== 'off'; Save.store(); Amb.sync(); try { if (d.v === 'off' && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } UI.settings(); },   // ROOM LIFE
   setSurf: d => { Save.data.settings.surf = d.v === 'drawn' ? 'drawn' : 'photo'; Save.store(); if (R3.ready && R3.surfaces) R3.surfaces(); UI.settings(); },   // POLY HAVEN
+  setTable: d => { const v = +d.v; Save.data.settings.table = v === 7 || v === 8 || v === 9 ? v : 'auto'; Save.store(); UI.settings(); },   // TABLE SIZES: used from the next game
   setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings();
     if (!R3.active) UI.toast('Saved. The rooms are seen in 3D: Classic 2D shows the table from above.', 'info'); },   // 2D HELP: a tap changed nothing you could see
   askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
