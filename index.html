@@ -1379,6 +1379,15 @@ body.scan-simple #detections-box { display:none !important; }
 #photo-check{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:10px 0 0; padding:8px 0 4px 11px;
   border:1px solid #7a5a2a; border-radius:10px; background:#241a0c; color:#f0dcb0; font-size:13.5px; line-height:1.4; }
 #photo-check[hidden]{ display:none; }
+#sotd-box{ display:flex; flex-direction:column; gap:3px; margin:10px 0 0; padding:9px 12px; border:1px solid var(--gold-dim);
+  border-radius:10px; background:#10241a; color:var(--cream); font-size:14px; line-height:1.4; }
+#sotd-box[hidden]{ display:none; }
+#sotd-box .sd-t{ color:var(--gold-lt); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; }
+#sotd-box .sd-x{ color:#9fbfa9; font-size:12.5px; }
+.sotd-btn{ display:flex; flex-direction:column; align-items:center; gap:1px; background:#12271a; color:var(--gold-lt);
+  border:1px solid var(--gold-dim); padding:8px 16px; min-height:44px; font-size:13.5px; border-radius:11px; }
+.sotd-btn small{ font-size:11px; color:#9fbfa9; font-weight:600; }
+.sotd-btn small:empty{ display:none; }
 #photo-check .pc-ic{ font-size:16px; }
 #photo-check .pc-t{ flex:1; min-width:0; }
 #photo-check .pc-x{ flex:0 0 44px; min-height:44px; background:none; border:0; color:#a8916a; font-size:14px; cursor:pointer; }
@@ -1738,6 +1747,36 @@ body.scan-simple #detections-box { display:none !important; }
 #eye-check .ey-shop span:first-child{ font-size:24px; }
 #eye-check .ey-shop b{ color:#ffe08a; }
 #eye-check .ey-btns{ display:flex; gap:10px; margin-top:8px; }
+/* EYE CHECK EXTRAS (Dec 12 2026) */
+#eye-check .ey-more{ margin:12px 0 4px; border:1px solid #2a4370; border-radius:12px; padding:0 12px; }
+#eye-check .ey-more[open]{ padding-bottom:6px; }
+#eye-check .ey-more summary{ min-height:48px; display:flex; align-items:center; cursor:pointer; list-style:none;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; letter-spacing:.3px; color:#ffd35a; }
+#eye-check .ey-more summary::-webkit-details-marker{ display:none; }
+#eye-check .ey-more summary:after{ content:"\25BE"; margin-left:auto; }
+#eye-check .ey-more[open] summary:after{ content:"\25B4"; }
+#eye-check .ey-opts{ text-align:center; color:#ffd35a; font-weight:700; font-size:14px; margin:10px 0 0; }
+#eye-check .ey-opts[hidden], #eye-check .ey-kind[hidden], #eye-check .ey-notes[hidden], #eye-check .ey-blur[hidden], #eye-check .ey-link[hidden]{ display:none; }
+#eye-check .ey-kind{ text-align:center; color:#8fa3c4; font-size:14px; font-weight:700; margin:0 0 6px; }
+#eye-check .ey-notes p{ font-size:14px; line-height:1.5; color:#dfe7f5; margin:0 0 8px; padding-left:10px; border-left:2px solid #ffd35a; }
+#eye-check .ey-next{ background:#13243f; border:1px solid #2a4370; border-left:3px solid #7fe0aa; border-radius:10px; padding:10px 12px; margin:10px 0 12px;
+  font-size:14px; line-height:1.5; color:#dfe7f5; }
+#eye-check .ey-next > b{ display:block; color:#7fe0aa; font-family:'Barlow Condensed',sans-serif; font-size:15px; letter-spacing:.4px; }
+#eye-check .ey-call span{ white-space:nowrap; }
+#eye-check .ey-call{ display:block; text-align:center; line-height:1.35; min-height:46px; box-sizing:border-box; margin-top:8px; padding:12px 10px; border-radius:11px;
+  background:#16294a; border:1px solid #33507e; color:#fff; font-weight:700; text-decoration:none; }
+#eye-check .ey-blur{ margin:12px 0 4px; }
+#eye-check .ey-bpair{ display:flex; gap:12px; justify-content:center; }
+#eye-check .ey-bpair figure{ margin:0; flex:1; max-width:150px; text-align:center; }
+#eye-check .ey-bpair canvas{ display:block; width:100%; height:auto; border-radius:8px; }
+#eye-check .ey-bpair figure:last-child canvas{ clip-path:inset(0 round 8px); }
+#eye-check .ey-bpair figcaption{ font-family:'Barlow Condensed',sans-serif; font-weight:700; color:#ffd35a; margin-top:4px; }
+#ey-hlist .ey-hrow{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:8px 4px; border-top:1px solid #1d3157; }
+#ey-hlist .ey-hrow:first-child{ border-top:0; }
+#ey-hlist .ey-hrow .d{ color:#8fa3c4; font-size:13px; min-width:52px; }
+#ey-hlist .ey-hrow b{ color:#ffd35a; font-family:'Barlow Condensed',sans-serif; font-size:18px; }
+#ey-hlist .ey-hrow .t{ color:#dfe7f5; font-size:13px; flex:1 1 140px; }
+#ey-ast-c{ display:block; margin:4px auto 12px; border-radius:12px; }
 #eye-check .ey-btns button{ flex:1; min-height:50px; border-radius:12px; background:#16294a; border:1px solid #33507e; color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
 #live-lock{ display:none; position:fixed; inset:0; z-index:10080; background:rgba(4,10,7,.92); align-items:center; justify-content:center; padding:18px; }
 #live-lock.show{ display:flex; }
@@ -3090,6 +3129,31 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-txt > span { font-size:18px; }
   .hub-crest, .hub-rack, .hub-util, .hub-mark, #install-btn { max-width:720px; }
 }
+/* A LIGHTER MENU FOR FIRST-TIMERS (Dec 12 2026, Adam: yes to "Start here big and the rest smaller until the
+   first read"). Until a player's first real read (rr_read_once, the same switch as the START HERE tag) the menu
+   is #modes-hub.hub-new: Scan & Read gets twice the height, a bigger icon and title; the other rows keep their
+   names and tags but drop their small lines and go a little quieter - seven fewer lines to read on a first look.
+   Upright and on tablets only: sideways the two columns stay as they are. After the first read it is the menu
+   as before. */
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  #modes-hub.hub-new .hub-row[data-hub="scan"] { flex-grow:2.4; }
+  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-badge { transform:scale(1.22); transform-origin:left center; margin-right:13px; }
+  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-txt b { font-size:clamp(19px,5.6vw,23px); }
+  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-txt > span { font-size:clamp(12.5px,3.7vw,14px); color:#b3a385; -webkit-line-clamp:2; white-space:normal; }
+  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-txt > span { display:none; }
+  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge { opacity:.78; }
+  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-txt b { color:#d9d0bf; }
+}
+/* tablets standing tall: every row's icon fills it, so the other icons step down to make the room (sideways a
+   tablet has no room to spare - measured, it scrolled - and keeps the plain sizes) */
+@media (min-width: 600px) and (min-height: 900px) {
+  #modes-hub.hub-new .hub-row[data-hub="scan"] { min-height:124px; }
+  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge, #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge svg { width:58px; height:58px; }
+}
+@media (min-width: 600px) and (min-height: 521px) {
+  #modes-hub.hub-new .hub-row[data-hub="scan"] .hub-txt b { font-size:30px; }
+  #modes-hub.hub-new .hub-row[data-hub="scan"] .hub-txt > span { font-size:18px; }
+}
 /* THE MENU ON ITS SIDE (Dec 7 2026, Adam: "the main menu hub needs landscape
    support" - the phone sits sideways on a tripod and the player moves round
    the app like that). It used to scroll at its upright size: MEASURED at
@@ -3311,7 +3375,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.12.0244</span>
+    <span id="app-ver" hidden>· V12.12.0734</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -3764,6 +3828,7 @@ body.hist-mode #history-panel {
         <circle cx="17" cy="48" r="3.4" fill="#f2ece0"/><circle cx="34" cy="46" r="3.4" fill="#cc2222"/>
         <path d="M20 47.5 L31 46" stroke="#e8c766" stroke-width="1.8" stroke-dasharray="2.5 2.5"/>
       </svg><span>Try a sample shot</span></button>
+          <button class="btn sotd-btn" onclick="event.stopPropagation();startShotOfDay()"><span>&#128467;&#65039; Shot of the day</span><small id="sotd-run"></small></button>
           <button class="btn" id="scan-history-btn" onclick="event.stopPropagation();openHistory()" style="background:none;color:var(--text-muted);border:1px solid var(--border);padding:7px 14px;font-size:12px;border-radius:10px">&#9711; Saved reads</button>
         </div>
       </div>
@@ -3806,6 +3871,8 @@ body.hist-mode #history-panel {
       <div class="det-list" id="det-list"></div>
     </div>
 
+    <!-- SHOT OF THE DAY: what to tap, then how the pick compares (fixed words, set as text) -->
+      <div id="sotd-box" role="status" aria-live="polite" hidden><b class="sd-t"></b><span class="sd-s"></span><span class="sd-x" hidden></span></div>
     <!-- PHOTO CHECK: a heads-up, never a gate - the read still runs. -->
       <div id="photo-check" role="status" hidden>
         <span class="pc-ic">&#9888;&#65039;</span>
@@ -4997,6 +5064,7 @@ function toggleTips(id) {
    Advanced keeps every step on screen; it is for people who want the controls. */
 var _stepsOpen = false;
 function syncScanChrome() {
+  if (typeof sotdPlaceholder === 'function') sotdPlaceholder();
   var b = document.body; if (!b) return;
   b.classList.toggle('no-photo', !sourceImg);
   b.classList.toggle('cam-on', typeof cameraOn !== 'undefined' && !!cameraOn);
@@ -6017,6 +6085,7 @@ function loadImageFile(file) {
    CANVAS RENDER
 ═══════════════════════════════════════════ */
 function renderCanvas() {
+  if (typeof sotdLive === 'function' && !sotdLive()) sotdHide();   // SHOT OF THE DAY: its box goes with its table
   try { assignBallLabels(); } catch (_) {}
   if (typeof updateScanSteps === 'function') updateScanSteps();
   if (typeof updateRePocketBtn === 'function') updateRePocketBtn();
@@ -6573,6 +6642,7 @@ function renderCanvas() {
     ctx.restore();
   });
 
+  if (typeof sotdDraw === 'function') sotdDraw(ctx, W, H);   // SHOT OF THE DAY: the picked ball and pocket
   // Top layer: every queued label, with a soft plate so it stays readable
   // even when it lands over a ball or a line.
   _lblQ.forEach(function(L){
@@ -11495,6 +11565,7 @@ canvas.addEventListener('pointerdown', function(e) {
   const rect = canvas.getBoundingClientRect();
   const fx = ((e.clientX-rect.left)*(canvas.width/rect.width))/canvas.width;
   const fy = ((e.clientY-rect.top)*(canvas.height/rect.height))/canvas.height;
+  if (sotdLive() && _sotd.stage) { sotdTap(fx, fy); return; }   // SHOT OF THE DAY: picking, not marking
 
   // ALIGN MODE: taps drop the 4 table corners in order (TL, TR, BR, BL).
   if (aligning) {
@@ -12369,7 +12440,10 @@ function hubRemember(where) {
 function refreshHubState() {
   hubMarkLast();
   var st = document.getElementById('hub-start');
-  if (st) { var seen = false; try { seen = localStorage.getItem('rr_read_once') === '1'; } catch (_) {} st.hidden = seen; }
+  var seen = false; try { seen = localStorage.getItem('rr_read_once') === '1'; } catch (_) {}
+  if (st) st.hidden = seen;
+  var mh = document.getElementById('modes-hub');
+  if (mh && mh.classList.contains('hub-new') === seen) { mh.classList.toggle('hub-new', !seen); if (typeof hubFitSoon === 'function') hubFitSoon(); }   // A LIGHTER MENU
   var a = document.getElementById('hub-s-scan');
   /* The row says what the mode DOES, always (Dec 10 2026, Adam: it turned into a status line - "Photo loaded ·
      8-Ball · 1 ball marked" - that read as jargon on the menu) */
@@ -12779,7 +12853,7 @@ function eyeLoadCal() {
   return 0;   // never calibrated, or a different screen / zoom: ask again
 }
 function eyeShow(which) {
-  ['cal', 'dist', 'run', 'quiz', 'res'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
+  ['cal', 'dist', 'run', 'quiz', 'res', 'hist', 'astig'].forEach(function (k) { document.getElementById('ey-' + k).hidden = (k !== which); });
   document.getElementById('eye-check').classList.toggle('run', which === 'run');
   if (which === 'cal') {
     eyeCalRange(0);
@@ -12804,6 +12878,7 @@ function eyeOpen() {
   var md = eyeSR() ? 'voice' : 'solo'; try { md = localStorage.getItem('rr_eye_mode') || md; } catch (_) {}
   eyeSetMode(EYE_MODE_NOTE[md] ? md : 'solo');
   try { var f = +localStorage.getItem('rr_eye_ft'); if (f >= 5 && f <= 15) _eyeFt = f; } catch (_) {}
+  eyeSetOpt('e', 'B'); eyeSetOpt('s', 0); eyeSetOpt('c', 0); eyeHistLink();   // EYE CHECK EXTRAS: each visit starts plain
   document.getElementById('eye-check').classList.add('show');
   eyeShow(_eyeCal ? 'dist' : 'cal');
 }
@@ -12879,7 +12954,7 @@ function eyeDigits(g, x, y, h, s) {
   g.font = '700 100px Arial, Helvetica, sans-serif';
   var m = g.measureText('0123456789'), mh = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) || 72;
   var fs = 100 * h / mh; g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#111';
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = _eyeFaint ? '#dcdcdc' : '#111';   /* bar light: about 25% contrast */
   var a = g.measureText(s);
   if (s.length > 1 && a.width > h * 1.6) { g.save(); g.translate(x, y); g.scale(h * 1.6 / a.width, 1); g.fillText(s, 0, (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2); g.restore(); }
   else g.fillText(s, x, y + (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2);
@@ -13113,9 +13188,11 @@ function eyeStart() {
   document.getElementById('eye-check').classList.remove('judging');
   if (_eyeMode === 'voice') { eyeListen(true); eyeMeterOn(); }   /* from the tap: the microphone prompt needs it */
   _eyeT0 = Date.now(); _eyeLineT0 = 0;
-  eyeSay(_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out the number on each ball for your friend.'
+  _eyeFaint = !!_eyeOpt.c;
+  var optDo = eyeOptDo();
+  eyeSay((_eyeMode === 'friend' ? 'Walk to the other end of the table. Call out the number on each ball for your friend.'
        : _eyeMode === 'voice' ? 'Walk to the other end of the table, then say the number on each ball out loud.'
-       : 'Walk to the other end of the table, and write down the number on each ball.');
+       : 'Walk to the other end of the table, and write down the number on each ball.') + (optDo ? ' ' + optDo + '.' : ''));
   var lastSay = -1;
   var tick = function () {
     var s = (Date.now() - _eyeT0) / 1000;
@@ -13124,7 +13201,7 @@ function eyeStart() {
          on this screen is the countdown (Adam) */
       var wl = Math.ceil(EYE_WALK - s);
       eyeDraw('Walk to the other end', -1, { big: wl, bigTop: 'STARTS IN', bigBot: wl === 1 ? 'SECOND' : 'SECONDS', frac: 1 - s / EYE_WALK,
-        sub: _eyeMode === 'solo' ? 'Pen ready — write down each ball’s number' : _eyeMode === 'friend' ? 'Then call out the number on each ball' : 'Then say the number on each ball' });
+        sub: optDo ? optDo : _eyeMode === 'solo' ? 'Pen ready — write down each ball’s number' : _eyeMode === 'friend' ? 'Then call out the number on each ball' : 'Then say the number on each ball' });
     } else if (_eyeMode === 'solo') {
       var k = Math.floor((s - EYE_WALK) / EYE_SECS), inS = (s - EYE_WALK) - k * EYE_SECS;
       if (k >= _eyeScreens.length) { eyeStop('done'); eyeSay('Done. Walk back and type in what you wrote.'); eyeQuizStart(); return; }
@@ -13191,6 +13268,8 @@ function eyeFinish() {
     document.getElementById('ey-said').textContent = 'The phone couldn’t hear the numbers from the far end, so there is no result. Try again a little louder, or pick Solo or With a friend.';
     var bx = document.getElementById('ey-break'); bx.textContent = ''; bx.hidden = true;
     eyeWarn('ey-noise', noisy ? 'It heard a lot of other sound — voices, a TV or music — which may have drowned you out. ' + EYE_NOISE_FIX : '');
+    ['ey-kind', 'ey-notes', 'ey-blur'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.getElementById('ey-next-t').textContent = 'Try again a little louder, or pick Solo or With a friend.';
     eyeShow('res'); eyeSay('Done.'); return;
   }
   eyeSay('Done. Walk back for your results.');
@@ -13214,8 +13293,10 @@ function eyeBreakRows(mode, typed) {
     return { label: lab, cells: cells, pass: eyeLinePassed(L), note: note };
   });
 }
+var _eyeFaint = false;
 function eyeStop(how) {
   if (_eyeRun) { clearTimeout(_eyeRun); _eyeRun = null; }
+  _eyeFaint = false;
   eyeListen(false); eyeMeterOff();
   try { releaseWakeLock(); } catch (_) {}
   var root = document.getElementById('eye-check'); if (root) root.classList.remove('judging');
@@ -13446,7 +13527,7 @@ function eyeResultWords(line, ft, wear) {
 var EYE_NOISE_FIX = 'For a clearer result: turn down any TV or music, ask the people nearby to keep it down for a minute, or switch to Solo or With a friend.';
 function eyePick(line, rows) {
   eyeWarn('ey-noise', '');
-  var w = eyeResultWords(line, _eyeFt, _eyeWear);
+  var w = _eyeOpt.c ? eyeFaintWords(line, _eyeFt, _eyeWear) : eyeResultWords(line, _eyeFt, _eyeWear);   // EYE CHECK EXTRAS: bar light has its own words
   /* Snellen notation: "20/40 -1" = the 20/40 line with one number missed */
   var miss = (rows && line >= 0 && rows[line]) ? rows[line].cells.filter(function (c) { return c.ok !== true; }).length : 0;
   document.getElementById('ey-score').textContent = w.score + (miss ? ' \u2212' + miss : '');
@@ -13464,7 +13545,186 @@ function eyePick(line, rows) {
     row.appendChild(cs); box.appendChild(row);
   });
   box.hidden = !(rows && rows.length);
+  eyeExtras(line, rows);   // EYE CHECK EXTRAS
   eyeShow('res');
+}
+/* ── EYE CHECK EXTRAS (Dec 12 2026, Adam: "All seven Eye Check extras") ──
+   (1) one eye at a time, (2) down on a shot (looking up, as through the top of regular glasses), (3) bar light: faint
+   numbers (about 25% contrast), all three in "More ways to test" on the start screen and NOT kept (each test starts
+   both eyes / standing / normal); (4) past results kept on this phone (rr_eye_hist, 30 at most, junk dropped);
+   (5) a next step for each result with the shop's phone; (6) an astigmatism dial; (7) a picture of what the result can
+   look like next to 20/20. Every word set as text. */
+var _eyeOpt = { e: 'B', s: 0, c: 0 };
+/* bar light: faint numbers are harder for everyone, so a weak result here is not by itself a reason to see a doctor */
+function eyeFaintWords(line, ft, wear) {
+  var withW = wear === 'glasses' ? ' with your glasses' : wear === 'contacts' ? ' with your contacts' : '';
+  if (line < 0) return { score: 'Line 1 was hard', said: 'Even the biggest faint numbers were hard to read' + withW + ' from ' + ft + ' ft. Do the normal chart too \u2014 if that is hard as well, see an eye doctor.' };
+  var n = EYE_LINES[line], read = 'You read the 20/' + n + ' faint line' + withW + ' from ' + ft + ' ft. ';
+  return { score: '20/' + n, said: read + (n <= 30 ? 'Faint numbers are harder for everyone, so that is a good result in dim light.'
+    : n <= 50 ? 'Faint numbers are harder for everyone \u2014 most people read a line or so bigger than on the normal chart. If the normal chart is sharp, dim light is what costs you.'
+    : 'That is a lot to lose in dim light. Do the normal chart too, and if it is also weak, book an eye exam.') };
+}
+function eyeSetOpt(k, v) {
+  if (k === 'e' && ['B', 'L', 'R'].indexOf(v) < 0) return; if ((k === 's' || k === 'c') && v !== 0 && v !== 1) return;
+  if (!(k in _eyeOpt)) return;
+  _eyeOpt[k] = v;
+  document.querySelectorAll('#ey-dist [data-o="' + k + '"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === String(v)); });
+  var s = document.getElementById('ey-optsum'); if (s) { var t = eyeOptWords(); s.textContent = t ? 'Testing: ' + t : ''; s.hidden = !t; }
+}
+function eyeOptWords(o) {
+  o = o || _eyeOpt; var p = [];
+  if (o.e === 'L') p.push('left eye'); else if (o.e === 'R') p.push('right eye');
+  if (o.s) p.push('down on a shot'); if (o.c) p.push('bar light');
+  return p.join(' · ');
+}
+/* what to do during the walk back: "Cover your right eye · get down on a shot" */
+function eyeOptDo() {
+  var p = [];
+  if (_eyeOpt.e === 'L') p.push('cover your right eye'); else if (_eyeOpt.e === 'R') p.push('cover your left eye');
+  if (_eyeOpt.s) p.push('get down on a shot and look up');
+  var t = p.join(' · '); return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+/* (4) PAST RESULTS */
+var EYE_HIST_MAX = 30;
+function eyeHistLoad() {
+  var a; try { a = JSON.parse(localStorage.getItem('rr_eye_hist') || '[]'); } catch (_) { a = []; }
+  if (!Array.isArray(a)) return [];
+  var ok = function (x, lo, hi) { return typeof x === 'number' && Math.floor(x) === x && x >= lo && x <= hi; };
+  return a.filter(function (h) {
+    return h && typeof h === 'object' && typeof h.t === 'number' && isFinite(h.t) && ok(h.L, -1, EYE_LINES.length - 1) && ok(h.m, 0, 5) && ok(h.ft, 5, 15) &&
+      ['glasses', 'contacts', 'none'].indexOf(h.w) >= 0 && ['B', 'L', 'R'].indexOf(h.e) >= 0 && ok(h.s, 0, 1) && ok(h.c, 0, 1) && ok(h.z, 0, 1);
+  }).slice(0, EYE_HIST_MAX);
+}
+function eyeHistSave(h) { try { localStorage.setItem('rr_eye_hist', JSON.stringify(h.slice(0, EYE_HIST_MAX))); } catch (_) {} }
+function eyeHistScore(h) { return h.L < 0 ? 'Line 1 hard' : '20/' + EYE_LINES[h.L] + (h.m ? ' −' + h.m : ''); }
+function eyeHistDate(t) {
+  var d = new Date(t), now = new Date();
+  try { return d.toLocaleDateString('en-US', d.getFullYear() === now.getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
+  catch (_) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+}
+function eyeHistFill(box, max) {
+  var h = eyeHistLoad(); box.textContent = '';
+  h.slice(0, max).forEach(function (x) {
+    var r = document.createElement('div'); r.className = 'ey-hrow';
+    var a = document.createElement('span'); a.className = 'd'; a.textContent = eyeHistDate(x.t); r.appendChild(a);
+    var b = document.createElement('b'); b.textContent = eyeHistScore(x); r.appendChild(b);
+    var c = document.createElement('span'); c.className = 't';
+    c.textContent = [eyeOptWords({ e: x.e, s: x.s, c: x.c }) || 'both eyes', x.w === 'none' ? 'no glasses' : x.w, x.ft + ' ft', x.z ? 'noisy' : ''].filter(Boolean).join(' · ');
+    r.appendChild(c); box.appendChild(r);
+  });
+  return h.length;
+}
+var _eyeHistArm = 0;
+function eyeHistClear(btn) {
+  if (Date.now() - _eyeHistArm > 4000) { _eyeHistArm = Date.now(); btn.textContent = 'Tap again to clear'; return; }
+  _eyeHistArm = 0; try { localStorage.removeItem('rr_eye_hist'); } catch (_) {}
+  btn.textContent = 'Clear past results'; eyeHistShow(); eyeHistLink();
+}
+function eyeHistShow() {
+  var n = eyeHistFill(document.getElementById('ey-hlist'), EYE_HIST_MAX);
+  document.getElementById('ey-hnone').hidden = n > 0; document.getElementById('ey-hclear').hidden = !n;
+  eyeShow('hist');
+}
+function eyeHistLink() { var n = eyeHistLoad().length; document.querySelectorAll('#eye-check .ey-hlink').forEach(function (b) { b.hidden = !n; b.textContent = '📋 Past results (' + n + ')'; }); }
+/* the newest earlier result that matches, within 90 days */
+function eyeHistFind(h, from, fn) {
+  for (var i = from; i < h.length; i++) if (h[0].t - h[i].t < 90 * 864e5 && fn(h[i])) return h[i];
+  return null;
+}
+function eyeLines(n) { return n + (n === 1 ? ' line' : ' lines'); }
+/* (5) NEXT STEP, (1-3) comparisons, (7) the picture - after every result */
+function eyeExtras(line, rows) {
+  var miss = (rows && line >= 0 && rows[line]) ? rows[line].cells.filter(function (c) { return c.ok !== true; }).length : 0;
+  var cur = { t: Date.now(), L: line, m: Math.min(5, miss), ft: _eyeFt, w: _eyeWear || 'none', e: _eyeOpt.e, s: _eyeOpt.s, c: _eyeOpt.c, z: (_eyeMode === 'voice' && _eyeNoisy) ? 1 : 0 };
+  var h = eyeHistLoad(); h.unshift(cur); eyeHistSave(h); h = eyeHistLoad();
+  var kind = document.getElementById('ey-kind'), kw = eyeOptWords(cur); kind.textContent = kw; kind.hidden = !kw;
+  var notes = [], same = function (x) { return x.w === cur.w && x.L >= 0 && !x.z; };
+  if (cur.s) {
+    var st = eyeHistFind(h, 1, function (x) { return same(x) && !x.s && x.e === cur.e && x.c === cur.c; });
+    if (st && line >= 0) {
+      var d = st.L - line;
+      notes.push(d > 0 ? 'Down on a shot you read ' + eyeLines(d) + ' bigger than standing (20/' + EYE_LINES[line] + ' against 20/' + EYE_LINES[st.L] + ').'
+        : 'Down on a shot you read as well as standing (20/' + EYE_LINES[st.L] + ').');
+    } else if (!st) notes.push('Do the test standing too, to compare.');
+  }
+  if (cur.e !== 'B') {
+    var ot = eyeHistFind(h, 1, function (x) { return same(x) && x.e !== 'B' && x.e !== cur.e && x.s === cur.s && x.c === cur.c; });
+    if (ot && line >= 0) {
+      var dd = Math.abs(ot.L - line), l = cur.e === 'L' ? line : ot.L, r = cur.e === 'R' ? line : ot.L;
+      notes.push(dd >= 2 ? 'Your left and right eyes are ' + eyeLines(dd) + ' apart (left 20/' + EYE_LINES[l] + ', right 20/' + EYE_LINES[r] + ') — worth telling your eye doctor.'
+                         : 'Your left and right eyes read within a line of each other (left 20/' + EYE_LINES[l] + ', right 20/' + EYE_LINES[r] + ').');
+    } else if (!ot) notes.push('Now test your ' + (cur.e === 'L' ? 'right' : 'left') + ' eye to compare.');
+  }
+  if (cur.c) {
+    var nc = eyeHistFind(h, 1, function (x) { return same(x) && !x.c && x.e === cur.e && x.s === cur.s; });
+    if (nc && line >= 0) { var dc = nc.L - line; notes.push('On the normal chart you read 20/' + EYE_LINES[nc.L] + (dc > 0 ? ', so the faint numbers cost you ' + eyeLines(dc) + '.' : ' — the faint numbers cost you nothing.')); }
+    else if (!nc) notes.push('Do the normal chart too, to compare.');
+  }
+  var nb = document.getElementById('ey-notes'); nb.textContent = '';
+  notes.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; nb.appendChild(p); }); nb.hidden = !notes.length;
+  /* next step */
+  var n = line >= 0 ? EYE_LINES[line] : 999, g = cur.w === 'glasses', t;
+  if (cur.z && n > 20) t = 'Try again somewhere quieter first — the phone may have missed some answers.';
+  else if (cur.c) t = n <= 30 ? 'Good light over the table helps everyone. Keep up your regular eye exams.' : 'Good light over the table helps everyone. If the normal chart is weak too, book an eye exam.';
+  else if (n <= 20) t = 'Keep up your yearly eye exam.' + (g ? ' Down on a shot you look over the top of regular glasses — ask us about billiard glasses.' : '');
+  else if (n <= 30) t = 'Book an eye exam and bring this result. If your prescription changes, we can make it into billiard glasses.';
+  else t = 'See an eye doctor soon and bring this result. With your prescription, we can make billiard glasses that work in your stance.';
+  document.getElementById('ey-next-t').textContent = t;
+  /* the picture: only for a result short of 20/20 on the normal chart */
+  var bl = document.getElementById('ey-blur'), show = !cur.c && line >= 0 && n > 20;
+  bl.hidden = !show;
+  if (show) { document.getElementById('ey-blur-h').textContent = 'What 20/' + n + ' can look like'; document.getElementById('ey-blur-b').textContent = '20/' + n; eyeBlurDraw(n); }
+  eyeHistLink();
+}
+/* (7) one small drawing of balls on the cloth, twice: sharp, and blurred by how far the result is from 20/20. An
+   illustration - the screen, the light and the eye all differ - and the page says so. */
+function eyeBlurDraw(n) {
+  ['ey-blur-0', 'ey-blur-1'].forEach(function (id, k) {
+    var c = document.getElementById(id), W = 150, H = 96, dpr = window.devicePixelRatio || 1;
+    c.width = W * dpr; c.height = H * dpr; var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#1f7a4b'; g.fillRect(0, 0, W, H); g.fillStyle = '#5a3315'; g.fillRect(0, 0, W, 12); g.fillStyle = '#17643c'; g.fillRect(0, 12, W, 5);
+    g.fillStyle = '#000'; g.beginPath(); g.arc(W / 2, 9, 8, 0, Math.PI); g.fill();
+    var save = _eyeColor; _eyeColor = 'color';
+    [[30, 44, 9, 3], [64, 60, 8, 11], [100, 42, 9, 6], [124, 70, 7, 14], [46, 76, 7, 2]].forEach(function (b) { eyeBall(g, b[0], b[1], b[2], b[3], b[3]); });
+    _eyeColor = save;
+    c.style.filter = k ? 'blur(' + Math.min(8, (n / 20 - 1) * 1.6).toFixed(2) + 'px)' : '';
+  });
+}
+/* (6) ASTIGMATISM DIAL: lines in twelve directions, like a clock. Lines that look darker or sharper in one direction
+   than the others can be a sign of astigmatism. One eye, then the other. Not an exam - the words say so. */
+var _eyeAst = null;
+function eyeAstOpen() { _eyeAst = { k: 0, ans: [] }; eyeShow('astig'); eyeAstStep(); }
+function eyeAstStep() {
+  var a = _eyeAst, done = a.k >= 2;
+  document.getElementById('ey-ast-q').hidden = done; document.getElementById('ey-ast-r').hidden = !done;
+  if (!done) {
+    document.getElementById('ey-ast-n').textContent = (a.k ? 'Your RIGHT eye' : 'Your LEFT eye') + ' — cover your ' + (a.k ? 'left' : 'right') + ' eye';
+    eyeAstDraw();
+  } else {
+    var some = [], w = _eyeWear === 'glasses' ? ' with your glasses on' : _eyeWear === 'contacts' ? ' with your contacts in' : '';
+    if (a.ans[0]) some.push('left'); if (a.ans[1]) some.push('right');
+    document.getElementById('ey-ast-t').textContent = !some.length
+      ? 'Every line looked the same with both eyes' + w + ' — no sign of astigmatism on this check. It is not an eye exam, so keep up your regular checkups.'
+      : 'Some lines looked darker with your ' + some.join(' and ') + ' eye' + (some.length > 1 ? 's' : '') + w + '. That can be a sign of astigmatism' +
+        (w ? ', or that your prescription needs an update' : '') + ' — an eye exam will tell. Note which clock numbers looked darkest and tell the eye doctor.';
+  }
+  var c = document.getElementById('eye-check'); if (c) c.scrollTop = 0;
+}
+function eyeAstAns(darker) { if (!_eyeAst || _eyeAst.k >= 2) return; _eyeAst.ans[_eyeAst.k] = !!darker; _eyeAst.k++; eyeAstStep(); }
+function eyeAstDraw() {
+  var c = document.getElementById('ey-ast-c'), S = Math.min(320, window.innerWidth - 40, Math.max(200, window.innerHeight - 330)), dpr = window.devicePixelRatio || 1;
+  c.style.width = S + 'px'; c.style.height = S + 'px'; c.width = Math.round(S * dpr); c.height = Math.round(S * dpr);
+  var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+  var cx = S / 2, R = S / 2 - 22, lw = Math.max(1.5, _eyeCal ? _eyeCal * 0.6 : 2), gap = lw * 2.2;
+  g.strokeStyle = '#000'; g.lineWidth = lw; g.lineCap = 'butt';
+  for (var i = 0; i < 12; i++) {
+    var an = i * Math.PI / 6 - Math.PI / 2, ux = Math.cos(an), uy = Math.sin(an), px = -uy, py = ux;
+    for (var j = -1; j <= 1; j++) { g.beginPath(); g.moveTo(cx + ux * R * .22 + px * gap * j, cx + uy * R * .22 + py * gap * j); g.lineTo(cx + ux * R + px * gap * j, cx + uy * R + py * gap * j); g.stroke(); }
+    g.fillStyle = '#1b3460'; g.font = '700 15px "Barlow Condensed", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(i === 0 ? 12 : i), cx + ux * (R + 12), cx + uy * (R + 12));
+  }
+  g.beginPath(); g.arc(cx, cx, Math.max(3, lw * 1.5), 0, Math.PI * 2); g.fillStyle = '#c0392b'; g.fill();
 }
 
 function liveSay(t) { if (!t) return; _lastSpoken = ''; try { speakShot(t); } catch (_) {} }
@@ -15800,6 +16060,173 @@ function startSampleShot() {
   };
   img.src = buildSampleTableImage();
 }
+/* SHOT OF THE DAY (Dec 12 2026, Adam: "do them all" - my idea: one layout a
+   day, the same for everyone; you pick the ball and the pocket, then the app's
+   own read shows the answer). The layout is made from the date in New York (the
+   shop's time), so every phone gets the same table that day; it changes at
+   midnight Eastern. It runs on the sample shot's drawn table, so the REAL engine
+   ranks it: the best shot is findBestShot's first, and a pick that rates the same
+   difficulty counts as spot on. 8-Ball, open table: the 8 is never the answer.
+   Kept on the phone: rr_sotd {d: last day played, s: days in a row, b: best run}
+   - checked on load. Typed text never reaches the page; every word is fixed. */
+var _sotd = null;   // { img, day, stage: 'ball' | 'pocket' | null, ball, pocket }
+var SOTD_PK = [[.053,.094],[.5,.062],[.947,.094],[.053,.906],[.5,.938],[.947,.906]];
+function sotdDay(off) {
+  var t = Date.now() + (off || 0) * 864e5;
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)); }
+  catch (_) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+}
+function sotdPrev(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+function sotdLoad() {
+  try {
+    var o = JSON.parse(localStorage.getItem('rr_sotd') || 'null');
+    var ok = function (n) { return Number.isInteger(n) && n >= 0 && n <= 99999; };
+    if (o && typeof o === 'object' && typeof o.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && ok(o.s) && ok(o.b)) return { d: o.d, s: o.s, b: Math.max(o.b, o.s) };
+  } catch (_) {}
+  return { d: '', s: 0, b: 0 };
+}
+function sotdRun(st, today) { return (st.d === today || st.d === sotdPrev(today)) ? st.s : 0; }   // a missed day ends the run
+function sotdRand(seed) {   // mulberry32 from a hash of the day: the same numbers on every phone
+  var h = 1779033703 ^ seed.length;
+  for (var i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  var a = h >>> 0;
+  return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+/* Lay the balls for a day: a cue ball, three solids, two stripes and the 8,
+   apart from each other and off the pockets, until the engine finds a fair
+   puzzle - an open best shot of 3-6/10 under 70 degrees, and another open shot to
+   weigh it against. Needs the pockets and the lined-up table already in marks. */
+function sotdLay(day) {
+  var rnd = sotdRand('sotd:' + day), W = 1200, H = 680, base = marks.slice();
+  for (var tries = 0; tries < 400; tries++) {
+    var pts = [], kinds = ['cue', 'obj', 'obj', 'obj', 'stripe', 'stripe', 'eight'], fail = false;
+    for (var k = 0; k < kinds.length && !fail; k++) {
+      var p = null;
+      for (var j = 0; j < 60 && !p; j++) {
+        var q = { fx: 0.1 + rnd() * 0.8, fy: 0.17 + rnd() * 0.66 };
+        var clear = pts.every(function (o) { return Math.hypot((o.fx - q.fx) * W, (o.fy - q.fy) * H) > 64; }) &&
+                    SOTD_PK.every(function (o) { return Math.hypot((o[0] - q.fx) * W, (o[1] - q.fy) * H) > 80; });
+        if (clear) p = q;
+      }
+      if (!p) fail = true; else { p.type = kinds[k]; pts.push(p); }
+    }
+    if (fail) continue;
+    marks = base.concat(pts);
+    var cue = pts[0], tg = pts.filter(function (m) { return m.type === 'obj' || m.type === 'stripe'; }), ob = pts.slice(1);
+    var r = findBestShot(cue, tg, marks.filter(function (m) { return m.type === 'pocket'; }), ob).ranked;
+    var open = r.filter(function (s) { return !s.blocked && s.cut < 85; });
+    if (r.length && !r[0].blocked && r[0].difficulty >= 3 && r[0].difficulty <= 6 && r[0].cut < 70 && open.length >= 2) return true;
+  }
+  return false;
+}
+function sotdPkName(p) {
+  var top = p.fy < 0.5 ? 'top' : 'bottom';
+  return p.fx < 0.3 ? top + '-left corner' : p.fx > 0.7 ? top + '-right corner' : top + ' side pocket';
+}
+function sotdBallName(m) { return (m._lbl && m._lbl.length > 1 ? m._lbl : m.type === 'stripe' ? 'the stripe' : 'the solid'); }
+function sotdSay(t1, t2, extra) {
+  var b = document.getElementById('sotd-box'); if (!b) return;
+  b.hidden = false;
+  b.querySelector('.sd-t').textContent = t1;
+  b.querySelector('.sd-s').textContent = t2 || '';
+  var x = b.querySelector('.sd-x'); x.textContent = extra || ''; x.hidden = !extra;
+}
+function sotdHide() { var b = document.getElementById('sotd-box'); if (b) b.hidden = true; }
+function sotdLive() { return !!(_sotd && sourceImg && _sotd.img === sourceImg); }
+function startShotOfDay() {
+  var day = sotdDay(), img = new Image();
+  img.onload = function () {
+    if (typeof cameraOn !== 'undefined' && cameraOn && typeof stopCamera === 'function') stopCamera();
+    sourceImg = img; photoCheck(null); marks = []; aligning = false;
+    window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
+    _pickingLowest = false; window._pendingPocketRemove = null; _awaitingPocket = false;
+    _sampleMode = true; _stepsOpen = false;
+    viewMode = 'overhead'; if (typeof syncViewPills === 'function') syncViewPills();
+    if (gameMode !== '8ball') quickSetGame('8ball');
+    if (groupFilter !== 'all') setGroupFilter('all', document.getElementById('grp-all'));
+    SOTD_PK.forEach(function (p) { marks.push({ type: 'pocket', fx: p[0], fy: p[1] }); });
+    [[.053,.094],[.947,.094],[.947,.906],[.053,.906]].forEach(function (c, i) { marks.push({ type: 'corner', fx: c[0], fy: c[1], idx: i }); });
+    if (typeof rebuildFromCorners === 'function') { try { rebuildFromCorners(); } catch (_) {} }
+    if (!sotdLay(day)) { _sotd = null; sotdHide(); startSampleShot(); return; }   // never seen in 400 days tried; the sample stands in
+    _sotd = { img: img, day: day, stage: 'ball', ball: null, pocket: null };
+    renderCanvas();
+    document.getElementById('canvas-placeholder').style.display = 'none';
+    canvas.style.display = 'block';
+    hideSuggestion();
+    document.getElementById('detections-box').classList.remove('show');
+    var st = sotdLoad();
+    sotdSay('Shot of the day', '8-Ball, open table. Tap the ball you would shoot.',
+      st.d === day ? 'Already played today — you can still try it. A new table tomorrow.' : '');
+    setStatus('🗓 Shot of the day — tap a ball', 'gold');
+    try { document.getElementById('canvas-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+  };
+  img.src = buildSampleTableImage();
+}
+/* A tap while picking: the ball first (a solid or a stripe - not the 8, not the
+   cue ball), then the pocket. Anything else says what to tap and changes nothing. */
+function sotdTap(fx, fy) {
+  var W = canvas.width, H = canvas.height, R = Math.max(9, Math.min(W, H) * 0.027) * 2, best = null, bd = 1e9;
+  if (_sotd.stage === 'ball') {
+    marks.forEach(function (m) {
+      if (m.type !== 'obj' && m.type !== 'stripe' && m.type !== 'eight' && m.type !== 'cue') return;
+      var d = Math.hypot((m.fx - fx) * W, (m.fy - fy) * H); if (d < bd) { bd = d; best = m; }
+    });
+    if (!best || bd > R) { sotdSay('Shot of the day', 'Tap one of the balls — the one you would shoot.'); return; }
+    if (best.type === 'cue') { sotdSay('Shot of the day', 'That’s the cue ball. Tap the ball you would hit with it.'); return; }
+    if (best.type === 'eight') { sotdSay('Shot of the day', 'Not the 8 — on an open table it goes last. Pick a solid or a stripe.'); return; }
+    _sotd.ball = best; _sotd.stage = 'pocket'; renderCanvas();
+    sotdSay('Shot of the day', 'Now tap the pocket for ' + sotdBallName(best) + '.');
+    return;
+  }
+  if (_sotd.stage === 'pocket') {
+    marks.forEach(function (m) {
+      if (m.type !== 'pocket') return;
+      var d = Math.hypot((m.fx - fx) * W, (m.fy - fy) * H); if (d < bd) { bd = d; best = m; }
+    });
+    var hitBall = marks.find(function (m) { return (m.type === 'obj' || m.type === 'stripe') && Math.hypot((m.fx - fx) * W, (m.fy - fy) * H) < R; });
+    if (hitBall && (!best || bd > 0.12 * Math.min(W, H))) {   // changed their mind about the ball
+      _sotd.ball = hitBall; renderCanvas(); sotdSay('Shot of the day', 'Now tap the pocket for ' + sotdBallName(hitBall) + '.'); return;
+    }
+    if (!best || bd > 0.2 * Math.min(W, H)) { sotdSay('Shot of the day', 'Tap one of the six pockets.'); return; }
+    _sotd.pocket = best; _sotd.stage = null; renderCanvas();
+    sotdReveal();
+  }
+}
+function sotdReveal() {
+  var cue = marks.find(function (m) { return m.type === 'cue'; });
+  var ob = marks.filter(function (m) { return m.type === 'obj' || m.type === 'stripe' || m.type === 'eight'; });
+  var tg = ob.filter(function (m) { return m.type !== 'eight'; });
+  var r = findBestShot(cue, tg, marks.filter(function (m) { return m.type === 'pocket'; }), ob).ranked, top = r[0];
+  var mine = scoreShot(cue, _sotd.ball, _sotd.pocket, ob);
+  var md = mine ? mine.difficulty : 10, words, extra;
+  var you = sotdBallName(_sotd.ball) + ' into the ' + sotdPkName(_sotd.pocket);
+  var app = sotdBallName(top.ball) + ' into the ' + sotdPkName(top.pocket) + ' (' + top.difficulty + '/10)';
+  if (md <= top.difficulty) words = 'Spot on! ' + you.charAt(0).toUpperCase() + you.slice(1) + ' is the easiest shot on the table (' + md + '/10).';
+  else if (_sotd.ball === top.ball) words = 'Right ball! The easier pocket is the ' + sotdPkName(top.pocket) + ' (' + top.difficulty + '/10) — yours rates ' + md + '/10.';
+  else words = 'The easiest shot: ' + app + '. Yours, ' + you + ', rates ' + (mine && mine.blocked ? md + '/10 — a ball is in the way' : md + '/10') + '.';
+  var st = sotdLoad(), today = _sotd.day;
+  if (st.d !== today) { st.s = (st.d === sotdPrev(today)) ? st.s + 1 : 1; st.d = today; st.b = Math.max(st.b, st.s); try { localStorage.setItem('rr_sotd', JSON.stringify(st)); } catch (_) {} }
+  extra = 'Days in a row: ' + st.s + (st.b > st.s ? ' · Best: ' + st.b : '') + ' · A new table tomorrow.';
+  sotdSay('Shot of the day', words, extra);
+  sotdPlaceholder();
+  setTimeout(function () { try { if (sotdLive()) suggestShot(); } catch (_) {} }, 80);   // the full read of the best shot, below
+}
+/* the rings: gold on the picked ball, then on the picked pocket */
+function sotdDraw(c, W, H) {
+  if (!sotdLive()) return;
+  [_sotd.ball, _sotd.pocket].forEach(function (m, i) {
+    if (!m) return;
+    var R = Math.max(9, Math.min(W, H) * 0.027);
+    c.save(); c.strokeStyle = 'rgba(240,200,90,0.95)'; c.lineWidth = 3; c.setLineDash(i ? [6, 4] : []);
+    c.shadowColor = 'rgba(240,200,90,0.7)'; c.shadowBlur = 10;
+    c.beginPath(); c.arc(m.fx * W, m.fy * H, R * (i ? 1.6 : 1.45), 0, Math.PI * 2); c.stroke(); c.restore();
+  });
+}
+function sotdPlaceholder() {   // the button's small line: today's run, or nothing
+  var e = document.getElementById('sotd-run'); if (!e) return;
+  var st = sotdLoad(), run = sotdRun(st, sotdDay());
+  e.textContent = st.d === sotdDay() ? '✓ Played today' : run ? run + ' day' + (run === 1 ? '' : 's') + ' in a row' : '';
+}
 /* One drawer a game (Dec 5 2026): six games is two screens of text, and a
    player wants the one they are playing - so it opens on that one (the
    scoreboard's game on the scoreboard, the reader's game anywhere else). */
@@ -17863,6 +18290,10 @@ try {
           <div class="help-icon">🎓</div>
           <div><div class="help-item-title">Try a Sample Shot</div><div class="help-item-desc">No table around? In <strong>Scan &amp; Read the Shot</strong>, tap <strong>&#127891; Try a sample shot</strong> &mdash; a practice layout loads on a drawn table and the full analysis runs on it: crown, ghost ring, contact key, difficulty. Great for showing a friend what the app does. Load any real photo to leave sample mode.</div></div>
         </div>
+        <div class="help-item" id="help-sotd">
+          <div class="help-icon">🗓️</div>
+          <div><div class="help-item-title">Shot of the day</div><div class="help-item-desc">In <strong>Scan &amp; Read the Shot</strong>, before a photo, tap <strong>Shot of the day</strong>: one table a day, the same for everyone (it changes at midnight Eastern). 8-Ball, open table &mdash; tap the ball you would shoot, then its pocket, and see how your pick compares with the easiest shot on the table, with the full read below. Play each day to keep your days-in-a-row going; it is kept on this phone only.</div></div>
+        </div>
         <div class="help-item">
           <div class="help-icon">↔️</div>
           <div><div class="help-item-title">Turn your phone sideways</div><div class="help-item-desc">The table pins to one side and the steps and advice sit beside it, so the table never scrolls away. Two round buttons on the divider: <strong>⇆</strong> swaps sides (handy for left-handers) and <strong>◫</strong> turns the split off if you&rsquo;d rather scroll. Both are remembered.</div></div>
@@ -18355,6 +18786,14 @@ try {
           <div class="help-icon">👓</div>
           <div><div class="help-item-title">What your result means</div><div class="help-item-desc">The result says what it means for you: in glasses or contacts a weak result can mean your prescription needs updating; with nothing on, a weak result means it&rsquo;s time to see an eye doctor. <strong>Change the spoken voice</strong> is on its start screen.</div></div>
         </div>
+        <div class="help-item" id="help-eye-more">
+          <div class="help-icon">🎯</div>
+          <div><div class="help-item-title">More ways to test</div><div class="help-item-desc">Under <strong>More ways to test</strong> on the start screen: <strong>one eye</strong> at a time (cover the other with your hand, don&rsquo;t press), <strong>down on a shot</strong> (get into your stance and look up at the phone &mdash; in regular glasses that means looking over the top of the frame), and <strong>bar light</strong> (faint numbers, like a dim room; everyone reads a little bigger there). Each test starts plain again. Results are compared for you: standing against down on a shot, left eye against right, bar light against the normal chart.</div></div>
+        </div>
+        <div class="help-item" id="help-eye-past">
+          <div class="help-icon">📋</div>
+          <div><div class="help-item-title">Next step, past results and astigmatism</div><div class="help-item-desc">Every result ends with a <strong>next step</strong> and our phone number. <strong>Past results</strong> are kept on this phone only. A result short of 20/20 shows a picture of what it can look like next to 20/20 &mdash; an illustration, not exact. The <strong>astigmatism check</strong> is a clock of lines: one eye at a time, at arm&rsquo;s length, say whether some lines look darker. None of it is an eye exam.</div></div>
+        </div>
         </div>
       </div>
       <div class="help-section" id="help-game">
@@ -18780,8 +19219,32 @@ try {
     </div>
     <div class="ey-ft"><button type="button" onclick="eyeSetFt(_eyeFt - 1)" aria-label="Closer">&minus;</button><span id="ey-ftv">10 ft</span><button type="button" onclick="eyeSetFt(_eyeFt + 1)" aria-label="Farther">+</button></div>
     <p class="ey-small">Wear what you play in. Turn the screen brightness up.</p>
+    <!-- EYE CHECK EXTRAS (Dec 12 2026): one eye, down on a shot, bar light - each visit starts plain -->
+    <details class="ey-more">
+      <summary>More ways to test</summary>
+      <p class="ey-q">Which eye</p>
+      <div class="ey-chips">
+        <button type="button" data-o="e" data-v="B" onclick="eyeSetOpt('e','B')"><b>Both eyes</b>&nbsp;</button>
+        <button type="button" data-o="e" data-v="L" onclick="eyeSetOpt('e','L')"><b>Left eye</b>cover the right</button>
+        <button type="button" data-o="e" data-v="R" onclick="eyeSetOpt('e','R')"><b>Right eye</b>cover the left</button>
+      </div>
+      <p class="ey-q">How you look</p>
+      <div class="ey-chips">
+        <button type="button" data-o="s" data-v="0" onclick="eyeSetOpt('s',0)"><b>Standing</b>&nbsp;</button>
+        <button type="button" data-o="s" data-v="1" onclick="eyeSetOpt('s',1)"><b>Down on a shot</b>looking up</button>
+      </div>
+      <p class="ey-small">Wear glasses? Down on a shot you look over the top of them. Test both ways to see what it costs you.</p>
+      <p class="ey-q">Light</p>
+      <div class="ey-chips">
+        <button type="button" data-o="c" data-v="0" onclick="eyeSetOpt('c',0)"><b>Normal</b>black numbers</button>
+        <button type="button" data-o="c" data-v="1" onclick="eyeSetOpt('c',1)"><b>Bar light</b>faint numbers</button>
+      </div>
+      <button type="button" class="ey-link" onclick="eyeAstOpen()">Astigmatism check &mdash; 1 minute</button>
+    </details>
     <p class="ey-warn" id="ey-warn" hidden></p>
+    <p class="ey-opts" id="ey-optsum" hidden></p>
     <button type="button" class="ey-go" onclick="eyeStart()">Start &mdash; then walk back</button>
+    <button type="button" class="ey-link ey-hlink" onclick="eyeHistShow()" hidden></button>
     <button type="button" class="ey-link" onclick="eyeShow('cal')">Re-size the screen</button>
     <button type="button" class="ey-link" onclick="voiceOpen()">&#128483;&#65039; Change the spoken voice</button>
   </section>
@@ -18811,13 +19274,45 @@ try {
 
   <section id="ey-res" hidden>
     <div class="ey-score" id="ey-score"></div>
+    <p class="ey-kind" id="ey-kind" hidden></p>
     <p class="ey-p" id="ey-said"></p>
+    <div class="ey-notes" id="ey-notes" hidden></div>
     <p class="ey-warn" id="ey-noise" hidden></p>
+    <div class="ey-next" id="ey-next"><b>Next step</b><span id="ey-next-t"></span><a class="ey-call" href="tel:+16106234129">&#128222; Call Curran Opticians &middot; <span>(610) 623-4129</span></a></div>
     <div id="ey-break" hidden></div>
+    <div class="ey-blur" id="ey-blur" hidden>
+      <p class="ey-q" id="ey-blur-h"></p>
+      <div class="ey-bpair"><figure><canvas id="ey-blur-0"></canvas><figcaption>20/20</figcaption></figure><figure><canvas id="ey-blur-1"></canvas><figcaption id="ey-blur-b"></figcaption></figure></div>
+      <p class="ey-small">An illustration, not exactly what you see.</p>
+    </div>
+    <button type="button" class="ey-link ey-hlink" onclick="eyeHistShow()" hidden></button>
+    <button type="button" class="ey-link" onclick="eyeAstOpen()">Check for astigmatism</button>
     <p class="ey-small ey-how"><b>How this test works:</b> it is built like a Snellen eye chart &mdash; true chart sizes for your distance from 20/100 to 20/15, up to 5 numbers a line, and more than half right to pass a line. Ball colors are shuffled, so nobody can read a number from its color.</p>
     <a class="ey-shop" href="https://www.billiardglasses.com" target="_blank" rel="noopener"><span>&#128083;</span><span><b>Don&rsquo;t let blurry vision ruin your game.</b> Billiard glasses by Curran Opticians &rarr;</span></a>
     <p class="ey-small">Not an eye exam &mdash; a quick check with your phone. Light, screen brightness and the angle you look at it all change the result.</p>
     <div class="ey-btns"><button type="button" onclick="eyeShow('dist')">Try again</button><button type="button" onclick="eyeClose()">Done</button></div>
+  </section>
+
+  <section id="ey-hist" hidden>
+    <p class="ey-q">Past results on this phone</p>
+    <div id="ey-hlist"></div>
+    <p class="ey-small" id="ey-hnone">No results yet.</p>
+    <p class="ey-small">Kept on this phone only. Nothing is sent anywhere.</p>
+    <div class="ey-btns"><button type="button" onclick="eyeShow('dist')">&lsaquo; Back</button><button type="button" id="ey-hclear" onclick="eyeHistClear(this)">Clear past results</button></div>
+  </section>
+
+  <section id="ey-astig" hidden>
+    <p class="ey-q">Astigmatism check</p>
+    <div id="ey-ast-q">
+      <p class="ey-p">Hold the phone at <b>arm&rsquo;s length</b> in good light, wearing what you play in. Look at the <b>red dot</b>: do some lines look <b>darker or sharper</b> than the others?</p>
+      <p class="ey-q" id="ey-ast-n"></p>
+      <canvas id="ey-ast-c"></canvas>
+      <div class="ey-btns"><button type="button" onclick="eyeAstAns(false)">All the same</button><button type="button" onclick="eyeAstAns(true)">Some look darker</button></div>
+    </div>
+    <div id="ey-ast-r" hidden>
+      <p class="ey-p" id="ey-ast-t"></p>
+      <div class="ey-btns"><button type="button" onclick="eyeAstOpen()">Again</button><button type="button" onclick="eyeShow('dist')">Done</button></div>
+    </div>
   </section>
 </div>
 

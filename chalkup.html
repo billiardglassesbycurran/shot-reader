@@ -38,6 +38,17 @@ body.plainlook #vig{display:none}
 #hud{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:stretch;gap:6px;padding:4px 6px;background:linear-gradient(#17130f,#0f0d0b);border-bottom:1px solid var(--line)}
 body.port #hud{height:58px}
 #btnMenu{width:38px;border-radius:8px;background:rgba(255,255,255,.06);font-size:18px;flex:none}
+/* MENU HINT: a pointer to ☰ until the player has opened it once */
+#menuHint{position:absolute;left:6px;top:54px;z-index:6;max-width:min(270px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:9px 13px;min-height:44px;border-radius:11px;background:#2a2008;border:1px solid var(--gold2);color:#f1e9d6;text-align:left;font-size:13px;line-height:1.35;
+  box-shadow:0 6px 18px rgba(0,0,0,.55);animation:mhIn .35s ease-out}
+#menuHint b{color:var(--gold2);font-size:14px;letter-spacing:.04em}
+#menuHint:before{content:"";position:absolute;left:12px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--gold2)}
+body.port #menuHint{top:68px}
+#btnMenu.hint{box-shadow:0 0 0 2px var(--gold2),0 0 14px rgba(227,181,74,.6);animation:mhPulse 1.2s ease-in-out infinite}
+@keyframes mhIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes mhPulse{50%{box-shadow:0 0 0 2px var(--gold2),0 0 4px rgba(227,181,74,.2)}}
+@media (prefers-reduced-motion: reduce){#menuHint,#btnMenu.hint{animation:none}}
 .pl{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid transparent;transition:.2s}
 .pl.r{flex-direction:row-reverse}
 .pl.on{background:rgba(227,181,74,.13);border-color:rgba(227,181,74,.65);box-shadow:0 0 14px rgba(227,181,74,.18) inset}
@@ -379,6 +390,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
   <div id="chalkPuff"></div>
   <div id="toasts"></div>
   <div id="banner"></div>
+  <button id="menuHint" class="hidden" aria-label="Open the menu"><b>☰ More in here</b><span id="menuHintS"></span></button>
 
   <div id="spinPanel" class="sheet hidden">
     <div class="card">
@@ -416,7 +428,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
       <div id="barAsk" class="prow"><button class="btn gold" id="barYes">Yes, I’m 21 or over</button><button class="btn" id="barNo">No</button></div>
       <div id="barMenu"><button class="btn" data-drink="beer">Draft beer</button><button class="btn" data-drink="whiskey">Whiskey, neat</button><button class="btn" data-drink="gt">Gin and tonic</button></div>
       <div class="note" id="barNote">Just for show. A drink changes nothing about your game.</div>
-      <button class="btn" id="barBack">Back to the table</button>
+      <div class="prow" id="barFoot"><button class="btn gold" id="barChat">Chat with Gus</button><button class="btn" id="barBack">Back to the table</button></div>
     </div>
   </div>
   <div id="darts" class="sheet hidden">
@@ -2688,10 +2700,10 @@ const R3 = (function () {
       c.strokeStyle = '#f4e04a'; c.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 76, 196 + Math.sin(a) * 76); c.lineTo(w / 2 + Math.cos(a) * 96, 196 + Math.sin(a) * 96); c.stroke(); }
       PT(c, 'IT CAME FROM THE CORNER POCKET', w / 2, 292, 11, '#f4f1e6', '700'); },
     champs(c, w, h) { c.clearRect(0, 0, w, h); c.fillStyle = '#1f6a3f'; c.beginPath(); c.moveTo(4, 40); c.lineTo(w - 4, h / 2); c.lineTo(4, h - 40); c.closePath(); c.fill(); c.fillStyle = '#e8c24a'; c.fillRect(4, 40, 14, h - 80);
-      c.font = '900 34px Arial, Helvetica, sans-serif'; c.fillStyle = '#e8c24a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('CHAMPS ’94', 30, h / 2 + 2); },
+      c.font = '900 34px Arial, Helvetica, sans-serif'; c.fillStyle = '#e8c24a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('CHAMPS ’52', 30, h / 2 + 2); },
     // WALLS 2 (Dec 9 2026, Adam: "Add more things on walls for basement, and dive bar"). Drawn here, invented, no real name.
     mirror(c, w, h) { c.fillStyle = '#2a170c'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#6d767c'); g.addColorStop(0.45, '#b9c3c8'); g.addColorStop(0.55, '#8b959b'); g.addColorStop(1, '#4b5358'); c.fillStyle = g; c.fillRect(14, 14, w - 28, h - 28);
-      c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.strokeRect(22, 22, w - 44, h - 44); PT(c, 'THE CORNER POCKET', w / 2, h / 2 - 16, 21, '#c9a24a', '900 italic'); PT(c, 'SALOON · EST. 1961', w / 2, h / 2 + 22, 16, '#7a5a1c', '800'); },
+      c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.strokeRect(22, 22, w - 44, h - 44); PT(c, 'THE CORNER POCKET', w / 2, h / 2 - 16, 21, '#c9a24a', '900 italic'); PT(c, 'SALOON · EST. 1952', w / 2, h / 2 + 22, 16, '#7a5a1c', '800'); },
     clock(c, w, h) { c.clearRect(0, 0, w, h); const r = w / 2 - 4; c.fillStyle = '#1c1c1c'; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 7); c.fill(); c.fillStyle = '#f4efe0'; c.beginPath(); c.arc(w / 2, h / 2, r - 12, 0, 7); c.fill();
       c.fillStyle = '#1c1c1c'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.save(); c.translate(w / 2 + Math.sin(a) * (r - 26), h / 2 - Math.cos(a) * (r - 26)); c.rotate(a); c.fillRect(-2.5, -9, 5, 18); c.restore(); }
       PBALL(c, w / 2, h / 2 + r * 0.38, r * 0.2, '#111', '8'); c.strokeStyle = '#1c1c1c'; c.lineCap = 'round';
@@ -4112,6 +4124,8 @@ const HAIRC = ['#17120f', '#3b2516', '#6b4423', '#a8743a', '#d9b36a', '#b5432a',
 const HAIRS = ['short', 'long', 'ponytail', 'bun', 'curly', 'bald', 'cap'];
 const TOPS = ['tee', 'polo', 'long', 'vest'];
 const CLOTHC = ['#14110f', '#f1ece0', '#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#c9993a', '#d6402b', '#3a3f46', '#d62b8a'];
+// GLASSES (Dec 12 2026, Adam: yes to a Glasses choice in Your player): frame colours - black, tortoise brown, gold, silver
+const FRAMEC = ['#26262b', '#6e4a2c', '#c9a24a', '#c9c3b6'];
 const PANTC = ['#15161a', '#2b3140', '#4a4034', '#6b6f78', '#1d2b4a', '#e9e2d0'];
 const BUILDS = ['Slim', 'Medium', 'Broad'], HEIGHTS = ['Short', 'Medium', 'Tall'];
 // Character looks for the roster. Where a licensed photo exists the hair, outfit and colouring follow it,
@@ -4144,7 +4158,7 @@ function autoLook(seed, color) {
 // holds one its figure is not offered wears Short.
 const HAIR_FOR = [['short', 'long', 'curly', 'bald', 'cap'], ['short', 'long', 'ponytail', 'bun', 'curly', 'cap']];
 function hairFit(L) { if (L && HAIR_FOR[L.body ? 1 : 0].indexOf(L.hair) < 0) L.hair = 'short'; return L; }
-function randomLook() { return hairFit(Object.assign(autoLook('r' + Math.random(), CLOTHC[Math.floor(Math.random() * CLOTHC.length)]), { body: Math.random() < 0.5 ? 1 : 0 })); }
+function randomLook() { return hairFit(Object.assign(autoLook('r' + Math.random(), CLOTHC[Math.floor(Math.random() * CLOTHC.length)]), { body: Math.random() < 0.5 ? 1 : 0, glasses: Math.random() < 0.25 ? 1 : 0, glassC: FRAMEC[Math.floor(Math.random() * FRAMEC.length)] })); }
 function lookOf(p) { return hairFit(Object.assign(autoLook(p.id || p.name || 'x', p.color), LOOKS[p.id] || {}, p.look || {})); }
 
 // Portrait photos: a few freely licensed ones are built in (see PHOTO_CREDITS); the rest are added by the player.
@@ -4462,7 +4476,7 @@ const Actors = (function () {
       add(list.length > 1 ? gMerge(list) : list[0], hair, H);
       if (hs0 === 'cap') { top.side = THREE.DoubleSide; const b = new THREE.SphereGeometry(1, 8, 6); b.translate(0, 13.2, -0.4); add(gMerge([hairGeo(fem, CAPSTY), brimGeo(), b]), top, H); }
     }
-    if (L.glasses && !facePhoto(a)) P.glasses = add(glassGeo(fem), mat(/^#[0-9a-f]{6}$/i.test(L.glassC || '') ? L.glassC : '#26262b', 0.35, 0), H);   // frame colour: built-in looks only   // a photo shows its own
+    if (L.glasses && !facePhoto(a)) P.glasses = add(glassGeo(fem), mat(/^#[0-9a-f]{6}$/i.test(L.glassC || '') ? L.glassC : '#26262b', 0.35, 0), H);   // frame colour: a #rrggbb or dark   // a photo shows its own
     drawFace(a);
     // cue carried between shots
     const cg2 = new THREE.Group(); g.add(cg2); P.cue = cg2;
@@ -5357,6 +5371,25 @@ const Save = {
   },
   store() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { this.mem = true; } }
 };
+// MENU HINT (Dec 12 2026, Adam: "so once playing they know there's other things to do that's under the top left tab").
+// A pointer under ☰ with what is in there, at the start of each match (after How to Shoot, the first time) until the
+// player has opened ☰ once - then never again. It goes by itself after 9 s; a tap on it opens the menu. Saved as
+// flags.menu, like flags.coach. Words are fixed.
+const MenuHint = {
+  t: 0,
+  seen() { return !!(Save.data.flags && Save.data.flags.menu); },
+  done() { if (!this.seen()) { Save.data.flags.menu = 1; Save.store(); } this.hide(); },
+  show() {
+    if (this.seen() || Game.state === 'off' || !$('coach').classList.contains('hidden') || !$('pause').classList.contains('hidden') || $('game').classList.contains('hidden')) return;
+    $('menuHintS').textContent = R3.active ? 'Settings, walk the room, cues, music & TV and more' : 'Settings, cues, music & TV and more';
+    $('menuHint').classList.remove('hidden'); $('btnMenu').classList.add('hint');
+    $('toasts').style.top = Math.round($('menuHint').getBoundingClientRect().bottom + 8) + 'px';   // toasts go under it, not behind it
+    clearTimeout(this.t); this.t = setTimeout(() => this.hide(), 9000);
+  },
+  soon(ms) { clearTimeout(this.t); this.t = setTimeout(() => this.show(), ms); },
+  hide() { clearTimeout(this.t); $('menuHint').classList.add('hidden'); $('btnMenu').classList.remove('hint'); $('toasts').style.top = ''; }
+};
+
 // BACKUP (Dec 9 2026, Adam: "possible to add ways to save your progress or ways to have it that it wont get erased since
 // its a web based game"). Two things, both on this device and nothing sent anywhere: (1) the browser is asked to keep this
 // site's storage for good (navigator.storage.persist - it may say no; then storage can still be cleared to free room);
@@ -5469,6 +5502,55 @@ const Bar = {
   // COOLER (Dec 7 2026, Adam: "for basement, lets add a cooler next to the sofa that has beers in it with the same 21 message"):
   // the same question and the same answer for the visit - a no at the bar is a no at the cooler. Beer only.
   COOL: { ask: 'Cold beers on ice. Before you take one: are you 21 or over?', no: 'Then the cooler stays shut.', no2: 'The cooler stays shut. You said you’re under 21.', menu: 'Help yourself.', served: 'One cold beer. Enjoy.' },
+  // GUS CHAT (Dec 12 2026, Adam: "I thought gus has more conversations"; yes to a Chat button). Talk only: nothing
+  // here changes play. Lines come round in a shuffled order with no repeat until all are heard; in a match against the
+  // computer, a line about the score comes first each time the score has changed. Memory only, never saved.
+  CHAT: [
+    'Chalk before every shot. Not every rack. Every shot.',
+    'Stay down on the shot. Most misses come from popping up to watch it.',
+    'Pick the pocket first, then the ball. Not the other way round.',
+    'Slow your stroke down. The table doesn’t care how hard you hit it.',
+    'Think about your next shot before this one. That’s the whole game.',
+    'Hit the middle of the cue ball until you know why you shouldn’t.',
+    'When in doubt, play safe. Nobody here gets paid for hoping.',
+    'Bank shots look pretty. Straight-in shots win racks.',
+    'This place opened in 1952. Same table. New cloth, twice.',
+    'The jukebox plays whatever’s on your phone. I don’t pick the music, so don’t blame me.',
+    'Need a break from the table? The dartboard’s on the wall.',
+    'Neon’s brighter at night. So is everybody’s game, they tell me.',
+    'Regulars call me Gus. Everybody else calls me Gus too.',
+    'I’ve heard a lot of breaks from back here. Most of them sounded better than they looked.',
+    'Winner stays on the table. Only house rule I enforce.',
+    'Grab a stool if you want. They don’t bite.',
+    'Somebody asked me for a bridge once. I pointed him to the river.',
+    'I don’t play. Somebody’s got to keep this place honest.',
+    'Can’t see the 9 from here? Curran’s makes glasses for that.',
+    'Regular glasses have you looking over the frame when you get down on a shot. Billiard glasses sit higher. Ask Curran’s.',
+    'Squinting at the far rail? Might be your eyes, not your aim.',
+    'Missed it? Shake it off. The next ball doesn’t know about the last one.'
+  ],
+  chatQ: [], chatLast: '', chatScore: '', chatSaid: '',
+  chatMatch() {   // a line about the score, against the computer only, or ''
+    const m = Game.mode, P = m && m.players;
+    if (!m || m.kind !== 'match' || !P || P.length !== 2 || P[0].kind !== 'human' || P[1].kind === 'human' || !Array.isArray(m.score)) return '';
+    const a = m.score[0] | 0, b = m.score[1] | 0, to = m.raceTo | 0, key = a + '-' + b;
+    if (key === this.chatScore) return ''; this.chatScore = key;
+    if (to > 1 && a === to - 1 && b === to - 1) return 'Hill-hill. One rack for everything. Breathe.';
+    if (to > 1 && a === to - 1) return 'One rack from the win. Don’t rush it.';
+    if (to > 1 && b === to - 1) return 'They’re on the hill. You need this rack. Take your time.';
+    if (!a && !b) return 'Fresh match. Break ’em clean.';
+    if (a === b) return 'All square at ' + a + '. Anybody’s match.';
+    return a > b ? 'You’re up ' + a + '–' + b + '. Don’t get comfortable.' : 'Down ' + a + '–' + b + '? Racks come back. Slow it down.';
+  },
+  chat() {
+    if (!this.on || this.cooler()) return;
+    let s = this.chatMatch();
+    if (!s) {
+      if (!this.chatQ.length) { const q = this.CHAT.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } if (q[0] === this.chatLast) q.push(q.shift()); this.chatQ = q; }
+      s = this.chatQ.shift(); this.chatLast = s;
+    }
+    this.chatSaid = s; this.show('chat');
+  },
   cooler() { return Venue.now === 'basement'; },
   here() { return (Venue.now === 'bar' || Venue.now === 'basement') && Game.state !== 'off'; },
   show(step) {
@@ -5476,10 +5558,12 @@ const Bar = {
     $('barWho').textContent = cool ? 'THE COOLER' : 'GUS · BARTENDER';
     for (const b of $('barMenu').children) { const k = b.dataset.drink; b.classList.toggle('hidden', cool && k !== 'beer'); if (k === 'beer') b.textContent = cool ? 'Take a beer' : 'Draft beer'; }
     $('barBack').textContent = Walk.on ? '‹ Back' : 'Back to the table';
-    $('barSay').textContent = cool ? this.COOL[step] : step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
-    $('barAsk').classList.toggle('hidden', step !== 'ask');
-    $('barMenu').classList.toggle('hidden', step !== 'menu');
+    const chat = step === 'chat';
+    $('barSay').textContent = chat ? '“' + this.chatSaid + '”' : cool ? this.COOL[step] : step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
+    $('barAsk').classList.toggle('hidden', !(step === 'ask' || (chat && !this.age)));
+    $('barMenu').classList.toggle('hidden', !(step === 'menu' || (chat && this.age > 0)));
     $('barNote').classList.toggle('hidden', step !== 'menu' && step !== 'served');
+    $('barChat').classList.toggle('hidden', cool);
   },
   open() {
     if (!this.here()) return;
@@ -6689,6 +6773,7 @@ const UI = {
       '<b>1. Aim</b> — tap the table to point the cue, or drag to swing it. Use the <b>Fine Aim</b> strip for small corrections.<br><b>2. Spin</b> — tap the white ball button to hit high, low or to the side.<br><b>3. Shoot</b> — pull the <b>power bar</b> down and let go.<br><br>White line: cue ball. Gold line: object ball. Dashed line: where the cue ball goes afterwards.';
     if (on) { R3.preview = null; Actors.setPreview(null); }
     if (on && !Save.data.flags.coach) { Save.data.flags.coach = 1; Save.store(); $('coach').classList.remove('hidden'); Game.paused = true; }
+    if (on) MenuHint.soon(1800); else MenuHint.hide();   // MENU HINT (waits while How to Shoot is up)
     if (on) { $('screen').classList.add('hidden'); $('pause').classList.add('hidden'); this.closeSpin(); }
     // state changes after this call, so lay out on the next tick
     setTimeout(() => this.layout(), 0);
@@ -6824,7 +6909,7 @@ const UI = {
       '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' +
       '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '<li><b>Trophies</b> (on the home screen) are won by beating the club players and each boss, earning 3 stars in drills and challenges, leveling up and at darts.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>' +
       '<b>Cues</b><ul><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li></ul>' +
-      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>: tap <b>☰</b>, then <b>Order a drink</b>. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
+      '<b>Rooms</b><ul><li>The room suits the match, or pick one in Settings.</li><li>The dive bar and the basement have a <b>dartboard</b>: tap <b>☰</b>, then <b>Play darts</b>. Hold on the board to aim, let go to throw. Nine darts, highest score.</li><li>The dive bar has a <b>bartender</b>, Gus: tap <b>☰</b>, then <b>Order a drink</b>, or walk up to the bar. <b>Chat with Gus</b> for pool tips and bar talk. The basement has a <b>cooler</b> by the couch: <b>Grab a beer</b>. Its <b>trophy case</b> holds every trophy you win, the rarest on top: walk up and tap one to see what it is.</li><li>In the pool hall, walk up to the <b>basketball</b> game or the <b>air hockey</b> table and tap its button to play: flick up to shoot, drag your mallet to hit.</li><li>The <b>TV</b> replays your last shot; <b>CH +</b> on the remote goes to your own videos. Each room has its own background sound (Settings: <b>Room sound</b>). A drink is just for show.</li><li>Every room has <b>music and a TV</b>: tap <b>☰</b>, then <b>Music &amp; TV</b>, and choose songs and videos that are on your device.</li><li>In 3D you can <b>walk the room</b>: tap <b>☰</b>, then <b>Walk the room</b>. The stick walks, drag to look round. Near a stool or the couch, tap <b>Sit down</b>. The <b>Remote</b> works the music and the TV, <b>Lights</b> dims the light over the table and the room, and <b>Darts</b> is there in the bar and the basement. Beside the basement cooler, tap <b>Cooler</b>. At the foot of the basement steps, tap <b>Knock</b>.</li></ul>' +
       '<b>Stats</b><ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul></div>');
   },
 
@@ -6906,7 +6991,7 @@ const UI = {
   avatar(isNew) {
     const c = Save.data.career; if (!c) return this.careerCreate();
     if (isNew !== undefined) this.avNew = !!isNew;
-    const L = c.look = lookOf({ id: 'me', name: c.name, look: c.look });
+    const L = c.look = lookOf({ id: 'me', name: c.name, look: c.look }); if (L.glasses !== 1) L.glasses = 0;
     const sw = (k, list, cur) => '<div class="swatches sm">' + list.map(v => '<button data-act="look" data-k="' + k + '" data-v="' + v + '" style="--c:' + v + '" class="' + ((cur || L[k]) === v ? 'on' : '') + '"></button>').join('') + '</div>';
     const seg = (k, list, labels) => '<div class="seg sm">' + list.map((v, i) => '<button data-act="look" data-k="' + k + '" data-v="' + v + '" class="' + (String(L[k]) === String(v) ? 'on' : '') + '">' + (labels ? labels[i] : cap1(v)) + '</button>').join('') + '</div>';
     const row = (t, h) => '<div class="lrow"><div class="lt">' + t + '</div>' + h + '</div>';
@@ -6916,6 +7001,7 @@ const UI = {
       '<div class="avpanel card" id="avPanel"><div class="top"><h1>Your player</h1><button class="btn sm" data-act="lookRandom">Shuffle</button><button class="btn sm gold" data-act="avatarDone">' + (this.avNew ? 'Start career' : 'Done') + '</button></div>' +
       row('Figure', seg('body', [0, 1], ['Man', 'Woman'])) + row('Shoots', seg('hand', [0, 1], ['Right-handed', 'Left-handed'])) + row('Skin', sw('skin', SKINS)) + row('Hair', seg('hair', HAIR_FOR[L.body ? 1 : 0])) + row('Hair color', sw('hairC', HAIRC)) +
       row('Top', seg('top', TOPS, ['T-shirt', 'Polo', 'Long sleeve', 'Waistcoat'])) + row('Top color', sw('topC', CLOTHC)) + row('Trousers', sw('pantC', PANTC)) +
+      row('Glasses', seg('glasses', [0, 1], ['None', 'Glasses'])) + (L.glasses ? row('Frames', sw('glassC', FRAMEC, FRAMEC.indexOf(L.glassC) < 0 ? FRAMEC[0] : L.glassC)) : '') +
       row('Build', seg('build', [0, 1, 2], BUILDS)) + row('Height', seg('height', [0, 1, 2], HEIGHTS)) +
       row('Cue', sw('cue', ['#7a1f1f', '#1f4f7a', '#1f6a3f', '#5a2a7a', '#8a5a14', '#2b2b2b'], c.cue)) +
       row('Photo', '<div class="row" style="justify-content:flex-start;align-items:center">' + ava({ id: 'me', name: c.name, color: c.cue }) + '<button class="btn sm" data-act="photoAdd" data-id="me">' + (own ? 'Change photo' : 'Add photo') + '</button>' + (own ? '<button class="btn sm" data-act="photoDel" data-id="me">Remove</button>' : '') + '</div><div class="note" style="text-align:left">Shown on your name plate, the scoreboard and the versus screen. It stays on this device.</div>') +
@@ -7139,7 +7225,7 @@ Object.assign(UI.acts, {
   createCareer: () => { const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.data.troph = []; trophyNew(true); Save.store(); Backup.keep(); UI.tab = 'train'; UI.avatar(true); },
   avatar: () => UI.avatar(false),
   avatarDone: () => { Save.store(); UI.career(UI.avNew ? 'train' : 'player'); },
-  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body' || d.k === 'hand') ? +d.v : d.v; hairFit(c.look); Save.store(); UI.avatar(); },
+  look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body' || d.k === 'hand' || d.k === 'glasses') ? +d.v : d.v; hairFit(c.look); Save.store(); UI.avatar(); },
   lookRandom: () => { Save.data.career.look = randomLook(); Save.store(); UI.avatar(); },
   photoAdd: d => { UI.photoFor = d.id; const f = $('photoIn'); f.value = ''; f.click(); },
   photoDel: d => { delete Save.data.photos[d.id]; Save.store(); Actors.refreshPlates(); if (UI.photoDone) UI.photoDone(); },
@@ -7277,11 +7363,12 @@ function boot() {
   $('spinDone').addEventListener('click', () => UI.closeSpin());
   $('spinPanel').addEventListener('click', e => { if (e.target === $('spinPanel')) UI.closeSpin(); });
 
-  $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; });
+  $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; MenuHint.soon(600); });
   // pause menu
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
   const pause = on => {
     Game.paused = on; $('pause').classList.toggle('hidden', !on);
+    if (on) MenuHint.done();   // MENU HINT: the menu has been seen, however it was opened
     if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); }
     else { Darts.close(); Arcade.close(); Cue.close(); Bar.close(); Media.close(); if (Game.state !== 'off') $('screen').classList.add('hidden'); }
   };
@@ -7343,6 +7430,7 @@ function boot() {
   $('barNo').addEventListener('click', () => { Snd.ui(); Bar.answer(false); });
   $('barMenu').addEventListener('click', e => { const b = e.target.closest ? e.target.closest('[data-drink]') : null; if (b) Bar.order(b.dataset.drink); });
   $('barBack').addEventListener('click', () => { Snd.ui(); Bar.close(true); });
+  $('barChat').addEventListener('click', () => { Snd.ui(); Bar.chat(); });   // GUS CHAT
   $('dartBack').addEventListener('click', () => { Snd.ui(); Darts.close(true); });
   $('dartAgain').addEventListener('click', () => { Snd.ui(); Darts.reset(); });
   const dcv = $('dartCv');
@@ -7351,6 +7439,7 @@ function boot() {
   dcv.addEventListener('pointerup', e => Darts.up(e));
   dcv.addEventListener('pointercancel', e => Darts.cancel(e));
   $('btnMenu').addEventListener('click', () => { Snd.ui(); if (Game.state !== 'off') pause(true); });
+  $('menuHint').addEventListener('click', () => { Snd.ui(); MenuHint.hide(); if (Game.state !== 'off') pause(true); });   // MENU HINT
   $('pResume').addEventListener('click', () => pause(false));
   $('pHelp').addEventListener('click', () => {   // 2D HELP (Dec 11 2026, a play-test): the panel was fixed 3D text - a View button and walking - in Classic 2D too
     $('pauseHelp').innerHTML = R3.active ? PHELP_3D : PHELP_2D; $('pauseHelp').classList.toggle('hidden'); });
