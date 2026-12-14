@@ -645,8 +645,9 @@ const PH = {
   MU_C: 0.18,       // cushion friction
   DT: 1 / 120
 };
-// JUMP (Dec 13 2026, Adam: "a trick shots part. Where you jump balls"): only Trick Shots ever strikes with the cue raised,
-// so in every other mode z and vz stay 0 and the physics is exactly as it was. EL the raised cue (radians, about 55
+// JUMP (Dec 13 2026, Adam: "a trick shots part. Where you jump balls"): only a raised cue lifts the cue ball - Trick Shots,
+// Free Table, and 2 Players / Play the Computer with Settings -> JUMP SHOTS on (JUMP SHOTS, Game.jumpShown) - so a level
+// shot keeps z and vz at 0 and the physics is exactly as it was. EL the raised cue (radians, about 55
 // degrees); KJ how much of the stroke comes back up off the slate; KH how much carries forward; a landing keeps E of its
 // fall, and one slower than MINB (cm/s) stays down. Set by measuring which trick shots can be made.
 // CUE BALL CONTROL (Dec 13 2026, Adam: "a cue ball control. Like jumping a shot but then cue ball comes backwards"), from
@@ -1362,7 +1363,8 @@ const CHALLENGES = [
 
 /* TRICK SHOTS (Dec 13 2026, Adam: "a trick shots part. Where you jump balls and perform different trick shots").
    Eight laid-out shots, three tries each, stars for how many go in (like the drills; always on the 9 ft table).
-   Four are JUMP shots: the JUMP button raises the cue (JUMP in the physics) - it exists only here, so a match plays
+   Four are JUMP shots: the JUMP button raises the cue (JUMP in the physics) - here, in Free Table and (JUMP SHOTS) in
+   2 Players / Play the Computer when Settings allows it; Career, the tour, drills and challenges never raise it, so they play
    exactly as before. Every layout was FOUND makeable by a search through aim, power and spin, and the jump ones
    cannot be made with the cue level (verify holds both). tkLine: the line from a ball to a pocket - its ghost-ball
    spot g, the cue ball 'back' behind it, at(k) a point k along the way from the cue ball, perp the sideways step. */
@@ -1438,6 +1440,7 @@ class Match {
     this.raceTo = cfg.raceTo || 1;
     this.score = [0, 0];
     this.breaker = cfg.firstBreak || 0;
+    this.jumpable = !!cfg.jumpable;   // JUMP SHOTS: 2 Players and Play the Computer may raise the cue (Settings -> JUMP SHOTS)
     this.rackNo = 0;
     this.over = false; this.winner = null;
     this.needRack = true;
@@ -5807,6 +5810,8 @@ const Game = {
     this.human = sh.kind !== 'ai'; this.stats = this.human ? Cue.stats(sh.stats) : sh.stats; this.glasses = this.human && !!sh.look && sh.look.glasses === 2;   // BILLIARD GLASSES
     this.cueColor = (this.human && Cue.cur().col) || sh.cue || '#7a1f1f'; this.cueLook = this.human ? Cue.lookOf(Cue.cur(), sh.cue) : null;   // CUES
     this.spin = { a: 0, b: 0 }; this.power = 0; this.manualCall = false; mode.called = null; this.charging = false;
+    if (!(mode.cfg && mode.cfg.trick)) mode.jump = false;   // JUMP SHOTS: outside Trick Shots every turn starts with a level cue
+    this.turnGen = (this.turnGen || 0) + 1;   // JUMP SHOTS: a new turn is a new band
     this.legal = mode.legalTargets(sim);
     const c = sim.cue();
     // point the cue at something sensible
@@ -5975,33 +5980,87 @@ const Game = {
   },
   // the pulls that MAKE the trick: clear the ball in the way, pot every target, no scratch, and on the Jump Draw end in the ring.
   // (A straight jump picks up topspin as it lands and can follow its ball into the pocket - so clearing is not enough.)
-  jumpWindow() {
-    const m = this.mode, d = m && m.shot, el = this.jumpEl(); if (!el || !d || !this.human) return null;
-    const ok = [], vm = Stat.vmax(this.stats), N = 80, st = 0.8 / N;
-    for (let i = 0; i <= N; i++) {
-      const s = this.sim.clone(); s.resetEvents(); s.strike(this.aim, vm * powCurve(0.2 + i * st), this.spin.a, this.spin.b, el);
-      for (let t = 0; t < 900 && s.ev.first === null && s.ev.cueRailsBefore === 0 && s.cue().on && s.moving(); t++) s.tick();
-      let good = this.jumpGood(s.ev, d);
-      if (good) { for (let t = 0; t < 3000 && s.moving(); t++) s.tick(); good = this.jumpEnd(s, d) === 'made'; }
-      ok.push(good);
+  // JUMP SHOTS: outside Trick Shots the band is every pull the game's own rules call a good shot - a legal ball first, no
+  // scratch, no foul (jumpPlayRun). A full rack takes 30 ms or more on a phone, so jumpTick works it out a few pulls a frame
+  // (jumpStep, 6 ms at a time); jumpWindow does the same pulls in one go.
+  jumpJob() {
+    const m = this.mode, el = this.jumpEl(); if (!el || !m || !this.human || this.jumpHidden()) return null;
+    const trick = !!(m.cfg && m.cfg.trick), d = trick ? m.shot : null; if (trick && !d) return null;
+    return { d, play: trick ? null : this.jumpPlay(), el, aim: this.aim, a: this.spin.a, b: this.spin.b, vm: Stat.vmax(this.stats), i: 0, ok: [], out: null };
+  },
+  jumpStep(job, ms) {   // true once every pull is done
+    const N = 80, st = 0.8 / N, t0 = performance.now();
+    while (job.i <= N) {
+      const s = this.sim.clone(); s.resetEvents(); s.strike(job.aim, job.vm * powCurve(0.2 + job.i * st), job.a, job.b, job.el);
+      if (job.d) {
+        for (let t = 0; t < 900 && s.ev.first === null && s.ev.cueRailsBefore === 0 && s.cue().on && s.moving(); t++) s.tick();
+        let good = this.jumpGood(s.ev, job.d);
+        if (good) { for (let t = 0; t < 3000 && s.moving(); t++) s.tick(); good = this.jumpEnd(s, job.d) === 'made'; }
+        job.ok.push(good);
+      } else job.ok.push(this.jumpPlayRun(s, job.play)[2]);
+      job.i++;
+      if (performance.now() - t0 > ms) break;
     }
-    const out = []; let a = -1;
+    if (job.i <= N) return false;
+    const out = [], ok = job.ok; let a = -1;
     for (let i = 0; i <= N + 1; i++) { if (i <= N && ok[i]) { if (a < 0) a = i; } else if (a >= 0) { if (i - a > 1) out.push([Math.max(0.2, 0.2 + a * st - st / 2), Math.min(1, 0.2 + (i - 1) * st + st / 2)]); a = -1; } }
-    return out;
+    job.out = out; return true;
   },
+  jumpWindow() { const j = this.jumpJob(); if (!j) return null; this.jumpStep(j, 1e9); return j.out; },
+  // JUMP SHOTS: what a raised cue is judged by in a game - the legal balls, and in a match the rules the computer plans by.
+  // over: when the aim line runs through a ball and on to another, the first is the one to hop (where any ball may be hit
+  // first - Free Table, an open table - hitting it is legal, but it is not the jump).
+  jumpPlay() {
+    const m = this.mode, sim = this.sim, c = sim.cue(), ctx = m.kind === 'match' && m.aiContext ? m.aiContext(sim) : null;
+    const ux = Math.cos(this.aim), uy = Math.sin(this.aim), line = [];
+    if (c) for (const b of sim.balls) { if (!b.on || b.n === 0) continue; const dx = b.x - c.x, dy = b.y - c.y, a = dx * ux + dy * uy; if (a > 0 && Math.abs(-dx * uy + dy * ux) < 2 * R) line.push([a, b.n]); }
+    line.sort((p, q) => p[0] - q[0]);
+    return { legal: this.legal || [], ctx, over: line.length > 1 ? line[0][1] : null, call: m.callShot && m.called !== null && m.called !== undefined ? { n: m.calledBall, p: m.called } : null };
+  },
+  // one raised shot (struck, not yet run) played out under those rules: [what goes wrong, its colour, good, the first ball hit]
+  jumpPlayRun(s, pl) {
+    const red = '#ff7a6a';
+    for (let t = 0; t < 900 && s.ev.first === null && s.cue().on && s.moving(); t++) s.tick();
+    const f = s.ev.first;
+    if (f !== null && pl.legal.indexOf(f) < 0) return ['HITS THE ' + f, red, false, f];
+    if (f !== null && f === pl.over) return ['HITS THE ' + f, '#f3c95b', false, f];   // legal, but it did not hop it
+    for (let t = 0; t < 3000 && s.moving(); t++) s.tick();
+    const ev = s.ev;
+    if (!s.cue().on || ev.pocketed.some(e => e.n === 0)) return ['SCRATCHES', red, false, f];
+    if (f === null) return ['MISSES', red, false, f];
+    if (pl.ctx) {
+      const j = pl.ctx.judge(ev, pl.ctx.targets, pl.call);
+      if (j.lose) return ['LOSES THE GAME', red, false, f];
+      if (j.foul) return [!ev.railAfter && !ev.pocketed.length ? 'FOUL · NO RAIL' : 'FOUL', red, false, f];
+    }
+    return [null, '#6fe08a', true, f];
+  },
+  jumpHidden() { return proGuide(this.mode) && !this.glasses; },   // JUMP SHOTS: against a pro the band and the card go, like the long aim lines
   jumpTick() {
-    const want = this.state === 'aim' && this.human && !!this.jumpEl();
-    if (!want) { if (this.jumpKey) { this.jumpKey = ''; this.jumpWin = null; UI.jumpBand(null); } return; }
-    const key = [this.aim.toFixed(5), this.spin.a.toFixed(3), this.spin.b.toFixed(3), this.mode.idx, this.mode.tries || 0].join();
+    const want = this.state === 'aim' && this.human && !!this.jumpEl() && !this.jumpHidden();
+    if (!want) { if (this.jumpKey) { this.jumpKey = ''; this.jumpWin = null; this.jumpJ = null; UI.jumpBand(null); } return; }
+    const c = this.sim.cue(), key = [this.aim.toFixed(5), this.spin.a.toFixed(3), this.spin.b.toFixed(3), this.mode.idx, this.mode.tries || 0, this.turnGen || 0, c ? c.x.toFixed(2) + ':' + c.y.toFixed(2) : ''].join();
     const now = performance.now();
-    if (key !== this.jumpKey) { this.jumpKey = key; this.jumpDue = now + 180; if (this.jumpWin) { this.jumpWin = null; UI.jumpBand(null); } }
-    else if (this.jumpDue && now >= this.jumpDue) { this.jumpDue = 0; this.jumpWin = this.jumpWindow(); UI.jumpBand(this.jumpWin); if (this.power <= 0.03) this.guideDirty = true; }
+    if (key !== this.jumpKey) { this.jumpKey = key; this.jumpDue = now + 180; this.jumpJ = null; if (this.jumpWin) { this.jumpWin = null; UI.jumpBand(null); } }
+    else if (this.jumpDue && now >= this.jumpDue) { this.jumpDue = 0; this.jumpJ = this.jumpJob(); }
+    if (this.jumpJ && this.jumpStep(this.jumpJ, 6)) { this.jumpWin = this.jumpJ.out; this.jumpJ = null; UI.jumpBand(this.jumpWin); if (this.power <= 0.03) this.guideDirty = true; }
   },
-  // TRICK SHOTS: the cue is raised only in a trick shot with JUMP on - every other shot in the game is struck level
-  jumpEl() { const m = this.mode; return m && m.cfg && m.cfg.trick && m.jump ? JUMP.EL : 0; },
+  // JUMP SHOTS: where the JUMP button is shown - Trick Shots, Free Table, and 2 Players / Play the Computer with Settings ->
+  // JUMP SHOTS on (read live, so a change in the game's Settings takes at once). Never in Career, the tour, the bosses, drills
+  // or challenges.
+  jumpShown() {
+    const m = this.mode; if (!m) return false;
+    if (m.cfg && m.cfg.trick) return true;
+    if (m.kind === 'clear') return !!m.free;
+    return m.kind === 'match' && !!m.jumpable && !!(Save.data && Save.data.settings && Save.data.settings.jumps === 'on');
+  },
+  // ...and when it can be used: a person's turn (the computer never jumps), never on a break
+  jumpAllowed() { return this.jumpShown() && this.human && !this.mode.isBreak; },
+  jumpEl() { const m = this.mode; return m && m.jump && this.jumpAllowed() ? JUMP.EL : 0; },
   jumpToggle() {
-    const m = this.mode; if (!m || !m.cfg || !m.cfg.trick || this.state !== 'aim' || !this.human) return;
-    m.jump = !m.jump; this.guideDirty = true; UI.jumpBtn(); UI.toast(m.jump ? 'Jump on: let go in the green on the power bar to hop' : 'Jump off: a level cue', 'info');
+    const m = this.mode; if (!m || this.state !== 'aim' || !this.jumpAllowed()) return;
+    m.jump = !m.jump; this.guideDirty = true; UI.jumpBtn();
+    UI.toast(m.jump ? (this.jumpHidden() ? 'Jump on: hit it hard to hop' : 'Jump on: let go in the green on the power bar to hop') : 'Jump off: a level cue', 'info');
   },
   setPower(p) { if (this.state !== 'aim' || !this.human) return; this.power = Math.max(0, Math.min(1, p)); this.guideDirty = true; },
 
@@ -7981,11 +8040,11 @@ const UI = {
   },
   openSpin() { if (Game.state !== 'aim' || !Game.human) return; $('spinPanel').classList.remove('hidden'); this.spinPanelSync(); },
   closeSpin() { $('spinPanel').classList.add('hidden'); },
-  jumpBtn() {   // TRICK SHOTS: shown in a trick shot only; gold while the cue is raised
-    const b = $('jumpBtn'); if (!b) return; const m = Game.mode, t = !!(m && m.cfg && m.cfg.trick);
-    b.classList.toggle('hidden', !t); const on = t && !!m.jump; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? 'ON' : 'OFF';
-    b.disabled = !(t && Game.human); document.body.classList.toggle('jumpon', t);
-    this.jumpArc(); if (!(t && m.jump)) this.jumpBand(null);   // JUMP ARC
+  jumpBtn() {   // TRICK SHOTS / JUMP SHOTS: shown where the cue may be raised (Game.jumpShown); gold while it is
+    const b = $('jumpBtn'); if (!b) return; const G = Game, t = G.jumpShown(), on = !!G.jumpEl();
+    b.classList.toggle('hidden', !t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? 'ON' : 'OFF';
+    b.disabled = !G.jumpAllowed(); document.body.classList.toggle('jumpon', t);
+    this.jumpArc(); if (!on) this.jumpBand(null);   // JUMP ARC
   },
   // JUMP ARC (Dec 13 2026, Adam: "For trick shots. Needs to be an arch shot gauge/guide")
   jumpBand(w) {   // the pulls that clear, green on the power bar (from Game.jumpWindow)
@@ -7994,8 +8053,8 @@ const UI = {
     for (const [a, b] of w) { const d = document.createElement('i'); d.style.top = (a * 100) + '%'; d.style.height = ((b - a) * 100) + '%'; el.appendChild(d); }
   },
   jumpArc() {   // the hop seen from the side, true to scale along the shot: the cue ball's path, the balls in its way, a verdict
-    const cv = $('jArc'), G = Game, gd = G.guide, m = G.mode, d = m && m.shot;
-    const on = !!(cv && G.state === 'aim' && G.human && G.jumpEl() && gd && gd.arc && gd.arc.length > 1 && d);
+    const cv = $('jArc'), G = Game, gd = G.guide, m = G.mode, trick = !!(m && m.cfg && m.cfg.trick), d = trick ? m.shot : null;   // JUMP SHOTS: no d in a game
+    const on = !!(cv && G.state === 'aim' && G.human && G.jumpEl() && gd && gd.arc && gd.arc.length > 1 && (d || !trick) && !G.jumpHidden());
     G.arcShown = on; if (!cv) return; cv.classList.toggle('hidden', !on); if (!on) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -8032,6 +8091,12 @@ const UI = {
     if (hitS !== null) ball(hitS, R + pts[pts.length - 1][1], 0, true);
     if (peak > 0.5) { const pk = pts.reduce((a, p) => p[1] > a[1] ? p : a, pts[0]); c.fillStyle = '#f3c95b'; c.font = '700 10px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(inch(peak), X(pk[0]), Math.max(T + 9, Y(R + pk[1] + R) - 2)); }
     // title and verdict
+    const pull = G.power > 0.03 ? G.power : G.jumpRest(); let say;
+    if (!d) {   // JUMP SHOTS: in a game, the game's own rules at this pull - CLEARS when it hops a ball and makes a good hit
+      const s = G.sim.clone(); s.resetEvents(); s.strike(G.aim, Stat.vmax(G.stats) * powCurve(pull), G.spin.a, G.spin.b, G.jumpEl());
+      const pl = G.jumpPlay(), r = G.jumpPlayRun(s, pl);
+      say = r[2] ? [pl.over !== null ? 'CLEARS' : 'HITS THE ' + r[3], r[1]] : [r[0], r[1]];
+    } else {
     const good = gd.hit && G.jumpGood({ first: gd.first, cueRailsBefore: gd.rails }, d);
     // over the ball in the way: what the shot comes to at this pull (one run to rest, a fraction of a millisecond)
     let ring = null;
@@ -8043,8 +8108,9 @@ const UI = {
         : end === 'ring' ? (d.draw && G.spin.b > -0.9 * Stat.maxSpin(G.stats) ? ['NEEDS MORE DRAW', '#f3c95b'] : ['MISSES THE RING', '#f3c95b'])
         : [d.zone ? 'INTO THE RING' : 'CLEARS', '#6fe08a'];
     }
-    const say = good ? ring : gd.rails ? ['CUSHION FIRST', '#ff7a6a'] : gd.hit && d.over && d.over.includes(gd.first) ? ['HITS THE ' + gd.first, '#ff7a6a'] : gd.hit ? ['HITS THE ' + gd.first, '#f3c95b'] : ['MISSES', '#f3c95b'];
-    const pull = G.power > 0.03 ? G.power : G.jumpRest(); cv.dataset.say = say[0];
+    say = good ? ring : gd.rails ? ['CUSHION FIRST', '#ff7a6a'] : gd.hit && d.over && d.over.includes(gd.first) ? ['HITS THE ' + gd.first, '#ff7a6a'] : gd.hit ? ['HITS THE ' + gd.first, '#f3c95b'] : ['MISSES', '#f3c95b'];
+    }
+    cv.dataset.say = say[0];
     c.textBaseline = 'top'; c.font = '800 10px system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#e3b54a'; c.fillText('JUMP ARC · ' + Math.round(pull * 100) + '%', 9, 7);
     c.textAlign = 'right'; c.font = '800 11px system-ui, sans-serif'; c.fillStyle = say[1]; c.fillText(say[0], W - 9, 6);
   },
@@ -8145,7 +8211,7 @@ const UI = {
       sec('Getting started', '<ul><li>Pick a way to play on the home screen: <b>Career</b> builds your own player, <b>Play the Computer</b> is a quick match, <b>2 Players</b> passes one phone, <b>Free Table</b> and <b>Trick Shots</b> are for practice.</li><li>On your turn: tap the table to point the cue, pull the power bar, let go.</li><li>Tap <b>☰</b> (top left) any time: the room, settings and more are in there.</li></ul>', true) +
       sec('Aim and shoot', '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk round the table to each shot.</li></ul><b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul><b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li></ul>') +
       sec('Spin and chalk', '<ul><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button (or press C). Each shot wears some off.</li><li>Keep its bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>; the button pulses amber when you are low. Too much throws the shot a little. A center hit never miscues.</li></ul>') +
-      sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li>JUMP is only in Trick Shots. Matches are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
+      sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li><b>Jumping in a game</b>: Free Table always has JUMP. For 2 Players and Play the Computer, turn on <b>Jump shots</b> in Settings (many bars don&#39;t allow them). There the card says <b>CLEARS</b> when the cue ball hops the ball in its way and makes a legal hit, or what goes wrong: <b>HITS THE 5</b>, <b>SCRATCHES</b>, a <b>FOUL</b>. Not on the break, and the computer never jumps.</li><li>Career, the Pro Tour, drills and challenges are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
       sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
       sec('Mini games', '<ul><li><b>Darts</b> (dive bar, basement): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li>In 3D you can also walk up to each one. Shuffleboard, basketball and air hockey each have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
       sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>. The stick walks; drag anywhere else to look round.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar, the <b>Cooler</b> by the basement couch, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>Tap Tobi, the dog on the basement rug, or a cup in the basement&#39;s trophy case.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
@@ -8182,6 +8248,8 @@ const UI = {
       '<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends and the first club players at the dive bar, the rest in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
       '<div>' + lab + 'TABLE SIZE</div><div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="setTable" data-v="' + o[0] + '" class="' + (Table.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       '<div class="note" style="text-align:left;margin-top:6px">Auto: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the pool hall and the arena. Drills and challenges are always on 9 ft.' + (inGame ? ' A new size starts with the next game.' : '') + '</div></div>' +
+      '<div>' + lab + 'JUMP SHOTS</div><div class="seg">' + [['off', 'Off'], ['on', 'On']].map(o => '<button data-act="setJumps" data-v="' + o[0] + '" class="' + ((s.jumps === 'on') === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +   // JUMP SHOTS
+      '<div class="note" style="text-align:left;margin-top:6px">On: the JUMP button in 2 Players and Play the Computer. Many bars don’t allow jump shots, and the computer never jumps. Free Table always has it.</div></div>' +
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       (R3.active ? '<div>' + lab + 'ROOM SOUND</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setAmb" data-v="' + o[0] + '" class="' + ((s.amb !== false) === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Glasses at the bar, a sigh after a miss, the arena’s announcer.</div></div>' : '') +
       (PROS_ON ? '<div>' + lab + 'PRO AIM GUIDE</div><div class="seg">' + [['short', 'Short'], ['full', 'Full']].map(o => '<button data-act="setProGuide" data-v="' + o[0] + '" class="' + ((s.proGuide === 'full') === (o[0] === 'full') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Against a pro: a short line for the object ball and none for the cue ball after contact.</div></div>' : '') +
@@ -8571,7 +8639,7 @@ function playCpu() {
   UI.vsBackTo = () => UI.cpu();
   UI.versus(me, ai, t.game, race, false, () => {
     UI.quitTo = () => UI.cpu();
-    Game.start(new Match({ game: t.game, players: [me, ai], raceTo: race, firstBreak: 0 }), m => {
+    Game.start(new Match({ game: t.game, players: [me, ai], raceTo: race, firstBreak: 0, jumpable: true }), m => {
       const win = m.winner === 0, lines = trophyLines([['Final score', m.score[0] + ' – ' + m.score[1]]]);
       UI.result({ title: win ? 'Victory' : 'Defeat', bad: !win, lines, again: () => playCpu(), againLabel: 'Rematch', back: () => UI.cpu() });
     });
@@ -8637,7 +8705,7 @@ Object.assign(UI.acts, {
     const t = UI.tp; t.n1 = ($('tp1').value || '').trim() || 'Player 1'; t.n2 = ($('tp2').value || '').trim() || 'Player 2';
     const a = { id: 'p1', name: t.n1, kind: 'human', stats: flatStats(70), cue: '#7a1f1f', color: '#a33a2f' }, b = { id: 'p2', name: t.n2, kind: 'human', stats: flatStats(70), cue: '#1f4f7a', color: '#2f6fa3' };
     UI.quitTo = () => UI.two();
-    Game.start(new Match({ game: t.game, players: [a, b], raceTo: t.game === '14' ? t.pts || 25 : t.race, firstBreak: 0 }), m => {
+    Game.start(new Match({ game: t.game, players: [a, b], raceTo: t.game === '14' ? t.pts || 25 : t.race, firstBreak: 0, jumpable: true }), m => {
       UI.result({ title: m.players[m.winner].name + ' wins', lines: [['Final score', m.score[0] + ' – ' + m.score[1]]], again: () => UI.acts.tpPlay(), againLabel: 'Rematch', back: () => UI.two() });
     });
   },
@@ -8651,6 +8719,7 @@ Object.assign(UI.acts, {
   setProGuide: d => { Save.data.settings.proGuide = d.v === 'full' ? 'full' : 'short'; Save.store(); Game.guideDirty = true; UI.settings(); },   // PRO GUIDE
   setAmb: d => { Save.data.settings.amb = d.v !== 'off'; Save.store(); Amb.sync(); try { if (d.v === 'off' && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } UI.settings(); },   // ROOM LIFE
   setSurf: d => { Save.data.settings.surf = d.v === 'drawn' ? 'drawn' : 'photo'; Save.store(); if (R3.ready && R3.surfaces) R3.surfaces(); UI.settings(); },   // POLY HAVEN
+  setJumps: d => { Save.data.settings.jumps = d.v === 'on' ? 'on' : 'off'; Save.store(); if (Game.mode && !Game.jumpShown()) Game.mode.jump = false; UI.jumpBtn(); Game.guideDirty = true; UI.settings(); },   // JUMP SHOTS: takes at once, mid-match too
   setTable: d => { const v = +d.v; Save.data.settings.table = v === 7 || v === 8 || v === 9 ? v : 'auto'; Save.store(); UI.settings(); },   // TABLE SIZES: used from the next game
   setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.refresh(); UI.layout(); UI.settings();
     if (!R3.active) UI.toast('Saved. The rooms are seen in 3D: Classic 2D shows the table from above.', 'info'); },   // 2D HELP: a tap changed nothing you could see
