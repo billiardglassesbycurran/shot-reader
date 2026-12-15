@@ -8,8 +8,8 @@
 
      1. TensorFlow.js            cdn.jsdelivr.net
      2. the COCO-SSD fallback    cdn.jsdelivr.net
-     3. the trained model        billiardglassesbycurran.github.io
-        + its .bin weight shards (several MB)
+     3. the two ball finders     model-v94 (Tiny) and model-v93 (Nano), in
+        folders beside the page: model.json + .bin weight shards (23 MB)
      4. Playfair / Barlow fonts  fonts.googleapis.com + fonts.gstatic.com
 
    Without caching those, an installed app opens offline and then fails at
@@ -41,7 +41,7 @@ function isCacheFirst(url) {
       || url.hostname === 'fonts.gstatic.com'             // font files
       || url.pathname.endsWith('.bin')                    // model weight shards
       || url.pathname.endsWith('model.json')              // model graph
-      || /rack-reader-v3/.test(url.pathname);             // anything else in the model folder
+      || /\/model-v\d+\//.test(url.pathname);             // anything else in a model folder (a new model = a new folder)
 }
 
 self.addEventListener('install', function (e) {
@@ -59,13 +59,28 @@ self.addEventListener('install', function (e) {
   );
 });
 
+/* RETIRED MODELS (Dec 14 2026). The ball finders the page no longer loads -
+   model-v2 (12 MB) and the original rack-reader-v3 model - would otherwise sit
+   in every installed phone's offline store for good. A model folder is never
+   reused (sw.js keeps model files forever), so a retired one is safe to drop. */
+var RETIRED_MODELS = /\/(model-v2|rack-reader-v3)\//;
+
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
         if (k !== SHELL_CACHE && k !== RUNTIME_CACHE) return caches.delete(k);
       }));
-    }).then(function () { return self.clients.claim(); })
+    })
+    .then(function () { return caches.open(RUNTIME_CACHE); })
+    .then(function (c) {
+      return c.keys().then(function (reqs) {
+        return Promise.all(reqs.filter(function (r) { return RETIRED_MODELS.test(r.url); })
+                               .map(function (r) { return c.delete(r); }));
+      });
+    })
+    .catch(function () { /* housekeeping only - never block the new worker */ })
+    .then(function () { return self.clients.claim(); })
   );
 });
 

@@ -1,0 +1,12 @@
+Shot Reader ball finder - YOLOX-Nano
+(c) 2026 Curran Opticians (William J. Curran & Son Opticians). Trained by Curran Opticians.
+
+Built on YOLOX by Megvii (https://github.com/Megvii-BaseDetection/YOLOX), licensed under the
+Apache License 2.0 (LICENSE.txt in this folder; YOLOX Copyright (c) 2021-2022 Megvii Inc.).
+The network design and its starting weights come
+from YOLOX; these weights were trained further by Curran Opticians and converted for the web.
+
+Trained on the "Pool Balls Detection" photo set, provided by a Roboflow user
+(https://universe.roboflow.com/nhan-wzcb7/pool-balls-detection-srlqi-iqsqo), licensed under
+Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). The photos are
+not included here.

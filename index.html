@@ -3384,7 +3384,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.13.1056</span>
+    <span id="app-ver" hidden>· V12.15.0633</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4078,22 +4078,37 @@ body.hist-mode #history-panel {
 
 <script>
 /* ═══════════════════════════════════════════
-   CUSTOM MODEL CONFIG
-   Your model hosted on Netlify
+   THE BALL FINDER
 ═══════════════════════════════════════════ */
-/* model-v2 is the default since V11.24 (Nov 2026): on 165 real table frames
-   through the full app it found 95% of balls with 94% typed right, against
-   65% / 44% for the original. The original stays as the fallback if model-v2
-   will not load. */
-const DEFAULT_MODEL_URL  = 'https://billiardglassesbycurran.github.io/shot-reader/model-v2/model.json';
-const ORIGINAL_MODEL_URL = 'https://billiardglassesbycurran.github.io/rack-reader-v3/model.json';
+/* TWO MODELS (Dec 14 2026, Adam: "Lets not do test version. Let's do whole
+   thing."). Both YOLOX (Apache-2.0), trained here on 983 table photos, each in
+   its own folder beside this page with its licence and credits (LICENSE.txt,
+   NOTICE.txt):
+     model-v94  YOLOX-Tiny, 19 MB - reads photos
+     model-v93  YOLOX-Nano, 3.7 MB - reads Live (about 0.65x the old model's
+                time) and is Tiny's partner on a photo
+   A photo is read by both and their balls merged (findBalls); Live reads with
+   Nano alone. MEASURED through this code, type right, Adam's own table (15
+   frames, 106 balls of known kind) / two overhead drill videos (24 frames,
+   203 balls): model-v2 61 / 155, Nano 64 / 156, Tiny 75 / 168, Tiny + Nano
+   80 / 178 (with onAMark's fix, which every model gains from).
+   model-v2 (YOLOv8, AGPL-3.0) and the original (rack-reader-v3, also AGPL)
+   are not loaded any more, so the app stays all rights reserved.
+   A file:// copy (verify) loads the published folders: a page cannot fetch
+   files from the disk. */
+const MODEL_BASE = location.protocol === 'file:' ? 'https://billiardglassesbycurran.github.io/shot-reader/' : location.href;
+const DEFAULT_MODEL_URL = new URL('model-v94/model.json', MODEL_BASE).href;
+const SECOND_MODEL_URL  = new URL('model-v93/model.json', MODEL_BASE).href;
 /* TRYING A NEWLY TRAINED MODEL without replacing the one everybody uses:
    open the app once with ?model=<address of its model.json> (a folder next
-   to index.html such as model-v2/model.json, or a full address ON THIS
+   to index.html such as model-v95/model.json, or a full address ON THIS
    SITE - anywhere else is refused, see modelOk). This
    phone keeps using it - the status line says "test model" - until it is
    opened with ?model=default. A test model that fails to load is dropped and
-   the standard one loads instead. It must keep the class order in CLASSES. */
+   the standard one loads instead. It must keep the class order in CLASSES,
+   and sit in a folder named model-v<digits> - any other name gets the old
+   model's pixel checks (_modelTrustsGroups), which turned real 8-balls into
+   solids on a test (Dec 14 2026). A test model reads alone, Live too. */
 const MODEL_URL = (function () {
   /* SAME SITE ONLY (Dec 5 2026 sweep). ?model= took ANY https address and
      kept it: one crafted link would have left a phone reading balls with
@@ -4155,11 +4170,13 @@ let viewMode      = 'player'; // 'player' | 'overhead'
 let simpleMode    = true; // Simple view: show only the crowned ball's lines
 var _awaitingPocket = false;   // next canvas tap sets the target pocket
 let autoScan      = true;
-let tfModel       = null;
+let tfModel       = null;       // the photo reader (YOLOX-Tiny), or a test model, or the COCO fallback
+let tfModelNano   = null;       // YOLOX-Nano: Live's reader and Tiny's partner on a photo (null when not loaded)
 let modelReady    = false;
 /* Region of the photo fed to the model, as fractions of the image. 0,0,1,1 is
    the whole frame; anything smaller is the auto-crop around the table. */
 var _cropFx = 0, _cropFy = 0, _cropFw = 1, _cropFh = 1;
+var _feltBox = null;   // { img, c }: the cloth's outline on a photo whose table runs off it (autoAlignTable)
 /* PHOTO SHAPE (Dec 9 2026, Adam said yes to "better reads on upright
    photos"). The ball finder only sees a 640 x 640 copy, and it learned on
    16:9 frames squashed square: balls 0.56 wide to 1 tall. An upright photo
@@ -4238,20 +4255,32 @@ async function loadModel() {
       });
     };
     const testModel = MODEL_URL !== DEFAULT_MODEL_URL;
-    /* Try the chosen model, then the default, then the original - a model that
-       will not load must never leave the app on the weak COCO fallback while a
-       good one is reachable. */
-    const tryList = [MODEL_URL].concat(testModel ? [DEFAULT_MODEL_URL] : [], MODEL_URL === ORIGINAL_MODEL_URL ? [] : [ORIGINAL_MODEL_URL]);
-    let lastErr = null, loadedUrl = null;
-    tfModel = null;
-    for (const u of tryList) {
-      try { tfModel = await loadFrom(u); loadedUrl = u; break; }
-      catch (e) { lastErr = e; console.warn('Model would not load:', u, e.message); }
+    /* A test model reads alone (Live too). Otherwise the app is READY AS SOON
+       AS NANO IS (3.7 MB, fetched first):
+       until Tiny (19 MB) lands, a photo is read by Nano alone - still better
+       than the old model - and Tiny joins by itself (Dec 14 2026: waiting for
+       both made a first visit wait for 23 MB, the old model was 12). If one
+       will not load the other reads alone; only when both fail does the weak
+       COCO fallback load. A test model that fails comes back to the pair. */
+    const tryLoad = u => loadFrom(u).catch(e => { console.warn('Model would not load:', u, e.message); return null; });
+    let loadedUrl = null, tinyP = null, nano = null;
+    tfModel = null; tfModelNano = null;
+    if (testModel) {
+      try { tfModel = await loadFrom(MODEL_URL); loadedUrl = MODEL_URL; }
+      catch (e) { console.warn('Model would not load:', MODEL_URL, e.message); }
     }
-    if (!tfModel) throw lastErr || new Error('no model');
+    if (!tfModel) {
+      /* Nano ALONE first: loaded side by side, its one file shared the line with
+         Tiny's five and the app was ready no sooner (MEASURED at 10 Mbit/s:
+         19.6 s, the old model 13.1 s). Tiny's download starts once Nano is in. */
+      nano = await tryLoad(SECOND_MODEL_URL);
+      tinyP = tryLoad(DEFAULT_MODEL_URL);
+      if (nano) { tfModel = nano; loadedUrl = SECOND_MODEL_URL; }
+      else { tfModel = await tinyP; tinyP = null; if (tfModel) loadedUrl = DEFAULT_MODEL_URL; }
+    }
+    if (!tfModel) throw new Error('no model');
     window._loadedModelUrl = loadedUrl;
     if (testModel && loadedUrl !== MODEL_URL) { window._testModelFailed = true; try { localStorage.removeItem('rr_model'); } catch (_) {} }
-    window._usingOriginalFallback = loadedUrl === ORIGINAL_MODEL_URL && MODEL_URL !== ORIGINAL_MODEL_URL;
     window._testModel = testModel && !window._testModelFailed;
     /* MODEL_TRUSTS_GROUPS. The pixel "white fraction" override of solid vs
        stripe was written for the original model, which was close to guessing
@@ -4264,12 +4293,17 @@ async function loadModel() {
     modelReady = true;
     setModelStatus(window._testModel ? '🧪 Test model loaded — ' + MODEL_URL.split('/').slice(-2, -1)[0] + ' (open with ?model=default to go back)'
                  : window._testModelFailed ? '⚠️ Test model would not load — using the standard AI'
-                 : window._usingOriginalFallback ? '✅ Curran\'s AI Is Ready — using the original model (the newer one would not load)'
                  : '✅ Curran\'s AI Is Ready —  ✅ All Systems Online', 'ready');
     setStatus('Start Camera or Upload a Photo — Have Fun & Enjoy!', 'live');
     aiBtn.disabled = false;
     aiBtn.classList.add('ready');
     aiBtn.textContent = '🤖 AI Detect';
+    /* Tiny joins Nano: from now on a photo is read by both, Live keeps Nano */
+    if (tinyP) tinyP.then(tiny => {
+      if (!tiny || tfModel !== nano) return;
+      tfModelNano = nano; tfModel = tiny; window._loadedModelUrl = DEFAULT_MODEL_URL;
+    });
+    aiReadWaiting();
 
   } catch (err) {
     console.warn('Custom model failed:', err.message);
@@ -4286,6 +4320,7 @@ async function tryCocoFallback() {
     setModelStatus('Using a backup ball finder — limited', 'ready');
     aiBtn.disabled = false;
     aiBtn.classList.add('ready');
+    aiReadWaiting();
   } catch (e) {
     console.warn('COCO fallback also failed');
     /* Name the real cause. Both models come over the network, so the usual
@@ -4302,6 +4337,21 @@ async function tryCocoFallback() {
        and in Table Mode there is no status line to read anyway. */
     _modelFailed = true;
   }
+}
+
+/* A PHOTO WAITING FOR THE AI (Dec 14 2026). A photo uploaded or taken while
+   the AI was still loading was left for the player to mark by hand - and in
+   Simple the AI Detect button is hidden, so there was no way on to the read.
+   It is read the moment the AI is ready, as an upload would be: the table
+   found (unless the player has set it), the balls found (any the player
+   tapped are kept), the shot read. Only if that same photo is still up. */
+var _aiWaiting = null;
+function aiReadWaiting() {
+  var w = _aiWaiting, img = w && w.img; _aiWaiting = null;
+  if (!img || sourceImg !== img || (typeof _sampleMode !== 'undefined' && _sampleMode) || (typeof liveMode !== 'undefined' && liveMode)) return;
+  setStatus('The AI is ready \u2014 finding the table and the balls\u2026', 'gold');
+  if (w.align && !marks.some(function (m) { return m.type === 'corner'; })) setTimeout(function () { try { if (sourceImg === img) autoAlignTable(); } catch (_) {} }, 80);
+  setTimeout(function () { try { if (sourceImg === img) runDetection(); } catch (_) {} }, 300);
 }
 
 function loadScript(src) {
@@ -4369,9 +4419,19 @@ async function runDetection(_full) {
        Falls back to the full frame whenever the table isn't confidently known,
        because a wrong crop would cut balls out of the picture entirely. */
     _cropFx = 0; _cropFy = 0; _cropFw = 1; _cropFh = 1;
+    var _feltCrop = false;
     (function(){
       var cs = marks.filter(function(m){ return m.type === 'corner'; });
-      if (cs.length !== 4 || _full === true) return;
+      /* THE CLOTH WHEN THE TABLE RUNS OFF THE PHOTO (Dec 14 2026). No table is
+         drawn then (its near end is not in the picture), but the cloth that IS
+         in view is known, and reading just that part gives the balls more
+         pixels, as the table crop does. MEASURED on Adam's table from the
+         player's end (15 photos, 128 balls, 106 of known kind): whole photo
+         106 found / 77 right, the cloth 112 / 80 (the wrong table gave 107 /
+         80). Drill videos unchanged. Only for the photo it was found on; never
+         with a table. */
+      if (cs.length === 0 && _feltBox && _feltBox.img === sourceImg && _full !== true) { cs = _feltBox.c; _feltCrop = true; }
+      if (cs.length !== 4 || _full === true) { _feltCrop = false; return; }
       var xs = cs.map(function(m){ return m.fx; }), ys = cs.map(function(m){ return m.fy; });
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
       var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -4379,8 +4439,8 @@ async function runDetection(_full) {
       x0 = Math.max(0, x0 - mx); x1 = Math.min(1, x1 + mx);
       y0 = Math.max(0, y0 - my); y1 = Math.min(1, y1 + my);
       var w = x1 - x0, h = y1 - y0;
-      if (w <= 0.05 || h <= 0.05) return;                 // implausible, don't risk it
-      if (w * h > 0.80) return;                           // already nearly the whole frame
+      if (w <= 0.05 || h <= 0.05) { _feltCrop = false; return; }   // implausible, don't risk it
+      if (w * h > 0.80) { _feltCrop = false; return; }             // already nearly the whole frame
       _cropFx = x0; _cropFy = y0; _cropFw = w; _cropFh = h;
     })();
     inferCtx.drawImage(sourceImg,
@@ -4421,8 +4481,8 @@ async function runDetection(_full) {
         sg.drawImage(sourceImg, _cropFx * sourceImg.width, _cropFy * sourceImg.height, _cropFw * sourceImg.width, _cropFh * sourceImg.height, _shp.dx, _shp.dy, _shp.dw, _shp.dh);
       }
       window._photoShaped = _shp;
-      let rawAll; try { rawAll = await runYOLOInference(_modelIn); } finally { CONF_THRESHOLD = _keepConf; }
-      if (_shp) rawAll = rawAll.map(d => { const b = photoUnshape(d.bboxFrac, _shp); return b ? { class: d.class, score: d.score, bboxFrac: b } : null; }).filter(Boolean);
+      /* both models, merged; boxes already put back from the copy's bars */
+      let rawAll; try { rawAll = await findBalls(_modelIn, _shp, _cropFw * sourceImg.width, _cropFh * sourceImg.height, _keepConf); } finally { CONF_THRESHOLD = _keepConf; }
       const rawDets = rawAll.filter(d => d.score >= _keepConf);
       window._weakCues = rawAll.filter(d => d.score < _keepConf && CLASSES[d.class] && CLASSES[d.class].markType === 'cue').map(d => ({
         score: d.score,
@@ -4449,7 +4509,7 @@ async function runDetection(_full) {
     var _autoCs = marks.filter(function (m) { return m.type === 'corner'; });
     var _autoTbl = _autoCs.length === 4 && _autoCs.every(function (m) { return m._auto; });
     var _cropped = _cropFw < 1 || _cropFh < 1;
-    if (detections.length === 0 && _autoTbl && _cropped) return runDetection(true);
+    if (detections.length === 0 && (_autoTbl || _feltCrop) && _cropped) return runDetection(true);
     /* Judged on the model's own boxes, before the not-a-ball rule below: a
        close-up ball bigger than 45% of the photo is thrown out there, and with
        no balls left the size check would pass the fake table again. Same
@@ -4636,8 +4696,7 @@ async function runDetection(_full) {
       const asp = w / h;
       if (asp > 1.6 || asp < 1 / 1.6 || Math.min(w, h) > 0.45 * Math.min(W, H)) { window._notBalls++; return; }
 
-      const tooClose = marks.some(m => Math.hypot(m.fx - fx, m.fy - fy) < 0.04);
-      if (tooClose) return;
+      if (onAMark(fx, fy, w, h)) return;
 
       const cls = CLASSES[det.class] || CLASSES[1];
       const col = sampleBallColor(fx, fy, sampleRadius(w, h));
@@ -4766,7 +4825,7 @@ async function runDetection(_full) {
         window._weakCues.slice().sort((a, b) => b.score - a.score).some(d => {
           const [x, y, w, h] = d.bbox, fx = (x + w / 2) / Wc, fy = (y + h / 2) / Hc, asp = w / h;
           if (asp > 1.6 || asp < 1 / 1.6 || Math.min(w, h) > 0.45 * Math.min(Wc, Hc)) return false;
-          if (marks.some(m => Math.hypot(m.fx - fx, m.fy - fy) < 0.04)) return false;
+          if (onAMark(fx, fy, w, h)) return false;
           const col = sampleBallColor(fx, fy, sampleRadius(w, h));
           if (col.luma < CUE_MIN_LUMA || col.sat > CUE_MAX_SAT || col.white < CUE_MIN_WHITE) return false;
           marks.push({ type: 'cue', fx, fy, aiDetected: true, className: 'cue-ball', _weak: d.score,
@@ -4947,8 +5006,9 @@ async function runDetection(_full) {
   aiBtn.textContent = '🤖 AI Detect';
 }
 
-async function runYOLOInference(canvasEl) {
-  // canvasEl is already 640x640 — output bbox as fractions (0-1) for caller to scale
+async function runYOLOInference(canvasEl, model) {
+  // canvasEl is already 640x640 — output bbox as fractions (0-1) for caller to scale.
+  // model: which ball finder reads it (default the photo reader, tfModel)
   let inputTensor;
   try {
     inputTensor = tf.tidy(() => {
@@ -4960,8 +5020,9 @@ async function runYOLOInference(canvasEl) {
     throw new Error('tensor_create_failed: ' + e.message);
   }
 
-  const rawOutput = await tfModel.executeAsync(inputTensor);
-  inputTensor.dispose();
+  let rawOutput;
+  try { rawOutput = await (model || tfModel).executeAsync(inputTensor); }
+  finally { inputTensor.dispose(); }
 
   // executeAsync may return a single tensor OR an array of tensors
   const outTensor = Array.isArray(rawOutput) ? rawOutput[0] : rawOutput;
@@ -5023,6 +5084,52 @@ function iou(a, b) {
   const iy = Math.max(0, Math.min(ay2,by2)-Math.max(ay1,by1));
   const inter = ix*iy;
   return inter / (a[2]*a[3] + b[2]*b[3] - inter);
+}
+
+/* BOTH MODELS ON ONE PICTURE (Dec 14 2026). Tiny's balls, plus each of
+   Nano's that is not on top of one of Tiny's: centres further apart than 0.6 x
+   the bigger box, measured in the picture's own pixels (pw x ph for the
+   copy's whole width and height - in the squashed 640 copy two balls side by
+   side can look like one). No answer key decides anything: this is the rule
+   measured on the test frames (Tiny alone 67 -> 76 right on Adam's table, 168
+   -> 179 on the drills). A box below the player's confidence (kept only to
+   rescue a doubted cue ball) never blocks a confident one. */
+function mergeFinders(a, b, pw, ph, conf) {
+  function near(d, e) {
+    var p = d.bboxFrac, q = e.bboxFrac;
+    var dx = (p[0] + p[2] / 2 - q[0] - q[2] / 2) * pw, dy = (p[1] + p[3] / 2 - q[1] - q[3] / 2) * ph;
+    return Math.hypot(dx, dy) <= 0.6 * Math.max(p[2] * pw, p[3] * ph, q[2] * pw, q[3] * ph);
+  }
+  return a.concat(b.filter(function (d) {
+    return !a.some(function (e) { return (e.score >= conf || d.score < conf) && near(d, e); });
+  }));
+}
+/* SAME BALL, NOT A NEIGHBOR (Dec 14 2026). A new ball (centre fx, fy as
+   fractions of the canvas, box w x h in canvas pixels) is refused when a mark
+   is already there. This was "within 0.04 of the picture" from ANY mark: from
+   the player's end the far balls sit 15-25 px apart on a 1280 frame, so real
+   neighbors were dropped (MEASURED on Adam's table: 11 balls found, 8 kept on
+   one frame; 93 -> 107 of 128 found once fixed). Next to another BALL it now
+   means within 0.6 of the box's own size - the same ball. Next to a pocket or
+   corner the old distance stays: it keeps a ball already in a pocket's net off
+   the table (measured on the drill videos). */
+function onAMark(fx, fy, w, h) {
+  var W = canvas.width, H = canvas.height;
+  return marks.some(function (m) {
+    return ['cue', 'obj', 'stripe', 'eight'].indexOf(m.type) >= 0
+      ? Math.hypot((m.fx - fx) * W, (m.fy - fy) * H) < 0.6 * Math.max(w, h)
+      : Math.hypot(m.fx - fx, m.fy - fy) < 0.04;
+  });
+}
+/* One 640 copy read by the photo reader and, when it is there, Nano; every
+   box put back from the copy's plain bars (photoUnshape) before merging. */
+async function findBalls(img, shp, pw, ph, conf) {
+  function un(list) {
+    return !shp ? list : list.map(function (d) { var b = photoUnshape(d.bboxFrac, shp); return b ? { class: d.class, score: d.score, bboxFrac: b } : null; }).filter(Boolean);
+  }
+  var a = un(await runYOLOInference(img, tfModel));
+  if (!tfModelNano) return a;
+  return mergeFinders(a, un(await runYOLOInference(img, tfModelNano)), pw, ph, conf);
 }
 
 /* ═══════════════════════════════════════════
@@ -6028,11 +6135,12 @@ async function captureFrame(mode) {
     setTimeout(() => document.getElementById('canvas-card').scrollIntoView({behavior:'smooth', block:'start'}), 120);
     playChime('scan');
     const label = mode === 'auto' ? '⚡ Frame captured' : '📸 Frame captured';
-    setStatus(label + (modelReady ? ' — running AI detection…' : ' — mark balls manually'), 'gold');
+    setStatus(label + (modelReady ? ' — running AI detection…' : ' — the AI is still loading, the read starts by itself'), 'gold');
     _stepsOpen = false;
     /* SCAN NOW used to stop at the photo whenever auto-scan was off. A capture
        is always followed by the read, whichever way it was taken. */
     if (modelReady) setTimeout(() => runDetection(), 300);
+    else _aiWaiting = { img: sourceImg, align: false };   // the same read as a capture, once the AI is ready
   };
   img.src = tmp.toDataURL('image/jpeg', 0.92);
 }
@@ -6084,7 +6192,8 @@ function loadImageFile(file) {
       setTimeout(function () { try { autoAlignTable(); } catch (_) {} }, 80);
       setTimeout(function () { try { runDetection(); } catch (_) {} }, 300);
     } else {
-      setStatus('Photo loaded \u2014 the AI is still loading, so tap the balls to mark them', 'gold');
+      _aiWaiting = { img: img, align: true };    // aiReadWaiting reads it once the AI is ready
+      setStatus('Photo loaded \u2014 the AI is still loading, the read starts by itself', 'gold');
     }
   };
   img.onerror = () => { setStatus('Could not load image', 'err'); URL.revokeObjectURL(url); };
@@ -8883,6 +8992,7 @@ function _rgb2hsv(r,g,b){ r/=255; g/=255; b/=255;
 }
 function _detectTableCorners(el, natW, natH) {
   window._tableOffFrame = false;   // set only by the off-frame check below, for this attempt
+  window._offFrameC = null;        // the cloth's outline when it runs off the photo (autoAlignTable keeps it)
   // Core felt-finder. Works on any drawable (photo or live video frame).
   // Returns 4 corners as {fx,fy} in TL,TR,BR,BL order, or null.
   const SW = 200, SH = Math.max(60, Math.round(SW * natH / natW));
@@ -9108,7 +9218,18 @@ function _detectTableCorners(el, natW, natH) {
      MEASURED (border cells within 15% of the corner, on the 200-wide grid):
      every whole table with a pocket at the edge 0 - Adam's Live frame and
      five overhead frames that were refused the same way; every photo whose
-     cloth runs off 6 or more (Adam's close-ups 21-59). Cut-off 3. */
+     cloth runs off 6 or more (Adam's close-ups 21-59). Cut-off 3.
+     THE BAND IS 3.5%, NOT 2.5% (Dec 14 2026). A corner that is ON the photo's
+     border comes out of the felt grid 2.7% from it (its last row of cells), so
+     on Adam's own table from the player's end - near end cut off by the bottom
+     of the photo - both near corners sat at 0.973 and were not "on the edge":
+     6 of his 15 photos got a table with the photo's bottom as the near rail,
+     side pockets on the end rails, wrong angles, and real balls next to the
+     made-up pockets thrown away. MEASURED, refused at 2.5% -> 3.5%: his table
+     7 -> 13 of 13 that reach this check (every one has the near end cut off),
+     14 -> 14 of 14 more of his shots, the two overhead drill videos 0 -> 0 of 24
+     (whole tables), the training photos 28 -> 32 of 62 - the 4 more are
+     close-ups of a ball or a ball tray with a made-up "table" round them. */
   var _touch = function (c) {
     var cx = c.fx * SW, cy = c.fy * SH, R = 0.15 * Math.max(SW, SH), n = 0;
     for (var ti = 0; ti < pts.length; ti++) {
@@ -9117,10 +9238,11 @@ function _detectTableCorners(el, natW, natH) {
     }
     return n;
   };
-  var onEdge = C.filter(function(c){ return (c.fx <= 0.025 || c.fx >= 0.975 || c.fy <= 0.025 || c.fy >= 0.975) && _touch(c) >= 3; }).length;
+  var onEdge = C.filter(function(c){ return (c.fx <= 0.035 || c.fx >= 0.965 || c.fy <= 0.035 || c.fy >= 0.965) && _touch(c) >= 3; }).length;
   if (onEdge >= 2) {
     window._scanWhy = 'part of the table is outside the photo \u2014 move back so all four corners show';
     window._tableOffFrame = true;
+    window._offFrameC = C;
     return null;
   }
   window._tableOffFrame = false;
@@ -9356,6 +9478,8 @@ function autoAlignTable() {
   if (!sourceImg) { setStatus('Take or upload a photo first','warn'); return; }
   try {
     const C = _detectTableCorners(sourceImg, sourceImg.width, sourceImg.height);
+    _feltBox = null;
+    if (!C && window._tableOffFrame && window._offFrameC) _feltBox = { img: sourceImg, c: window._offFrameC };
     if (!C) {
       setStatus(window._tableOffFrame
         ? '\u26a0\ufe0f Part of the table is outside the photo, so it can\u2019t be lined up. The answer will ask which pocket you\u2019re aiming at instead \u2014 or take the photo from further back.'
@@ -14833,12 +14957,25 @@ async function liveRead(v) {
        screen is not lost to one borderline read (one solid flickered out at
        0.35), but only start a NEW outline at the player's own confidence. */
     var _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.2, _keepConf);
-    var raw; try { raw = await runYOLOInference(_lvInfer); } finally { CONF_THRESHOLD = _keepConf; }
+    /* LIVE READS WITH NANO ALONE (Dec 14 2026, Adam: "Can't be slow for live. Needs to be quick.") - about 0.65x
+       the old model's time; the photo reader (Tiny) only when Nano did not load, or a test model. */
+    var raw; try { raw = await runYOLOInference(_lvInfer, tfModelNano || tfModel); } finally { CONF_THRESHOLD = _keepConf; }
+    /* A BALL IN A POCKET'S NET (Dec 14 2026). Nano sees a potted ball lying in
+       a pocket's net, and Live showed it on the table: MEASURED on the Drill 10
+       video, a ball in the near side pocket's net shown as a stripe at all 11
+       answer-key moments - an extra ball in the counts, and one that never
+       "goes" when a ball is potted on top of it. On a locked table a box whose
+       centre is within 3/4 of its own size of a pocket point is not a ball on
+       the table: the balls in the nets measured 0.1-0.6 of a ball from it, a
+       ball hanging in the jaws sits over a ball's width away (the pocket point
+       is the cloth's corner, behind the cushion). */
+    var _pk = _lvAligned ? marks.filter(function (m) { return m.type === 'pocket'; }) : [];
     var dets = raw.map(function (d) {
       return { b: liveUntrim(d.bboxFrac, tr, VW, VH), c: d.class, s: d.score };
     }).filter(function (d) {
       var w = d.b[2] * VW, h = d.b[3] * VH, mx = (d.b[0] + d.b[2] / 2) * VW, my = (d.b[1] + d.b[3] / 2) * VH;
       if (tr && (mx < tr.sx || mx > tr.sx + tr.sw || my < tr.sy || my > tr.sy + tr.sh)) return false;            // "found" in the copy's plain bars
+      if (_pk.some(function (p) { return Math.hypot(p.fx * VW - mx, p.fy * VH - my) < 0.75 * Math.max(w, h); })) return false;   // in a pocket's net
       return Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 1.6 && Math.max(w, h) <= 0.45 * Math.min(VW, VH);   // the photo's not-a-ball limits
     }).map(function (d) {
       return { x: d.b[0] + d.b[2] / 2, y: d.b[1] + d.b[3] / 2, w: d.b[2], h: d.b[3], c: d.c, s: d.s };
@@ -18895,7 +19032,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📶</div>
-          <div><div class="help-item-title">Offline</div><div class="help-item-desc">AI Detect needs one online session first: the model is several megabytes and is saved the first time it loads. Without it everything still works &mdash; mark the balls by hand and the read is the same. The game needs one online visit too. Offline, the status line says you&rsquo;re on your saved copy.</div></div>
+          <div><div class="help-item-title">Offline</div><div class="help-item-desc">AI Detect needs one online session first: the ball finder is about 23&nbsp;MB and is saved the first time it loads, so a first visit on Wi-Fi is best. Without it everything still works &mdash; mark the balls by hand and the read is the same. The game needs one online visit too. Offline, the status line says you&rsquo;re on your saved copy.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🔄</div>
