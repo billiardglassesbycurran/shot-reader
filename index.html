@@ -3384,7 +3384,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.1112</span>
+    <span id="app-ver" hidden>· V12.15.1200</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4118,7 +4118,7 @@ const MODEL_URL = (function () {
      published one. A saved address that fails the same test is dropped. */
   function modelOk(q) {
     if (typeof q !== 'string' || !/^(https:\/\/[^\s"'<>]+|[\w.-]+(\/[\w.-]+)*)\/model\.json$/i.test(q) || /\.\./.test(q)) return false;
-    try { var o = new URL(q, location.href).origin; return o === location.origin || o === 'https://billiardglassesbycurran.github.io'; } catch (_) { return false; }
+    try { var o = new URL(q, location.href).origin; return o === location.origin || o === 'https://app.billiardglasses.com' || o === 'https://billiardglassesbycurran.github.io'; } catch (_) { return false; }
   }
   try {
     var q = new URLSearchParams(location.search).get('model');
@@ -12769,9 +12769,13 @@ function setPageTitle(t) {
    browser asks not to be tracked. STATS_MAX notes a visit at most, so a bug
    cannot burn the month's allowance. A note that fails is dropped: the app
    never waits on one. STATS_ID = '' switches it all off. */
-var STATS_ID = '';
+var STATS_ID = 'aff0332d-5663-4626-9f83-90fd8856df44';   /* Adam's Umami Cloud website "Shot Reader" (Dec 15 2026) */
 var STATS_URL = 'https://gateway.umami.is/api/send';
-var STATS_HOST = 'billiardglassesbycurran.github.io';
+/* The app's own address (Dec 15 2026: app.billiardglasses.com) and the
+   GitHub address it moved from, so no visit is lost across the move. The
+   note names the address the visitor is really on; anywhere else, off. */
+var STATS_HOSTS = ['app.billiardglasses.com', 'billiardglassesbycurran.github.io'];
+var STATS_HOST = STATS_HOSTS.indexOf(location.hostname) >= 0 ? location.hostname : STATS_HOSTS[0];
 var STATS_MAX = 40;
 var STATS_PAGES = { home: '/', scan: '/scan', table: '/table', score: '/score', live: '/live', eye: '/eye', diamonds: '/diamonds', game: '/game', about: '/shop' };
 var STATS_EVENTS = { read: 1, site: 1, call: 1, map: 1, social: 1, away: 1 };
