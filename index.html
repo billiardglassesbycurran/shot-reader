@@ -3384,7 +3384,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.0749</span>
+    <span id="app-ver" hidden>· V12.15.1112</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4549,6 +4549,11 @@ async function runDetection(_full) {
         window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
         if (_cropped) return runDetection(true);
       }
+      /* Every box the crop gave is cut off - none ball-shaped - so the crop
+         ran through the balls and the check above had nothing to judge (Dec
+         15 2026: three balls on a mat, a "table" found in a corner, 0 balls
+         read). Read the whole photo, where it can. */
+      else if (!_rs.length && _cropped) return runDetection(true);
     }
 
     if (detections.length === 0) {
@@ -9179,7 +9184,8 @@ function _detectTableCorners(el, natW, natH) {
       ? _fitLineTLS(buckets[qi])
       : _fitLineTLS([quadPts[qi], quadPts[(qi+1)%4]]));
   }
-  var raw = [];
+  var raw = [], _qLong = 0;
+  for (gi = 0; gi < 4; gi++) _qLong = Math.max(_qLong, Math.hypot(quadPts[(gi + 1) % 4][0] - quadPts[gi][0], quadPts[(gi + 1) % 4][1] - quadPts[gi][1]));
   for (gi = 0; gi < 4; gi++) {
     var ip = _xsect(lines[gi], lines[(gi + 1) % 4]);
     if (!ip || !isFinite(ip[0]) || !isFinite(ip[1])) ip = quadPts[(gi + 1) % 4];
@@ -9198,6 +9204,15 @@ function _detectTableCorners(el, natW, natH) {
     if (ip[0] < -SW*0.06 || ip[0] > SW*1.06 || ip[1] < -SH*0.06 || ip[1] > SH*1.06) {
       ip = quadPts[(gi + 1) % 4];
     }
+    /* ...and a corner moved further than a pocket can explain is the same
+       failure INSIDE the picture (Dec 15 2026, Live on a YouTube league match
+       filmed from a tripod: the cloth found and its quad were right, the fit
+       threw a corner out over the floor toward the next table, and Live put a
+       pocket there). MEASURED, the move as a share of the quad's longest side:
+       every whole table it sharpened well - both overhead drill videos, a TV
+       match, a bar-box match - 0.075 at most; the bad ones 0.14 to 0.38. */
+    var qc = quadPts[(gi + 1) % 4];
+    if (Math.hypot(ip[0] - qc[0], ip[1] - qc[1]) > 0.10 * _qLong) ip = qc;
     raw.push(ip);
   }
   // Order by angle about the centroid, start from the most top-left corner.
@@ -15004,6 +15019,7 @@ async function liveRead(v) {
     }).map(function (d) {
       return { x: d.b[0] + d.b[2] / 2, y: d.b[1] + d.b[3] / 2, w: d.b[2], h: d.b[3], c: d.c, s: d.s };
     });
+    if (_lvAligned && window._tHinv && dets.length) dets = liveNotTooBig(dets, VW, VH);
     if (liveMode) {
       liveTrack(dets, VW, VH);
       liveTrimCheck(!!tr);
@@ -15016,6 +15032,28 @@ async function liveRead(v) {
   _lvReads++;
   updateLiveStats();
   _lvBusy = false;
+}
+/* TOO BIG TO BE A BALL (Dec 15 2026, Live on a YouTube league match: a
+   bright ring drawn on the video, four balls across, was read as a solid -
+   "Two 8-balls?" and a wrong read followed; Adam: bar lights are often that
+   bright). On a locked table a box is measured in table lengths (the lock's
+   own mapping, the narrower of its two spans): MEASURED on 316 real balls
+   (both drill videos, five match videos) 0.028 typical, 0.089 the most; the
+   ring 0.15. Over 0.10 - the size at which the Scan page already says the
+   "table" is wrong - AND over twice the middle box in the picture (or with
+   under three others to compare) it is not a ball. The second test keeps a
+   real ball if the lock itself is off (a ball the size of the others is a
+   ball). */
+function liveNotTooBig(dets, VW, VH) {
+  var H = window._tHinv, px = dets.map(function (d) { return Math.min(d.w * VW, d.h * VH); });
+  return dets.filter(function (d, i) {
+    var a = applyHomography(H, d.x - d.w / 2, d.y), b = applyHomography(H, d.x + d.w / 2, d.y),
+        c = applyHomography(H, d.x, d.y - d.h / 2), e = applyHomography(H, d.x, d.y + d.h / 2);
+    var t = Math.min(Math.hypot(a.x - b.x, a.y - b.y), Math.hypot(c.x - e.x, c.y - e.y));
+    if (!(t > 0.10)) return true;
+    var o = px.filter(function (_, j) { return j !== i; }).sort(function (p, q) { return p - q; });
+    return o.length >= 3 && px[i] <= 2 * o[o.length >> 1];
+  });
 }
 /* TRACKING. Each read's balls are matched to the ones already on screen
    (nearest first, within one and a half ball-widths). A match moves the
