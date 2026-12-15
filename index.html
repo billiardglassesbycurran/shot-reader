@@ -2884,7 +2884,7 @@ body.hub-mode #modes-hub {
    highlighted?" - a filled green panel on one row read as a pressed button).
    The mark is quiet now and it MOVES: a green edge and a green arrow on the
    mode the player used last (hubMarkLast, rr_last_mode). A new player has
-   it on Scan & Read, under the START HERE tag. Every row is the same size. */
+   it on Scan & Read. Every row is the same size. */
 .hub-row.last:before { content:""; position:absolute; left:1px; top:24%; bottom:24%; width:3px;
   border-radius:3px; background:#39b273; }
 /* A row carrying a tag needs clear space above it, or the tag lands on the
@@ -3072,7 +3072,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
 }
 /* s4, the last squeeze: 44px rows - the smallest a finger can still tap.
    MEASURED: a first iPhone SE's installed app (320x548) with START HERE on
-   its own line was 12px short without it. */
+   its own line was 12px short without it (the tag is gone since Dec 15 2026). */
 #modes-hub.hub-s4 .hub-badge, #modes-hub.hub-s4 .hub-badge svg { width:36px; height:36px; }
 #modes-hub.hub-s4 .hub-util { margin-bottom:6px; }
 /* s5, when the "Add to home screen" card is the thing that does not fit: the
@@ -3138,31 +3138,9 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-txt > span { font-size:18px; }
   .hub-crest, .hub-rack, .hub-util, .hub-mark, #install-btn { max-width:720px; }
 }
-/* A LIGHTER MENU FOR FIRST-TIMERS (Dec 12 2026, Adam: yes to "Start here big and the rest smaller until the
-   first read"). Until a player's first real read (rr_read_once, the same switch as the START HERE tag) the menu
-   is #modes-hub.hub-new: Scan & Read gets twice the height, a bigger icon and title; the other rows keep their
-   names and tags but drop their small lines and go a little quieter - seven fewer lines to read on a first look.
-   Upright and on tablets only: sideways the two columns stay as they are. After the first read it is the menu
-   as before. */
-@media not all and (orientation: landscape) and (max-height: 520px) {
-  #modes-hub.hub-new .hub-row[data-hub="scan"] { flex-grow:2.4; }
-  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-badge { transform:scale(1.22); transform-origin:left center; margin-right:13px; }
-  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-txt b { font-size:clamp(19px,5.6vw,23px); }
-  #modes-hub.hub-new:not(.hub-s4) .hub-row[data-hub="scan"] .hub-txt > span { font-size:clamp(12.5px,3.7vw,14px); color:#b3a385; -webkit-line-clamp:2; white-space:normal; }
-  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-txt > span { display:none; }
-  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge { opacity:.78; }
-  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-txt b { color:#d9d0bf; }
-}
-/* tablets standing tall: every row's icon fills it, so the other icons step down to make the room (sideways a
-   tablet has no room to spare - measured, it scrolled - and keeps the plain sizes) */
-@media (min-width: 600px) and (min-height: 900px) {
-  #modes-hub.hub-new .hub-row[data-hub="scan"] { min-height:124px; }
-  #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge, #modes-hub.hub-new .hub-row:not([data-hub="scan"]) .hub-badge svg { width:58px; height:58px; }
-}
-@media (min-width: 600px) and (min-height: 521px) {
-  #modes-hub.hub-new .hub-row[data-hub="scan"] .hub-txt b { font-size:30px; }
-  #modes-hub.hub-new .hub-row[data-hub="scan"] .hub-txt > span { font-size:18px; }
-}
+/* A LIGHTER MENU FOR FIRST-TIMERS (Dec 12 2026) was TAKEN OUT Dec 15 2026 (Adam, after the move to
+   app.billiardglasses.com showed it to him as a new player: "always show lines and remove (start here)").
+   Every row always has its small line; there is no START HERE tag. */
 /* THE MENU ON ITS SIDE (Dec 7 2026, Adam: "the main menu hub needs landscape
    support" - the phone sits sideways on a tripod and the player moves round
    the app like that). It used to scroll at its upright size: MEASURED at
@@ -3384,7 +3362,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.1200</span>
+    <span id="app-ver" hidden>· V12.15.0423</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -11872,8 +11850,7 @@ var _sampleMode = false;      // sample-shot layout loaded (drawn table, no phot
 
 /* After every full read. The glasses line shows ONCE PER VISIT, on the first
    real photo read (not the sample, not Live) that found a ball to shoot, and
-   stays with that photo only - every later read is left alone. The hub's
-   START HERE tag goes for good once anyone has had a read. */
+   stays with that photo only - every later read is left alone. */
 /* PHOTO CHECK. MEASURED on 78 real table photos (the model-v2 test set)
    plus darkened, blurred, glared and shrunk copies, through the full
    detection pipeline:
@@ -12192,16 +12169,14 @@ fitApply();
 var _shopImg = null, _shopShut = false;
 function afterShotRead(found) {
   try { if (found && !_sampleMode) statsEvent('read', true); } catch (_) {}
-  try { localStorage.setItem('rr_read_once', '1'); } catch (_) {}
-  var t = document.getElementById('hub-start'); if (t) t.hidden = true;
   if (!_shopImg && !_shopShut && found && sourceImg && !_sampleMode && !liveMode) _shopImg = sourceImg;
   var s = document.getElementById('sug-shop');
   if (s) s.hidden = _shopShut || !_shopImg || _shopImg !== sourceImg;
 }
 function shopClose() { _shopShut = true; var s = document.getElementById('sug-shop'); if (s) s.hidden = true; }
 /* The hub markup comes AFTER this script, so the load-time refreshHubState
-   (from loadSettings) finds no START HERE tag. MEASURED: a returning player
-   still saw it. Check again once the page is parsed. */
+   (from loadSettings) finds no menu rows yet (the last-used mark, the game's tag). Check again once the page
+   is parsed. */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { refreshHubState(); } catch (_) {} });
 
 /* 9-BALL ADVANCE.
@@ -12621,11 +12596,6 @@ function gameNewSync() {
 }
 function refreshHubState() {
   hubMarkLast(); gameNewSync();
-  var st = document.getElementById('hub-start');
-  var seen = false; try { seen = localStorage.getItem('rr_read_once') === '1'; } catch (_) {}
-  if (st) st.hidden = seen;
-  var mh = document.getElementById('modes-hub');
-  if (mh && mh.classList.contains('hub-new') === seen) { mh.classList.toggle('hub-new', !seen); if (typeof hubFitSoon === 'function') hubFitSoon(); }   // A LIGHTER MENU
   var a = document.getElementById('hub-s-scan');
   /* The row says what the mode DOES, always (Dec 10 2026, Adam: it turned into a status line - "Photo loaded ·
      8-Ball · 1 ball marked" - that read as jargon on the menu) */
@@ -18397,7 +18367,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">1️⃣</div>
-          <div><div class="help-item-title">Pick a mode on the menu</div><div class="help-item-desc">The menu is home. New here? Tap <strong>Scan &amp; Read the Shot</strong> (marked START HERE): one photo of your table, one answer. Playing with the phone on a stand? <strong>Table Mode</strong>. Every mode has a way back to the menu at the top.</div></div>
+          <div><div class="help-item-title">Pick a mode on the menu</div><div class="help-item-desc">The menu is home. New here? Tap <strong>Scan &amp; Read the Shot</strong>: one photo of your table, one answer. Playing with the phone on a stand? <strong>Table Mode</strong>. Every mode has a way back to the menu at the top.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">2️⃣</div>
@@ -19185,7 +19155,7 @@ try {
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span></b><span>Every ball, live &middot; uses more battery</span></span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span></b><span>Watches as you aim &middot; uses more battery</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -19200,13 +19170,13 @@ try {
 
     <button class="hub-row last" data-hub="scan" onclick="hubGo('scan')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
-      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT <span class="hub-tag gold" id="hub-start">START HERE</span></b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
+      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT</b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
     <button class="hub-row tagged" data-hub="table" onclick="hubGo('table')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T2" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#8a4d24"/><stop offset=".6" stop-color="#4a240e"/><stop offset="1" stop-color="#220f05"/></radialGradient><radialGradient id="hb3F2" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0d3f26"/></radialGradient><radialGradient id="hb3C2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient><linearGradient id="hb3V2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(141,255,192,.4)"/><stop offset="1" stop-color="rgba(141,255,192,0)"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T2)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><path d="M32 26 L54 44 H10 Z" fill="url(#hb3V2)"/><path d="M11 41 H53 L59 56 H5 Z" fill="url(#hb3F2)" stroke="#1c0d04" stroke-width="3" stroke-linejoin="round"/><g fill="#040404"><circle cx="12" cy="42" r="2.1"/><circle cx="52" cy="42" r="2.1"/><circle cx="6.5" cy="55" r="2.4"/><circle cx="57.5" cy="55" r="2.4"/></g><ellipse cx="27.0" cy="51.2" rx="3.2" ry="2.3" fill="#000" opacity=".38"/><circle cx="26" cy="49.5" r="3.4" fill="url(#hb3C2)"/><ellipse cx="24.8" cy="48.1" rx="0.9" ry="0.6" fill="#fff" opacity=".9"/><ellipse cx="39.0" cy="49.1" rx="3.0" ry="2.2" fill="#000" opacity=".38"/><circle cx="38" cy="47.5" r="3.2" fill="url(#hb3R2)"/><ellipse cx="36.9" cy="46.2" rx="0.8" ry="0.6" fill="#fff" opacity=".9"/><g stroke="#ffd35a" stroke-width="2.6" stroke-linecap="round"><path d="M32 27 L24 39M32 27 L40 39M32 27 V38"/></g><rect x="16" y="8" width="32" height="20" rx="4.5" fill="#0b0805" stroke="#ffd35a" stroke-width="2.6"/><rect x="19.5" y="11.5" width="25" height="13" rx="2" fill="url(#hb3F2)"/><circle cx="28" cy="18.5" r="2.4" fill="#f6efe2"/><circle cx="36.5" cy="16" r="2.2" fill="#e0362c"/></svg></span>
-      <span class="hub-txt"><b>TABLE MODE <span class="hub-tag gold">BEST WHILE YOU PLAY</span></b><span id="hub-s-table">Phone on a stand &mdash; reads every shot</span></span>
+      <span class="hub-txt"><b>TABLE MODE</b><span id="hub-s-table">On a stand &mdash; big answer after each shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
