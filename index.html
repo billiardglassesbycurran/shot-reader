@@ -3384,7 +3384,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.0633</span>
+    <span id="app-ver" hidden>· V12.15.0749</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4300,9 +4300,10 @@ async function loadModel() {
     aiBtn.textContent = '🤖 AI Detect';
     /* Tiny joins Nano: from now on a photo is read by both, Live keeps Nano */
     if (tinyP) tinyP.then(tiny => {
-      if (!tiny || tfModel !== nano) return;
-      tfModelNano = nano; tfModel = tiny; window._loadedModelUrl = DEFAULT_MODEL_URL;
+      if (tiny && tfModel === nano) { tfModelNano = nano; tfModel = tiny; window._loadedModelUrl = DEFAULT_MODEL_URL; }
+      if (!testModel) modelsKeep();
     });
+    else if (!testModel) modelsKeep();
     aiReadWaiting();
 
   } catch (err) {
@@ -4352,6 +4353,29 @@ function aiReadWaiting() {
   setStatus('The AI is ready \u2014 finding the table and the balls\u2026', 'gold');
   if (w.align && !marks.some(function (m) { return m.type === 'corner'; })) setTimeout(function () { try { if (sourceImg === img) autoAlignTable(); } catch (_) {} }, 80);
   setTimeout(function () { try { if (sourceImg === img) runDetection(); } catch (_) {} }, 300);
+}
+
+/* BOTH BALL FINDERS KEPT FOR OFFLINE (Dec 15 2026, measured on the live site).
+   On a first visit Nano is in within a second - before the service worker is
+   running the page - so its files never reached the offline store until the
+   second visit: a phone that went offline after one visit read with Tiny
+   alone, and Live was slower. Once both models are loaded (so nothing is in
+   flight) and the worker runs the page, every model file is asked for once
+   more through it: what it already keeps it answers from its store, the rest
+   it fetches (the browser's own cache, just filled by the load) and keeps. */
+function modelsKeep() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  var go = function () {
+    [SECOND_MODEL_URL, DEFAULT_MODEL_URL].forEach(function (u) {
+      fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        (j && j.weightsManifest || []).forEach(function (g) {
+          (g.paths || []).forEach(function (p) { fetch(new URL(p, u).href).catch(function () {}); });
+        });
+      }).catch(function () {});
+    });
+  };
+  if (navigator.serviceWorker.controller) go();
+  else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
 }
 
 function loadScript(src) {
