@@ -1156,6 +1156,15 @@ input[type=range]::-moz-range-thumb {
 .tour-tip.show{ display:block;}
 .tour-tip .tn{ font-family:'Playfair Display',serif; font-weight:700; color:#e8c07a; font-size:16px; margin:0 0 5px;}
 .tour-tip .td{ font-size:13.5px; color:#eadfc8; line-height:1.45;}
+.tour-tip .tour-pic{ width:auto; max-width:100%; aspect-ratio:4/3; border-radius:9px; border:1px solid #6b5426; margin:0 auto 9px; }
+.tour-tip:not(.has-pic) .tour-pic{ display:none; }
+@media (orientation: landscape) and (max-height: 520px) {   /* sideways: the picture beside the words */
+  .tour-tip.has-pic{ width:min(470px, calc(100vw - 28px)); }
+  .tour-tip.has-pic.show{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; align-items:start; }
+  .tour-tip.has-pic .tour-pic{ grid-column:1; grid-row:1 / span 2; height:126px; margin:0; }
+  .tour-tip.has-pic .tn, .tour-tip.has-pic .td{ grid-column:2; }
+  .tour-tip.has-pic .tour-ctl{ grid-column:1 / -1; }   /* under both: beside the words it ran off a narrow tip (measured at 667x375) */
+}
 
 /* ── DESTINATION BAR: where am I, how do I get back, and the mode switch ──
    The hub is home; every destination names itself here so you always know
@@ -1582,6 +1591,16 @@ body.no-photo:not(.table-mode) #photo-tip{ display:flex; }
 .dl-routes button b{ color:#ffd76a; }
 .dl-routes button.wide{ flex-basis:100%; }
 .dl-routes button.on, .dl-practice button.on{ background:rgba(200,151,46,.18); border-color:var(--gold); color:var(--gold-lt); }
+/* KICKS 2 (Dec 16 2026, Adam: "do all four"): routes and practice shots are one row each, swiped sideways - they
+   were 8 and 4 stacked buttons, 314 + 114px under the table; the colour key goes (the mode buttons carry the same
+   dots, the gold ring carries its own number); and words in the answer box are their own size - "Pocket" was
+   drawn at the 22px of the big numbers. */
+.dl-chips{ flex:1 1 100%; min-width:0; display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:0 0 2px; }
+.dl-chips::-webkit-scrollbar{ display:none; }
+.dl-routes .dl-chips button, .dl-practice .dl-chips button{ flex:0 0 auto; width:auto; white-space:nowrap; padding:0 14px; }
+#diamond-explainer .dl-pane[data-p="kick"] .dl-key{ display:none; }
+.dl-eq .dl-mirror b, .dl-eq .dl-made b, .dl-eq .dl-pocket b{ font-size:inherit; }
 .dl-practice-note{ flex:1 1 100%; font-size:13px; color:var(--text-dim); line-height:1.45; }
 .dl-modes button{ flex:1 1 40%; white-space:nowrap; min-height:44px; border-radius:10px; cursor:pointer;
   background:#0b1811; border:1px solid var(--border); color:var(--text-muted);
@@ -3501,7 +3520,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.1050</span>
+    <span id="app-ver" hidden>· V12.16.1144</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -7744,6 +7763,16 @@ function dlTab(k) {
   var sc = m.querySelector('.dl-scroll'); if (sc) sc.scrollTop = 0;
   try { dlRender(); } catch (_) {}
 }
+/* A row of chips keeps where it was swiped to when the lesson redraws (it redraws on every move of a ball), and
+   the chosen chip is brought into view - sideways only, never scrolling the page (KICKS 2, Dec 16 2026). */
+function dlChipsKeep(box, x) {
+  var row = box && box.querySelector('.dl-chips'); if (!row) return;
+  row.scrollLeft = x || 0;
+  var on = row.querySelector('button.on'); if (!on) return;
+  var l = on.offsetLeft - row.offsetLeft, r = l + on.offsetWidth;
+  if (l < row.scrollLeft) row.scrollLeft = Math.max(0, l - 12);
+  else if (r > row.scrollLeft + row.clientWidth) row.scrollLeft = r - row.clientWidth + 12;
+}
 function toggleDlZoom() {
   var m = document.getElementById('diamond-explainer');
   var b = document.getElementById('dl-zoom-btn');
@@ -8609,26 +8638,30 @@ function dlRender() {
   var rb = document.getElementById('dl-routes');
   if (rb) {
     var clean = kicks.filter(dlClean).slice(0, 8);
+    var _rx = rb.querySelector('.dl-chips'); _rx = _rx ? _rx.scrollLeft : 0;   // KICKS 2 (Dec 16 2026): one row to swipe
     rb.innerHTML = clean.length > 1
-      ? '<div class="dl-routes-h">' + clean.length + ' clean routes \u00b7 tap one to see it</div>' +
+      ? '<div class="dl-routes-h">' + clean.length + ' clean routes \u00b7 swipe \u203a and tap one</div><div class="dl-chips">' +
         clean.map(function (k) {
           return '<button type="button" class="' + (best && k.key === best.key ? 'on' : '') + (k.cushions > 1 ? ' wide' : '') + '" onclick="dlPickRoute(\'' + k.key + '\')">' +
                  k.rails.map(dlRailShort).join(' \u2192 ') + ' <b>' +
                  k.nums.map(function (v) { return v.toFixed(1); }).join(' \u203a ') + '</b></button>';
-        }).join('')
+        }).join('') + '</div>'
       : '';
+    dlChipsKeep(rb, _rx);
   }
 
   var pr = document.getElementById('dl-practice');
   if (pr) {
     var cur = _dlPractice && DL_PRACTICE[_dlPractice.set];
-    pr.innerHTML = '<div class="dl-practice-h">PRACTICE SHOTS \u00b7 tap again for the next one</div>' +
+    var _px = pr.querySelector('.dl-chips'); _px = _px ? _px.scrollLeft : 0;
+    pr.innerHTML = '<div class="dl-practice-h">PRACTICE SHOTS \u00b7 tap again for the next one</div><div class="dl-chips">' +
       DL_PRACTICE_ORDER.map(function (k) {
         var on = _dlPractice && _dlPractice.set === k;
         return '<button type="button" class="' + (on ? 'on' : '') + '" onclick="dlPracticeLoad(\'' + k + '\')">' +
                DL_PRACTICE[k].name + (on ? ' \u00b7 ' + (_dlPractice.i + 1) + '/' + DL_PRACTICE[k].shots.length : '') + '</button>';
-      }).join('') +
+      }).join('') + '</div>' +
       (cur ? '<div class="dl-practice-note">' + cur.shots[_dlPractice.i].note + '</div>' : '');
+    dlChipsKeep(pr, _px);
   }
 
   var cnt = document.getElementById('dl-obs-count');
@@ -8696,15 +8729,12 @@ function dlRender() {
                         if (!o) return '';
                         if (o.blocked) return '<div class="dl-pocket">The object ball would hit another ball on its way out.</div>';
                         if (o.potted)  return '<div class="dl-made">\u2713 The object ball runs to <b>' + o.potted.name + '</b>.</div>';
-                        return '<div class="dl-mirror">No pocket on the object ball&rsquo;s line \u2014 this is a hit, not a pot. ' +
-                               'Tap <b>&#127919; Pocket</b> to pick one and the kick is worked out to make it.</div>';
+                        return '<div class="dl-mirror">A hit, not a pot. Tap <b>&#127919; Pocket</b> to make a ball.</div>';
                       })()) +
                      (direct
                        ? (gh
-                           ? '<div class="dl-mirror">The direct shot is open, so in a game you would shoot it straight. ' +
-                             'This is the kick for when it is not &mdash; add a blocker to see it as a real escape.</div>'
-                           : '<div class="dl-mirror">Nothing is blocking the direct shot &mdash; you wouldn&rsquo;t ' +
-                             'normally kick here, but the read still works.</div>')
+                           ? '<div class="dl-mirror">The direct shot is open: in a game you&rsquo;d shoot it straight. Add a blocker to practice the escape.</div>'
+                           : '<div class="dl-mirror">The direct shot is open: you&rsquo;d only kick if it were blocked.</div>')
                        : '');
     }
   }
@@ -18359,14 +18389,14 @@ window.addEventListener('appinstalled', function () {
    landed on whatever hub row happened to be in the same place while the text
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
-  { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live. Phone sideways, all 6 pockets in view. Opens after 5 shots read or Chalk Up level 5.' },
-  { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk round, an arcade.' },
-  { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
-  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
-  { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
-  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, on your own layout, with practice shots and the Corner-5 system.' },
-  { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, read from across the table. A quick check, not an eye exam.' },
-  { sel:'#hub-about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
+  { sel:'#hub-live', pic:'live', n:'Live Tracking — beta', d:'Follows every ball live. Phone sideways, all 6 pockets in view. Opens after 5 shots read or Chalk Up level 5.' },
+  { sel:'#hub-game', pic:'game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk round, an arcade.' },
+  { sel:'#modes-hub .hub-row[data-hub="scan"]', pic:'scan', n:'Scan & Read the Shot', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
+  { sel:'#modes-hub .hub-row[onclick*="table"]', pic:'table', n:'Table Mode', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
+  { sel:'#modes-hub .hub-row[onclick*="score"]', pic:'score', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
+  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', pic:'diamonds', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, on your own layout, with practice shots and the Corner-5 system.' },
+  { sel:'#hub-eye', pic:'eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, read from across the table. A quick check, not an eye exam.' },
+  { sel:'#hub-about', pic:'about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
 var SCAN_TOUR = [
   /* Dec 10 2026, Adam: the tour "needs better explaining of this mode and difference between simple and advance
@@ -18394,10 +18424,11 @@ function tourNext(){ _tourIdx++; if(_tourIdx>=TOUR_STEPS.length) endTour(); else
    maths - one in showTourStep and one in _tourReposition, which fires on every
    scroll event - and only one of them had been corrected. That is why the tip
    appeared to settle and then leap somewhere else the moment the page moved. */
-function _placeTourTip(r) {
-  var tip = document.getElementById('tour-tip');
+function _placeTourTip(r, fit) {
+  var tip = document.getElementById('tour-tip'), pic = document.getElementById('tour-pic');
   if (!tip) return;
   var vh = window.innerHeight, vw = window.innerWidth;
+  tip.style.width = ''; tip.classList.remove('tip-side');
   var tipH = tip.offsetHeight || 170;      // MEASURED, not assumed
   var tipW = tip.offsetWidth  || 262;
   var GAP = 14, EDGE = 10;
@@ -18405,6 +18436,29 @@ function _placeTourTip(r) {
   var roomBelow = vh - r.bottom - GAP;
   var roomAbove = r.top - GAP;
   var top;
+  /* BESIDE THE ROW (Dec 16 2026, found adding the tour's pictures): sideways the menu's rows are two columns,
+     and a middle row has room neither above nor below - the tip sat over it (up to 42px at 568x320, measured
+     on the published page). When the row leaves 230px or more at one side, the tip goes beside it. */
+  if (roomBelow < tipH + EDGE && roomAbove < tipH + EDGE) {
+    var lr = r.left - GAP - EDGE, rr = vw - r.right - GAP - EDGE, side = Math.max(lr, rr);
+    if (side >= 230) {
+      tip.style.width = Math.floor(Math.min(470, side)) + 'px'; tip.classList.add('tip-side');
+      if (fit && pic && tip.classList.contains('has-pic')) {
+        pic.style.height = Math.floor(Math.min(126, (tip.clientWidth - 30) * 0.42 * 0.75)) + 'px';
+        var over = tip.offsetHeight - (vh - 2 * EDGE);
+        if (over > 0) { var ph = pic.offsetHeight - over; if (ph >= 56) pic.style.height = Math.floor(ph) + 'px'; else tip.classList.remove('has-pic'); }
+      }
+      tipH = tip.offsetHeight; tipW = tip.offsetWidth;
+      if (tipH <= vh - 2 * EDGE) {
+        tip.style.top = Math.round(Math.max(EDGE, Math.min(vh - tipH - EDGE, r.top + r.height / 2 - tipH / 2))) + 'px';
+        tip.style.left = Math.round(rr >= lr ? r.right + GAP : r.left - GAP - tipW) + 'px';
+        return;
+      }
+      tip.style.width = ''; tip.classList.remove('tip-side');
+    }
+    if (fit) _tourPicFit(r);
+    tipH = tip.offsetHeight; tipW = tip.offsetWidth;
+  }
   if (roomBelow >= tipH + EDGE)      top = r.bottom + GAP;                 // prefer below
   else if (roomAbove >= tipH + EDGE) top = r.top - tipH - GAP;             // else above
   else top = (roomBelow >= roomAbove) ? (vh - tipH - EDGE) : EDGE;         // else roomier edge
@@ -18417,6 +18471,18 @@ function _placeTourTip(r) {
   tip.style.left = Math.round(Math.max(EDGE, (vw - tipW) / 2)) + 'px';
 }
 
+/* The step's picture gets smaller (or goes) until the tip fits above or below the highlighted row: a
+   picture is never a reason to cover what the step is pointing at (Dec 16 2026). */
+function _tourPicFit(r) {
+  var tip = document.getElementById('tour-tip'), pic = document.getElementById('tour-pic');
+  if (!tip || !pic || !tip.classList.contains('has-pic')) return;
+  var room = Math.max(window.innerHeight - r.bottom, r.top) - 14 - 10;   // GAP and EDGE, as _placeTourTip
+  var over = tip.offsetHeight - room;
+  if (over <= 0) return;
+  var h = pic.offsetHeight - over;
+  if (h >= 56) pic.style.height = Math.floor(h) + 'px';
+  else tip.classList.remove('has-pic');
+}
 function showTourStep(){
   var st=TOUR_STEPS[_tourIdx];
   var el=document.querySelector(st.sel);
@@ -18438,6 +18504,13 @@ function showTourStep(){
     spot.classList.add('show');
     document.getElementById('tour-tn').textContent=st.n;
     document.getElementById('tour-td').textContent=st.d;
+    /* A PICTURE OF THE MODE (Dec 16 2026, Adam: the menu tour should show each mode, as the Guide does). The
+       Guide's own pictures (.hm-<key>, fixed keys only). Its size is set below so the tip never has to cover
+       the row it points at. */
+    var pic=document.getElementById('tour-pic'), tipEl=document.getElementById('tour-tip');
+    var pk = /^[a-z]+$/.test(st.pic || '') ? st.pic : '';
+    if (pic) { pic.className = 'hm-pic tour-pic' + (pk ? ' hm-' + pk : ''); pic.style.height = ''; }
+    tipEl.classList.toggle('has-pic', !!pk);
     /* Dots count only the steps this user will actually reach. In Simple mode
        the Perspective step is skipped, and a dot that never lights up looks
        like the tour is broken. */
@@ -18468,7 +18541,7 @@ function showTourStep(){
 
        Vertically it docks to one of two places: below the highlight, or above
        it. Nothing in between, so it settles instead of drifting. */
-    _placeTourTip(r);
+    _placeTourTip(r, true);
   }, 550);
 }
 // Keep the spotlight glued to its element if the user scrolls or rotates mid-tour.
@@ -20124,6 +20197,7 @@ try {
 <div class="tour-dim" id="tour-dim" onclick="endTour()"></div>
 <div class="tour-spot" id="tour-spot"></div>
 <div class="tour-tip" id="tour-tip">
+  <span class="hm-pic tour-pic" id="tour-pic" aria-hidden="true"></span>
   <div class="tn" id="tour-tn"></div>
   <div class="td" id="tour-td"></div>
   <div class="tour-ctl">
