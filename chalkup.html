@@ -1210,7 +1210,7 @@ function tourSkip(c) { const t = careerTour(); while (c.tour < t.length && beate
 function tourMigrate() {
   const c = Save.data && Save.data.career; if (!c || typeof c !== 'object') return;
   const b = {}; if (c.beat && typeof c.beat === 'object' && !Array.isArray(c.beat)) for (const k of Object.keys(c.beat).slice(0, 40)) if (/^[a-z0-9_]{1,24}$/.test(k) && c.beat[k] === 1) b[k] = 1;
-  c.beat = b; if (c.grail !== 1) delete c.grail; if (!(Number.isInteger(c.bonus) && c.bonus > 0 && c.bonus <= HOUSE.length)) delete c.bonus;   // HOUSE MATCH
+  c.beat = b; if (c.grail !== 1) delete c.grail; if (c.owner !== 1) delete c.owner; /* OWNER CUES */ if (!(Number.isInteger(c.bonus) && c.bonus > 0 && c.bonus <= HOUSE.length)) delete c.bonus;   // HOUSE MATCH
   if (!Number.isInteger(c.tour) || c.tour < 0) c.tour = 0;
   if (c.tv !== TOUR_V) {
     const n = CLUB.length, was = c.tour;
@@ -6259,7 +6259,8 @@ const Save = {
       if (!po(c) || typeof c.name !== 'string') this.data.career = null;
       else { if (!po(c.stats)) c.stats = flatStats(START_STAT); for (const k of ['look', 'drills', 'chall', 'beat']) if (!po(c[k])) c[k] = {};
         if (typeof c.cue !== 'string' || !/^#[0-9a-f]{6}$/i.test(c.cue)) c.cue = '#7a1f1f';
-        for (const [k, lo] of [['level', 1], ['xp', 0], ['sp', 0], ['tour', 0], ['wins', 0], ['losses', 0]]) if (!(Number.isFinite(c[k]) && c[k] >= lo)) c[k] = lo; } }
+        for (const [k, lo] of [['level', 1], ['xp', 0], ['sp', 0], ['tour', 0], ['wins', 0], ['losses', 0]]) if (!(Number.isFinite(c[k]) && c[k] >= lo)) c[k] = lo;
+        if (c.owner !== 1) delete c.owner; } }   // OWNER CUES: Shot Reader's owner door, kept only as 1
     const db = this.data.darts && this.data.darts.best; this.data.darts = { best: Number.isInteger(db) && db >= 0 && db <= 540 ? db : 0 };   // VENUE EXTRAS
     this.data.arcade = arcadeClean(this.data.arcade);
     this.data.rec = recClean(this.data.rec);   // YOUR STATS
@@ -6782,7 +6783,12 @@ const CUE_RACKS = { hall: -120, bar: -122, basement: 330 };   // the wall racks,
 const Cue = {
   on: false, from: null,
   got(c) {
-    if (!c.need) return true; const L = trophyList();
+    if (!c.need) return true;
+    // OWNER CUES (Dec 15 2026, Adam): the owner's code in Shot Reader (hold the 5 of EST. 1952 on its menu) gives this
+    // career every cue - "they need to create a player first", so it is kept on the career (career.owner = 1) and a
+    // New Career starts without it. Cues only: no trophy, level or rating changes.
+    if (Save.data.career && Save.data.career.owner === 1) return true;
+    const L = trophyList();
     if (c.need === 'all') return (!!Save.data.career && Save.data.career.grail === 1) || (L.length > 0 && L.every(t => t.got || t.id === 'house'));   // HOUSE MATCH: not needed   // MORE PROS: kept once won
     const t = L.find(t => t.id === c.need); return !!(t && t.got);
   },
