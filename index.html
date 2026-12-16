@@ -2531,6 +2531,20 @@ body.table-mode { padding-bottom: 128px; }   /* reserve room under the banner */
    and tapping Refresh reloads the page and throws away the game in progress.
    Leaving Table Mode brings it back, still set to show. */
 body.table-mode #update-toast { display: none !important; }
+/* THE UPDATE POP-UP (Dec 16 2026, Adam's S25: "A new version of Shot Reader is ready" on five lines over two menu
+   rows). It was placed by left:50% and a shift, and a box placed that way is never wider than the half of the
+   screen right of that line: MEASURED 192 wide at 384 (6 lines), 206 at 412. Now it runs between both edges and
+   is as wide as its words need, 560 at most. On the menu it sits at the bottom, over the shop link, not the rows;
+   it keeps out of the scoreboard and Live (as it does Table Mode) and shows again back on the menu. */
+#update-toast { position:fixed; left:calc(12px + var(--sal, 0px)); right:calc(12px + var(--sar, 0px)); bottom:calc(150px + var(--sab));
+  margin:0 auto; width:fit-content; max-width:560px; box-sizing:border-box; z-index:9960;
+  background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:14px; padding:8px 8px 8px 14px;
+  align-items:center; gap:10px; box-shadow:0 10px 34px rgba(0,0,0,.6); font-family:'Barlow Condensed',sans-serif; }
+#update-toast > span { flex:1 1 auto; min-width:0; font-size:15px; line-height:1.25; color:#eadfc8; }
+#update-toast > button { flex:0 0 auto; }
+body.hub-mode #update-toast { bottom:calc(10px + var(--sab)); }
+body.hub-mode #modes-hub.upd-room .hub-mark { padding-bottom:calc(72px + var(--sab)) !important; }   /* room for the pop-up: see hubFitCheck */
+body.score-mode #update-toast, body.live-mode #update-toast { display:none !important; }
 
 #tm-banner { display: none; }
 body.table-mode #tm-banner {
@@ -3487,7 +3501,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.1005</span>
+    <span id="app-ver" hidden>· V12.16.1050</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12088,16 +12102,29 @@ function hubFitCheck() {
   var h = document.getElementById('modes-hub'); if (!h) return;
   var cl = h.classList, fits = function () { return h.scrollHeight <= h.clientHeight + 2; };
   var n = _hubCardOpen ? HUB_STEPS.length - 1 : HUB_STEPS.length;   // the last step is the card in the header
-  cl.remove('hub-fits'); HUB_STEPS.forEach(function (c) { cl.remove(c); });
   cl.toggle('hub-card', !!_hubCardOpen);   // sideways the card is a small button too, until it is opened out
-  for (var i = 0; i < n && !fits(); i++) cl.add(HUB_STEPS[i]);
-  if (fits()) { cl.add('hub-fits'); h.scrollTop = 0; }
-  else HUB_STEPS.forEach(function (c) { cl.remove(c); });
+  /* With the update pop-up up the menu keeps room for it under the footer (upd-room) - only if it still fits one
+     screen that way; if not, it fits without the room and the bar sits over the footer (Dec 16 2026). */
+  var room = document.body.classList.contains('upd-on');
+  var tryFit = function (r) {
+    cl.remove('hub-fits'); HUB_STEPS.forEach(function (c) { cl.remove(c); }); cl.toggle('upd-room', r);
+    for (var i = 0; i < n && !fits(); i++) cl.add(HUB_STEPS[i]);
+    return fits();
+  };
+  if (tryFit(room) || (room && tryFit(false))) { cl.add('hub-fits'); h.scrollTop = 0; }
+  else { HUB_STEPS.forEach(function (c) { cl.remove(c); }); cl.toggle('upd-room', room); }   // it scrolls: the room lets its end clear the bar
 }
 /* From the size watcher the check waits for the next frame: it changes the
    very sizes being watched, and doing that inside the watcher's own call
    makes the browser report a loop. */
 var _hubFitRAF = 0;
+/* The update pop-up, shown or put away. While it is up the menu keeps room for it under the footer, and fits
+   itself again (smaller rows if it must), so the bar covers nothing on any screen (Dec 16 2026). */
+function updToastSet(on) {
+  var t = document.getElementById('update-toast'); if (t) t.style.display = on ? 'flex' : 'none';
+  document.body.classList.toggle('upd-on', !!on);
+  hubFitSoon();
+}
 function hubFitSoon() {
   if (_hubFitRAF) return;
   _hubFitRAF = requestAnimationFrame(function () { _hubFitRAF = 0; hubFitCheck(); });
@@ -13004,7 +13031,7 @@ function updCheck(byHand) {
     if (!site) { if (byHand) updNote('Can’t check right now. Try again later.', 3000); return; }
     if (site === mine) { if (byHand) updNote('You have the latest version · ' + mine, 2600); return; }
     if (byHand) { var n = document.getElementById('upd-note'); if (n) n.classList.remove('on'); updAsk(site, mine); }
-    else { var t = document.getElementById('update-toast'); if (t) t.style.display = 'flex'; }
+    else updToastSet(true);
   }).catch(function () {
     clearTimeout(to); _updBusy = false;
     if (byHand) updNote(navigator.onLine === false ? 'No connection. You’re on the copy saved on this phone.' : 'Can’t check right now. Try again later.', 3200);
@@ -18231,10 +18258,7 @@ if ('serviceWorker' in navigator) {
         nw.addEventListener('statechange', function () {
           // A new worker installed while an old one controls the page →
           // offer a one-tap refresh to finish the swap.
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            var t = document.getElementById('update-toast');
-            if (t) t.style.display = 'flex';
-          }
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) updToastSet(true);
         });
       });
     }).catch(function () { /* no service worker = no offline cache, nothing else breaks */ });
@@ -20053,10 +20077,10 @@ try {
     <div style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45">📎 A kick is an <b style="color:#cdddd0">escape, not a sure thing</b>. Rail contact adds spin and the rebound shifts with speed — treat the gold line as a starting aim and shoot with a rolling cue ball. Full details in the menu&rsquo;s Guide.</div>
   </div>
 </div>
-<div id="update-toast" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sab));z-index:9960;background:linear-gradient(180deg,#13271b,#0a1710);border:1px solid #9c7a34;border-radius:14px;padding:10px 14px;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.6);font-family:'Barlow Condensed',sans-serif;max-width:92vw">
-  <span style="font-size:13.5px;color:#eadfc8">🔄 A new version of Shot Reader is ready</span>
+<div id="update-toast" style="display:none">
+  <span>🔄 A new version of Shot Reader is ready</span>
   <button onclick="finishUpdate()" style="background:#c8963e;color:#0b1811;font-weight:700;border:none;border-radius:10px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:'Barlow Condensed';min-height:44px;display:inline-flex;align-items:center;justify-content:center">Refresh</button>
-  <button class="x-btn" onclick="this.parentElement.style.display='none'" aria-label="Close">✕</button>
+  <button class="x-btn" onclick="updToastSet(false)" aria-label="Close">✕</button>
 </div>
 <div id="upd-note" role="status" aria-live="polite"></div>
 <div id="upd-ask" role="dialog" aria-modal="true" aria-labelledby="ua-t" onclick="if (event.target === this) updAskClose()">
