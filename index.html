@@ -1937,6 +1937,20 @@ body.live-mode #live-mode{ display:flex; }
 #lv-overlays{ position:absolute; left:0; right:0; top:8px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 10px; pointer-events:none; }
 #lv-hint{ max-width:100%; font-size:14px; line-height:1.35; color:var(--cream); background:rgba(5,12,9,.82); border:1px solid #6e5420; border-radius:999px; padding:7px 14px; text-align:center; }
 #lv-hint:empty{ display:none; }
+/* THE SETUP HELPER (Dec 16 2026): until the table is locked, one plain
+   instruction from what the table finder sees, with a drawing of where the
+   phone goes. Over the picture, the cut-off edges in red and the corners in
+   view in green (drawLiveSetup). */
+#lv-setup{ display:none; align-items:center; gap:10px; max-width:100%; padding:7px 14px 7px 8px; background:rgba(5,12,9,.86); border:1px solid #6e5420; border-radius:14px; color:var(--cream); text-align:left; }
+#lv-setup.show{ display:flex; }
+#lv-overlays.su-bot{ top:auto; bottom:8px; flex-direction:column-reverse; }   /* the card keeps off the pockets in view */
+#lv-overlays.su-l{ align-items:flex-start; } #lv-overlays.su-r{ align-items:flex-end; }
+#lv-setup svg{ flex:0 0 auto; width:64px; height:44px; }
+#lv-su-t{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(17px,5.4vh,22px); line-height:1.1; color:#ffe08a; }
+#lv-su-p{ display:block; font-size:13px; line-height:1.3; margin-top:1px; }
+#lv-su-x{ display:block; font-size:12px; line-height:1.3; color:#9fb8a8; margin-top:2px; }
+#lv-su-x:empty{ display:none; }
+@media (max-height:340px){ #lv-setup svg{ width:48px; height:33px; } #lv-su-p{ font-size:12px; } }
 #lv-aimtag{ display:none; max-width:100%; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(18px,4.6vw,26px); letter-spacing:.4px; line-height:1.15; padding:6px 14px; border-radius:12px; background:rgba(5,12,9,.85); border:1px solid #444; color:var(--cream); text-align:center; }
 #lv-aimtag.show{ display:block; }
 #lv-aimtag.good{ color:#5df0a5; border-color:#2f7a55; }
@@ -3576,7 +3590,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.0305</span>
+    <span id="app-ver" hidden>· V12.16.0559</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -6126,7 +6140,8 @@ function _initTilt() {
       // iOS needs an explicit grant; ask once, and carry on quietly if refused.
       DeviceOrientationEvent.requestPermission().then(function(r){
         if (r === 'granted') window.addEventListener('deviceorientation', onOri);
-      }).catch(function(){});
+        else window._tiltInit = false;            // not granted: a later start may ask again
+      }).catch(function(){ window._tiltInit = false; });
     } else {
       window.addEventListener('deviceorientation', onOri);
     }
@@ -14545,6 +14560,10 @@ async function enterLiveMode() {
   liveSetMsg('Starting the camera…');
   document.getElementById('lv-fps').textContent = '–';
   try { acquireWakeLock(); } catch (_) {}
+  /* The setup helper's "tilt it down" reads the Scan camera's tilt sensor. Not
+     started here on an iPhone: there it must be asked for on a tap, and Live
+     starts on a timer (once the Scan camera has asked, Live has it too). */
+  try { var ua = navigator.userAgent; if (!(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))) _initTilt(); } catch (_) {}
   liveUI();
   /* The loop starts HERE, not when the camera comes up (Dec 6 2026, found the
      day Live opened to everyone): it is what notices the phone being turned.
@@ -14556,7 +14575,7 @@ async function enterLiveMode() {
 /* Anything that changes the view throws away what was learned about it. */
 function liveResetView() {
   _lvTracks = []; _lvAim = null; _lvMovedAt = performance.now();
-  _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now();
+  _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now(); _lvSetup = null;
   _lvTrimHold = false; _lvTrimNow = null; _lvTrimOk = false; _lvTrimEmpty = 0; _lvTrimWas = false; _lvTrimFlip = -99;
   _lvAligned = false; _lvTap = null; _lvTapPart = false; _lvCueLost = null; livePickClose(); liveFullClose(); liveBigReset(); _lvDrops = []; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
   _lvEngGen++; _lvEngBusy = false;
@@ -14732,10 +14751,18 @@ function liveUI() {
      the Scan page - so the hint says what Live needs, not a way round it. */
   if (_lvTap && _lvTapPart) h = 'Tap the 2 corner pockets you can see, then the 2 side pockets · ' + _lvTap.length + ' of 4';
   else if (_lvTap) h = 'Tap the 4 corner pockets · ' + _lvTap.length + ' of 4' + (_lvTap.length ? '' : ' · not all in view? Tap PART');
-  else if (!_lvLock && _lvStream && _lvReads > 3) {
+  else if (!_lvLock && _lvStream && _lvReads > 3 && !_lvSetup) {   // before the setup helper's first look
     var how = (_lvCams.length > 1 ? ' or try 🔄 CAMERA' : ' or higher') + '. All 6 showing? Tap 📐 TABLE';
     if (_lvOffFrame) h = 'Table cut off — show all 6 pockets: move the phone back' + how;
     else if (now - _lvNoTableSince > 2500) h = 'Show all 6 pockets — move the phone back' + how;
+  }
+  var su = document.getElementById('lv-setup'), sw = liveSetupShown(now) ? liveSetupWords(_lvSetup) : null;
+  if (su) {
+    su.classList.toggle('show', !!sw);
+    var ov = document.getElementById('lv-overlays'), ps = sw ? _lvSetup.pos || 't-c' : 't-c';
+    if (ov) { ov.classList.toggle('su-bot', ps.charAt(0) === 'b'); ov.classList.toggle('su-l', ps.charAt(2) === 'l'); ov.classList.toggle('su-r', ps.charAt(2) === 'r'); }
+    if (sw) { h = '';
+      [['lv-su-t', sw[0]], ['lv-su-p', sw[1]], ['lv-su-x', sw[2]]].forEach(function (q) { var e = document.getElementById(q[0]); if (e && e.textContent !== q[1]) e.textContent = q[1]; }); }
   }
   var he = document.getElementById('lv-hint');
   if (he && he.textContent !== h) he.textContent = h;
@@ -14797,31 +14824,159 @@ function liveCornerShift(A, B) {
   return d / 4;
 }
 /* A table the finder proposes must be big, convex, and hold the balls. */
-function liveTableSane(C) {
-  if (!C || C.length !== 4 || !liveConvex(C) || Math.abs(liveQuadArea(C)) < 0.12) return false;
+/* THE SETUP HELPER (Dec 16 2026, Adam: yes to "a Live setup helper" - the
+   hardest part of Live for a new player is getting all 6 pockets in view, and
+   it only ever said "Show all 6 pockets - move the phone back"). Until the
+   table is locked, the table finder's own reasons (Scan's camera reads the
+   same ones) become ONE instruction: which end or side is cut off and which
+   way to move or tilt the phone, the table too small, a close-up, no cloth.
+   Fixed words only. Over the picture: the edges where the table runs off in
+   red, the corners in view in green. The phone's tilt (the Scan camera's
+   sensor) adds "tilt it down" when the phone looks straight across the room. */
+var _lvSetup = null;     // { first, at, code, quad, cut: {l,r,t,b}, inView, pos: 't-c' / 'b-l' ... }
+var _lvSetupPx = null;   // where the picture is drawn, in CSS px: { dx, dy, dw, dh, W, H }
+var _lvShareCv = null;
+function liveClothShare(v) {
+  try {
+    var c = _lvShareCv || (_lvShareCv = document.createElement('canvas')); c.width = 32; c.height = 18;
+    var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, 32, 18);
+    var d = g.getImageData(0, 0, 32, 18).data, ch = [[], [], []], i, n = 0;
+    for (i = 0; i < d.length; i += 4) { ch[0].push(d[i]); ch[1].push(d[i + 1]); ch[2].push(d[i + 2]); }
+    var m = ch.map(function (a) { return a.slice().sort(function (x, y) { return x - y; })[a.length >> 1]; });
+    for (i = 0; i < ch[0].length; i++) if (Math.abs(ch[0][i] - m[0]) + Math.abs(ch[1][i] - m[1]) + Math.abs(ch[2][i] - m[2]) < 60) n++;
+    return { share: n / ch[0].length, spread: Math.max(m[0], m[1], m[2]) - Math.min(m[0], m[1], m[2]) };
+  } catch (_) { return null; }
+}
+function liveSetupSee(seen, ok, why, offC, now, v) {
+  var s = _lvSetup || { first: now }, code, quad = null, cut = { l: 0, r: 0, t: 0, b: 0 };
+  if (ok) { code = 'steady'; quad = ok; }
+  else if (seen) { code = liveSaneWhy(seen) || 'unclear'; quad = seen; }
+  else if (offC) {
+    code = 'off'; quad = offC;
+    /* a side is cut when the table's edge runs along it: two corners on that border */
+    offC.forEach(function (c) { if (c.fx <= 0.035) cut.l++; if (c.fx >= 0.965) cut.r++; if (c.fy <= 0.035) cut.t++; if (c.fy >= 0.965) cut.b++; });
+    ['l', 'r', 't', 'b'].forEach(function (k) { cut[k] = cut[k] >= 2 ? 1 : 0; });
+  }
+  else if (/too small|too little/.test(why)) code = 'small';
+  else if (/cloth|light/.test(why) || !why) code = 'nocloth';
+  else code = 'unclear';
+  /* No outline at all. MEASURED: a picture that is nearly ALL cloth (Drill 1
+     and 10 zoomed 1.6-3x) reads as "no cloth" to the table finder, as does a
+     grey wall. One colour over 3/4 of the picture, and a coloured one, is
+     the cloth from too close: whole tables 0.61-0.69 of the picture, zoomed
+     0.77-0.91; a grey wall's colour spread 9 or less, cloth 42-79. With the
+     table not close and 3+ balls seen, the cloth is there but hard to make
+     out (the light) - one ball could be a phantom on a plain wall. */
+  if (!ok && !seen && !offC && (code === 'nocloth' || code === 'unclear')) {
+    var cs = liveClothShare(v);
+    if (cs && cs.share >= 0.75 && cs.spread >= 25) code = 'close';
+    else if (code === 'nocloth' && _lvTracks.filter(function (t) { return t.hits >= 3; }).length >= 3) code = 'light';
+  }
+  var inView = quad ? quad.filter(function (c) { return c.fx > 0.035 && c.fx < 0.965 && c.fy > 0.035 && c.fy < 0.965; }).length : 0;
+  /* What it says changes only when two looks running agree: a table right at
+     the edge of the picture is found on one look and cut off on the next. */
+  var cf = 0;
+  if (s.code && code !== s.code && !(s.cflip >= 1)) { cf = 1; code = s.code; quad = s.quad; cut = s.cut; inView = s.inView; }
+  /* Where the card goes: top or bottom, middle or a side - the place that
+     covers fewest of the pockets in view (4 corners, 2 side pockets). A tie
+     goes to the cut-off side, where there is nothing to see, else the top
+     middle. A change waits for a second look that agrees, so it does not hop. */
+  var pos = s.pos || 't-c', px = _lvSetupPx, su = document.getElementById('lv-setup');
+  if (quad && px && px.H) {
+    var cw = ((su && su.offsetWidth) || 360) + 16, chh = ((su && su.offsetHeight) || 76) + 16;
+    var pk = quad.concat([{ fx: (quad[0].fx + quad[1].fx) / 2, fy: (quad[0].fy + quad[1].fy) / 2 }, { fx: (quad[2].fx + quad[3].fx) / 2, fy: (quad[2].fy + quad[3].fy) / 2 }])
+      .filter(function (c) { return c.fx > 0.035 && c.fx < 0.965 && c.fy > 0.035 && c.fy < 0.965; })
+      .map(function (c) { return [px.dx + c.fx * px.dw, px.dy + c.fy * px.dh]; });
+    var pv = cut.b && !cut.t ? 'b' : 't', ph = cut.l && !cut.r ? 'l' : cut.r && !cut.l ? 'r' : '', best = null, bs = 1e9;
+    ['t', 'b'].forEach(function (v) { ['c', 'l', 'r'].forEach(function (h) {
+      var x0 = h === 'l' ? 0 : h === 'r' ? px.W - cw : (px.W - cw) / 2, y0 = v === 'b' ? px.H - chh : 0;
+      var n = pk.filter(function (p) { return p[0] > x0 && p[0] < x0 + cw && p[1] > y0 && p[1] < y0 + chh; }).length;
+      var sc = n * 10 + (v === pv ? 0 : 2) + (h === 'c' ? 0 : h === ph ? 0.5 : 1);
+      if (sc < bs) { bs = sc; best = v + '-' + h; }
+    }); });
+    if (best !== pos) { if ((s.flip || 0) >= 1) { pos = best; s.flip = 0; } else s.flip = (s.flip || 0) + 1; } else s.flip = 0;
+  } else pos = 't-c';
+  _lvSetup = { first: s.first, at: now, code: code, quad: quad, cut: cut, inView: inView, pos: pos, flip: s.flip || 0, cflip: cf };
+}
+function liveSetupWords(s) {
+  if (!s) return null;
+  var tilt = (typeof _tiltDeg === 'number') ? _tiltDeg : null, x = 'All 6 showing? Tap 📐 TABLE.';
+  if (s.code === 'steady') return ['Hold still', 'Locking onto the table…', ''];
+  if (tilt !== null && tilt > 80 && /nocloth|small|unclear|light/.test(s.code))
+    return ['Tilt the phone down', 'Aim it down at the table from up high, all 6 pockets in view.', x];
+  if (s.code === 'off') {
+    /* Edges of the PICTURE, never the table's own ends or sides: which rail is
+       at the bottom depends on where the phone stands. More than one edge: the red
+       lines on the picture show which. */
+    var c = s.cut, n = c.b + c.t + c.l + c.r;
+    var t = n !== 1 ? 'Table cut off' : 'Table cut off ' + (c.b ? 'at the bottom' : c.t ? 'at the top' : c.l ? 'on the left' : 'on the right');
+    var p = n !== 1 ? 'Move the phone back or higher, so all 6 pockets show.'
+      : c.b ? 'Move the phone back, or raise it and tilt it down.'
+      : c.t ? 'Tilt the phone up a little, or move it back.'
+      : c.l ? 'Turn the phone a little to the left, or move it back.'
+      : 'Turn the phone a little to the right, or move it back.';
+    return [t, p, x];
+  }
+  if (s.code === 'small') return ['Move the phone closer', 'The table is small in the picture. Fill it, all 6 pockets in view.', x];
+  if (s.code === 'close') return ['Move the phone back', 'Too close to the table. Back up until all 6 pockets show.', x];
+  if (s.code === 'nocloth') return ['Point the phone at the table', 'Up high at one end, sideways, all 6 pockets in view.', x];
+  if (s.code === 'light') return ['Can\u2019t make out the cloth', 'More light on the table helps. Or tap 📐 TABLE and tap the 4 corners.', ''];
+  return ['Show the whole table', 'All 6 pockets in view, nothing across the cloth.', x];
+}
+function liveSetupShown(now) {
+  return !!(liveMode && !_lvUp && !_lvLock && !_lvTap && _lvStream && _lvReads > 3 && _lvSetup && now - _lvSetup.first > 1500);
+}
+function drawLiveSetup(g, dx, dy, dw, dh, dpr) {
+  var s = _lvSetup, now = performance.now();
+  _lvSetupPx = { dx: dx / dpr, dy: dy / dpr, dw: dw / dpr, dh: dh / dpr, W: g.canvas.width / dpr, H: g.canvas.height / dpr };
+  if (!liveSetupShown(now) || !s.quad || now - s.at > 1500) return;
+  var P = function (c) { return [dx + c.fx * dw, dy + c.fy * dh]; };
+  g.save();
+  g.lineWidth = 2 * dpr; g.setLineDash([7 * dpr, 6 * dpr]); g.strokeStyle = 'rgba(255,224,138,.9)';
+  g.beginPath(); s.quad.forEach(function (c, i) { var p = P(c); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.stroke();
+  g.setLineDash([]);
+  g.strokeStyle = 'rgba(255,90,74,.95)'; g.lineWidth = 6 * dpr; var e = 3 * dpr;
+  g.beginPath();
+  if (s.cut.l) { g.moveTo(dx + e, dy); g.lineTo(dx + e, dy + dh); }
+  if (s.cut.r) { g.moveTo(dx + dw - e, dy); g.lineTo(dx + dw - e, dy + dh); }
+  if (s.cut.t) { g.moveTo(dx, dy + e); g.lineTo(dx + dw, dy + e); }
+  if (s.cut.b) { g.moveTo(dx, dy + dh - e); g.lineTo(dx + dw, dy + dh - e); }
+  g.stroke();
+  g.fillStyle = '#5df0a5'; g.strokeStyle = '#05120b'; g.lineWidth = 2 * dpr;
+  s.quad.forEach(function (c) { if (c.fx > 0.035 && c.fx < 0.965 && c.fy > 0.035 && c.fy < 0.965) { var p = P(c); g.beginPath(); g.arc(p[0], p[1], 6 * dpr, 0, 2 * Math.PI); g.fill(); g.stroke(); } });
+  g.restore();
+}
+function liveTableSane(C) { return liveSaneWhy(C) === ''; }
+/* '' = a table Live will lock; else why not (the setup helper says it). */
+function liveSaneWhy(C) {
+  if (!C || C.length !== 4 || !liveConvex(C)) return 'unclear';
+  if (Math.abs(liveQuadArea(C)) < 0.12) return 'small';
   var bs = _lvTracks.filter(function (t) { return t.hits >= 3; });
   if (bs.length >= 3) {
     var inside = bs.filter(function (t) { return liveInQuad(C, t.x, t.y); }).length;
-    if (inside < 0.7 * bs.length) return false;
+    if (inside < 0.7 * bs.length) return 'unclear';
   }
   if (bs.length) {                         // even one ball: a close-up of a ball is not a table (as runDetection)
     var xs = C.map(function (c) { return c.fx; }), ys = C.map(function (c) { return c.fy; });
     var longSide = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
     var r = bs.map(function (t) { return Math.min(t.w, t.h) / longSide; }).sort(function (a, b) { return a - b; });
-    if (r[r.length >> 1] > 0.10) return false;                // balls far too big: a close-up, not a table
+    if (r[r.length >> 1] > 0.10) return 'close';                // balls far too big: a close-up, not a table
   }
-  return true;
+  return '';
 }
 function liveLockTick(v) {
   var now = performance.now();
   if (_lvTap || now - _lvLockAt < (_lvLock ? 3000 : 400)) return;
   if (_lvLock && _lvLock.manual) return;                      // the player's own corners are kept
   _lvLockAt = now;
-  var C = null, prev = window._tableOffFrame;
-  try { C = _detectTableCorners(v, v.videoWidth, v.videoHeight); _lvOffFrame = !C && !!window._tableOffFrame; } catch (_) { C = null; }
+  var C = null, prev = window._tableOffFrame, keep = [window._scanWhy, window._offFrameC, window._feltFill], why = '', offC = null;
+  window._scanWhy = '';
+  try { C = _detectTableCorners(v, v.videoWidth, v.videoHeight); _lvOffFrame = !C && !!window._tableOffFrame; why = window._scanWhy || ''; offC = _lvOffFrame ? window._offFrameC : null; } catch (_) { C = null; }
   window._tableOffFrame = prev;                               // the Scan page's flag is not ours to change
+  window._scanWhy = keep[0]; window._offFrameC = keep[1]; window._feltFill = keep[2];   // nor its reasons
   var seen = C;                                               // as found, before the ball check
   if (C && !liveTableSane(C)) C = null;
+  if (!_lvLock) liveSetupSee(seen, C, why, offC, now, v);
   if (_lvLock) {
     /* The trim follows the lock. A table SEEN somewhere else - even one the
        ball check then refuses, because the balls it checks against came
@@ -15528,6 +15683,7 @@ function liveLoop() {
   g.drawImage(v, dx, dy, dw, dh);
   _lvGeom = { dx: dx / dpr, dy: dy / dpr, dw: dw / dpr, dh: dh / dpr };   // CSS px, for corner taps
   drawLiveTaps(g, dx, dy, dw, dh, dpr);
+  drawLiveSetup(g, dx, dy, dw, dh, dpr);
   drawLiveTracks(g, dx, dy, dw, dh, dpr);
   _lvShotPx = [];
   drawLiveAnswer(g, dx, dy, dw, dh, dpr);
@@ -19605,7 +19761,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📱</div>
-          <div><div class="help-item-title">Set it up</div><div class="help-item-desc">Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture. Keep it still. It locks onto the table by itself, or tap <strong>📐 TABLE</strong> and tap the 4 corner pockets.</div></div>
+          <div><div class="help-item-title">Set it up</div><div class="help-item-desc">Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture. Keep it still. Until it finds the table, a card on the picture says what to change &mdash; which edge the table runs off (marked in red), and to move the phone back, closer or tilt it. It locks onto the table by itself, or tap <strong>📐 TABLE</strong> and tap the 4 corner pockets.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧩</div>
@@ -20302,6 +20458,10 @@ try {
     <canvas id="lv-canvas" onclick="liveCanvasTap(event)"></canvas>
     <video id="lv-video" playsinline muted autoplay></video>
     <div id="lv-overlays">
+      <div id="lv-setup" role="status">
+        <svg viewBox="0 0 64 44" aria-hidden="true"><path d="M2 40.5h60" stroke="#4a5f52" stroke-width="1.5"/><rect x="4" y="23" width="38" height="5" rx="1.5" fill="#1d6b42" stroke="#7a4a22" stroke-width="2"/><path d="M8 28v12M38 28v12" stroke="#7a4a22" stroke-width="2.5"/><path d="M55 14v12M55 24l-6 16M55 24l6 16" stroke="#cdbb8a" stroke-width="1.8" stroke-linecap="round"/><rect x="50" y="5" width="7" height="11" rx="1.5" transform="rotate(-35 53.5 10.5)" fill="#0b1510" stroke="#e3b54a" stroke-width="1.6"/><path d="M50 10L5 22M50 11L41 22" stroke="#e3b54a" stroke-width="1.1" stroke-dasharray="2.5 2"/></svg>
+        <div><b id="lv-su-t"></b><span id="lv-su-p"></span><span id="lv-su-x"></span></div>
+      </div>
       <div id="lv-hint"></div>
       <div id="lv-aimtag" aria-live="polite"></div>
     </div>
