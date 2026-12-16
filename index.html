@@ -1785,18 +1785,6 @@ body.scan-simple #detections-box { display:none !important; }
 #ey-hlist .ey-hrow .t{ color:#dfe7f5; font-size:13px; flex:1 1 140px; }
 #ey-ast-c{ display:block; margin:4px auto 12px; border-radius:12px; }
 #eye-check .ey-btns button{ flex:1; min-height:50px; border-radius:12px; background:#16294a; border:1px solid #33507e; color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
-#live-lock{ display:none; position:fixed; inset:0; z-index:10080; background:rgba(4,10,7,.92); align-items:center; justify-content:center; padding:18px; }
-#live-lock.show{ display:flex; }
-#live-lock .lv-card{ width:100%; max-width:340px; background:linear-gradient(180deg,#13271b,#0a1710); border:1px solid #9c7a34; border-radius:16px; padding:18px; }
-#live-lock .lv-h{ font-family:'Playfair Display',serif; font-weight:800; color:#c8963e; font-size:20px; }
-#live-lock .lv-p{ font-size:13.5px; color:var(--text-muted); margin:6px 0 12px; line-height:1.45; }
-#live-lock .lv-tag{ display:block; width:max-content; max-width:100%; margin:2px 0 8px; padding:2px 8px; border:1px solid #ffd35a; border-radius:7px; color:#ffe08a; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:1.2px; }
-#lv-code{ width:100%; min-height:54px; font-size:26px; letter-spacing:8px; text-align:center; background:#0b1811; color:var(--cream); border:1px solid var(--gold-dim); border-radius:12px; }
-#lv-code-msg{ min-height:20px; font-size:13px; color:#ff9d7a; margin-top:6px; text-align:center; }
-#live-lock .lv-btns{ display:flex; gap:10px; margin-top:8px; }
-#live-lock .lv-btns button{ flex:1; min-height:48px; border-radius:11px; font-weight:700; font-size:15px; cursor:pointer; }
-#live-lock .lv-cancel{ background:none; color:var(--text-dim); border:1px solid var(--border); }
-#live-lock .lv-ok{ background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72; }
 #live-mode{ display:none; position:fixed; inset:0; z-index:10060; background:#05090a; flex-direction:column; }
 body.live-mode #live-mode{ display:flex; }
 #lv-top{ display:flex; align-items:center; gap:8px; padding:8px 10px; padding-top:max(8px, var(--sat)); background:linear-gradient(180deg,#10241a,#0a170f); border-bottom:1px solid #6e5420; }
@@ -3362,7 +3350,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.0423</span>
+    <span id="app-ver" hidden>· V12.15.0701</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -3701,7 +3689,7 @@ body.hist-mode #history-panel {
   <div id="tm-banner" role="status" aria-live="polite">
     <div id="tm-rotate">
       <span class="tm-rot-ico">&#8635;</span>
-      <span><b>Turn your phone sideways.</b> Table Mode is built for landscape &mdash; the whole table fits, nothing to scroll.</span>
+      <span><b>Turn your phone sideways.</b> Table Mode works with the phone on its side &mdash; the whole table fits, nothing to scroll.</span>
     </div>
     <!-- BIG READ: the captured frame with the shot drawn on it. Shown only once
          there is a read, and only until the player asks for the live view. -->
@@ -3806,7 +3794,7 @@ body.hist-mode #history-panel {
       <canvas id="minimap" width="260" height="260" style="position:fixed;width:132px;height:132px;border:2px solid var(--gold);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.7);display:none;z-index:60;pointer-events:none;background:#06100a"></canvas>
       <div class="canvas-placeholder" id="canvas-placeholder">
         <div class="big">🎯</div>
-        <div>Captured frame appears here</div>
+        <div>Your photo shows up here</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;align-items:center">
           <button class="btn" onclick="event.stopPropagation();startSampleShot()" style="display:flex;align-items:center;gap:10px;background:#12271a;color:var(--gold-lt);border:1px solid var(--gold-dim);padding:9px 16px;font-size:13.5px;border-radius:11px"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px;flex-shrink:0">
         <rect x="10" y="9" width="44" height="15" rx="3" fill="#16281d" stroke="#3d5c48" stroke-width="1.6"/>
@@ -5923,7 +5911,7 @@ function updatePosBar() {
   var tv = document.getElementById('tilt-val'), tn = document.getElementById('tilt-note');
   if (_tiltDeg === null) {
     // No sensor, or permission refused. Say so rather than show a fake number.
-    if (tv) tv.textContent = 'n/a';
+    if (tv) tv.textContent = '--';   /* was n/a, computer shorthand (Dec 15 2026) */
     if (tn) { tn.textContent = ''; }
   } else {
     var d = Math.round(_tiltDeg);
@@ -12489,7 +12477,7 @@ function restoreShot(i) {
     if (typeof renderCanvas === 'function') renderCanvas();
     /* The canvas starts display:none and only the capture/upload/sample paths
        ever unhide it. Without this, restore painted the photo into a hidden
-       element and the "Captured frame appears here" placeholder stayed up, so
+       element and the "Your photo shows up here" placeholder stayed up, so
        it looked like nothing happened. */
     var ph = document.getElementById('canvas-placeholder');
     if (ph) ph.style.display = 'none';
@@ -12550,7 +12538,6 @@ function openHub() {
   document.body.classList.add('hub-mode');
   releaseCameraIfIdle();     // no live feed running behind the menu
   refreshHubState();
-  try { syncLiveRow(); } catch (_) {}
   try { hubFitCheck(); } catch (_) {}   // sized before it is seen, not a frame later
   var h = document.getElementById('modes-hub');
   if (h) h.scrollTop = 0;
@@ -12571,7 +12558,6 @@ var HUB_MODES = ['live', 'scan', 'eye', 'table', 'score', 'diamonds', 'game'];
 function hubLastMode() {
   var m = ''; try { m = localStorage.getItem('rr_last_mode') || ''; } catch (_) {}
   if (HUB_MODES.indexOf(m) < 0) m = 'scan';
-  try { if (m === 'live' && !liveUnlocked()) m = 'scan'; } catch (_) { m = 'scan'; }
   if (m === 'eye' && typeof EYE_CHECK_ON !== 'undefined' && !EYE_CHECK_ON) m = 'scan';
   if (m === 'game' && typeof GAME_ON !== 'undefined' && !GAME_ON) m = 'scan';
   return m;
@@ -12827,57 +12813,16 @@ document.addEventListener('visibilitychange', function () {
    photo, plus a small tracker so a ball keeps its outline and type from one
    read to the next instead of flickering.
 
-   THE LOCK is a beta gate, not security: the page is public, so anyone who
-   reads its source can get past it. The code is stored only as a scrambled
-   value (FNV-1a with a salt), never in plain text, and an unlock is
-   remembered on that device. Selling it needs a real payment check outside
-   the page.
-
-   OPEN TO EVERYONE since Dec 6 2026 (Adam: "Let's make live mode free
-   access to all"): LIVE_OPEN = true and nobody is asked for a code. The
-   lock is kept, switched off - LIVE_OPEN = false brings back the code
-   sheet, the lock on the menu row and its PRIVATE BETA tag (the tour and
-   the Guide would need their wording put back by hand).
+   OPEN TO EVERYONE since Dec 6 2026 (Adam: "Let's make live mode free access to all"). The code lock that
+   kept it a private beta was kept, switched off, until Dec 15 2026, then TAKEN OUT (Adam: "remove the live
+   tracking beta password"): no code sheet, no lock on the row, nothing stored. The BETA tag stays.
 
    POWER: it reads the camera nonstop, so the hub row says it uses more battery (was: drains devices
    faster). It reads one frame at a time (never queues them), pauses when the
    page is hidden, and stops the camera the moment you leave. */
-var LIVE_CODE_HASH = 'b807a5ee';
-var LIVE_OPEN = true;
 var liveMode = false;
 var _lvStream = null, _lvRAF = null, _lvBusy = false, _lvTracks = [], _lvNextId = 1, _lvTimes = [], _lvInfer = null, _lvReads = 0;
 var _lvLastStart = 0, _lvMovedAt = 0, _lvStarts = [];
-function liveHash(code) {
-  var s = 'curran-live:' + String(code || ''), h = 0x811c9dc5;
-  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) & 255; h = Math.imul(h, 0x01000193) >>> 0; }
-  return h.toString(16);
-}
-function liveUnlocked() { if (LIVE_OPEN) return true; try { return localStorage.getItem('rr_live_ok') === LIVE_CODE_HASH; } catch (_) { return false; } }
-function syncLiveRow() {
-  var g = document.querySelector('#hub-live .hub-go');
-  if (g) g.innerHTML = liveUnlocked() ? '&rsaquo;' : '&#128274;';
-  var t = document.querySelector('#hub-live .hub-tag');
-  if (t) t.textContent = LIVE_OPEN ? 'BETA' : 'PRIVATE BETA';
-}
-function openLiveLock() {
-  var l = document.getElementById('live-lock'), i = document.getElementById('lv-code');
-  if (!l || !i) return;
-  i.value = ''; document.getElementById('lv-code-msg').textContent = '';
-  l.classList.add('show');
-  setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);
-}
-function closeLiveLock() { var l = document.getElementById('live-lock'); if (l) l.classList.remove('show'); }
-function tryLiveCode() {
-  var v = (document.getElementById('lv-code').value || '').replace(/\D/g, '');
-  if (v && liveHash(v) === LIVE_CODE_HASH) {
-    try { localStorage.setItem('rr_live_ok', LIVE_CODE_HASH); } catch (_) {}
-    closeLiveLock(); syncLiveRow(); hubGo('live');
-  } else {
-    document.getElementById('lv-code-msg').textContent = 'That code isn’t right.';
-    document.getElementById('lv-code').value = '';
-  }
-}
-
 /* ── LIVE, beyond the tracker ───────────────────────────────────────────
    TABLE LOCK: the phone is on a stand, so the table does not move. Find it
    once - the same felt finder ✨ Auto uses, agreeing over three looks - and
@@ -15174,7 +15119,6 @@ function updateLiveStats() {
     + (_lvPotted ? ' \u00b7 ' + _lvPotted + ' potted' : '');
   liveUI();
 }
-setTimeout(function () { try { syncLiveRow(); } catch (_) {} }, 0);   // show the lock or the arrow from the first paint
 
 /* A DOUBLE-TAP ON A MENU ROW. The menu hides on the first tap, so the second
    landed on whatever was underneath. MEASURED Dec 5 2026 with a photo on the
@@ -15201,10 +15145,6 @@ function hubGo(where) {
   if (where === 'about') { statsView(where); aboutOpen(); return; }
   /* Chalk Up Billiards: the game, over the hub like the three above. */
   if (where === 'game') { if (GAME_ON) { hubRemember(where); statsView(where); try { localStorage.setItem('rr_game_new', GAME_NEW); } catch (_) {} gameNewSync(); gameOpen(); } return; }
-  /* Live Tracking is open to everyone (LIVE_OPEN). Switched back to a
-     private beta: no code on this device, no entry, and the hub stays open
-     behind the code sheet. */
-  if (where === 'live' && !liveUnlocked()) { openLiveLock(); return; }
   hubRemember(where);
   statsView(where);
   /* the header names the new screen at once (it waited 200 ms, and not at all if the menu came back in between) */
@@ -18051,8 +17991,8 @@ window.addEventListener('appinstalled', function () {
 var HUB_TOUR = [
   { sel:'#hub-live', n:'Live Tracking — beta', d:'Follows every ball live on camera. Phone sideways, all 6 pockets in view. It uses more battery than the rest of the app.' },
   { sel:'#hub-game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk round, an arcade.' },
-  { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot — start here', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
-  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode — while you play', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
+  { sel:'#modes-hub .hub-row[data-hub="scan"]', n:'Scan & Read the Shot', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
+  { sel:'#modes-hub .hub-row[onclick*="table"]', n:'Table Mode', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
   { sel:'#modes-hub .hub-row[onclick*="diamonds"]', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, on your own layout, with practice shots and the Corner-5 system.' },
   { sel:'#hub-eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, read from across the table. A quick check, not an eye exam.' },
@@ -19512,19 +19452,6 @@ try {
   </section>
 </div>
 
-<!-- ═══ LIVE TRACKING: the code sheet. Only shown when LIVE_OPEN is false. ═══ -->
-<div id="live-lock" role="dialog" aria-label="Live Tracking code">
-  <div class="lv-card">
-    <div class="lv-h">&#128274; Live Tracking</div>
-    <div class="lv-p"><span class="lv-tag">PRIVATE BETA &middot; BY INVITATION ONLY</span>Point your phone at the table and it follows every ball live &mdash; it reads the shot the moment the balls stop, draws your aim line and scores as you play. Right now it&rsquo;s open only to a small group of invited testers. Have a code? Enter it below.</div>
-    <input id="lv-code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter')tryLiveCode()">
-    <div id="lv-code-msg" aria-live="polite"></div>
-    <div class="lv-btns">
-      <button type="button" onclick="closeLiveLock()" class="lv-cancel">Cancel</button>
-      <button type="button" onclick="tryLiveCode()" class="lv-ok">Unlock</button>
-    </div>
-  </div>
-</div>
 <div id="live-mode" role="dialog" aria-label="Live Tracking">
   <div id="lv-top">
     <button type="button" id="lv-exit" onclick="exitLiveMode()">&#10005; EXIT LIVE</button>
