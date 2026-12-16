@@ -2844,7 +2844,7 @@ body.hub-mode #modes-hub {
 @media (max-width:379px) { .hub-crest p { letter-spacing:1.5px; } }
 /* EST. 1952 (Dec 15 2026, Adam: look "4" of four, then "at the bottom ... A. BUT...centered above url", then no
    gold outline): a small sign, EST. over the balls 1, 9, 5, 2 (the year the shop opened), centred over www.billiardglasses.com
-   in the menu's footer. Holding the 5 for 3 s is the owner's door (ownerHold). The rows give it the room (~5px
+   in the menu's footer. Holding the sign (the 5 included) for 3 s is the owner's door. The rows give it the room (~5px
    each on an S25); on the smallest screens (the hub-s4 step and below, a phone on its side under 640 wide) it is
    left out so the menu still fits one screen. */
 .hub-site { display:flex; flex-direction:column; align-items:center; }
@@ -2861,7 +2861,7 @@ body.hub-mode #modes-hub {
 .hb.b1 { --c:#f2b705; } .hb.b5 { --c:#e8590c; } .hb.b2 { --c:#1d4ed8; }
 .hb.b9 { background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 42%),
   linear-gradient(180deg,#f7f3ea 0 25%,#f2b705 25% 75%,#f7f3ea 75%); }
-.hb.b5:after { content:""; position:absolute; inset:-9px -2px; }   /* a bigger place to hold, inside its own sign */
+#hub-est { touch-action:none; }   /* the whole sign is the place to hold (Dec 16 2026); a resting thumb never starts a scroll */
 /* the two small cards over the menu: Live's progress (#live-gate) and the owner's door (#owner-sheet) */
 .hub-sheet { display:none; position:fixed; inset:0; z-index:10080; background:rgba(10,7,4,.86); align-items:center; justify-content:center;
   padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal)); overflow-y:auto; }
@@ -3013,6 +3013,13 @@ body.hub-mode #modes-hub { display:flex; flex-direction:column; }
 .hub-txt b .hub-tag { position:static; display:inline-block; -webkit-line-clamp:unset; margin:0; padding:1px 6px;
   font-size:8.5px; line-height:1.5; letter-spacing:1.1px; border-radius:6px; white-space:nowrap; }
 .hub-txt b .hub-tag[hidden] { display:none; }
+/* LOCKED "!" (Dec 16 2026, Adam: "a little ! clickable button next to locker on live mode that says read 5 shots or
+   reach level 5 and then bring back the subtext"): a gold circle beside 🔒 LOCKED, only while Live is locked. The row is
+   one button, so the "!" is part of it: a tap on it (or anywhere on the row) opens the card that says how to unlock. */
+.hub-txt b .hub-why { display:inline-flex; align-items:center; justify-content:center; flex:none; width:1.6em; height:1.6em;
+  margin-left:-3px; border-radius:50%; border:1px solid var(--gold); background:#2a2008; color:var(--gold-lt);
+  font:800 10px/1 'Barlow Condensed',sans-serif; letter-spacing:0; }
+.hub-txt b .hub-why[hidden] { display:none; }
 .hub-util { padding:10px 10px 2px; margin-bottom:0; }
 .hub-mark { margin:auto 10px 0; padding:10px 4px calc(6px + var(--sab)); text-align:left; }
 .hub-mark .lg { font-size:17px; }
@@ -3145,6 +3152,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   .hub-txt b { font-size:24px; letter-spacing:.9px; }
   .hub-txt > span { font-size:16.5px; margin-top:4px; }
   .hub-txt b .hub-tag { font-size:11px; padding:2px 8px; }
+  .hub-txt b .hub-why { font-size:13px; }
   .hub-go { width:42px; height:42px; font-size:24px; }
   .hub-crest h2 { font-size:28px; }
   .hub-8 { width:44px; height:44px; }
@@ -3215,6 +3223,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   body.hub-mode #modes-hub .hub-row:nth-last-child(-n+2):after { display:none; }
   body.hub-mode #modes-hub .hub-txt b { font-size:16px; letter-spacing:.6px; gap:2px 6px; }
   body.hub-mode #modes-hub .hub-txt b .hub-tag { font-size:8.5px; padding:1px 5px; }
+  body.hub-mode #modes-hub .hub-txt b .hub-why { font-size:9.5px; margin-left:-2px; }
   body.hub-mode #modes-hub .hub-txt > span { -webkit-line-clamp:1; font-size:12px; margin-top:1px; }
   body.hub-mode #modes-hub .hub-go { width:28px; height:28px; font-size:18px; }
   body.hub-mode #modes-hub .hub-mark { grid-column:1 / -1; grid-row:4; width:auto; max-width:none;
@@ -3233,6 +3242,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
   body.hub-mode #modes-hub .hub-txt > span { display:none; }
   body.hub-mode #modes-hub .hub-crest p { display:none; }
   body.hub-mode #modes-hub #hub-est { display:none; }   /* EST. 1952: no room for it here */
+  body.hub-mode #modes-hub .hub-txt b .hub-why { display:none; }   /* the locked "!": 11px short beside LOCKED at 568 wide (measured); the row's tap still opens the card */
   /* with INSTALL in the header too there is no room for the logo: it covered "Reader" (MEASURED at 568x320,
      Dec 15 2026). The menu's Curran Opticians row and the shop link still name the shop. */
   body.hub-mode #modes-hub:has(#install-btn:not([style*="none"])) #hub-logo { display:none; }
@@ -3398,7 +3408,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.15.1040</span>
+    <span id="app-ver" hidden>· V12.16.0705</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12214,8 +12224,10 @@ fitApply();
 /* LIVE TRACKING IS EARNED (Dec 15 2026, Adam: "people are getting this for free. mind as well make a premium mode
    a little hard to get"; his pick: either path). It opens for good on this device once the player has read 5 real
    shots (Scan & Read or Table Mode - never the sample, Shot of the Day or Live; each photo counts once) OR their
-   Chalk Up Billiards player reaches level 5 - or through the owner's door below. The row says so (Adam's pick "A":
-   🔒 LOCKED, "Read 5 shots or reach level 5 in Chalk Up"); a tap shows how far along they are, with a way to each.
+   Chalk Up Billiards player reaches level 5 - or through the owner's door below. The row shows 🔒 LOCKED and a gold "!"
+   (Dec 16 2026, Adam) and the line "Premium · free to earn · uses more battery"; earned, "Tracks every ball live ·
+   uses more battery" (Adam, same day: "a premium feature thats free but need to earn it"; his pick of three). A tap
+   shows how far along they are, with a way to each.
    Kept as rr_live_earned = '1'; rr_live_reads counts reads (0-99, junk = 0). A web page keeps no secrets - anyone
    handy with a browser could set the key - so this is a reason to play, not a lock. */
 var LIVE_READS = 5, LIVE_LEVEL = 5;
@@ -12240,9 +12252,10 @@ function liveCountRead() {   // afterShotRead, for a real read that found a shot
   if (n >= LIVE_READS) liveEarn();
 }
 function syncLiveRow() {
-  var on = liveEarned(), t = document.querySelector('#hub-live .hub-tag'), s = document.getElementById('hub-s-live');
+  var on = liveEarned(), t = document.querySelector('#hub-live .hub-tag'), w = document.querySelector('#hub-live .hub-why'), s = document.getElementById('hub-s-live');
   if (t) { t.textContent = on ? 'BETA' : '🔒 LOCKED'; t.classList.toggle('gold', !on); }
-  if (s) s.textContent = on ? 'Watches as you aim · uses more battery' : 'Read 5 shots or reach level 5 in Chalk Up';
+  if (w) w.hidden = on;   // the "!" beside LOCKED (Adam, Dec 16 2026)
+  if (s) s.textContent = on ? 'Tracks every ball live · uses more battery' : 'Premium · free to earn · uses more battery';
 }
 function liveGateOpen() {
   var g = document.getElementById('live-gate'); if (!g) return;
@@ -12278,8 +12291,10 @@ function ownerKeyOf(text) {   // a promise of the hex key for what was typed; nu
     }, function () { return null; });
   } catch (_) { return Promise.resolve(null); }
 }
+var _ownerAt = 0;
 function ownerOpen() {
   var o = document.getElementById('owner-sheet'); if (!o || o.classList.contains('show')) return;
+  _ownerAt = Date.now();
   document.getElementById('ow-form').hidden = false; document.getElementById('ow-done').hidden = true;
   var i = document.getElementById('ow-code'); i.value = ''; document.getElementById('ow-msg').textContent = '';
   o.classList.add('show');
@@ -12287,6 +12302,7 @@ function ownerOpen() {
   setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);
 }
 function ownerClose() { var o = document.getElementById('owner-sheet'); if (o) o.classList.remove('show'); }
+function ownerBackdrop(e, el) { if (e.target === el && Date.now() - _ownerAt > 600) ownerClose(); }   // a tap on the dark round the card, not in its first 0.6 s
 function ownerCues() {   // 'ok', 'none' (no Chalk Up player on this device) or 'fail'
   try {
     var raw = localStorage.getItem('chalkup-billiards-v1'), d = raw ? JSON.parse(raw) : null, c = d && d.career;
@@ -12315,16 +12331,29 @@ function ownerTry() {
     });
   }, Math.min(8000, 700 * _ownerMiss));
 }
-(function () {   // hold the 5 for OWNER_HOLD ms; a move of more than 12px or letting go before then does nothing
-  var t = null, x0 = 0, y0 = 0;
+(function () {   // hold the EST. 1952 sign for OWNER_HOLD ms; a move of more than 12px or letting go before then does nothing
+  /* ON A PHONE (Dec 16 2026, Adam: "holding down 5 ball ... nothing is opening as owner"; "this app is more for devices
+     than computer"). First built for the 5 alone - 15px, about 3 mm on his S25, with the 9 and the 2 beside it and the
+     shop link starting right under it - and tested with a mouse. MEASURED with the phone's own long-press gesture: a
+     press exactly on the 5 opens it, so a thumb landing a little off was the likely fault (and Chrome hands a long
+     press near a link to the link: its menu cancels a hold). Now: the WHOLE sign is the place to hold (the 5 included),
+     touch events like the menu's 8-ball (which works on his phone), no menu from a long press while a hold runs, the
+     touch that opened the card makes no tap, and the card's backdrop ignores taps in its first 0.6 s (_ownerAt). */
+  var t = null, x0 = 0, y0 = 0, held = false;
   var stop = function () { clearTimeout(t); t = null; };
+  var begin = function (x, y) { stop(); held = false; x0 = x; y0 = y; t = setTimeout(function () { t = null; held = true; ownerOpen(); }, OWNER_HOLD); };
+  var moved = function (x, y) { if (t && Math.hypot(x - x0, y - y0) > 12) stop(); };
   var bind = function () {
-    var b = document.getElementById('hub-b5'), s = document.getElementById('hub-est'); if (!b) return;
-    b.addEventListener('pointerdown', function (e) { stop(); x0 = e.clientX; y0 = e.clientY; t = setTimeout(function () { t = null; ownerOpen(); }, OWNER_HOLD); });
-    b.addEventListener('pointermove', function (e) { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) stop(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { b.addEventListener(ev, stop); });
-    if (s) s.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // no copy menu under the thumb
+    var s = document.getElementById('hub-est'); if (!s) return;
+    s.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { stop(); return; } begin(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    s.addEventListener('touchmove', function (e) { var q = e.touches[0]; if (q) moved(q.clientX, q.clientY); }, { passive: true });
+    s.addEventListener('touchend', function (e) { stop(); if (held) { held = false; if (e.cancelable) e.preventDefault(); } }, { passive: false });
+    s.addEventListener('touchcancel', stop);
+    s.addEventListener('mousedown', function (e) { if (e.button === 0) begin(e.clientX, e.clientY); });   // a computer, and Chrome then counts the sign as a place to press
+    s.addEventListener('mousemove', function (e) { moved(e.clientX, e.clientY); });
+    ['mouseup', 'mouseleave'].forEach(function (ev) { s.addEventListener(ev, stop); });
   };
+  document.addEventListener('contextmenu', function (e) { if (t || held || (e.target && e.target.closest && e.target.closest('#hub-est'))) e.preventDefault(); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
 document.addEventListener('keydown', function (e) {
@@ -19283,7 +19312,7 @@ try {
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span></b><span id="hub-s-live">Watches as you aim &middot; uses more battery</span></span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span><span class="hub-why" hidden aria-hidden="true">!</span></b><span id="hub-s-live">Tracks every ball live &middot; uses more battery</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -19653,7 +19682,7 @@ try {
   </div>
 </div>
 <!-- ═══ THE OWNER'S DOOR: hold the 5 of EST. 1952 (ownerOpen) ═══ -->
-<div id="owner-sheet" class="hub-sheet" role="dialog" aria-label="Owner code" onclick="if(event.target===this)ownerClose()">
+<div id="owner-sheet" class="hub-sheet" role="dialog" aria-label="Owner code" onclick="ownerBackdrop(event, this)">
   <div class="hs-card">
     <div class="hs-top"><b>Owner</b><button type="button" class="hs-x" onclick="ownerClose()" aria-label="Close">&#10005;</button></div>
     <div id="ow-form">
