@@ -1601,6 +1601,32 @@ body.no-photo:not(.table-mode) #photo-tip{ display:flex; }
 .dl-routes .dl-chips button, .dl-practice .dl-chips button{ flex:0 0 auto; width:auto; white-space:nowrap; padding:0 14px; }
 #diamond-explainer .dl-pane[data-p="kick"] .dl-key{ display:none; }
 .dl-eq .dl-mirror b, .dl-eq .dl-made b, .dl-eq .dl-pocket b{ font-size:inherit; }
+/* TEST ME (Dec 16 2026): Show me / Test me over the table; in Test me only the table, the prompt and the guess */
+.dl-sw{ display:flex; gap:6px; margin:0 0 6px; }
+.dl-sw button{ flex:1 1 0; min-height:44px; border-radius:10px; cursor:pointer; background:#0b1811; border:1px solid var(--border);
+  color:var(--text-muted); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:.5px; }
+.dl-sw button.on{ background:rgba(200,151,46,.18); border-color:var(--gold); color:var(--gold-lt); }
+#diamond-explainer.dl-test .dl-pane[data-p="kick"] > .dl-modes,
+#diamond-explainer.dl-test .dl-pane[data-p="kick"] > .dl-eq,
+#diamond-explainer.dl-test .dl-pane[data-p="kick"] > .dl-routes,
+#diamond-explainer.dl-test .dl-pane[data-p="kick"] > .dl-practice,
+#diamond-explainer.dl-test .dl-pane[data-p="kick"] > .dl-eq-actions{ display:none; }
+#diamond-explainer:not(.dl-test) .dl-guess{ display:none; }
+.dl-guess{ margin:6px 0 0; text-align:center; }
+.dl-g-v{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:21px; color:#ffb48a; letter-spacing:.3px; line-height:1.2; }
+.dl-g-v.ok{ color:#7dffb0; }
+.dl-g-l{ font-size:13px; line-height:1.45; color:#cdddd0; margin-top:3px; }
+.dl-g-l b.g{ color:#ffd76a; } .dl-g-l b.u{ color:#85c4ff; }
+.dl-g-btns{ display:flex; gap:8px; margin-top:9px; }
+.dl-g-btns button{ flex:1 1 0; min-height:44px; border-radius:10px; cursor:pointer; background:none; border:1px solid var(--border);
+  color:var(--text-muted); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:.5px; }
+.dl-g-btns button.go{ background:#c8963e; border-color:#c8963e; color:#14100a; }
+.dl-g-n{ margin-top:8px; font-size:13px; color:var(--gold-lt); font-family:'Barlow Condensed',sans-serif; letter-spacing:.5px; }
+.dl-need{ color:#ffb0b0; }
+.dl-g-aim{ white-space:nowrap; } .dl-g-aim b.u{ display:inline-block; min-width:2.1em; text-align:center; }
+/* the lesson never scrolls sideways (its chip rows scroll inside themselves): Safari's engine kept a 3px sideways
+   scroll after the card shrank from Show me to Test me */
+#diamond-explainer .dl-scroll{ overflow-x:hidden; }
 .dl-practice-note{ flex:1 1 100%; font-size:13px; color:var(--text-dim); line-height:1.45; }
 .dl-modes button{ flex:1 1 40%; white-space:nowrap; min-height:44px; border-radius:10px; cursor:pointer;
   background:#0b1811; border:1px solid var(--border); color:var(--text-muted);
@@ -3520,7 +3546,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.1144</span>
+    <span id="app-ver" hidden>· V12.16.1240</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -8242,6 +8268,164 @@ function dlBest(kicks) {
   for (var j = 0; j < kicks.length; j++) if (dlClean(kicks[j])) return kicks[j];
   return kicks[0];
 }
+/* TEST ME (Dec 16 2026, Adam: "I like it. yes build it" - the guess mode from his mock). A kick is laid out with
+   the straight line blocked; the player taps where they would aim on the rail named, and Check shows the right
+   diamond, how far off they were and where their own line goes. SPOT ON = the player's line hits the red off
+   the cushion(s) asked. MEASURED first: on random kicks the room for error along the rail is a tenth of a
+   diamond in the middle case (0.04 for one kick in ten), so "within a quarter diamond" - the first idea - would
+   have called most near misses spot on; so only kicks with at least 0.1 of a diamond either way are laid out
+   (about half of one-rail kicks, a quarter of two-rail). The count is for this visit only - nothing is saved.
+   One-rail kicks first; once three are spot on, about one kick in three is a two-rail kick (the guess is the
+   first cushion). Every kick is laid out by the lesson's own geometry, so the answer is the route Show me draws. */
+var _dlTest = null;                 // { rails, ans, mark, done, res, need } while Test me is on
+var _dlTestN = { spot: 0, all: 0 };
+var DL_TEST_ROOM = 0.1;             // diamonds of room either side of the right aim, at least
+function dlTestOk(r, rails) {
+  if (!dlClean(r) || r.cushions !== rails.length) return false;
+  for (var g = 1; g < r.pts.length; g++)   // every leg at least about a diamond: no kick squeezed against a rail
+    if (Math.hypot(r.pts[g].x - r.pts[g - 1].x, r.pts[g].y - r.pts[g - 1].y) < DL_STEP * 0.9) return false;
+  for (var i = 0; i < r.nums.length; i++) {
+    var n = r.nums[i], long = rails[i] === 'top' || rails[i] === 'bottom';
+    if (n < 0.4 || n > (long ? 7.6 : 3.6) || (long && Math.abs(n - 4) < 0.4)) return false;   // clear of the pockets
+  }
+  return true;
+}
+/* Room for error: every aim within DL_TEST_ROOM of the right one, either way along the rail, still hits the red. */
+function dlTestRoom(r, rails) {
+  var h0 = r.hits[0], along = (rails[0] === 'top' || rails[0] === 'bottom');
+  for (var sg = -1; sg <= 1; sg += 2) for (var e = 0.01; e <= DL_TEST_ROOM + 1e-9; e += 0.01) {
+    var h = along ? { x: h0.x + sg * e * DL_STEP, y: h0.y } : { x: h0.x, y: h0.y + sg * e * DL_STEP };
+    var t = dlTestTrace(h);
+    if (t.hit !== 'obj' || t.cushions !== rails.length) return false;
+  }
+  return true;
+}
+function dlTestLay(two) {
+  var M = DL_RR * 4, k, R = DL_RAILS;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pt() { return { x: rnd(DL_X0 + M, DL_X1 - M), y: rnd(DL_Y0 + M, DL_Y1 - M) }; }
+  for (k = 0; k < 2000; k++) {
+    var c = pt(), o = pt(), d = Math.hypot(o.x - c.x, o.y - c.y);
+    if (d < DL_STEP * 2.2) continue;
+    var t = rnd(0.35, 0.65), off = rnd(-DL_RR, DL_RR), ux = (o.x - c.x) / d, uy = (o.y - c.y) / d;
+    var b = { x: c.x + ux * d * t - uy * off, y: c.y + uy * d * t + ux * off };
+    var i = Math.floor(Math.random() * 4), j = (i + 1 + Math.floor(Math.random() * 3)) % 4;
+    var rails = two ? [R[i], R[j]] : [R[i]];
+    _dlCue = c; _dlObj = o; _dlObs = [b];
+    if (!dlSegBlocked(c, o)) continue;
+    var r = dlKickPath(rails, o);
+    if (r && dlTestOk(r, rails) && dlTestRoom(r, rails)) return { rails: rails, ans: r };
+  }
+  /* never seen in testing - a laid-out practice kick, so the screen is never empty */
+  var sh = DL_PRACTICE.shortrail.shots[0];
+  _dlCue = { x: sh.cue.x, y: sh.cue.y }; _dlObj = { x: sh.obj.x, y: sh.obj.y }; _dlObs = [{ x: sh.obs[0].x, y: sh.obs[0].y }];
+  return { rails: ['left'], ans: dlKickPath(['left'], _dlObj) };
+}
+function dlTestNew() {
+  var L = dlTestLay(_dlTestN.spot >= 3 && Math.random() < 0.34);
+  _dlTest = { rails: L.rails, ans: L.ans, mark: null, done: false, res: null, need: false };
+  _dlPocket = null; _dlRouteKey = null; _dlPractice = null;
+  dlRender();
+}
+function dlTestSet(on) {
+  if (!!on === !!_dlTest) return;
+  if (on) { dlTestNew(); return; }
+  var t = _dlTest; _dlTest = null;
+  if (t && t.ans) _dlRouteKey = t.ans.key;    // Show me draws the kick that was asked
+  dlRender();
+}
+/* A tap anywhere puts the aim on the rail named, where the tap is along it. */
+function dlTestMark(p) {
+  var T = _dlTest; if (!T || T.done) return;
+  var rail = T.rails[0], v = dlRailLine(rail), m;
+  if (rail === 'top' || rail === 'bottom') m = { x: dlClamp(p.x, DL_X0 + DL_RR, DL_X1 - DL_RR), y: v };
+  else m = { x: v, y: dlClamp(p.y, DL_Y0 + DL_RR, DL_Y1 - DL_RR) };
+  m.n = dlRailNumber(rail, m).n;
+  T.mark = m; T.need = false;
+}
+/* Where the player's own aim sends the cue ball: straight to the mark, then angle in = angle out, until it
+   meets a ball or a pocket (four cushions at most). */
+function dlTestTrace(mark) {
+  var p = { x: _dlCue.x, y: _dlCue.y }, dx = mark.x - p.x, dy = mark.y - p.y, L = Math.hypot(dx, dy);
+  var pts = [p], balls = [{ b: _dlObj, k: 'obj' }];
+  for (var q0 = 0; q0 < _dlObs.length; q0++) balls.push({ b: _dlObs[q0], k: 'obs' });
+  if (L < 1e-6) return { pts: pts, hit: 'none', cushions: 0 };
+  dx /= L; dy /= L;
+  var xl = dlRailLine('left'), xr = dlRailLine('right'), yt = dlRailLine('top'), yb = dlRailLine('bottom'), R2 = 4 * DL_RR * DL_RR;
+  for (var leg = 0; leg < 5; leg++) {
+    var tx = dx > 1e-9 ? (xr - p.x) / dx : (dx < -1e-9 ? (xl - p.x) / dx : Infinity);
+    var ty = dy > 1e-9 ? (yb - p.y) / dy : (dy < -1e-9 ? (yt - p.y) / dy : Infinity);
+    var tr = Math.min(tx, ty), hit = null, bt = tr;
+    for (var i = 0; i < balls.length; i++) {
+      var ox = balls[i].b.x - p.x, oy = balls[i].b.y - p.y, al = ox * dx + oy * dy;
+      if (al <= 1e-6) continue;
+      var pp = ox * ox + oy * oy - al * al;
+      if (pp >= R2) continue;
+      var th = al - Math.sqrt(R2 - pp);
+      if (th > 1e-6 && th < bt) { bt = th; hit = balls[i]; }
+    }
+    if (hit) { pts.push({ x: p.x + dx * bt, y: p.y + dy * bt }); return { pts: pts, hit: hit.k, cushions: leg }; }
+    var q = { x: p.x + dx * tr, y: p.y + dy * tr };
+    pts.push(q);
+    var rail = tx < ty ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top');
+    if (leg === 4 || dlRailNumber(rail, q).pocket) return { pts: pts, hit: leg === 4 ? 'none' : 'pocket', cushions: leg };
+    if (tx <= ty) dx = -dx;
+    if (ty <= tx) dy = -dy;
+    p = q;
+  }
+  return { pts: pts, hit: 'none', cushions: 4 };
+}
+function dlTestCheck() {
+  var T = _dlTest; if (!T || T.done) return;
+  if (!T.mark) { T.need = true; dlRender(); return; }
+  var tr = dlTestTrace(T.mark);
+  T.res = { off: Math.abs(T.mark.n - T.ans.nums[0]), tr: tr, spot: tr.hit === 'obj' && tr.cushions === T.rails.length };
+  T.done = true;
+  _dlTestN.all++; if (T.res.spot) _dlTestN.spot++;
+  dlRender();
+}
+
+function dlTestPrompt(T) {
+  var r0 = dlRailLabel(T.rails[0]);
+  if (T.done) return '<b>Gold</b> is the kick &middot; <b style="color:#85c4ff">blue</b> is your line';
+  return T.rails.length > 1
+    ? 'Two rails: <b>' + dlRailShort(T.rails[0]).toLowerCase() + '</b>, then <b>' + dlRailShort(T.rails[1]).toLowerCase() +
+      '</b>. Tap where you&rsquo;d aim on <b>' + r0 + '</b>.'
+    : 'The straight line is blocked. Kick off <b>' + r0 + '</b>: tap where you&rsquo;d aim.';
+}
+/* Fixed words and numbers only. */
+function dlTestPanel(T) {
+  var g = document.getElementById('dl-guess'); if (!g) return;
+  if (!T) { g.innerHTML = ''; return; }
+  var h = '', N = _dlTestN;
+  if (!T.done) {
+    /* one line that never changes length while a finger drags the aim: a card this short sits in the middle of
+       the screen, so a line that wrapped differently moved the table under the finger (measured, 9px a step) */
+    h += '<div class="dl-g-l dl-g-aim">Your aim: <b class="u">' + (T.mark ? T.mark.n.toFixed(1) : '&ndash;') + '</b> &middot; ' +
+         (T.need ? '<span class="dl-need">tap the rail first</span>' : 'drag to fine-tune') + '</div>' +
+         '<div class="dl-g-btns"><button type="button" class="go" onclick="dlTestCheck()">Check</button>' +
+         '<button type="button" onclick="dlTestNew()">New kick</button></div>';
+  } else {
+    var R = T.res, a = T.ans, tr = R.tr, out;
+    if (R.spot) out = 'Your line hits the red.';
+    else if (tr.hit === 'obj') out = tr.cushions ? 'Your line hits the red, but off ' + tr.cushions + ' cushions.' : 'Your line hits the red before the cushion.';
+    else if (tr.hit === 'obs') out = 'Your line hits a blocker first.';
+    else if (tr.hit === 'pocket') out = 'Your line runs into a pocket.';
+    else out = 'Your line misses the red.';
+    var two = a.nums.length > 1;
+    h += R.spot
+      ? '<div class="dl-g-v ok">&#10003; Spot on</div><div class="dl-g-l">' + out + '</div>'
+      : '<div class="dl-g-v">' + R.off.toFixed(1) + (R.off < 0.95 ? ' of a diamond off' : ' diamonds off') + '</div>' +
+        '<div class="dl-g-l">' + Math.max(1, Math.round(R.off * 12.5)) + ' in on a 9 ft table. ' + out + '</div>';
+    h += '<div class="dl-g-l">The kick is <b class="g">' + a.nums[0].toFixed(1) + '</b>' +
+         (two ? ' on ' + dlRailLabel(T.rails[0]) + ', then <b class="g">' + a.nums[1].toFixed(1) + '</b>' : '') +
+         ' &middot; you aimed at <b class="u">' + T.mark.n.toFixed(1) + '</b></div>' +
+         '<div class="dl-g-btns"><button type="button" class="go" onclick="dlTestNew()">Next kick &rsaquo;</button>' +
+         '<button type="button" onclick="dlTestSet(false)">Show me how</button></div>';
+  }
+  if (N.all) h += '<div class="dl-g-n">Spot on <b>' + N.spot + '</b> of ' + N.all + '</div>';
+  g.innerHTML = h;
+}
 function dlRailShort(r) {
   return r === 'top' ? 'Top' : r === 'bottom' ? 'Bottom' : r === 'left' ? 'Left short' : 'Right short';
 }
@@ -8328,6 +8512,15 @@ function dlEvtPoint(evt) {
 function dlPointerDown(evt) {
   try {
     var p = dlEvtPoint(evt); if (!p) return;
+    if (_dlTest) {   // TEST ME: the touch is the aim; the balls stay where they are
+      _dlDrag = null;
+      if (!_dlTest.done) {
+        dlTestMark(p); _dlDrag = { kind: 'test', moved: false, x: p.x, y: p.y };
+        try { evt.target.setPointerCapture && evt.target.setPointerCapture(evt.pointerId); } catch (_) {}
+        dlRender();
+      }
+      return;
+    }
     var hit = dlHitBall(p);
     if (hit) {
       _dlDrag = { kind: hit.kind, idx: hit.idx, moved: false, x: p.x, y: p.y };
@@ -8342,6 +8535,7 @@ function dlPointerMove(evt) {
   try {
     if (!_dlDrag) return;
     var p = dlEvtPoint(evt); if (!p) return;
+    if (_dlDrag.kind === 'test') { dlTestMark(p); dlRender(); return; }
     /* Tap vs drag. This was 2 diagram units - about 1.5 CSS px - so the slight
        slide every finger makes turned a tap into a drag and tap-to-remove
        often did nothing. Too generous the other way and a deliberate nudge
@@ -8370,6 +8564,7 @@ function dlPointerUp(evt) {
       return;
     }
     if (!p) return;
+    if (_dlTest) return;
     if (_dlMode === 'pkt') {
       /* Tap a pocket to pot the red there; tap it again for a plain hit. */
       var pks = dlPockets(), near = -1, nd = dlGrabRadius() * 1.4;
@@ -8500,11 +8695,30 @@ function dlSvg() {
   var best = dlBest(kicks);
   var direct = !dlSegBlocked(_dlCue, _dlObj);
   var gh = dlGhost();
+  var T = _dlTest;
+  if (T) { best = T.done ? T.ans : null; gh = null; }   // TEST ME: nothing of the answer on the table until Check
 
   /* The chosen pocket, and the ghost-ball spot the kick is aimed at. */
   if (gh) {
     p.push('<circle cx="' + gh.pocket.x + '" cy="' + gh.pocket.y + '" r="11" fill="none" stroke="#2dff8a" stroke-width="2.2"/>');
     p.push('<circle cx="' + gh.x + '" cy="' + gh.y + '" r="' + DL_R + '" fill="none" stroke="#f4efe2" stroke-width="1.1" stroke-dasharray="2 2" opacity=".9"/>');
+  }
+
+  /* TEST ME: the rail to kick off in blue (a second rail dashed) and the player's own line - to the aim before
+     Check, the whole of where it really goes after - drawn under the gold kick. */
+  if (T) {
+    T.rails.forEach(function (r, ri) {
+      var a1, a2;
+      if (r === 'top' || r === 'bottom') { var yy = r === 'top' ? DL_Y0 : DL_Y1; a1 = [DL_X0 + 10, yy]; a2 = [DL_X1 - 10, yy]; }
+      else { var xx = r === 'left' ? DL_X0 : DL_X1; a1 = [xx, DL_Y0 + 10]; a2 = [xx, DL_Y1 - 10]; }
+      p.push('<line x1="' + a1[0] + '" y1="' + a1[1] + '" x2="' + a2[0] + '" y2="' + a2[1] + '" stroke="#5aa9ff" stroke-width="3.5" ' +
+             'stroke-linecap="round" opacity="' + (ri ? '.4' : '.85') + '"' + (ri ? ' stroke-dasharray="6 5"' : '') + '/>');
+    });
+    if (T.mark) {
+      var mline = (T.done && T.res) ? T.res.tr.pts : [_dlCue, T.mark];
+      p.push('<polyline points="' + mline.map(function (q) { return q.x + ',' + q.y; }).join(' ') + '" fill="none" stroke="#5aa9ff" ' +
+             'stroke-width="1.6" stroke-dasharray="4 3" stroke-linejoin="round" opacity="' + (T.done ? '.95' : '.6') + '"/>');
+    }
   }
 
   // the straight line, so you can see WHY a kick is needed
@@ -8556,7 +8770,7 @@ function dlSvg() {
     p.push('<line x1="' + _dlObj.x + '" y1="' + _dlObj.y + '" x2="' + gh.pocket.x + '" y2="' + gh.pocket.y +
            '" stroke="' + oc2 + '" stroke-width="1.8" stroke-dasharray="3 4" stroke-linecap="round"/>');
     if (!best.objBlocked) txt(gh.pocket.x, gh.pocket.y + (gh.pocket.y < 100 ? 22 : -14), 'IN', '#2dff8a', 700, 10);
-  } else if (best && !best.blocked) {
+  } else if (best && !best.blocked && !T) {
     var op = dlObjectPath(best.pts[best.pts.length - 2]);   // the leg that arrives at the ball, not the first
     if (op) {
       var oc = op.blocked ? '#c46a4a' : (op.potted ? '#2dff8a' : '#e7ddc7');
@@ -8600,6 +8814,19 @@ function dlSvg() {
   p.push('<circle cx="' + _dlObj.x + '" cy="' + _dlObj.y + '" r="' + DL_R +
          '" fill="#cc2222" stroke="#7a1414" stroke-width="1.2"/>');
 
+  /* TEST ME: the aim's ring and number on top of everything, balls included (a ball by the rail hid the number) */
+  if (T && T.mark) {
+    var mk = T.mark, mr = T.rails[0], deep = T.done, mx = mk.x, my = mk.y;   // after Check the gold number takes this place
+    p.push('<circle cx="' + mk.x + '" cy="' + mk.y + '" r="6.5" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>');
+    if (mr === 'top') my += 15 + (deep ? 15 : 0);
+    else if (mr === 'bottom') my -= 9 + (deep ? 15 : 0);
+    else { mx += (mr === 'left' ? 1 : -1) * (deep ? 44 : 17); my += 3.6; }
+    var mlab = mk.n.toFixed(1), mw = 7 + mlab.length * 5.4;
+    p.push('<rect x="' + (mx - mw / 2) + '" y="' + (my - 9) + '" width="' + mw + '" height="12.5" rx="3.5" ' +
+           'fill="rgba(5,16,10,.88)" stroke="#5aa9ff" stroke-width=".7"/>');
+    txt(mx, my, mlab, '#b5d4f4', 700, 10.5);
+  }
+
   txt(200, 196, 'LONG RAILS &middot; 8 intervals, numbered 0&ndash;8', '#8ba394', 400, 9.5);
   txt(200, 208, 'SHORT RAILS &middot; 4 intervals, numbered 0&ndash;4', '#7fa8bd', 400, 9.5);
 
@@ -8631,6 +8858,14 @@ function dlRender() {
   var best = dlBest(kicks);
   var direct = !dlSegBlocked(_dlCue, _dlObj);
   var gh = dlGhost();
+  var T = _dlTest;
+  if (T) best = T.ans;
+  var dex = document.getElementById('diamond-explainer');
+  if (dex) dex.classList.toggle('dl-test', !!T);
+  [['dl-sw-show', !T], ['dl-sw-test', !!T]].forEach(function (s) {
+    var b = document.getElementById(s[0]); if (b) { b.classList.toggle('on', s[1]); b.setAttribute('aria-pressed', s[1] ? 'true' : 'false'); }
+  });
+  dlTestPanel(T);
 
   /* ROUTES. Every clean route is a button, so the player can choose how the
      cue ball goes round - off the far-left short rail, two rails, whatever
@@ -8668,7 +8903,8 @@ function dlRender() {
   if (cnt) cnt.textContent = _dlObs.length ? '(' + _dlObs.length + '/' + DL_MAXOBS + ')' : '';
 
   var tip = document.getElementById('dl-try');
-  if (tip) {
+  if (tip && T) { tip.innerHTML = dlTestPrompt(T); _dlNote = ''; }
+  else if (tip) {
     var msg;
     if (_dlNote === 'max')          msg = '<b>Blockers full</b> \u00b7 tap one to remove';
     else if (_dlNote === 'overlap') msg = '<b>Too close</b> \u00b7 balls can&rsquo;t overlap';
@@ -8741,6 +8977,7 @@ function dlRender() {
 
   var el = document.getElementById('dl-steps');
   if (!el) return;
+  if (T && !T.done) { el.innerHTML = '<li>Check your guess on Kicks first: the worked answer shows here after.</li>'; return; }
   var li = [];
   li.push(direct
     ? 'The direct line is <b>clear</b> (green dashes) &mdash; you&rsquo;d only kick if you had to.'
@@ -19330,6 +19567,10 @@ try {
           <div><div class="help-item-title">Kick to make a ball</div><div class="help-item-desc">Tap <strong>🎯 Pocket</strong>, then a pocket: the kick is worked out to make the ball there. Every clean route is a button under the read-out, and the practice shots set up short-rail, long-rail and two-rail kicks for you.</div></div>
         </div>
         <div class="help-item">
+          <div class="help-icon">&#127891;</div>
+          <div><div class="help-item-title">Test yourself</div><div class="help-item-desc">On Kicks, tap <strong>Test me</strong>. The straight line is blocked and you&rsquo;re told which rail to kick off: tap where you&rsquo;d aim (drag along the rail to fine-tune), then <strong>Check</strong>. Gold is the kick, blue is your line. <strong>Spot on</strong> means your line hits the red; every kick leaves at least a tenth of a diamond of room either way. After three spot on, two-rail kicks join in (you aim the first cushion). The count is for this visit only. <strong>Show me how</strong> opens the same kick worked out.</div></div>
+        </div>
+        <div class="help-item">
           <div class="help-icon">🏦</div>
           <div><div class="help-item-title">Banks</div><div class="help-item-desc">The same mirror on the object ball: reflect the pocket across the rail, and the line from your ball to that reflection crosses the cushion at the contact point. The cut from the cue ball is shown; anything past about 80° is left out.</div></div>
         </div>
@@ -20080,6 +20321,10 @@ try {
       <p class="dl-lead"><b>Long rails</b> run <b>0&ndash;8</b> (4 is the side pocket). <b>Short rails</b> run <b>0&ndash;4</b>. That&rsquo;s how you name a spot on a cushion.<br><br><b>On Kicks, put the balls where yours are.</b> Tap to move them, drag to fine&#8209;tune. It finds the kick off whichever rail is cleanest, reads the contact point as a diamond number, and shows where the object ball ends up. Tap <b>&#127919; Pocket</b> and a pocket to have it worked out to <b>make</b> the ball there. Every clean route is a button under the read-out, and the <b>practice shots</b> set up short-rail, long-rail and two-rail kicks for you.</p>
       </div>
       <div class="dl-pane" data-p="kick">
+      <div class="dl-sw" role="group" aria-label="Show the answer or test yourself">
+        <button type="button" id="dl-sw-show" class="on" aria-pressed="true" onclick="dlTestSet(false)">Show me</button>
+        <button type="button" id="dl-sw-test" aria-pressed="false" onclick="dlTestSet(true)">Test me</button>
+      </div>
       <div class="dl-diagram" id="dl-diagram"></div>
       <div class="dl-key">
         <span><i style="background:#f4efe2"></i>cue ball</span>
@@ -20094,6 +20339,7 @@ try {
         <button type="button" id="dl-mode-pkt" onclick="dlSetMode('pkt')">&#127919; Pocket</button>
       </div>
       <div class="dl-try" id="dl-try">Tap the table to move the <b>cue ball</b></div>
+      <div class="dl-guess" id="dl-guess" aria-live="polite"></div>
       <div class="dl-eq" id="dl-eq"></div>
       <div class="dl-routes" id="dl-routes"></div>
       <div class="dl-practice" id="dl-practice"></div>
