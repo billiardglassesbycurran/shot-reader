@@ -1974,6 +1974,36 @@ body.live-mode #live-mode{ display:flex; }
 #lv-ans .lv-ans-d{ flex-shrink:0; text-align:center; min-width:64px; }
 #lv-ans-d{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(28px,8vw,46px); line-height:1; }
 #lv-ans-l{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:.8px; margin-top:2px; }
+/* THE BIG ANSWER (Dec 16 2026, Adam: yes to Table Mode's big answer in Live).
+   When the balls stop and the read is in, it fills the picture: a small copy
+   of the live picture (the shot drawn on it) beside the ball and pocket in
+   type readable from across the table. It steps aside while a cue is lined
+   up, while balls roll, and after LIVE VIEW until the next shot. */
+#lv-big{ position:absolute; inset:0; z-index:3; display:none; gap:14px; padding:10px 12px; background:#06100b; }
+#lv-big.show{ display:flex; }
+#lv-big .lb-l{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:10px; overflow:hidden; }
+#lv-big .lb-l > :first-child, #lv-big .lb-r > :first-child{ margin-top:auto; }   /* auto margins, not justify-content: a column that overflows keeps its top */
+#lv-big .lb-l > :last-child, #lv-big .lb-r > :last-child{ margin-bottom:auto; }
+#lv-big-cv{ display:block; width:100%; height:auto; max-height:70%; object-fit:contain; border-radius:8px; background:#000; cursor:pointer; flex:0 1 auto; min-height:0; }
+#lv-big .lb-k{ display:flex; align-items:center; justify-content:center; gap:12px; flex:0 0 auto; }
+#lv-big-key{ line-height:0; }
+#lv-big-key:empty{ display:none; }
+#lv-big-key svg{ display:block; width:auto; height:clamp(52px,21vh,118px); }
+#lv-big-key div{ display:none; }
+#lv-big .lb-d{ text-align:center; }
+#lv-big-d{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(32px,14vh,70px); line-height:.95; }
+#lv-big-l{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:1px; font-size:clamp(13px,4.6vh,20px); margin-top:2px; }
+#lv-big .lb-r{ flex:1.2 1 0; min-width:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+#lv-big-t{ font-family:'Barlow Condensed',sans-serif; font-weight:700; color:#fff; line-height:1.02; font-size:clamp(26px,13.5vh,64px); overflow-wrap:break-word; }
+#lv-big-a{ color:#cfe0d4; font-size:clamp(14px,5vh,22px); line-height:1.25; }
+#lv-big-r{ font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:.3px; color:#e8c07a; font-size:clamp(13px,4.4vh,20px); }
+#lv-big-r:empty{ display:none; }
+#lv-big .lb-b{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; flex:0 0 auto; }
+#lv-big .lb-b button{ flex:1 1 auto; min-height:44px; padding:0 12px; border-radius:10px; border:1px solid #6e5420; background:#12261b; color:var(--cream); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.6px; white-space:nowrap; }
+#lv-big .lb-b #lv-big-more{ color:#e3b54a; }
+#live-mode.upright #lv-big{ display:none !important; }
+#lv-toast{ z-index:4; }   /* a pot is news: shown over the big answer */
+#live-mode.big-on #lv-toast{ left:24%; max-width:44%; top:42%; }   /* over the small picture, not the title (seen in a picture: it sat on the title) */
 #lv-score{ display:flex; align-items:center; gap:8px; padding:6px 10px; background:#0b1811; border-top:1px solid var(--border); }
 #lv-sc-on{ min-height:40px; padding:0 12px; border-radius:10px; background:#1a2a1f; color:var(--cream); border:1px solid var(--border); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:.5px; cursor:pointer; flex-shrink:0; }
 #lv-sc-on.on{ background:linear-gradient(180deg,#2f7a55,#1f5a3d); border-color:#5df0a5; color:#fff; }
@@ -3546,7 +3576,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.1240</span>
+    <span id="app-ver" hidden>· V12.16.0305</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12632,8 +12662,11 @@ fitApply();
    a little hard to get"; his pick: either path). It opens for good on this device once the player has read 5 real
    shots (Scan & Read or Table Mode - never the sample, Shot of the Day or Live; each photo counts once) OR their
    Chalk Up Billiards player reaches level 5 - or through the owner's door below. The row shows 🔒 LOCKED and a gold "!"
-   (Dec 16 2026, Adam) and the line "Premium · free to earn · uses more battery"; earned, "Tracks every ball live ·
-   uses more battery" (Adam, same day: "a premium feature thats free but need to earn it"; his pick of three). A tap
+   (Dec 16 2026, Adam) and the line "Premium · free to earn · more battery"; earned, "On a stand · in real time ·
+   more battery" (it was "Tracks every ball live · uses more battery", his pick of three the same day; then the three
+   ways to read a shot were put on one pattern - see refreshHubState. "Real time" is Adam's word. MEASURED: the old
+   lines and "follows every ball" ran to two lines at 360x740 / 360x800, a common Samsung size; these fit one line
+   from 320x640 to 412x915, both engines). A tap
    shows how far along they are, with a way to each.
    Kept as rr_live_earned = '1'; rr_live_reads counts reads (0-99, junk = 0). A web page keeps no secrets - anyone
    handy with a browser could set the key - so this is a reason to play, not a lock. */
@@ -12662,7 +12695,7 @@ function syncLiveRow() {
   var on = liveEarned(), t = document.querySelector('#hub-live .hub-tag'), w = document.querySelector('#hub-live .hub-why'), s = document.getElementById('hub-s-live');
   if (t) { t.textContent = on ? 'BETA' : '🔒 LOCKED'; t.classList.toggle('gold', !on); }
   if (w) w.hidden = on;   // the "!" beside LOCKED (Adam, Dec 16 2026)
-  if (s) s.textContent = on ? 'Tracks every ball live · uses more battery' : 'Premium · free to earn · uses more battery';
+  if (s) s.textContent = on ? 'On a stand · in real time · more battery' : 'Premium · free to earn · more battery';
 }
 function liveGateOpen() {
   var g = document.getElementById('live-gate'); if (!g) return;
@@ -13202,7 +13235,10 @@ function refreshHubState() {
   var a = document.getElementById('hub-s-scan');
   /* The row says what the mode DOES, always (Dec 10 2026, Adam: it turned into a status line - "Photo loaded ·
      8-Ball · 1 ball marked" - that read as jargon on the menu) */
-  if (a) a.textContent = 'Snap or upload a photo \u2014 get the shot';
+  /* THREE WAYS TO READ A SHOT (Dec 16 2026, Adam: "Dont want people think we have the same model but listed
+     three times"). Scan, Table Mode and Live each say WHERE THE PHONE IS · WHAT IT DOES, one pattern, so the
+     difference reads at a glance. */
+  if (a) a.textContent = 'In your hand \u00b7 one photo, the full read';
   /* Shot History has no row - it lives on Saved Reads, on the Scan page.
      The scoreboard row carries the live score so you can see where the game
      stood without opening it. */
@@ -14522,7 +14558,7 @@ function liveResetView() {
   _lvTracks = []; _lvAim = null; _lvMovedAt = performance.now();
   _lvLock = null; _lvLockTry = []; _lvLockAt = 0; _lvDrift = 0; _lvOffFrame = false; _lvNoTableSince = performance.now();
   _lvTrimHold = false; _lvTrimNow = null; _lvTrimOk = false; _lvTrimEmpty = 0; _lvTrimWas = false; _lvTrimFlip = -99;
-  _lvAligned = false; _lvTap = null; _lvTapPart = false; _lvCueLost = null; livePickClose(); liveFullClose(); _lvDrops = []; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
+  _lvAligned = false; _lvTap = null; _lvTapPart = false; _lvCueLost = null; livePickClose(); liveFullClose(); liveBigReset(); _lvDrops = []; _lvAns = null; _lvSnap = null; _lvGone = []; _lvShotMoved = false; _lvCamFix = false;
   _lvEngGen++; _lvEngBusy = false;
 }
 async function liveStartCamera() {
@@ -14589,7 +14625,7 @@ function leaveLiveMode() {
   liveOrientUnlock(); liveSetUpright(false);
   if (_lvRAF) cancelAnimationFrame(_lvRAF); _lvRAF = null;
   _lvEngGen++; _lvEngBusy = false; _lvTap = null;
-  livePickClose(); liveFullClose();
+  livePickClose(); liveFullClose(); liveBigReset();
   stopLiveStream();
   clearTimeout(_lvToastT); var t = document.getElementById('lv-toast'); if (t) t.className = '';
   try { releaseWakeLock(); } catch (_) {}
@@ -14935,6 +14971,70 @@ function liveFullOpen() {
 }
 function liveFullClose() { var p = document.getElementById('lv-full'); if (p) p.classList.remove('show'); }
 function liveFullIsOpen() { var p = document.getElementById('lv-full'); return !!(p && p.classList.contains('show')); }
+/* THE BIG ANSWER (Dec 16 2026, Adam: yes to "Table Mode's big full-screen
+   answer in Live"). On a phone on a stand the card's title was 20px (his S25
+   sideways) - Table Mode's big read is 48px. Shown only for a read that is
+   NEWER than the last movement (a.at, kept fresh while the table stays the
+   same), never while a ball rolls, for 2.5 s after a cue was seen lined up
+   (the aim line is what Live is for then) - but once up it stays 3 s at
+   least (MEASURED on Drill 1 played in as the camera: the player was lined
+   up 0.3 s after the read, so it flashed and went), while the table is being marked,
+   the chooser or the full read is open, or the camera has a message. LIVE
+   VIEW, or a tap on its picture, puts it away for that read; the next shot
+   brings it back. The picture is the live canvas copied four times a second.
+   Nothing is worked out again: words from tableReadWords, the where-to-hit
+   ball copied from the Scan page's own key (as Table Mode does). */
+var _lvBigHid = null, _lvBigFor = null, _lvAimAt = 0, _lvBigCopyAt = 0, _lvBigKey = '';
+function liveKeyCopy() {
+  var ck = document.getElementById('contact-key');
+  return (ck && ck.style.display !== 'none' && ck.innerHTML) ? ck.innerHTML.replace(/ckclip/g, 'ckclip-lv') : '';
+}
+function liveBigWanted(a, now) {
+  var m = document.getElementById('lv-msg');
+  return !!(a && a.full && liveMode && !_lvUp && _lvLock && a !== _lvBigHid && a.at > _lvMovedAt &&
+    now - _lvMovedAt >= 1000 && (now - _lvAimAt > 2500 || (a.shownAt && now - a.shownAt < 3000)) && !_lvTap && !_lvPick && !liveFullIsOpen() && !(m && m.textContent));
+}
+function liveBigTick(cv, dx, dy, dw, dh) {
+  var b = document.getElementById('lv-big'); if (!b) return;
+  var now = performance.now();
+  if (_lvAim && _lvAim.hits >= 2) _lvAimAt = now;
+  var on = liveBigWanted(_lvAns, now);
+  if (on !== b.classList.contains('show')) { b.classList.toggle('show', on); var lm = document.getElementById('live-mode'); if (lm) lm.classList.toggle('big-on', on); _lvBigCopyAt = 0; _lvBigKey = ''; if (on && !_lvAns.shownAt) _lvAns.shownAt = now; }
+  if (!on) return;
+  if (_lvBigFor !== _lvAns) liveBigFill();
+  var k = b.clientWidth + 'x' + b.clientHeight;
+  if (k !== _lvBigKey) { _lvBigKey = k; liveBigFit(); _lvBigCopyAt = 0; }
+  if (now - _lvBigCopyAt > 250) { _lvBigCopyAt = now; liveBigCopy(cv, dx, dy, dw, dh); }
+}
+function liveBigFill() {
+  var a = _lvAns; _lvBigFor = a; if (!a) return;
+  var put = function (id, t, col) { var e = document.getElementById(id); if (!e) return; e.textContent = t; if (col !== undefined) e.style.color = col; };
+  put('lv-big-t', a.title); put('lv-big-a', a.advice || ''); put('lv-big-r', a.room || '');
+  put('lv-big-d', a.d ? a.d + '/10' : '', a.col || ''); put('lv-big-l', a.d ? (a.lbl || '') : '', a.col || '');
+  var key = document.getElementById('lv-big-key'); if (key) key.innerHTML = a.key || '';
+  _lvBigKey = '';
+}
+function liveBigFit() {
+  var r = document.querySelector('#lv-big .lb-r'), t = document.getElementById('lv-big-t'), a = document.getElementById('lv-big-a');
+  if (!r || !t || !a) return;
+  t.style.fontSize = ''; a.style.fontSize = '';
+  var fs = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize), n = 0;
+  while (r.scrollHeight > r.clientHeight + 1 && n++ < 60) {
+    if (fs > 22) { fs -= 2; t.style.fontSize = fs + 'px'; }
+    else if (fa > 12) { fa -= 1; a.style.fontSize = fa + 'px'; }
+    else break;
+  }
+}
+function liveBigCopy(src, dx, dy, dw, dh) {
+  var c = document.getElementById('lv-big-cv'); if (!c || !src || !(dw > 0) || !(dh > 0)) return;
+  var bw = c.clientWidth; if (!bw) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(bw * dpr)), H = Math.max(1, Math.round(bw * dpr * dh / dw));
+  if (c.width !== W || c.height !== H) c.width = W, c.height = H;
+  try { c.getContext('2d').drawImage(src, dx, dy, dw, dh, 0, 0, W, H); } catch (_) {}
+}
+function liveBigHide() { _lvBigHid = _lvAns; liveBigOff(); }
+function liveBigReset() { _lvBigHid = null; _lvBigFor = null; _lvAimAt = 0; liveBigOff(); }
+function liveBigOff() { var b = document.getElementById('lv-big'), lm = document.getElementById('live-mode'); if (b) b.classList.remove('show'); if (lm) lm.classList.remove('big-on'); }
 function liveFullSave() {
   var first = shotHistory[0];
   try { saveCurrentShot(); } catch (_) {}
@@ -15013,7 +15113,7 @@ function liveEngineLoad(img, balls) {
 function liveStillTick(v) {
   if (!_lvLock || _lvEngBusy || _lvTap || _lvReads < 4 || performance.now() - _lvMovedAt < 1000) return;
   var balls = liveStable();
-  if (_lvSnap && liveSameSnap(balls, _lvSnap)) return;
+  if (_lvSnap && liveSameSnap(balls, _lvSnap)) { if (_lvAns) _lvAns.at = performance.now(); return; }   // still the same table: the read stands (the big answer waits for this)
   var first = !_lvSnap, pots = first ? [] : livePots(balls), shot = _lvShotMoved && !first;
   _lvGone = []; _lvShotMoved = false;
   _lvTracks.forEach(function (t) { t.moved = false; });
@@ -15052,7 +15152,7 @@ function liveTakeAnswer() {
         Math.hypot(cr.ghost.fx - gh.fx, cr.ghost.fy - gh.fy) < 1e-6 ? canonToRaw(cr.scratch.pocket) : null;
       if (sp) draw.scratch = sp;
     }
-    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, room: w.room, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary(), full: true };
+    _lvAns = { title: w.title.replace(/\n/g, ' '), advice: w.advice, room: w.room, d: w.d, col: w.col, lbl: w.lbl, draw: draw, say: buildSpokenSummary(), full: true, at: performance.now(), key: liveKeyCopy() };
     if (liveFullIsOpen()) liveFullFill();
     return;
   }
@@ -15064,7 +15164,7 @@ function liveTakeAnswer() {
   else if (n('eight') > 1) { t = 'Two 8-balls?'; a = 'Tap the wrong one to fix it.'; }
   else if (!n('obj') && !n('stripe') && !n('eight')) { t = 'No balls to play'; a = 'Rack them up.'; }
   else { t = 'No shot found'; a = 'A ball marked wrong? Tap it to fix it.'; }
-  _lvAns = { title: t, advice: a, d: 0, say: t + '.' };
+  _lvAns = { title: t, advice: a, d: 0, say: t + '.', at: performance.now() };
   liveFullClose();
 }
 /* POTS. Of the balls that went missing since the last still read, a ball of
@@ -15432,6 +15532,7 @@ function liveLoop() {
   _lvShotPx = [];
   drawLiveAnswer(g, dx, dy, dw, dh, dpr);
   drawLiveAim(g, dx, dy, dw, dh, dpr);
+  liveBigTick(cv, dx, dy, dw, dh);
   var ready = typeof modelReady !== 'undefined' && modelReady && tfModel && !tfModel.detect;
   /* SPEED CAP. Full speed while something moves or a cue is lined up; about
      eight reads a second when the table is still - same picture, cooler
@@ -18092,11 +18193,27 @@ function tableReadWords() {
      Without the lowest ball set this is only the easiest ball - say so,
      rather than "good shot" on a ball the rules may not allow. */
   var _nine = (gameMode === '9ball' && !marks.some(function (m) { return m._mustHit; }));
+  /* A SCRATCH BEFORE THE FIRST CUSHION (Dec 16 2026, found building Live's
+     big answer: "Good shot. Step in with confidence." beside Live's red
+     scratch line). The Scan page has always warned of it; Table Mode and
+     Live share these words and did not. Only the certain one - the cue ball
+     into a pocket before any cushion, at any pace - and only for THIS shot
+     (the Scan engine's own cue ball read, matched by its ghost ball, as
+     Live's red line is). */
+  var _scr = '';
+  try {
+    var _cr = window._cueRead;
+    if (!_noAng && !top.blocked && _cr && _cr.scratch && _cr.scratch.leg === 0 && _cr.ghost && top.pocket && cbReady()) {
+      var _gh = cbGhost(geoP(top.ball), geoP(top.pocket), BALL_R());
+      if (_gh && Math.hypot(_cr.ghost.fx - _gh.fx, _cr.ghost.fy - _gh.fy) < 1e-6) _scr = pocketCamName(canonToRaw(_cr.scratch.pocket)) || 'a pocket';
+    }
+  } catch (_) { _scr = ''; }
   var advice = _noAng ? (_alt ? 'Nothing goes in the ' + (pocketCamName(top.pocket) || 'pocket you chose') + '. '
                                          + (names[_alt.ball.type] || 'Ball') + ' into the ' + _altWhere + ' does.'
                                    : ('No ball has an angle into this pocket. ' + ((window._kickShot || window._comboShot) ? 'Play safe, or check the kick.' : 'Play safe.')))
     : _nine ? 'Only if it is the lowest ball on the table \u2014 9-Ball rules.' : top.blocked
     ? ((window._kickShot || window._comboShot) ? 'No clear path. Check the kick or combo option.' : 'No clear path. Play safe.')
+    : _scr ? 'Scratch risk: hit dead center and the cue ball goes in the ' + _scr + '. Hit it higher or lower.'
     : (d <= 3 ? 'Good shot. Step in with confidence.'
      : d <= 5 ? 'Moderate. Take your time.'
      : d <= 8 ? 'Tough one. Weigh your options.'
@@ -18626,10 +18743,10 @@ window.addEventListener('appinstalled', function () {
    landed on whatever hub row happened to be in the same place while the text
    talked about "this bar", and it ended after 4 meaningless steps. */
 var HUB_TOUR = [
-  { sel:'#hub-live', pic:'live', n:'Live Tracking — beta', d:'Follows every ball live. Phone sideways, all 6 pockets in view. Opens after 5 shots read or Chalk Up level 5.' },
+  { sel:'#hub-live', pic:'live', n:'Live Tracking — beta', d:'On a stand, sideways, all 6 pockets in view: follows every ball and your aim. Opens after 5 shots read or Chalk Up level 5.' },
   { sel:'#hub-game', pic:'game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk round, an arcade.' },
-  { sel:'#modes-hub .hub-row[data-hub="scan"]', pic:'scan', n:'Scan & Read the Shot', d:'Snap or upload a photo and it tells you which ball, which pocket and how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
-  { sel:'#modes-hub .hub-row[onclick*="table"]', pic:'table', n:'Table Mode', d:'Phone on a stand, sideways, seeing the whole table. It waits for the balls to stop, reads the shot and says it — hands-free.' },
+  { sel:'#modes-hub .hub-row[data-hub="scan"]', pic:'scan', n:'Scan & Read the Shot', d:'In your hand: one photo gives which ball, which pocket, how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
+  { sel:'#modes-hub .hub-row[onclick*="table"]', pic:'table', n:'Table Mode', d:'On a stand: after each shot it reads the table and shows a big answer. Lighter on the battery; part of the table will do.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', pic:'score', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
   { sel:'#modes-hub .hub-row[onclick*="diamonds"]', pic:'diamonds', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, on your own layout, with practice shots and the Corner-5 system.' },
   { sel:'#hub-eye', pic:'eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, read from across the table. A quick check, not an eye exam.' },
@@ -19021,7 +19138,11 @@ try {
         <!-- MODE PICTURES (Dec 16 2026, Adam: "when it mentions each mode have smaller images of it, so people can know
              what each mode entails"). Pictures of the app's own screens (the drawn sample table, the game, the board);
              a tap opens that mode's part of the Guide (helpJump). -->
-        <div class="hm-grid"><button class="hm-card" type="button" onclick="helpJump('live')"><span class="hm-pic hm-live"></span><b>Live Tracking</b><span>Follows every ball on camera</span></button><button class="hm-card" type="button" id="hm-game" onclick="helpJump('game')"><span class="hm-pic hm-game"></span><b>Chalk Up Billiards</b><span>A 3-D pool world to play</span></button><button class="hm-card" type="button" onclick="helpJump('scan')"><span class="hm-pic hm-scan"></span><b>Scan &amp; Read</b><span>One photo, one answer</span></button><button class="hm-card" type="button" onclick="helpJump('table')"><span class="hm-pic hm-table"></span><b>Table Mode</b><span>Reads every shot from a stand</span></button><button class="hm-card" type="button" onclick="helpJump('score')"><span class="hm-pic hm-score"></span><b>Big Scoreboard</b><span>Score you can read across the room</span></button><button class="hm-card" type="button" onclick="helpJump('diamonds')"><span class="hm-pic hm-diamonds"></span><b>Learn the Diamonds</b><span>Kicks and banks, step by step</span></button><button class="hm-card" type="button" id="hm-eye" onclick="helpJump('eye')"><span class="hm-pic hm-eye"></span><b>Eye Check</b><span>How well you see the balls</span></button><button class="hm-card" type="button" onclick="helpJump('about')"><span class="hm-pic hm-about"></span><b>Curran Opticians</b><span>Us and our billiard glasses</span></button></div>
+        <div class="hm-grid"><button class="hm-card" type="button" onclick="helpJump('live')"><span class="hm-pic hm-live"></span><b>Live Tracking</b><span>On a stand: follows every ball</span></button><button class="hm-card" type="button" id="hm-game" onclick="helpJump('game')"><span class="hm-pic hm-game"></span><b>Chalk Up Billiards</b><span>A 3-D pool world to play</span></button><button class="hm-card" type="button" onclick="helpJump('scan')"><span class="hm-pic hm-scan"></span><b>Scan &amp; Read</b><span>In your hand: one photo</span></button><button class="hm-card" type="button" onclick="helpJump('table')"><span class="hm-pic hm-table"></span><b>Table Mode</b><span>On a stand: reads after each shot</span></button><button class="hm-card" type="button" onclick="helpJump('score')"><span class="hm-pic hm-score"></span><b>Big Scoreboard</b><span>Score you can read across the room</span></button><button class="hm-card" type="button" onclick="helpJump('diamonds')"><span class="hm-pic hm-diamonds"></span><b>Learn the Diamonds</b><span>Kicks and banks, step by step</span></button><button class="hm-card" type="button" id="hm-eye" onclick="helpJump('eye')"><span class="hm-pic hm-eye"></span><b>Eye Check</b><span>How well you see the balls</span></button><button class="hm-card" type="button" onclick="helpJump('about')"><span class="hm-pic hm-about"></span><b>Curran Opticians</b><span>Us and our billiard glasses</span></button></div>
+        <div class="help-item">
+          <div class="help-icon">🤔</div>
+          <div><div class="help-item-title">Scan &amp; Read, Table Mode or Live?</div><div class="help-item-desc">Three ways to read a shot &mdash; pick by where your phone is.<br><strong>Scan &amp; Read the Shot</strong>: in your hand. One photo, the full read. Best for studying a layout or a photo you already took.<br><strong>Table Mode</strong>: on a stand. After each shot, a big answer you can read from where you shoot. Part of the table will do, and it is lighter on the battery.<br><strong>Live Tracking</strong> (beta): on a stand, sideways, all 6 pockets in view. It follows every ball and shows where your cue sends the ball before you shoot. More battery; opens after 5 shots read or level 5 in Chalk Up.</div></div>
+        </div>
         <div class="help-item">
           <div class="help-icon">🧭</div>
           <div><div class="help-item-title">Tour, Rules, Guide and Update</div><div class="help-item-desc">The four buttons at the top of the menu. <strong>Tour</strong> walks you through the menu; Scan &amp; Read has its own (<strong>👋 Tour Scan and Read Mode</strong>). <strong>Rules</strong> has short rules for six games. <strong>Guide</strong> is this page. <strong>↻ Update</strong> checks for a newer version.</div></div>
@@ -19048,7 +19169,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">👨‍👦</div>
-          <div><div class="help-item-title">A father-and-son project</div><div class="help-item-desc">Built by Adam &amp; Bill Curran, a third-generation family business — William J. Curran &amp; Son Opticians of Drexel Hill, PA. Since 1952. Tap <strong>Curran Opticians</strong> on the menu (the last row) for our story and billiardglasses.com.</div></div>
+          <div><div class="help-item-title">A father-and-son project</div><div class="help-item-desc">Built by Adam Curran, tested and approved by Adam &amp; Bill Curran. A third-generation family business: William J. Curran &amp; Son Opticians of Drexel Hill, PA, since 1952. Tap <strong>Curran Opticians</strong> on the menu (the last row) for our story and billiardglasses.com.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">👓</div>
@@ -19466,10 +19587,6 @@ try {
           <div class="help-icon">👀</div>
           <div><div class="help-item-title">What Table Mode hides</div><div class="help-item-desc">Table Mode is built to be read from across the room, so it puts away everything you don&rsquo;t need mid-rack — the setup panel, the picture area and the buttons at the bottom. <strong>Tour</strong> and the <strong>Simple / Advanced</strong> switch step away too, since they belong to the Scan page. For the rules, use <strong>RULES</strong> on the menu.</div></div>
         </div>
-        <div class="help-item">
-          <div class="help-icon">🤔</div>
-          <div><div class="help-item-title">Which one should I use?</div><div class="help-item-desc"><strong>Table Mode is the one to use while you are actually playing.</strong> Stand the phone up <strong>sideways (landscape)</strong> where it can see the whole table — that is the shape of a pool table, so it fills the screen with nothing cropped and nothing to scroll. Then leave it alone — it watches, waits for the balls to stop rolling, reads the shot and says it out loud. You never touch the phone between shots, which matters when it is your turn and you are holding a cue.<br><br><strong>Scan &amp; Read the Shot</strong> is the one-at-a-time version: take a photo and the answer comes by itself; tap a ball it got wrong and it reads again. Better for studying a layout after the fact, showing someone a shot, or reading a photo you already took — one photo at a time. <strong>Live Tracking</strong> (beta) follows every ball as it moves &mdash; see below.</div></div>
-        </div>
         </div>
       </div>
       <div class="help-section" data-hs="live">
@@ -19480,7 +19597,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">📡</div>
-          <div><div class="help-item-title">What it does</div><div class="help-item-desc">Follows every ball on camera as it rolls and reads the shot each time the table goes still. <strong>Beta</strong>: new, and still being tested at real tables. It uses more battery than the rest of the app.</div></div>
+          <div><div class="help-item-title">What it does</div><div class="help-item-desc">Follows every ball on camera as it rolls and reads the shot each time the table goes still. Unlike Table Mode, it also shows where your cue sends the ball before you shoot. <strong>Beta</strong>: new, and still being tested at real tables. It uses more battery than the rest of the app.</div></div>
         </div>
         <div class="help-item" id="help-live-unlock">
           <div class="help-icon">🔒</div>
@@ -19500,7 +19617,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">💬</div>
-          <div><div class="help-item-title">The answer and the full read</div><div class="help-item-desc">The answer card sits in whichever corner covers the least of your shot. Tap the answer for the full read &mdash; the same one Scan &amp; Read gives &mdash; and <strong>💾 SAVE</strong> it there.</div></div>
+          <div><div class="help-item-title">The answer and the full read</div><div class="help-item-desc">When the balls stop, the answer fills the screen in big letters you can read from across the table. It steps aside while you line up a cue, and <strong>&#128247; LIVE VIEW</strong> puts it away until the next shot; then a small card sits in whichever corner covers the least of your shot. Tap the answer (or <strong>MORE &rsaquo;</strong>) for the full read &mdash; the same one Scan &amp; Read gives &mdash; and <strong>💾 SAVE</strong> it there.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🎯</div>
@@ -19791,7 +19908,7 @@ try {
   <div class="hub-rack">
     <button class="hub-row tagged" id="hub-live" data-hub="live" onclick="hubGo('live')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T5" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#2c9a62"/><stop offset=".6" stop-color="#135a35"/><stop offset="1" stop-color="#06261a"/></radialGradient><radialGradient id="hb3R5" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T5)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g stroke="#eafff3" stroke-linecap="round"><path d="M9 31.5h9" stroke-width="2.4" opacity=".35"/><path d="M7 37h12" stroke-width="2.6" opacity=".55"/><path d="M10 42.5h8" stroke-width="2.4" opacity=".35"/></g><ellipse cx="37.4" cy="40.0" rx="7.6" ry="5.4" fill="#000" opacity=".38"/><circle cx="35" cy="36" r="8" fill="url(#hb3R5)"/><ellipse cx="32.3" cy="32.6" rx="2.1" ry="1.4" fill="#fff" opacity=".9"/><g fill="none" stroke="#a8ecff" stroke-width="3" stroke-linecap="round"><path d="M23 29v-6h6M41 23h6v6M47 43v6h-6M29 49h-6v-6"/></g><rect x="7" y="7.5" width="28" height="12" rx="6" fill="#000" opacity=".55"/><circle class="hb-rec" cx="13.2" cy="13.5" r="2.7" fill="#ff4a3d"/><text x="25.5" y="16.7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff">LIVE</text></svg></span>
-      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span><span class="hub-why" hidden aria-hidden="true">!</span></b><span id="hub-s-live">Tracks every ball live &middot; uses more battery</span></span>
+      <span class="hub-txt"><b>LIVE TRACKING <span class="hub-tag">BETA</span><span class="hub-why" hidden aria-hidden="true">!</span></b><span id="hub-s-live">On a stand &middot; in real time &middot; more battery</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -19806,13 +19923,13 @@ try {
 
     <button class="hub-row last" data-hub="scan" onclick="hubGo('scan')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T1" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0b3520"/></radialGradient><radialGradient id="hb3C1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R1" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T1)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><g fill="none" stroke="#ffd35a" stroke-width="3.4" stroke-linecap="round"><path d="M10 21V15a5 5 0 0 1 5-5h6M43 10h6a5 5 0 0 1 5 5v6M54 43v6a5 5 0 0 1-5 5h-6M21 54h-6a5 5 0 0 1-5-5v-6"/></g><circle cx="45" cy="19" r="5" fill="#040404"/><path d="M36 28 L42.5 21.5" stroke="#8dffc0" stroke-width="3" stroke-linecap="round"/><path d="M23 41 L29.5 34.5" stroke="#ffd35a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.2"/><ellipse cx="36.9" cy="32.1" rx="5.9" ry="4.2" fill="#000" opacity=".38"/><circle cx="35" cy="29" r="6.2" fill="url(#hb3R1)"/><ellipse cx="32.9" cy="26.4" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/><ellipse cx="21.9" cy="47.2" rx="6.1" ry="4.4" fill="#000" opacity=".38"/><circle cx="20" cy="44" r="6.4" fill="url(#hb3C1)"/><ellipse cx="17.8" cy="41.3" rx="1.7" ry="1.2" fill="#fff" opacity=".9"/></svg></span>
-      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT</b><span id="hub-s-scan">Snap or upload a photo &mdash; get the shot</span></span>
+      <span class="hub-txt"><b>SCAN &amp; READ THE SHOT</b><span id="hub-s-scan">In your hand &middot; one photo, the full read</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
     <button class="hub-row tagged" data-hub="table" onclick="hubGo('table')">
       <span class="hub-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hb3T2" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#8a4d24"/><stop offset=".6" stop-color="#4a240e"/><stop offset="1" stop-color="#220f05"/></radialGradient><radialGradient id="hb3F2" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#3cb878"/><stop offset=".6" stop-color="#1a6b42"/><stop offset="1" stop-color="#0d3f26"/></radialGradient><radialGradient id="hb3C2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece5d6"/><stop offset="1" stop-color="#958b78"/></radialGradient><radialGradient id="hb3R2" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#ffa08f"/><stop offset=".6" stop-color="#d4261e"/><stop offset="1" stop-color="#560a07"/></radialGradient><linearGradient id="hb3V2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(141,255,192,.4)"/><stop offset="1" stop-color="rgba(141,255,192,0)"/></linearGradient></defs><rect x="0" y="0" width="64" height="64" rx="15" fill="url(#hb3T2)"/><path d="M0 15A15 15 0 0 1 15 0H49A15 15 0 0 1 64 15V22C46 29 18 29 0 22Z" fill="#fff" opacity=".07"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/><path d="M32 26 L54 44 H10 Z" fill="url(#hb3V2)"/><path d="M11 41 H53 L59 56 H5 Z" fill="url(#hb3F2)" stroke="#1c0d04" stroke-width="3" stroke-linejoin="round"/><g fill="#040404"><circle cx="12" cy="42" r="2.1"/><circle cx="52" cy="42" r="2.1"/><circle cx="6.5" cy="55" r="2.4"/><circle cx="57.5" cy="55" r="2.4"/></g><ellipse cx="27.0" cy="51.2" rx="3.2" ry="2.3" fill="#000" opacity=".38"/><circle cx="26" cy="49.5" r="3.4" fill="url(#hb3C2)"/><ellipse cx="24.8" cy="48.1" rx="0.9" ry="0.6" fill="#fff" opacity=".9"/><ellipse cx="39.0" cy="49.1" rx="3.0" ry="2.2" fill="#000" opacity=".38"/><circle cx="38" cy="47.5" r="3.2" fill="url(#hb3R2)"/><ellipse cx="36.9" cy="46.2" rx="0.8" ry="0.6" fill="#fff" opacity=".9"/><g stroke="#ffd35a" stroke-width="2.6" stroke-linecap="round"><path d="M32 27 L24 39M32 27 L40 39M32 27 V38"/></g><rect x="16" y="8" width="32" height="20" rx="4.5" fill="#0b0805" stroke="#ffd35a" stroke-width="2.6"/><rect x="19.5" y="11.5" width="25" height="13" rx="2" fill="url(#hb3F2)"/><circle cx="28" cy="18.5" r="2.4" fill="#f6efe2"/><circle cx="36.5" cy="16" r="2.2" fill="#e0362c"/></svg></span>
-      <span class="hub-txt"><b>TABLE MODE</b><span id="hub-s-table">On a stand &mdash; big answer after each shot</span></span>
+      <span class="hub-txt"><b>TABLE MODE</b><span id="hub-s-table">On a stand &middot; one read after each shot</span></span>
       <span class="hub-go">&rsaquo;</span>
     </button>
 
@@ -19885,7 +20002,7 @@ try {
 
     <div class="ab-k">WHY BILLIARD GLASSES</div>
     <p class="ab-p">Down on a shot, your eyes look up toward your brow line &mdash; <b>over the top</b> of ordinary glasses. Ours have lenses shaped and set high enough to cover that, so you look <b>through the lens</b> on every shot.</p>
-    <p class="ab-p">Each pair is made for one player: your stance, your dominant eye and your prescription decide where the lenses are centered. The frames are rimless.</p>
+    <p class="ab-p">Each pair is made for one player: your stance on a shot, your dominant eye and hand, your table&rsquo;s size and your prescription all go into the lenses. The frames are rimless.</p>
 
     <div class="ab-k">HOW TO ORDER</div>
     <p class="ab-p">Pick a frame and a lens shape, then send us three things:</p>
@@ -20206,6 +20323,18 @@ try {
     <div id="lv-ans" aria-live="polite" onclick="liveFullOpen()">
       <div class="lv-ans-main"><div id="lv-ans-t"></div><div id="lv-ans-a"></div><div id="lv-ans-r"></div></div>
       <div class="lv-ans-d"><b id="lv-ans-d"></b><span id="lv-ans-l"></span><i class="lv-ans-m">MORE &rsaquo;</i></div>
+    </div>
+    <div id="lv-big" role="group" aria-label="The shot">
+      <div class="lb-l">
+        <canvas id="lv-big-cv" onclick="liveBigHide()" aria-label="Live view"></canvas>
+        <div class="lb-k"><div id="lv-big-key"></div><div class="lb-d"><b id="lv-big-d"></b><span id="lv-big-l"></span></div></div>
+      </div>
+      <div class="lb-r">
+        <div id="lv-big-t"></div>
+        <div id="lv-big-a"></div>
+        <div id="lv-big-r"></div>
+        <div class="lb-b"><button type="button" id="lv-big-live" onclick="liveBigHide()">&#128247; LIVE VIEW</button><button type="button" id="lv-big-more" onclick="liveFullOpen()">MORE &rsaquo;</button></div>
+      </div>
     </div>
     <div id="lv-pick" role="group" aria-label="What is this ball?">
       <button type="button" data-k="0" onclick="livePick(0)">CUE</button><button type="button" data-k="1" onclick="livePick(1)">SOLID</button><button type="button" data-k="2" onclick="livePick(2)">STRIPE</button><button type="button" data-k="3" onclick="livePick(3)">8</button>
