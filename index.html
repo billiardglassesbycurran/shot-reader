@@ -3408,7 +3408,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.0705</span>
+    <span id="app-ver" hidden>· V12.16.0826</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -10798,7 +10798,10 @@ function suggestShot() {
     window._sugPrompt = true; if (simpleMode && !_stepsOpen) document.body.classList.add('read-folded');
     setStatus('👆 Tap the white ball on the photo', 'gold');
     titl.textContent='Where\u2019s the Cue Ball?';
-    body.textContent='The AI didn\u2019t find the white ball. Tap it on the photo \u2014 the read follows by itself.';
+    /* DOTTED CUE BALLS (Dec 16 2026, Adam: say the cue ball should be a standard one, no measles, and that it is in the
+       works): the usual reason the cue ball is missing is a dotted one read as a solid - one tap on it now makes it
+       the cue ball (handleTap, _wantCue). */
+    body.textContent='The AI didn\u2019t find the cue ball. Tap it on the photo \u2014 the read follows by itself. Dotted (measles) cue ball? Same: tap it. A plain white cue ball reads best.';
     sug.classList.add('show'); setTimeout(function(){ sug.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); return;
   }
 
@@ -11684,11 +11687,14 @@ function handleTap(fx, fy) {
           renderCanvas();
           return;
         }
-      const newType = nextBallType(m);
+      /* While the answer asks "Where's the Cue Ball?" (_wantCue) and there is none, the ball tapped IS the cue ball - a
+         dotted (measles) cue ball read as a solid took three taps round the cycle (Dec 16 2026). */
+      const asked = _wantCue && m.type !== 'cue' && !marks.some(function (o) { return o.type === 'cue'; });
+      const newType = asked ? 'cue' : nextBallType(m);
       m.type = newType; delete m._rank;
       renderCanvas(); hideSuggestion();
       const nm = { obj:'Solid', stripe:'Stripe', eight:'8-ball', cue:'Cue ball' };
-      setStatus('Changed to ' + nm[newType] + ' — tap again to cycle (Solid → Stripe → 8 → Cue)', 'gold');
+      setStatus(asked ? 'That\u2019s the cue ball \u2014 reading the shot\u2026' : 'Changed to ' + nm[newType] + ' — tap again to cycle (Solid → Stripe → 8 → Cue)', 'gold');
       autoReread();
       return;
     }
@@ -14652,7 +14658,7 @@ function liveTakeAnswer() {
   var t, a;
   var n = function (k) { return marks.filter(function (m) { return m.type === k; }).length; };
   if (window._rackedNow) { t = 'Break first'; a = 'The balls are racked. Break, and I’ll read the table when they stop.'; }
-  else if (!cue.length) { t = 'No cue ball found'; a = 'Tap the cue ball in the picture.'; }
+  else if (!cue.length) { t = 'No cue ball found'; a = 'Tap it in the picture, then CUE. Dotted (measles) cue ball? The same. Plain white reads best.'; }   // Dec 16 2026, Adam
   else if (cue.length > 1) { t = 'Two cue balls?'; a = 'Tap the real one in the picture.'; }
   else if (n('eight') > 1) { t = 'Two 8-balls?'; a = 'Tap the wrong one to fix it.'; }
   else if (!n('obj') && !n('stripe') && !n('eight')) { t = 'No balls to play'; a = 'Rack them up.'; }
@@ -18685,7 +18691,7 @@ try {
         </div>
         <div class="help-item" id="help-dots">
           <div class="help-icon">&#9898;</div>
-          <div><div class="help-item-title">Dotted (Measles) Cue Balls</div><div class="help-item-desc">A cue ball with dots on it is often read as a solid or a stripe for now. <strong>Tap that ball and mark it as the cue ball</strong> &mdash; the read follows. Reading it by itself is being worked on.</div></div>
+          <div><div class="help-item-title">Dotted (Measles) Cue Balls</div><div class="help-item-desc">A plain white cue ball reads best. A cue ball with dots on it is often read as a solid or a stripe for now: when the answer asks <strong>Where&rsquo;s the Cue Ball?</strong>, one tap on it makes it the cue ball and the read follows (any other time, tap it until it says Cue; in Live, tap it and choose <strong>CUE</strong>). Reading it by itself is in the works.</div></div>
         </div>
         </div>
       </div>
