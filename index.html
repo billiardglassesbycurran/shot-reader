@@ -1511,6 +1511,12 @@ body.no-photo:not(.table-mode) #photo-tip{ display:flex; }
   #diamond-explainer .dl-pane[data-p="kick"] > .dl-diagram{ grid-column:1; grid-row:1 / span 20; position:sticky; top:0; margin:0; }
   #diamond-explainer .dl-pane[data-p="kick"] > :not(.dl-diagram){ grid-column:2; }
   #diamond-explainer .dl-pane[data-p="kick"] > .dl-modes{ margin-top:0; }
+  /* Corner-5: the picture on the left, as tall as the screen allows; the rest beside it */
+  #diamond-explainer .dl-pane[data-p="c5"] > .dl-ex-head{ display:none; }
+  #diamond-explainer .dl-c5{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; align-items:start; }
+  #diamond-explainer .dl-c5-pic{ grid-column:1; grid-row:1 / span 2; margin:0; position:sticky; top:0; width:min(52vw, calc((var(--app-h, 100vh) - 112px) * 1.523)); }
+  #diamond-explainer .dl-c5-new{ grid-column:2; grid-row:1; }
+  #diamond-explainer .dl-c5-side{ grid-column:2; grid-row:2; }
 }
 .dl-rule{ text-align:center; background:#0b1811; border:1px solid var(--gold-dim); border-radius:12px;
   padding:12px 10px; color:#ffe08a; font-weight:800; font-size:16px; letter-spacing:.3px;
@@ -3487,7 +3493,7 @@ body.hist-mode #history-panel {
   font-weight:700; padding:0 8px; }
 .dl-c5-grid select{ -webkit-appearance:none; appearance:none; height:44px; padding-right:26px;   /* Dec 16 2026: Safari's engine drew them 22-33 high */
   background:#0b1811 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e8c766' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center; }
-.dl-c5-out{ flex:0 0 78px; min-height:44px; display:flex; flex-direction:column;
+.dl-c5-out{ flex:0 1 78px; min-width:58px; min-height:44px; display:flex; flex-direction:column;
   align-items:center; justify-content:center; border-radius:9px;
   background:rgba(200,151,46,.16); border:1px solid var(--gold); }
 .dl-c5-out span{ font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:21px;
@@ -3496,11 +3502,43 @@ body.hist-mode #history-panel {
 .dl-c5-cal{ margin-top:11px; }
 .dl-c5-callbl{ font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:.6px;
   text-transform:uppercase; color:var(--text-muted); margin-bottom:5px; }
-.dl-c5-calbtns{ display:flex; gap:6px; }
-.dl-c5-calbtns button{ flex:1; min-height:44px; border-radius:9px; cursor:pointer;
-  background:#0b1811; border:1px solid var(--border); color:var(--text-dim);
-  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12.5px; }
-.dl-c5-calbtns button.on{ background:rgba(200,151,46,.2); border-color:var(--gold); color:var(--gold-lt); }
+.dl-c5-out small{ color:#ff9d8a; }
+/* CORNER-5 FOR BEGINNERS (Dec 16 2026): the way back to Kicks, the picture, the test shot */
+.dl-c5-new{ display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:5px 5px 5px 12px; border-radius:10px;
+  background:#0b1811; border:1px solid var(--border); font-size:13px; line-height:1.35; color:#cdddd0; }
+.dl-c5-new span{ flex:1 1 auto; min-width:0; }
+.dl-c5-new b{ color:var(--cream); }
+.dl-c5-new button, .dl-c5-calrow button, .dl-c5-done{ flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:9px; cursor:pointer;
+  background:rgba(200,151,46,.2); border:1px solid var(--gold); color:var(--gold-lt);
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; }
+.dl-c5-pic{ margin:0 -4px 8px; }
+.dl-c5-pic svg{ width:100%; height:auto; }
+.dl-c5-eq i{ font-style:normal; }
+.dl-c5-eq b{ color:#ff9d8a; }
+.dl-c5 .d{ color:#9fe4ff; }
+.dl-c5 .a{ color:#ffd35a; }
+.dl-c5 .f{ color:#ff9d8a; }
+.dl-c5-calrow{ display:flex; align-items:center; gap:8px; }
+.dl-c5-calrow span{ flex:1 1 auto; min-width:0; font-size:13px; line-height:1.3; color:var(--cream); }
+.dl-c5-link{ min-height:44px; padding:0 2px; background:none; border:none; cursor:pointer;
+  color:var(--text-muted); font-size:12.5px; text-decoration:underline; }
+.dl-c5-tst{ display:none; }
+.dl-c5-hint{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:13px; line-height:1.35; color:#cdddd0; }
+.dl-c5-hint span{ flex:1 1 auto; min-width:0; }
+.dl-c5-hint button{ flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:9px; cursor:pointer; background:#0b1811;
+  border:1px solid var(--border); color:var(--text-dim); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; }
+.dl-c5-dv{ display:none; }
+.dl-c5.c5-cue #dl-c5-dep{ display:none; }
+.dl-c5.c5-cue .dl-c5-dv{ display:flex; align-items:center; height:44px; padding:0 10px; border-radius:9px; background:#0b1811;
+  border:1px solid #9fe4ff; color:#9fe4ff; font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:800;
+  text-transform:none; letter-spacing:0; }
+#diamond-explainer.dl-c5-on .dl-c5-tst{ display:block; }
+#diamond-explainer.dl-c5-on .dl-c5-calc{ display:none; }
+.dl-c5-tst ol{ margin:4px 0 8px; padding-left:20px; font-size:13px; line-height:1.45; color:#cdddd0; }
+.dl-c5-tst li{ margin:2px 0; }
+.dl-c5-res{ margin:0 0 8px; padding:8px 10px; border-radius:9px; background:#0b1811; border:1px solid var(--gold-dim);
+  font-size:13px; line-height:1.4; color:var(--cream); }
+.dl-c5-done{ width:100%; }
 /* The marking toolbar needs 368px to sit on one line; a 360px Android gave it
    360, so the Discard button wrapped onto a row of its own, left-aligned,
    looking like a mistake. A wrapping flex container picks its line breaks
@@ -3590,7 +3628,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.0755</span>
+    <span id="app-ver" hidden>· V12.17.0734</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -7828,6 +7866,7 @@ function dlSetMode(m) { _dlMode = m; dlRender(); }
 /* A tab of the lesson (fixed keys only); the zoomed table is always the Kicks one. */
 function dlTab(k) {
   if (['kick', 'bank', 'c5', 'how'].indexOf(k) < 0) return;
+  if (k !== 'c5') { _dlC5Test = false; _dlC5Tap = null; _dlC5Res = ''; }   // the Corner-5 test shot ends with its tab
   var m = document.getElementById('diamond-explainer'); if (!m) return;
   m.setAttribute('data-tab', k);
   [].forEach.call(m.querySelectorAll('.dl-tabs button'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === k ? 'true' : 'false'); });
@@ -7980,29 +8019,210 @@ function dlBankShots() {
 
    Formula: DEPARTURE - AIM = ARRIVAL, so AIM = DEPARTURE - ARRIVAL.         */
 
-var DL_C5_CAL = 0;        // half-diamond units: -0.5 short, 0 normal, +0.5 long
+var DL_C5_CAL = 0;        // diamonds the table is off the numbers: - short, + long (the test shot, quarter steps, -1.5..1.5)
+var DL_C5_SET = false;    // has this table been fitted (the test shot, or the old short / normal / long buttons)
+var _dlC5Test = false;    // the test shot is on the picture
+var _dlC5Tap = null;      // where the test shot hit the third rail, as the player tapped it
+var _dlC5Res = '';        // what that tap said (fixed words and numbers only)
+var _dlC5Drag = false;
 
 function dlC5Load() {
   try {
     var v = localStorage.getItem('curran_c5_cal');
-    if (v !== null) DL_C5_CAL = parseFloat(v) || 0;
+    if (v === null) return;
+    var n = parseFloat(v);
+    if (isFinite(n) && Math.abs(n) <= 1.5) { DL_C5_CAL = Math.round(n * 4) / 4; DL_C5_SET = true; }   // junk is ignored
   } catch (_) {}
 }
-function dlC5Set(v) {
-  DL_C5_CAL = v;
-  try { localStorage.setItem('curran_c5_cal', String(v)); } catch (_) {}
+function dlC5Set(v) {   // a number of diamonds, or null to forget the table
+  if (v === null) { DL_C5_CAL = 0; DL_C5_SET = false; try { localStorage.removeItem('curran_c5_cal'); } catch (_) {} }
+  else { DL_C5_CAL = v; DL_C5_SET = true; try { localStorage.setItem('curran_c5_cal', String(v)); } catch (_) {} }
   if (typeof dlRender === 'function') dlRender();
 }
 
-/* AIM = DEPARTURE - ARRIVAL, plus the table's own correction. */
+/* AIM = DEPARTURE - ARRIVAL, plus the table's own correction. Quarter diamonds. */
 function dlC5Aim(departure, arrival) {
   if (!isFinite(departure) || !isFinite(arrival)) return null;
   var aim = departure - arrival + DL_C5_CAL;
-  return Math.round(aim * 10) / 10;
+  return Math.round(aim * 4) / 4;
 }
-function dlC5CalWord() {
-  return DL_C5_CAL < 0 ? 'plays short' : DL_C5_CAL > 0 ? 'plays long' : 'plays normal';
+function dlQ(n) {   // 2.75 -> "2¾", 0.5 -> "½", 3 -> "3"
+  n = Math.abs(Math.round(n * 4) / 4);
+  var w = Math.floor(n), f = n - w, fr = f === 0.25 ? '¼' : f === 0.5 ? '½' : f === 0.75 ? '¾' : '';
+  return (w || !fr ? String(w) : '') + fr;
 }
+function dlC5Word() {
+  if (!DL_C5_SET) return 'Not tested yet: treat the aim as a starting point';
+  if (!DL_C5_CAL) return 'Plays on the numbers';
+  var a = Math.abs(DL_C5_CAL);
+  return 'Plays ' + dlQ(a) + ' diamond' + (a > 1 ? 's ' : ' ') + (DL_C5_CAL < 0 ? 'short' : 'long') + ': the aim allows for it';
+}
+
+/* ── THE PICTURE (Dec 16 2026, Adam: yes to "a small table picture", "Test my table in one shot and one tap"). The
+   numbers as Dr. Dave's Corner-5 handout draws them (billiards.colostate.edu, read Dec 16 2026): the cue ball's
+   start (D) is 5 at the top-left corner, 4.5 / 4 / 3.5 / 3 along the top rail to the side pocket and 6 / 7 / 8 down
+   the left rail; the first rail (F, the aim) is the bottom rail and the third rail (T, the arrival) the top rail,
+   both 0 at the right-hand corners and 7 at the diamond next to the left ones. The ball goes bottom rail, right
+   rail, top rail. Lines are aimed at the DIAMONDS (on the rail): the ball meets the cushion short of the diamond,
+   so a thin line runs on from each contact to its diamond, as the handout draws it. The second rail is not part
+   of the system - it is put where angle in equals angle out, which matches the handout's own 5 - 3 = 2 drawing.
+   A schematic: Corner-5 is not geometry, and the words say so. Arrival lower than the numbers = short. */
+var DL5 = { u: 34, R: 14, s: 7, x0: 38, y0: 48, W: 332, H: 218 };
+function dlC5Pts(D, F, A, cue) {
+  var u = DL5.u, s = DL5.s, x0 = DL5.x0, y0 = DL5.y0, x1 = x0 + 8 * u, y1 = y0 + 4 * u;
+  var Ds = dlC5Dpt(D);
+  var Fs = { x: x0 + (8 - F) * u, y: y1 + s }, Ts = { x: x0 + (8 - A) * u, y: y0 - s };
+  var dx = Fs.x - Ds.x, dy = Fs.y - Ds.y, L = Math.hypot(dx, dy);
+  var t1 = (y1 - Ds.y) / dy, C1 = { x: Ds.x + dx * t1, y: y1 };
+  var te = 0;
+  if (Ds.y < y0) te = Math.max(te, (y0 - Ds.y) / dy);
+  if (Ds.x < x0 && dx > 0) te = Math.max(te, (x0 - Ds.x) / dx);
+  var tc = Math.min(te + 0.8 * u / L, t1 - 0.2), cb = cue || { x: Ds.x + dx * tc, y: Ds.y + dy * tc };
+  var c2y = y0 + (y1 - y0) * A / (F + A), c3x = x1;
+  for (var it = 0; it < 8; it++) {   // the second rail: angle in = angle out between the bottom and top contacts
+    var tt = (y0 - c2y) / (Ts.y - c2y); c3x = x1 + (Ts.x - x1) * tt;
+    var mx = 2 * x1 - c3x, k = (x1 - C1.x) / (mx - C1.x);
+    c2y = Math.max(y0 + 4, Math.min(y1 - 4, C1.y + (y0 - C1.y) * k));
+  }
+  var C2 = { x: x1, y: c2y }, C3 = { x: c3x, y: y0 };
+  var vx = C3.x - C2.x, vy = C2.y - y0, k4 = Infinity;   // on off the third rail, for the arrow
+  if (vx < 0) k4 = Math.min(k4, (x0 - C3.x) / vx);
+  if (vy > 0) k4 = Math.min(k4, (y1 - y0) / vy);
+  k4 = isFinite(k4) ? k4 * 0.8 : 0;
+  return { Ds: Ds, Fs: Fs, Ts: Ts, cb: cb, C1: C1, C2: C2, C3: C3, C4: { x: C3.x + vx * k4, y: y0 + vy * k4 } };
+}
+function dlC5Svg(D, A, F, test, tap, cue) {
+  var u = DL5.u, R = DL5.R, s = DL5.s, x0 = DL5.x0, y0 = DL5.y0, x1 = x0 + 8 * u, y1 = y0 + 4 * u, p = [], i;
+  var BL = '#9fe4ff', RD = '#ff9d8a', GD = '#ffd35a';
+  function n(v) { return Math.round(v * 10) / 10; }
+  function txt(x, y, t, c, w, sz) {
+    p.push('<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="middle" font-size="' + (sz || 11) + '" font-family="Barlow Condensed,sans-serif" font-weight="' + (w || 600) + '" fill="' + c + '">' + t + '</text>');
+  }
+  function pill(x, y, t, c) {   // the chosen number, on its own scale
+    var w = 9 + t.length * 6.4;
+    p.push('<rect x="' + n(x - w / 2) + '" y="' + n(y - 11) + '" width="' + n(w) + '" height="15" rx="7.5" fill="' + c + '"/>');
+    txt(x, y, t, '#0b1811', 800, 11.5);
+  }
+  function seg(a, b, c, w, dash, op) {
+    p.push('<line x1="' + n(a.x) + '" y1="' + n(a.y) + '" x2="' + n(b.x) + '" y2="' + n(b.y) + '" stroke="' + c + '" stroke-width="' + w + '"' +
+           (dash ? ' stroke-dasharray="' + dash + '"' : '') + (op ? ' opacity="' + op + '"' : '') + ' stroke-linecap="round"/>');
+  }
+  function dia(x, y) { p.push('<path d="M' + x + ',' + (y - 3) + ' l3,3 l-3,3 l-3,-3 z" fill="#8a7a4a"/>'); }
+  p.push('<rect x="' + (x0 - R) + '" y="' + (y0 - R) + '" width="' + (8 * u + 2 * R) + '" height="' + (4 * u + 2 * R) + '" rx="10" fill="#07200f"/>');
+  if (test) p.push('<rect x="' + x0 + '" y="' + (y0 - R) + '" width="' + (8 * u) + '" height="' + R + '" fill="' + GD + '" opacity=".28"/>');   // the third rail
+  p.push('<rect x="' + x0 + '" y="' + y0 + '" width="' + (8 * u) + '" height="' + (4 * u) + '" fill="#123a24" stroke="#1f6b40" stroke-width="1.4"/>');
+  [[x0, y0, 7], [x1, y0, 7], [x0, y1, 7], [x1, y1, 7], [x0 + 4 * u, y0, 6], [x0 + 4 * u, y1, 6]].forEach(function (q) {
+    p.push('<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="#05100a"/>');
+  });
+  for (i = 1; i <= 7; i++) { if (i !== 4) { dia(x0 + i * u, y0 - s); dia(x0 + i * u, y1 + s); } }
+  for (i = 1; i <= 3; i++) { dia(x0 - s, y0 + i * u); dia(x1 + s, y0 + i * u); }
+  var rowT = y0 - R - 4, rowD = rowT - 13, rowF = y1 + R + 13, colD = x0 - R - 10;
+  for (i = 1; i <= 7; i++) { txt(x0 + i * u, rowT, String(8 - i), GD); txt(x0 + i * u, rowF, String(8 - i), RD); }
+  txt(colD + 2, rowD, '5', BL);
+  for (i = 1; i <= 4; i++) txt(x0 + i * u, rowD, dlQ(5 - i / 2), BL);
+  for (i = 1; i <= 3; i++) txt(colD, y0 + i * u + 4, String(5 + i), BL);
+  if (F !== null) {
+    var P = dlC5Pts(D, F, A, cue), op = test ? '.45' : '';
+    seg(P.Ds, P.cb, BL, 1.2, '2 3');                              // the cue's line, back to where it starts
+    seg(P.C1, P.Fs, RD, 1, '2 2.5');                              // and on to the diamond it is aimed at
+    seg(P.cb, P.C1, '#f6efe2', 2.2, test ? '5 4' : '', op);
+    seg(P.C1, P.C2, '#f6efe2', 2.2, test ? '5 4' : '', op);
+    seg(P.C2, P.C3, '#f6efe2', 2.2, test ? '5 4' : '', op);
+    seg(P.C3, P.Ts, GD, 1, '2 2.5', op);                          // where it arrives, read at the diamond
+    if (!test) {
+      seg(P.C3, P.C4, '#f6efe2', 1.6, '', '.45');
+      var ax = P.C4.x - P.C3.x, ay = P.C4.y - P.C3.y, al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+      p.push('<path d="M' + n(P.C4.x) + ',' + n(P.C4.y) + ' l' + n(-ax * 8 - ay * 4) + ',' + n(-ay * 8 + ax * 4) + ' l' + n(ay * 8) + ',' + n(-ax * 8) + ' z" fill="#f6efe2" opacity=".45"/>');
+    }
+    p.push('<circle cx="' + n(P.cb.x) + '" cy="' + n(P.cb.y) + '" r="5" fill="#fbf7ee" stroke="#0b1811" stroke-width="1"/>');
+    var dq = Math.round(D * 4) / 4, dp = dlC5Dpt(dq), dx0 = dq === 5 ? colD + 2 : dq > 5 ? colD : dp.x, dy0 = dq > 5 ? dp.y + 4 : rowD;
+    pill(dx0, dy0, dlQ(D), BL);
+    pill(x0 + (8 - F) * u, rowF, dlQ(F), RD);
+    if (!(test && tap !== null)) pill(x0 + (8 - A) * u, rowT, dlQ(A), test ? '#7f9a86' : GD);   // in the test, the tap takes its place
+  } else if (cue) {
+    p.push('<circle cx="' + n(cue.x) + '" cy="' + n(cue.y) + '" r="5" fill="#fbf7ee" stroke="#0b1811" stroke-width="1"/>');
+    txt((x0 + x1) / 2, (y0 + y1) / 2 + 4, 'No Corner-5 line from here to the ' + dlQ(A), '#cdddd0', 600, 13);
+  } else {
+    txt((x0 + x1) / 2, (y0 + y1) / 2 + 4, 'No first-rail aim for these two', '#cdddd0', 600, 13);
+  }
+  if (test && tap !== null && isFinite(tap)) {
+    var tx = x0 + (8 - tap) * u;
+    p.push('<path d="M' + n(tx) + ',' + (y0 + 2) + ' l-6,10 l12,0 z" fill="' + GD + '" stroke="#0b1811" stroke-width="1"/>');
+    pill(tx, rowT, dlQ(tap), GD);
+  }
+  return '<svg viewBox="0 0 ' + DL5.W + ' ' + DL5.H + '" width="100%" role="img" aria-label="Corner-5 on the table" style="display:block;' +
+         (test ? 'touch-action:pinch-zoom;cursor:crosshair' : 'cursor:pointer') + '" onclick="dlC5Click(event)" onpointerdown="dlC5Down(event)" onpointermove="dlC5Move(event)" ' +
+         'onpointerup="_dlC5Drag=false" onpointercancel="_dlC5Drag=false">' + p.join('') + '</svg>';
+}
+
+/* TEST MY TABLE: from the 5, aim at the 3; the numbers say it reaches the 2. A touch on the picture is where it
+   really hit the third rail (anywhere along it counts - its left or right is all that is read; a drag moves it). */
+function dlC5Test(on) { _dlC5Test = !!on; _dlC5Tap = null; _dlC5Res = ''; _dlC5Drag = false; dlRender(); }
+function dlC5Mark(evt) {
+  var svg = document.querySelector('#dl-c5-pic svg'); if (!svg) return;
+  var q = dlToSvgPoint(svg, evt); if (!q || !isFinite(q.x)) return;
+  var T = Math.max(0, Math.min(8, Math.round((8 - (q.x - DL5.x0) / DL5.u) * 4) / 4)), c = T - 2;
+  _dlC5Tap = T;
+  if (Math.abs(c) > 1.5) {
+    _dlC5Res = 'The ' + dlQ(T) + ' is far from the 2: that is usually the stroke, not the table. Shoot it again: a tip above center, a tip left, medium pace.';
+  } else {
+    _dlC5Res = c === 0 ? 'It hit the 2: your table plays on the numbers. Saved.'
+      : 'It hit the ' + dlQ(T) + ': your table plays ' + dlQ(Math.abs(c)) + ' diamond' + (Math.abs(c) > 1 ? 's ' : ' ') + (c < 0 ? 'short' : 'long') + '. Saved: the aim allows for it.';
+    DL_C5_CAL = c; DL_C5_SET = true; try { localStorage.setItem('curran_c5_cal', String(c)); } catch (_) {}
+  }
+  dlRender();
+}
+function dlC5Down(evt) {
+  if (!_dlC5Test) return;
+  _dlC5Drag = true;
+  try { evt.target.setPointerCapture && evt.target.setPointerCapture(evt.pointerId); } catch (_) {}
+  dlC5Mark(evt);
+}
+function dlC5Move(evt) {
+  if (evt.pointerType === 'mouse' && !evt.buttons) { _dlC5Drag = false; return; }
+  if (_dlC5Test && _dlC5Drag) dlC5Mark(evt);
+}
+/* PLACE YOUR CUE BALL (Dec 16 2026, Adam: "Yes, add it"). In a game the cue ball sits wherever it stopped, and the
+   hard part of Corner-5 is finding the start number from there. A tap on the cloth puts the cue ball there; the app
+   finds the line through it whose start (read where the line runs back to the top or left rail) minus its aim on
+   the first rail gives the arrival asked for (with the table's own correction): D - F = ARRIVE - correction. Turning
+   the aim right along the first rail moves the start down the scale, so D - F only falls as F rises: one answer,
+   found by halving. Start numbers between the corner and the first diamond each side run evenly to the corner, as
+   the picture draws them. */
+var _dlC5Cue = null;      // the player's cue ball, picture units, or null (memory only)
+function dlC5Dpt(D) {     // a start number's point on the rails (the line through the diamonds)
+  var u = DL5.u, s = DL5.s, x0 = DL5.x0, y0 = DL5.y0;
+  if (D <= 5) return D >= 4.5 ? { x: x0 - s + (5 - D) * 2 * (u + s), y: y0 - s } : { x: x0 + u + (4.5 - D) * 2 * u, y: y0 - s };
+  return D <= 6 ? { x: x0 - s, y: y0 - s + (D - 5) * (u + s) } : { x: x0 - s, y: y0 + u + (D - 6) * u };
+}
+function dlC5Dof(P, Fs) { // the start number of the line from the aim diamond back through the cue ball
+  var u = DL5.u, s = DL5.s, x0 = DL5.x0, y0 = DL5.y0, vx = P.x - Fs.x, vy = P.y - Fs.y;
+  if (vy >= 0) return NaN;
+  var xt = P.x + vx * (y0 - s - P.y) / vy;
+  if (xt >= x0 - s) return xt <= x0 + u ? 5 - (xt - (x0 - s)) / (2 * (u + s)) : 4.5 - (xt - x0 - u) / (2 * u);
+  if (vx >= 0) return NaN;
+  var yl = P.y + vy * (x0 - s - P.x) / vx;
+  return yl <= y0 + u ? 5 + (yl - (y0 - s)) / (u + s) : 6 + (yl - y0 - u) / u;
+}
+function dlC5Solve(P, A) {   // -> { D, F } exact, or null when no Corner-5 line from here reaches that arrival
+  var tgt = A - DL_C5_CAL, y1 = DL5.y0 + 4 * DL5.u + DL5.s;
+  function g(F) { return dlC5Dof(P, { x: DL5.x0 + (8 - F) * DL5.u, y: y1 }) - F - tgt; }
+  var lo = 0.5, hi = 7.5, glo = g(lo), ghi = g(hi);
+  if (!isFinite(glo) || !isFinite(ghi) || glo < 0 || ghi > 0) return null;
+  for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2, gm = g(m); if (!isFinite(gm)) return null; if (gm > 0) lo = m; else hi = m; }
+  var F = (lo + hi) / 2, D = F + tgt;
+  return D >= 3 && D <= 8 ? { D: D, F: F } : null;
+}
+function dlC5Click(evt) {   // a tap on the cloth (not a scroll) puts the cue ball there
+  if (_dlC5Test) return;
+  var svg = document.querySelector('#dl-c5-pic svg'); if (!svg) return;
+  var q = dlToSvgPoint(svg, evt); if (!q || !isFinite(q.x)) return;
+  var u = DL5.u, x0 = DL5.x0, y0 = DL5.y0, r = 6;
+  if (q.x < x0 - 4 || q.x > x0 + 8 * u + 4 || q.y < y0 - 4 || q.y > y0 + 4 * u + 4) return;
+  _dlC5Cue = { x: Math.max(x0 + r, Math.min(x0 + 8 * u - r, q.x)), y: Math.max(y0 + r, Math.min(y0 + 4 * u - r, q.y)) };
+  dlRender();
+}
+function dlC5Clear() { _dlC5Cue = null; dlRender(); }
 
 /* ── WHERE DOES THE OBJECT BALL GO? ───────────────────────────────
    The kick aims at the object ball's centre, so it is a full hit and the
@@ -8715,7 +8935,7 @@ function dlSvg() {
       /* Departure runs along the long rail and on round the short rail;
          arrival is read on the third cushion. Half-diamond steps, because
          that is the resolution players actually read and adjust by. */
-      for (var d = 2; d <= 8.5; d += 0.5) {
+      for (var d = 3; d <= 8; d += 0.5) {   // the handout's start numbers: 3 at the side pocket, 5 the corner, 8 the last short-rail diamond
         depSel.insertAdjacentHTML('beforeend',
           '<option value="' + d + '"' + (d === 5 ? ' selected' : '') + '>' + d + '</option>');
       }
@@ -8724,16 +8944,35 @@ function dlSvg() {
           '<option value="' + a + '"' + (a === 2 ? ' selected' : '') + '>' + a + '</option>');
       }
     }
+    /* the aim is a first-rail diamond: 0.5 to 7.5 (past it is a corner pocket) */
+    var c5D = parseFloat(depSel.value), c5A = parseFloat(arrSel.value), aimVal = dlC5Aim(c5D, c5A), c5S = null, c5F = aimVal;
+    if (aimVal !== null && (aimVal < 0.5 || aimVal > 7.5)) aimVal = c5F = null;
+    if (_dlC5Cue) {   // PLACE YOUR CUE BALL: the start comes from where it is
+      c5S = dlC5Solve(_dlC5Cue, c5A);
+      c5D = c5S ? c5S.D : null; c5F = c5S ? c5S.F : null; aimVal = c5S ? Math.round(c5S.F * 4) / 4 : null;
+    }
+    var c5box = document.querySelector('.dl-c5'); if (c5box) c5box.classList.toggle('c5-cue', !!_dlC5Cue);
+    var c5dv = document.getElementById('dl-c5-dv'); if (c5dv) c5dv.textContent = c5S ? dlQ(c5S.D) : '\u2014';
+    /* a path that meets a rail at a side pocket can drop there - say so (the cushion is not there to bounce off) */
+    var c5warn = '';
+    if (c5F !== null && isFinite(c5D)) {
+      var c5P = dlC5Pts(c5D, c5F, c5A, _dlC5Cue), c5sx = DL5.x0 + 4 * DL5.u;
+      if (Math.abs(c5P.C1.x - c5sx) < 0.25 * DL5.u || Math.abs(c5P.C3.x - c5sx) < 0.25 * DL5.u) c5warn = ' Careful: it meets a rail at the side pocket and may drop.';
+    }
+    var c5h = document.getElementById('dl-c5-hintw');
+    if (c5h) c5h.textContent = (!_dlC5Cue ? 'Tap the table where your cue ball is.'
+      : c5S ? 'Your cue ball: start ' + dlQ(c5S.D) + ', aim at ' + dlQ(c5S.F) + '. Tap to move it.'
+      : 'No Corner-5 line from there to the ' + dlQ(c5A) + '. Try another To.') + c5warn;
+    var c5c = document.getElementById('dl-c5-clear'); if (c5c) c5c.hidden = !_dlC5Cue;
     var aimEl = document.getElementById('dl-c5-aim');
-    if (aimEl) {
-      var aimVal = dlC5Aim(parseFloat(depSel.value), parseFloat(arrSel.value));
-      aimEl.textContent = (aimVal === null || aimVal < 0.5 || aimVal > 8.5) ? '\u2014' : aimVal;
-    }
-    var calMap = { 'dl-c5-s': -0.5, 'dl-c5-n': 0, 'dl-c5-l': 0.5 };
-    for (var cid in calMap) if (Object.prototype.hasOwnProperty.call(calMap, cid)) {
-      var cb = document.getElementById(cid);
-      if (cb) cb.classList.toggle('on', DL_C5_CAL === calMap[cid]);
-    }
+    if (aimEl) aimEl.textContent = aimVal === null ? '\u2014' : dlQ(aimVal);
+    var c5m = document.getElementById('diamond-explainer');
+    if (c5m) c5m.classList.toggle('dl-c5-on', _dlC5Test);
+    var c5p = document.getElementById('dl-c5-pic');
+    if (c5p) c5p.innerHTML = _dlC5Test ? dlC5Svg(5, 2, 3, true, _dlC5Tap) : dlC5Svg(c5D, c5A, c5F, false, null, _dlC5Cue);
+    var c5w = document.getElementById('dl-c5-calw'); if (c5w) c5w.textContent = dlC5Word();
+    var c5r = document.getElementById('dl-c5-reset'); if (c5r) c5r.hidden = !DL_C5_SET;
+    var c5o = document.getElementById('dl-c5-res'); if (c5o) { c5o.textContent = _dlC5Res; c5o.hidden = !_dlC5Res; }
   }
 
   var kicks = dlAllKicks();
@@ -19850,7 +20089,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">5️⃣</div>
-          <div><div class="help-item-title">Corner-5</div><div class="help-item-desc">A three-rail system players settled on over decades: departure &minus; arrival = aim. It is not geometry &mdash; it holds for a rolling cue ball with running English at an even pace, and every table plays a little differently. Shoot its benchmark shot and tap <strong>Plays short</strong>, <strong>Normal</strong> or <strong>Plays long</strong> to fit it to your table.</div></div>
+          <div><div class="help-item-title">Corner-5</div><div class="help-item-desc">A three-rail system players settled on over decades: start &minus; arrive = aim. The picture shows where each number sits on the rails and the path the ball takes. It is not geometry &mdash; it holds for a rolling cue ball with running English at an even pace, and every table plays a little differently: tap <strong>Test my table</strong>, shoot the one test shot (from the 5, aim at the 3) and tap where it hit the third rail. The aim then allows for your table. Or tap the table where your cue ball is: it finds the start number and the aim for the To you pick. New to kicks? Start on Kicks: it needs nothing set.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">⛶</div>
@@ -20646,24 +20885,39 @@ try {
       </div>
       <div class="dl-pane" data-p="c5">
       <div class="dl-ex-head">Corner&#8209;5 &middot; three&#8209;rail kicks</div>
+      <!-- CORNER-5 FOR BEGINNERS (Dec 16 2026, Adam: "yes. build all three"): a way back to Kicks, a picture of where
+           the numbers sit and the path, the test shot that fits them to the player's table; the theory under it all. -->
       <div class="dl-c5">
-        <p class="dl-note" style="margin-top:0"><b style="color:var(--gold-lt)">This one is not geometry.</b> Kicks and banks are provable &mdash; angle in equals angle out, true on any table. Corner&#8209;5 is an <em>empirical</em> system: numbers players settled on over decades for a three&#8209;cushion path. It only holds for a <b>rolling cue ball with running English at a constant pace</b>, and it has to be matched to the table you are standing at.</p>
-        <div class="dl-c5-eq">DEPARTURE &minus; ARRIVAL = <b>AIM</b></div>
-        <div class="dl-c5-grid">
-          <label>From<select id="dl-c5-dep" onchange="dlRender()"></select></label>
-          <label>To<select id="dl-c5-arr" onchange="dlRender()"></select></label>
-          <div class="dl-c5-out"><span id="dl-c5-aim">&mdash;</span><small>AIM AT</small></div>
-        </div>
-        <div class="dl-c5-cal">
-          <div class="dl-c5-callbl">Your table</div>
-          <div class="dl-c5-calbtns">
-            <button type="button" id="dl-c5-s" onclick="dlC5Set(-0.5)">Plays short</button>
-            <button type="button" id="dl-c5-n" onclick="dlC5Set(0)">Normal</button>
-            <button type="button" id="dl-c5-l" onclick="dlC5Set(0.5)">Plays long</button>
+        <div class="dl-c5-new"><span>New to kicks? Start on <b>Kicks</b>: it works on any table, nothing to set.</span><button type="button" onclick="dlTab('kick')">Kicks &rsaquo;</button></div>
+        <div class="dl-c5-pic" id="dl-c5-pic"></div>
+        <div class="dl-c5-side">
+          <div class="dl-c5-calc">
+            <div class="dl-c5-hint"><span id="dl-c5-hintw">Tap the table where your cue ball is.</span><button type="button" id="dl-c5-clear" onclick="dlC5Clear()" hidden>Clear</button></div>
+            <div class="dl-c5-eq"><i class="d">START</i> &minus; <i class="a">ARRIVE</i> = <b>AIM</b></div>
+            <div class="dl-c5-grid">
+              <label><span class="d">From</span><select id="dl-c5-dep" onchange="dlRender()"></select><span class="dl-c5-dv" id="dl-c5-dv"></span></label>
+              <label><span class="a">To</span><select id="dl-c5-arr" onchange="dlRender()"></select></label>
+              <div class="dl-c5-out"><span id="dl-c5-aim">&mdash;</span><small>AIM AT</small></div>
+            </div>
+            <div class="dl-c5-cal">
+              <div class="dl-c5-callbl">Your table</div>
+              <div class="dl-c5-calrow"><span id="dl-c5-calw"></span><button type="button" id="dl-c5-test" onclick="dlC5Test(true)">Test my table</button></div>
+              <button type="button" class="dl-c5-link" id="dl-c5-reset" onclick="dlC5Set(null)" hidden>Forget my table</button>
+            </div>
+          </div>
+          <div class="dl-c5-tst">
+            <div class="dl-c5-callbl">Test shot</div>
+            <ol>
+              <li>Cue ball by the top&#8209;left corner, on the dotted line from the <b class="d">5</b>.</li>
+              <li>Aim at the <b class="f">3</b>. Hit a tip above center and a tip left, medium pace.</li>
+              <li>Tap where it hit the <b class="a">third rail</b> (gold). The numbers say the 2.</li>
+            </ol>
+            <p class="dl-c5-res" id="dl-c5-res" hidden></p>
+            <button type="button" class="dl-c5-done" onclick="dlC5Test(false)">Done</button>
           </div>
         </div>
-        <p class="dl-fine"><b>Why you have to set that.</b> The formula is the same on every table; the cloth and rubber decide where the cue ball really goes. Shoot one test kick: from the 5, aim at the 3. The formula says it reaches the 2 on the third rail (5 &minus; 3 = 2). Short of the 2? Tap <b>Plays short</b>. Past it? <b>Plays long</b>. Most tables are said to play short. Until you set it, treat the number as a starting point, not an answer.</p>
       </div>
+      <p class="dl-fine"><b>Why the test shot.</b> Kicks and banks are geometry &mdash; angle in equals angle out, on any table. Corner&#8209;5 is not: it is a set of numbers players settled on over decades, for a rolling cue ball with running English at an even pace, and the cloth and rubber move it on every table. Most tables are said to play short.</p>
 
       </div>
       <div class="dl-pane" data-p="how">
