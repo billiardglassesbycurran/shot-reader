@@ -3719,7 +3719,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.17.0148</span>
+    <span id="app-ver" hidden>· V12.17.0328</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -13221,6 +13221,14 @@ function skFeat(kp) {
   if (wL && wR) g = Math.hypot(wL[0] - hip[0], wL[1] - hip[1]) <= Math.hypot(wR[0] - hip[0], wR[1] - hip[1]) ? 0 : 1;
   else if (wL || wR) g = wL ? 0 : 1;
   var gw = g === null ? null : g ? wR : wL, bw = g === null ? null : g ? wL : wR;
+  /* ONE hand seen, well out in front of the shoulders on a bent back: that is the bridge hand, never the cue hand.
+     Down on a shot the cue hand is 0.8-1.6 shoulder-to-hip lengths BEHIND the shoulders and the bridge hand
+     0.75-0.9 in front (the Chalk Up takes, both engines); Adam's own first try (Dec 17 2026, his laptop, the camera
+     on his bridge side) took his lone bridge hand as the cue hand and read "Forearm 105° forward". */
+  if (gw && !bw && ang < 70) {
+    var fw = head ? (Math.sign(head[0] - hip[0]) || 1) : (Math.sign(sh[0] - hip[0]) || 1);
+    if ((gw[0] - sh[0]) * fw > 0.35 * torso) { bw = gw; gw = null; }
+  }
   var eA = skPt(kp, 7 + g, 0.2), eB = skPt(kp, 8 - g, 0.2), ge = eA;   // the grip elbow: its own side's, unless the other side's is the one by the wrist
   if (gw && eA && eB && Math.hypot(eB[0] - gw[0], eB[1] - gw[1]) < 0.7 * Math.hypot(eA[0] - gw[0], eA[1] - gw[1])) ge = eB;
   var gs = g === null ? null : skPt(kp, 5 + g, 0.2) || sh;
@@ -13338,7 +13346,8 @@ var SK_IN = 256, SK_TF = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/d
 var _skOpen = false, _skGen = 0, _skStream = null, _skCamBusy = false, _skCams = [], _skCamId = null, _skUp = false,
     _skModel = null, _skLoading = null, _skLoadErr = false, _skBusy = false, _skRAF = null, _skCrop = null,
     _skPc = null, _skPx = null, _skKp = null, _skKpAt = 0, _skKpWH = null, _skReads = [], _skRing = [], _skRingAt = 0,
-    _skState = 'none', _skDownAt = 0, _skUpSince = 0, _skSeenAt = 0, _skRep = null, _skReplay = null, _skRate = [], _skMsgNow = '';
+    _skState = 'none', _skDownAt = 0, _skUpSince = 0, _skSeenAt = 0, _skRep = null, _skReplay = null, _skRate = [], _skMsgNow = '',
+    _skSet = [], _skSetKey = '', _skSetNext = '', _skSetSince = 0, _skFeet = true;
 function skOwner() { try { return localStorage.getItem('rr_owner') === '1'; } catch (_) { return false; } }
 function skOwnerSync() { var b = document.getElementById('ow-sk'); if (b) b.hidden = !(STROKE_ON && skOwner()); }
 function skSetMsg(m) { if (m === _skMsgNow) return; _skMsgNow = m; var e = document.getElementById('sk-status'); if (e) e.textContent = m; }
@@ -13361,7 +13370,7 @@ function strokeClose() {
   skStopStream(); skResetView(); _skRep = null;
   liveOrientUnlock(); try { releaseWakeLock(); } catch (_) {}
 }
-function skResetView() { _skReads = []; _skRing = []; _skState = 'none'; _skCrop = null; _skKp = null; _skReplay = null; _skBusy = false; skReplayBtn(); }
+function skResetView() { _skSet = []; _skSetKey = ''; _skSetNext = ''; _skFeet = true; _skReads = []; _skRing = []; _skState = 'none'; _skCrop = null; _skKp = null; _skReplay = null; _skBusy = false; skReplayBtn(); }
 async function skStartCamera() {
   if (_skCamBusy) return;
   _skCamBusy = true; var gen = _skGen;
@@ -13468,6 +13477,33 @@ function skKeepFrame(v, W, H, t) {
   try { cv.getContext('2d').drawImage(v, 0, 0, cw, ch); } catch (_) { return null; }
   var f = { cv: cv, t: t }; _skRing.push(f); return f;
 }
+/* HOW TO STAND (Dec 17 2026, Adam's first tries with his laptop's webcam: he faced the camera from about 2 ft, so
+   only his top half showed and he was never "down" - nothing on screen said why). Before a shot, the last second
+   of reads is checked and the first thing wrong is shown BIG over the picture, to read from where they stand:
+   facing the camera (the shoulders spread wide - side-on they are 0.12-0.36 of shoulder-to-hip on the Chalk Up
+   takes, Adam facing it 1.2), too close (shoulder-to-hip over a third of the picture's height - 0.16-0.24 on the
+   takes, Adam 0.52), the cue arm hidden (only the bridge hand seen), not low enough (the back 55-70 degrees from
+   level: 'down' starts under 55). A thing wrong must hold 0.8 s before it shows; it goes as soon as it is right.
+   Feet out of view are only a line in the column: at a real table the table can hide them. */
+var SK_SETUP = { turn: 'TURN SIDEWAYS TO THE CAMERA', back: 'STEP BACK FROM THE CAMERA', arm: 'CUE ARM TOWARD THE CAMERA', lower: 'GET LOWER, AS ON A SHOT' };
+function skSetupSee(t, f, kp, H) {
+  _skSet.push({ t: t, f: f, kp: kp }); while (_skSet.length && _skSet[0].t < t - 1) _skSet.shift();
+  var F = _skSet.filter(function (x) { return x.f; }), key = '';
+  if (F.length >= 4 && F.length >= 0.5 * _skSet.length) {
+    var gaps = F.filter(function (x) { return x.kp[5][2] > 0.3 && x.kp[6][2] > 0.3; }).map(function (x) { return Math.abs(x.kp[5][0] - x.kp[6][0]) / x.f.torso; });
+    var arm = F.filter(function (x) { return x.f.bw && !x.f.gw; }).length;
+    if (gaps.length >= 3 && skMed(gaps) > 0.55) key = 'turn';
+    else if (skMed(F.map(function (x) { return x.f.torso / H; })) > 0.33) key = 'back';
+    else if (arm > 0.6 * F.length) key = 'arm';
+    else { var a = skMed(F.map(function (x) { return x.f.ang; })); if (a >= 55 && a < 70) key = 'lower'; }
+    _skFeet = skMed(F.map(function (x) { return Math.max(x.kp[15][2], x.kp[16][2]); })) > 0.25;
+  }
+  if (key !== _skSetNext) { _skSetNext = key; _skSetSince = t; }
+  var show = key && t - _skSetSince >= 0.8 ? key : '';
+  if (!key) show = '';
+  if (show !== _skSetKey) { _skSetKey = show; skBig(!!_skRep && !_skReplay); }
+}
+function skSetupClear() { _skSet = []; _skSetNext = ''; if (_skSetKey) { _skSetKey = ''; skBig(false); } }
 function skOnRead(t, kp, fr, W, H) {
   _skKp = kp; _skKpAt = t; _skKpWH = [W, H];
   if (fr) { fr.kp = kp; fr.W = W; fr.H = H; }
@@ -13475,15 +13511,16 @@ function skOnRead(t, kp, fr, W, H) {
   var fp = document.getElementById('sk-fps'); if (fp) fp.textContent = (_skRate.length / 2).toFixed(1) + ' reads/s';
   _skReads.push({ t: t, kp: kp }); while (_skReads.length && _skReads[0].t < t - 40) _skReads.shift();
   var f = skFeat(kp);
+  if (_skState !== 'down' && !(f && f.gw && f.ang < 55)) skSetupSee(t, f, kp, H);
   if (!f || !f.gw) {
     if (_skState === 'down') { if (t - _skSeenAt > 1.5) skShotEnd(t); }
-    else skSetMsg(_skRep ? 'Step back into view for the next shot.' : 'Phone on a stand, side-on to you, 7 to 10 feet away. Your whole body in view.');
+    else skSetMsg(_skSetKey ? skSetupLine() : _skRep ? 'Step back into view for the next shot.' : 'Phone on a stand, side-on to you, 7 to 10 feet away. Your whole body in view.');
     return;
   }
   _skSeenAt = t;
   if (_skState !== 'down') {
-    if (f.ang < 55) { _skState = 'down'; _skDownAt = t; _skUpSince = 0; skSetMsg('Watching your stroke…'); skBig(false); }
-    else { _skState = 'up'; skSetMsg(_skRep ? 'Get down on the next shot.' : 'Get down on a shot.'); }
+    if (f.ang < 55) { _skState = 'down'; _skDownAt = t; _skUpSince = 0; skSetupClear(); skSetMsg('Watching your stroke…'); skBig(false); }
+    else { _skState = 'up'; skSetMsg(_skSetKey ? skSetupLine() : !_skFeet ? 'Your feet aren’t in view: step back or tilt the camera down.' : _skRep ? 'Get down on the next shot.' : 'Get down on a shot.'); }
   } else if (f.ang > 65) { if (!_skUpSince) _skUpSince = t; if (t - _skUpSince >= 0.5) skShotEnd(t); }
   else { _skUpSince = 0; if (t - _skDownAt > 30) skShotEnd(t); }
 }
@@ -13503,9 +13540,16 @@ function skShotEnd(t) {
   _skRep.frames = fr.length >= 6 ? fr : null; _skReplay = null; skReplayBtn();
   skSetMsg('Get down on the next shot.');
 }
+function skSetupLine() {
+  return { turn: 'Turn sideways: the camera needs your side, the cue running across the picture.', back: 'Step back until all of you is in the picture, head to feet.',
+    arm: 'Turn around: your cue arm toward the camera. Only your bridge hand is in view.', lower: 'Get lower, as on a real shot: chest down over the cue.' }[_skSetKey] || '';
+}
 function skBig(show) {
   var g = document.getElementById('sk-big'); if (!g) return;
   g.textContent = '';
+  if (_skSetKey && _skState !== 'down' && !_skReplay) {   // how to stand comes first
+    var w = document.createElement('span'); w.className = 'bad'; w.textContent = SK_SETUP[_skSetKey]; g.appendChild(w); g.hidden = false; return;
+  }
   if (!show || !_skRep || _skReplay) { g.hidden = true; return; }
   _skRep.lines.slice(0, 2).forEach(function (l, i) {
     var s = document.createElement('span'); s.className = l.ok ? 'ok' : 'bad';

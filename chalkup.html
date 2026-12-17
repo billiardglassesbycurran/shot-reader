@@ -38,6 +38,9 @@ body.plainlook #vig{display:none}
 #hud{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:stretch;gap:6px;padding:4px 6px;background:linear-gradient(#17130f,#0f0d0b);border-bottom:1px solid var(--line)}
 body.port #hud{height:58px}
 #btnMenu{width:38px;border-radius:8px;background:rgba(255,255,255,.06);font-size:18px;flex:none}
+/* ☰ SIDEWAYS (Dec 17 2026, Adam: "Yes, fix it"): the top bar is 44 high there, so ☰ was drawn 38x35, under the 44 every other button keeps. It is 44 wide and a size bigger - the 6 taken from the bar's edge and the gap, so the players' panels do not move - and taps 44 high: the extra reaches into the bar's own edge above and below it. */
+body.land #btnMenu{width:44px;margin:0 -3px;font-size:21px;position:relative}
+body.land #btnMenu::after{content:'';position:absolute;left:0;right:0;top:-5px;bottom:-5px}
 /* MENU HINT: a pointer to ☰ until the player has opened it once */
 /* BRIAN TEACHES: his tip at the start of a trick, under the top bar */
 #tkTip{position:absolute;left:6px;top:54px;z-index:6;max-width:min(330px,calc(100vw - 80px));display:flex;align-items:flex-start;gap:9px;padding:9px 12px 9px 9px;border-radius:14px;border:1px solid var(--gold2);background:rgba(20,16,11,.94);color:#efe6d2;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.5);font:inherit}
