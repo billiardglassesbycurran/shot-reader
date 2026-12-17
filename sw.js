@@ -41,7 +41,8 @@ function isCacheFirst(url) {
       || url.hostname === 'fonts.gstatic.com'             // font files
       || url.pathname.endsWith('.bin')                    // model weight shards
       || url.pathname.endsWith('model.json')              // model graph
-      || /\/model-v\d+\//.test(url.pathname);             // anything else in a model folder (a new model = a new folder)
+      || /\/(model|pose)-v\d+\//.test(url.pathname);    // anything else in a model folder (a new model = a new folder); pose-v*: the
+                                                          // body tracker, fetched only when its screen opens, then kept like the rest
 }
 
 self.addEventListener('install', function (e) {

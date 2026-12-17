@@ -3071,6 +3071,39 @@ body.hub-mode #modes-hub {
 .hs-btns button { flex:1; min-height:48px; border-radius:11px; font-weight:700; font-size:15px; cursor:pointer; }
 .hs-no { background:none; color:#cdbfa6; border:1px solid #5a4422; }
 .hs-ok { background:linear-gradient(180deg,#e0b444,#b98a22); color:#1b1405; border:1px solid #f0cd72; }
+#ow-sk[hidden] { display:none; }
+/* STROKE CHECK (a test, Dec 17 2026; STROKE_ON): over the menu, the picture on the left, the report on the right */
+#stroke-check { display:none; position:fixed; inset:0; z-index:10085; background:#0b0907; color:#f2ece0;
+  padding:var(--sat) var(--sar) var(--sab) var(--sal); }
+#stroke-check.show { display:flex; }
+#stroke-check.upright { flex-direction:column; }
+#sk-stage { position:relative; flex:1 1 auto; min-width:0; min-height:0; background:#000; }
+#sk-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#sk-video { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none; }
+#sk-turn { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;
+  background:rgba(0,0,0,.85); font:700 22px 'Barlow Condensed',sans-serif; letter-spacing:.5px; color:#f0d27a; }
+#sk-turn[hidden] { display:none; }
+#sk-col { flex:0 0 clamp(220px, 34vw, 300px); display:flex; flex-direction:column; gap:7px; padding:6px 10px 10px; overflow-y:auto; min-height:0; box-sizing:border-box; }
+#stroke-check.upright #sk-col { flex:0 0 auto; max-height:45%; }
+#sk-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#sk-top b { font-family:'Playfair Display',serif; font-weight:900; font-size:18px; line-height:1.1; }
+#sk-top b span { font:700 11px 'Barlow Condensed',sans-serif; letter-spacing:1.5px; color:#1b1405; background:#e0b444; border-radius:5px; padding:2px 5px; vertical-align:3px; }
+#sk-btns { display:flex; gap:8px; }
+#sk-btns button { flex:1; min-height:44px; border-radius:11px; border:1px solid #8a6a2c; background:#2a2008; color:#f0d27a;
+  font:700 15px 'Barlow Condensed',sans-serif; letter-spacing:.4px; cursor:pointer; white-space:nowrap; }
+#sk-btns button[hidden] { display:none; }
+#sk-status { font-size:14.5px; line-height:1.35; color:#e0bd4a; }
+#sk-status:empty { display:none; }
+.sk-r { display:flex; gap:8px; align-items:baseline; font-size:13.5px; line-height:1.3; color:#cdbfa6; border-top:1px solid #3a2c18; padding-top:4px; margin-top:4px; }
+.sk-r b { flex:0 0 84px; font:700 12px 'Barlow Condensed',sans-serif; letter-spacing:.5px; color:#f2ece0; text-transform:uppercase; }
+/* the two calls, big enough to read from the table (the phone is 7-10 ft away) */
+#sk-big { position:absolute; left:8px; right:8px; bottom:8px; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; padding:6px 10px;
+  background:rgba(0,0,0,.72); border-radius:12px; font:800 clamp(22px, 6.5vh, 34px)/1.1 'Barlow Condensed',sans-serif; letter-spacing:.6px; pointer-events:none; }
+#sk-big[hidden] { display:none; }
+#sk-big .ok { color:#6be08a; } #sk-big .bad { color:#ffab7a; }
+.sk-r.ok b::before { content:'\2713  '; color:#5fd17a; }
+.sk-r.bad b::before { content:'!  '; color:#ff9a6a; }
+#sk-fps { font-size:11px; color:#7d6c55; margin-top:auto; }
 .hub-eyebrow { font-family:'Barlow Condensed',sans-serif; letter-spacing:2.4px; font-size:10px;
   color:#8a7a66; padding:13px 18px 6px; }
 .hub-rack { padding:0 12px; }
@@ -3676,7 +3709,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.17.1013</span>
+    <span id="app-ver" hidden>· V12.17.1133</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -13079,9 +13112,9 @@ function ownerOpen() {
   _ownerAt = Date.now();
   document.getElementById('ow-form').hidden = false; document.getElementById('ow-done').hidden = true;
   var i = document.getElementById('ow-code'); i.value = ''; document.getElementById('ow-msg').textContent = '';
-  o.classList.add('show');
+  skOwnerSync(); o.classList.add('show');
   try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) {}
-  setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);
+  if (!(STROKE_ON && skOwner())) setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);   // the code accepted here before: no keyboard over the Stroke Check button
 }
 function ownerClose() { var o = document.getElementById('owner-sheet'); if (o) o.classList.remove('show'); }
 function ownerBackdrop(e, el) { if (e.target === el && Date.now() - _ownerAt > 600) ownerClose(); }   // a tap on the dark round the card, not in its first 0.6 s
@@ -13102,7 +13135,7 @@ function ownerTry() {
       _ownerBusy = false;
       if (h === null) { m.textContent = 'This browser can’t check the code.'; return; }
       if (h !== OWNER_KEY) { _ownerMiss++; i.value = ''; m.textContent = 'That’s not it.'; return; }
-      _ownerMiss = 0; liveEarn(); try { localStorage.setItem('rr_live_cel', '1'); } catch (_) {} syncLiveRow(); hubMarkLast();
+      _ownerMiss = 0; liveEarn(); try { localStorage.setItem('rr_live_cel', '1'); localStorage.setItem('rr_owner', '1'); } catch (_) {} syncLiveRow(); hubMarkLast(); skOwnerSync();
       var c = ownerCues();
       document.getElementById('ow-done-t').textContent = c === 'ok'
         ? 'Unlocked on this device: Live Tracking and every cue in Chalk Up Billiards.'
@@ -13143,6 +13176,391 @@ document.addEventListener('keydown', function (e) {
   var o = document.getElementById('owner-sheet'), g = document.getElementById('live-gate');
   if (o && o.classList.contains('show')) ownerClose(); else if (g && g.classList.contains('show')) liveGateClose();
 });
+
+/* ═══ STROKE CHECK (a test, Dec 17 2026; STROKE_ON) ═══
+   Adam: a mode that watches the player's stroke from the side and says what it saw. A TEST for his own phone: no
+   menu row, no Guide entry, no tour step - it opens from a button on the owner's card (#ow-sk), shown on a device
+   where the code has been accepted once (rr_owner = '1'). The phone stands side-on to the player, sideways, the
+   whole body in view. A body tracker (MoveNet SinglePose Thunder, Google, Apache-2.0, pose-v1/ beside the page;
+   loaded only when this opens, then kept by the service worker) finds the head, shoulders, elbows, wrists and hips
+   on each frame; the grip wrist going back and forth along the cue is the stroke. When the player stands up the
+   reads since they got down are read as one shot (strokeAnalyze) and the report shows. Nothing leaves the phone and
+   nothing is saved but the camera chosen. Head still and staying down are called (coaches agree); the elbow, the
+   pause and the arm are only REPORTED (they argue over them). MEASURED on the Chalk Up figure filmed from the side
+   with known strokes: every shot found at 10, 15 and 30 reads a second, the hit within 0.06 s, practice strokes
+   counted right, the pause within 0.1 s, the head lift seen; NOT tried on a real player or a real phone. */
+var STROKE_ON = true;
+/* STROKE CHECK: what one shot's reads say. S = [{ t: seconds, kp: 17 x [x, y, score] }] in the frame's pixels (MoveNet's
+   order: 0 nose, 1-4 eyes and ears, 5/6 shoulders, 7/8 elbows, 9/10 wrists, 11/12 hips). Returns null when the reads
+   hold no stroke, else the numbers and the lines to show. Sizes are measured against the body (shoulder to hip) and
+   turned into inches with SK_TORSO_IN - "about", never a ruler. */
+var SK_TORSO_IN = 19.7;   // shoulder to hip, about 50 cm on an adult
+var SK_PAUSE_LAG = 0.2, SK_PAUSE_BAND = 0.035;   // what easing into and out of the back adds to the time near it (a smooth 0.7 s backswing and a quick start forward: 0.13-0.2 s)
+function skMed(a) { var b = a.filter(function (x) { return x === x && x != null; }).sort(function (p, q) { return p - q; }); var n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; }
+function skPt(kp, i, th) { var p = kp[i]; return p && p[2] > (th || 0.3) ? [p[0], p[1]] : null; }
+function skMid(a, b) { return a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b; }
+/* one read's body: head, shoulders and hips' middles, the grip arm (the wrist nearer the hips) and the bridge wrist */
+function skFeat(kp) {
+  var face = []; for (var i = 0; i < 5; i++) { var p = skPt(kp, i); if (p) face.push(p); }
+  var head = face.length ? [skMed(face.map(function (q) { return q[0]; })), skMed(face.map(function (q) { return q[1]; }))] : null;
+  var sh = skMid(skPt(kp, 5), skPt(kp, 6)), hip = skMid(skPt(kp, 11), skPt(kp, 12));
+  if (!sh || !hip) return null;
+  var torso = Math.hypot(sh[0] - hip[0], sh[1] - hip[1]); if (!(torso > 4)) return null;
+  var ang = Math.atan2(Math.abs(sh[1] - hip[1]), Math.abs(sh[0] - hip[0])) * 180 / Math.PI;   // the back: 0 flat, 90 upright
+  var wL = skPt(kp, 9, 0.2), wR = skPt(kp, 10, 0.2), g = null;
+  if (wL && wR) g = Math.hypot(wL[0] - hip[0], wL[1] - hip[1]) <= Math.hypot(wR[0] - hip[0], wR[1] - hip[1]) ? 0 : 1;
+  else if (wL || wR) g = wL ? 0 : 1;
+  var gw = g === null ? null : g ? wR : wL, bw = g === null ? null : g ? wL : wR;
+  var eA = skPt(kp, 7 + g, 0.2), eB = skPt(kp, 8 - g, 0.2), ge = eA;   // the grip elbow: its own side's, unless the other side's is the one by the wrist
+  if (gw && eA && eB && Math.hypot(eB[0] - gw[0], eB[1] - gw[1]) < 0.7 * Math.hypot(eA[0] - gw[0], eA[1] - gw[1])) ge = eB;
+  var gs = g === null ? null : skPt(kp, 5 + g, 0.2) || sh;
+  return { head: head, sh: sh, hip: hip, torso: torso, ang: ang, gw: gw, bw: bw, ge: ge, gs: gs };
+}
+function strokeAnalyze(S) {
+  if (!S || S.length < 8) return null;
+  var F = []; S.forEach(function (r) { var f = skFeat(r.kp); if (f) { f.t = r.t; F.push(f); } });
+  if (F.length < 8) return null;
+  var Dn = F.filter(function (f) { return f.ang < 55; });   // the reads down on the shot set the body's size and the back's usual angle
+  if (Dn.length < 8) return null;   // never down on a shot
+  var T = skMed(Dn.map(function (f) { return f.torso; })), A0 = skMed(Dn.map(function (f) { return f.ang; }));
+  /* the cue's way in the picture: from the grip hand to the bridge hand (its middle over the reads) */
+  var ux = skMed(F.map(function (f) { return f.gw && f.bw ? f.bw[0] - f.gw[0] : NaN; })), uy = skMed(F.map(function (f) { return f.gw && f.bw ? f.bw[1] - f.gw[1] : NaN; }));
+  var ul = Math.hypot(ux, uy); if (!(ul > 0)) return null; ux /= ul; uy /= ul;
+  /* down: the back within 12 degrees of its usual angle; standing up ends it */
+  var D = F.filter(function (f) { return f.ang <= A0 + 12; });
+  var raw = D.map(function (f) { return f.gw ? (f.gw[0] * ux + f.gw[1] * uy) / T : NaN; });
+  var P = [];   // the grip hand along the cue, in body lengths: a 3-read middle value (one stray read does not make a stroke)
+  for (var i = 0; i < D.length; i++) { var w = [raw[i - 1], raw[i], raw[i + 1]]; var m = i && i < D.length - 1 ? skMed(w) : raw[i]; if (m === m) P.push({ t: D[i].t, s: m }); }   // the first and last read as they are: a quick hit can be one read
+  if (P.length < 8) return null;
+  var srt = P.map(function (p) { return p.s; }).sort(function (a, b) { return a - b; }), lo = srt[Math.floor(srt.length * 0.03)], hi = srt[Math.ceil(srt.length * 0.97) - 1];   // a stray read or two does not set the size
+  if (hi - lo < 0.08) return null;   // the hand never stroked
+  var A = Math.max(0.035, 0.12 * (hi - lo));
+  /* turning points with a dead band: a back (min) and a front (max) must be A apart */
+  var tp = [], dir = 0, ext = P[0];
+  for (i = 1; i < P.length; i++) {
+    var p = P[i];
+    if (dir >= 0) { if (p.s > ext.s) ext = p; else if (ext.s - p.s >= A) { if (dir === 1 || !tp.length) tp.push({ k: 'f', p: ext }); dir = -1; ext = p; } }
+    if (dir === -1) { if (p.s < ext.s) ext = p; else if (p.s - ext.s >= A) { tp.push({ k: 'b', p: ext }); dir = 1; ext = p; } }
+    if (dir === 0 && p.s < ext.s - A) { dir = -1; ext = p; }
+  }
+  if (dir === 1) tp.push({ k: 'f', p: ext });
+  /* the shot is the LAST back-and-forward: its back, its front */
+  var lb = -1; for (i = tp.length - 1; i >= 0; i--) if (tp[i].k === 'b' && i + 1 < tp.length) { lb = i; break; }
+  if (lb < 0) return null;
+  var back = tp[lb].p, front = tp[lb + 1].p;
+  var pracB = tp.slice(0, lb).filter(function (x) { return x.k === 'b'; }), pracF = tp.slice(0, lb).filter(function (x) { return x.k === 'f'; });
+  /* where the cue rests on the ball (address): the practice strokes' fronts; with none, where the hand settled first */
+  var addr = pracF.length ? skMed(pracF.map(function (x) { return x.p.s; })) : skMed(P.filter(function (q) { return q.t <= P[0].t + 0.4; }).map(function (q) { return q.s; }));
+  if (pracF.length && tp[0].k === 'f') addr = skMed(pracF.map(function (x) { return x.p.s; }));
+  var bs = addr - back.s;   // the final backswing, body lengths
+  /* the hit: the hand back at address on the final forward swing */
+  var tHit = front.t;
+  for (i = P.indexOf(back); i < P.length && P[i].t <= front.t; i++) {
+    if (P[i].s >= addr) { var q = P[i - 1] || P[i]; tHit = q.s < addr && P[i].s > q.s ? q.t + (P[i].t - q.t) * (addr - q.s) / (P[i].s - q.s) : P[i].t; break; }
+  }
+  var out = { hit: +tHit.toFixed(2), backAt: +back.t.toFixed(2), practice: pracB.length, lines: [] };
+  /* the pause at the back: the time the hand stays near its furthest point. A wobble of a read or two (under 0.1 s)
+     does not end it: with a band of a tenth of the backswing and no wobble allowed, the reads' own jitter cut an
+     0.8 s pause to 0.2 (measured in Safari's engine) */
+  var atBack = function (b, eps) {   // [first, last] time the hand is within eps of back point b, through a wobble under 0.1 s
+    var bi = P.indexOf(b), r0 = b.t, r1 = b.t, ox = null, j;
+    for (j = bi; j >= 0; j--) { if (P[j].s - b.s <= eps) { r0 = P[j].t; ox = null; } else { if (ox === null) ox = P[j].t; if (ox - P[j].t > 0.1) break; } }
+    for (ox = null, j = bi; j < P.length; j++) { if (P[j].s - b.s <= eps) { r1 = P[j].t; ox = null; } else { if (ox === null) ox = P[j].t; if (P[j].t - ox > 0.1) break; } }
+    return [r0, r1];
+  };
+  var nb = atBack(back, Math.max(SK_PAUSE_BAND, 0.15 * bs));
+  out.pause = +Math.max(0, nb[1] - nb[0] - SK_PAUSE_LAG).toFixed(2);
+  out.follow = +((front.s - addr) * SK_TORSO_IN).toFixed(1);
+  /* rhythm: the time between the practice strokes' backs (the last backswing is often slower on purpose), each timed
+     at the middle of its turn - the furthest single read wanders on a rounded turn (an even rhythm read as uneven) */
+  var bt = pracB.map(function (x) { var w = atBack(x.p, Math.max(SK_PAUSE_BAND, 0.15 * (addr - x.p.s))); return (w[0] + w[1]) / 2; }), iv = [];
+  for (i = 1; i < bt.length; i++) iv.push(bt[i] - bt[i - 1]);
+  if (iv.length >= 2) { var mu = iv.reduce(function (a, b) { return a + b; }, 0) / iv.length, sd = Math.sqrt(iv.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / iv.length); out.rhythm = +(sd / mu).toFixed(2); out.every = +mu.toFixed(2); }
+  /* time windows over the full reads (standing up included) */
+  var inT = function (a, b) { return F.filter(function (f) { return f.t >= a && f.t <= b; }); };
+  var startB = lb > 0 ? tp[lb - 1].p.t : P[0].t;   // the final backswing starts at the front before it
+  var refR = inT(startB - 0.5, startB); if (refR.length < 2) refR = inT(P[0].t, P[0].t + 0.5);
+  var hx = skMed(refR.map(function (f) { return f.head ? f.head[0] : NaN; })), hy = skMed(refR.map(function (f) { return f.head ? f.head[1] : NaN; }));
+  var headMove = function (a, b) { var m = 0, up = 0; inT(a, b).forEach(function (f) { if (!f.head) return; m = Math.max(m, Math.hypot(f.head[0] - hx, f.head[1] - hy)); up = Math.max(up, hy - f.head[1]); }); return [m / T, up / T]; };
+  /* standing up: the back 12 degrees over its usual angle, or the head up a quarter body length */
+  var tUp = null; inT(tHit, 1e9).some(function (f) { if (f.ang > A0 + 12 || (f.head && hy === hy && hy - f.head[1] > 0.25 * T)) { tUp = f.t; return true; } return false; });
+  var tEnd = F[F.length - 1].t;
+  out.down = +((tUp === null ? tEnd : tUp) - tHit).toFixed(2); out.downMore = tUp === null;
+  var hb = hx === hx ? headMove(startB, tHit) : [NaN, NaN], ha = hx === hx ? headMove(tHit, Math.min(tHit + 0.5, tUp === null ? 1e9 : tUp - 0.05)) : [NaN, NaN];
+  out.headBefore = +(hb[0] * SK_TORSO_IN).toFixed(1); out.headAt = +(ha[0] * SK_TORSO_IN).toFixed(1); out.headUp = +(Math.max(hb[1], ha[1]) * SK_TORSO_IN).toFixed(1);
+  /* the elbow: its height at the back, where the forearm hangs straight down (about the hit) and at the end of the follow-through */
+  var near = function (t0) { var best = null; F.forEach(function (f) { if (f.ge && f.gw && (!best || Math.abs(f.t - t0) < Math.abs(best.t - t0))) best = f; }); return best && Math.abs(best.t - t0) < 0.2 ? best : null; };
+  var sx = ux >= 0 ? 1 : -1, fa = function (f) { return Math.atan2((f.gw[0] - f.ge[0]) * sx, f.gw[1] - f.ge[1]) * 180 / Math.PI; };   // the forearm from straight down (the phone held level); + = the hand toward the ball
+  var tV = null, prev = null;
+  inT(back.t, front.t).forEach(function (f) { if (tV !== null || !f.ge || !f.gw) return; var a = fa(f); if (prev && prev.a < 0 && a >= 0) tV = prev.t + (f.t - prev.t) * (-prev.a) / (a - prev.a); prev = { t: f.t, a: a }; });
+  if (tV === null) tV = tHit;
+  var fb = near(back.t), fv = near(tV), ff = near(front.t);
+  if (fb && fv && ff) {
+    out.elbowBefore = +((fv.ge[1] - fb.ge[1]) / T * SK_TORSO_IN).toFixed(1);   // + = down
+    out.elbowAfter = +((ff.ge[1] - fv.ge[1]) / T * SK_TORSO_IN).toFixed(1);
+  }
+  /* the arm with the tip at the ball (address, the hand still): the forearm and the bend at the elbow. Read there and not
+     at the hit, where the hand moves fastest and the reads trail it (measured: 25 degrees out on a quick stroke) */
+  var bend = function (f) { var v1 = [f.gs[0] - f.ge[0], f.gs[1] - f.ge[1]], v2 = [f.gw[0] - f.ge[0], f.gw[1] - f.ge[1]]; return Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(v1[0], v1[1]) * Math.hypot(v2[0], v2[1]) || 1)))) * 180 / Math.PI; };
+  var AD = inT(P[0].t, startB).filter(function (f) { return f.ge && f.gw && f.gs && f.ang <= A0 + 12 && Math.abs((f.gw[0] * ux + f.gw[1] * uy) / T - addr) <= Math.max(0.03, 0.15 * bs); });
+  if (AD.length >= 3) { out.forearm = Math.round(skMed(AD.map(fa))); out.armAngle = Math.round(skMed(AD.map(bend))); }
+  out.lines = skWords(out);
+  return out;
+}
+/* the words: coaches agree on a still head and staying down (called firmly); the elbow and the pause are argued over,
+   so they are only reported. ok: true = good, false = work on it, null = what happened. */
+function skWords(o) {
+  var L = [], inch = function (x) { var r = Math.round(x * 2) / 2; return (r < 0.5 ? 'under ½' : r === 0.5 ? '½' : String(r).replace('.5', '½')) + ' in'; };
+  var hm = Math.max(o.headBefore, o.headAt);
+  L.push({ k: 'Head', ok: hm < 1 ? true : false, t: hm < 1 ? 'Still through the hit'
+    : (o.headAt >= o.headBefore ? (o.headUp >= 0.7 * o.headAt ? 'Came up ' : 'Moved ') + inch(o.headAt) + ' at the hit' : 'Moved ' + inch(o.headBefore) + ' before the hit') });
+  L.push({ k: 'Stayed down', ok: o.down >= 1, t: o.down >= 1 ? (o.downMore ? Math.floor(o.down) + ' s or more' : o.down.toFixed(1) + ' s') + ' after the hit' : 'Up ' + Math.max(0, o.down).toFixed(1) + ' s after the hit' });
+  if (o.elbowBefore === undefined) L.push({ k: 'Elbow', ok: null, t: 'Not seen clearly' });
+  else L.push({ k: 'Elbow', ok: null, t: Math.abs(o.elbowBefore) >= 1.5 ? (o.elbowBefore > 0 ? 'Dropped ' : 'Rose ') + inch(Math.abs(o.elbowBefore)) + ' before the hit' : o.elbowAfter >= 1.5 ? 'Still to the hit, dropped after' : 'Still through the hit' });
+  if (o.forearm !== undefined) L.push({ k: 'Arm at the ball', ok: null, t: 'Forearm ' + (Math.abs(o.forearm) <= 10 ? 'straight down' : Math.abs(o.forearm) + '° ' + (o.forearm > 0 ? 'forward' : 'back')) + (o.armAngle !== undefined ? ' · elbow ' + o.armAngle + '°' : '') });
+  L.push({ k: 'Pause at the back', ok: null, t: o.pause >= 0.15 ? 'About ' + o.pause.toFixed(1) + ' s' : 'None' });
+  L.push({ k: 'Practice strokes', ok: null, t: o.practice ? o.practice + (o.rhythm === undefined ? '' : o.rhythm < 0.2 ? ' · even rhythm' : ' · uneven rhythm') : 'None' });
+  L.push({ k: 'Follow-through', ok: null, t: o.down < 0.3 ? 'Not clear · you came up' : o.follow < 0.5 ? 'Stopped at the ball' : 'About ' + inch(o.follow) });
+  return L;
+}
+
+var SK_IN = 256, SK_TF = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+var _skOpen = false, _skGen = 0, _skStream = null, _skCamBusy = false, _skCams = [], _skCamId = null, _skUp = false,
+    _skModel = null, _skLoading = null, _skLoadErr = false, _skBusy = false, _skRAF = null, _skCrop = null,
+    _skPc = null, _skPx = null, _skKp = null, _skKpAt = 0, _skKpWH = null, _skReads = [], _skRing = [], _skRingAt = 0,
+    _skState = 'none', _skDownAt = 0, _skUpSince = 0, _skSeenAt = 0, _skRep = null, _skReplay = null, _skRate = [], _skMsgNow = '';
+function skOwner() { try { return localStorage.getItem('rr_owner') === '1'; } catch (_) { return false; } }
+function skOwnerSync() { var b = document.getElementById('ow-sk'); if (b) b.hidden = !(STROKE_ON && skOwner()); }
+function skSetMsg(m) { if (m === _skMsgNow) return; _skMsgNow = m; var e = document.getElementById('sk-status'); if (e) e.textContent = m; }
+function strokeOpen() {
+  if (!STROKE_ON || _skOpen) return;
+  ownerClose();
+  _skOpen = true; _skGen++; skResetView(); _skRep = null; skReport(null);
+  document.getElementById('stroke-check').classList.add('show');
+  liveOrientLock(); try { acquireWakeLock(); } catch (_) {}
+  skSetMsg('Opening the camera…');
+  skLoadModel();
+  skStartCamera();
+  if (!_skRAF) skLoop();
+}
+/* Leaving clears the FLAG and the class together, and stops the camera. */
+function strokeClose() {
+  _skOpen = false; _skGen++;
+  var el = document.getElementById('stroke-check'); if (el) el.classList.remove('show', 'upright');
+  if (_skRAF) cancelAnimationFrame(_skRAF); _skRAF = null; _skUp = false;
+  skStopStream(); skResetView(); _skRep = null;
+  liveOrientUnlock(); try { releaseWakeLock(); } catch (_) {}
+}
+function skResetView() { _skReads = []; _skRing = []; _skState = 'none'; _skCrop = null; _skKp = null; _skReplay = null; _skBusy = false; skReplayBtn(); }
+async function skStartCamera() {
+  if (_skCamBusy) return;
+  _skCamBusy = true; var gen = _skGen;
+  try {
+    skStopStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { skSetMsg('This browser can’t open the camera.'); return; }
+    var saved = null; try { saved = localStorage.getItem('rr_sk_cam'); } catch (_) {}
+    var id = _skCamId || saved, size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    var tries = [Object.assign({ facingMode: { ideal: 'environment' } }, size)];
+    if (id) tries.unshift(Object.assign({ deviceId: { exact: id } }, size));
+    var s = null, err = null;
+    for (var i = 0; i < tries.length && !s; i++) {
+      try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: tries[i] }); }
+      catch (e) { err = e; if (e && e.name === 'NotAllowedError') break; }
+    }
+    if (!s) { skSetMsg(err && err.name === 'NotAllowedError' ? 'Camera permission was denied. Allow the camera for this site, then open this again.' : 'No camera found on this device.'); return; }
+    if (gen !== _skGen || !_skOpen) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    _skStream = s;
+    var tr = s.getVideoTracks()[0]; try { _skCamId = (tr && tr.getSettings().deviceId) || null; } catch (_) { _skCamId = null; }
+    var v = document.getElementById('sk-video'); v.srcObject = s; try { await v.play(); } catch (_) {}
+    try { var all = await navigator.mediaDevices.enumerateDevices(); _skCams = all.filter(function (d) { return d.kind === 'videoinput' && d.deviceId; }); } catch (_) { _skCams = []; }
+    document.getElementById('sk-cam').hidden = _skCams.length < 2;
+    skSetMsg('');
+  } finally { _skCamBusy = false; }
+}
+function skStopStream() {
+  if (_skStream) { _skStream.getTracks().forEach(function (t) { t.stop(); }); _skStream = null; }
+  var v = document.getElementById('sk-video'); if (v) v.srcObject = null;
+}
+/* Every camera, the front one too: facing the phone, a player can see the screen while setting up. */
+function strokeSwitchCam() {
+  if (_skCamBusy || _skCams.length < 2) return;
+  var i = -1; _skCams.forEach(function (d, j) { if (d.deviceId === _skCamId) i = j; });
+  _skCamId = _skCams[(i + 1) % _skCams.length].deviceId;
+  try { localStorage.setItem('rr_sk_cam', _skCamId); } catch (_) {}
+  skResetView(); skSetMsg('Switching camera…'); skStartCamera();
+}
+/* The body tracker: loaded the first time this opens (12.5 MB), never with the page. TF.js is the page's own. */
+function skLoadModel() {
+  if (_skModel || _skLoading) return _skLoading;
+  _skLoadErr = false;
+  _skLoading = (async function () {
+    if (typeof tf === 'undefined') {
+      try { await loadScript(SK_TF); } catch (_) {}
+      for (var i = 0; i < 300 && typeof tf === 'undefined'; i++) await new Promise(function (r) { setTimeout(r, 100); });
+      if (typeof tf === 'undefined') throw new Error('no engine');
+    }
+    await tf.ready();
+    var m = await tf.loadGraphModel(new URL('pose-v1/model.json', MODEL_BASE).href);
+    var w = m.execute(tf.zeros([1, SK_IN, SK_IN, 3], 'int32')); await w.data(); w.dispose();   // the first read builds the GPU programs
+    _skModel = m;
+  })().catch(function () { _skLoadErr = true; _skLoading = null; });
+  return _skLoading;
+}
+/* One read. The square fed to the tracker follows the body (MoveNet's own crop rule, from the hips' middle);
+   only the part of it inside the frame is drawn - Safari draws nothing for a source box that runs off the picture. */
+async function skPose(v, W, H) {
+  if (!_skPc) { _skPc = document.createElement('canvas'); _skPc.width = _skPc.height = SK_IN; _skPx = _skPc.getContext('2d', { willReadFrequently: true }); }
+  var c = _skCrop || { x: (W - Math.max(W, H)) / 2, y: (H - Math.max(W, H)) / 2, s: Math.max(W, H) }, k = SK_IN / c.s;
+  _skPx.fillStyle = '#000'; _skPx.fillRect(0, 0, SK_IN, SK_IN);
+  var x0 = Math.max(0, c.x), y0 = Math.max(0, c.y), x1 = Math.min(W, c.x + c.s), y1 = Math.min(H, c.y + c.s);
+  if (x1 > x0 && y1 > y0) _skPx.drawImage(v, x0, y0, x1 - x0, y1 - y0, (x0 - c.x) * k, (y0 - c.y) * k, (x1 - x0) * k, (y1 - y0) * k);
+  var out = tf.tidy(function () { return _skModel.execute(tf.browser.fromPixels(_skPc).toInt().expandDims(0)); });
+  var d = await out.data(); out.dispose();
+  var kp = []; for (var i = 0; i < 17; i++) kp.push([c.x + d[i * 3 + 1] * c.s, c.y + d[i * 3] * c.s, d[i * 3 + 2]]);
+  var ok = function (j) { return kp[j][2] > 0.2; };
+  if ((ok(11) || ok(12)) && (ok(5) || ok(6))) {
+    var hx = (kp[11][0] + kp[12][0]) / 2, hy = (kp[11][1] + kp[12][1]) / 2, tr = 0, br = 0;
+    [5, 6, 11, 12].forEach(function (j) { if (ok(j)) tr = Math.max(tr, Math.abs(kp[j][0] - hx), Math.abs(kp[j][1] - hy)); });
+    for (i = 0; i < 17; i++) if (ok(i)) br = Math.max(br, Math.abs(kp[i][0] - hx), Math.abs(kp[i][1] - hy));
+    var half = Math.min(Math.max(tr * 1.9, br * 1.2), Math.max(hx, W - hx, hy, H - hy));
+    _skCrop = half * 2 > Math.max(W, H) ? null : { x: hx - half, y: hy - half, s: half * 2 };
+  } else _skCrop = null;
+  return kp;
+}
+function skLoop() {
+  _skRAF = requestAnimationFrame(skLoop);
+  if (!_skOpen) return;
+  var up = liveUpright();
+  if (up !== _skUp) {
+    _skUp = up; document.getElementById('stroke-check').classList.toggle('upright', up);
+    document.getElementById('sk-turn').hidden = !up; skResetView();   // the frame changes shape: start the shot again
+  }
+  skDraw();
+  var v = document.getElementById('sk-video'), tr = _skStream && _skStream.getVideoTracks()[0];
+  if (tr && tr.readyState === 'ended' && !_skCamBusy && !document.hidden) { skStartCamera(); return; }   // the phone took the camera back (a call, the app hidden)
+  if (up || document.hidden || !_skStream || !v.videoWidth || _skBusy || _skCamBusy) return;
+  if (!_skModel) {
+    if (_skLoadErr) skSetMsg('The body tracker didn’t load. Check the connection, then close this and open it again.');
+    else { skSetMsg('Loading the body tracker…'); skLoadModel(); }
+    return;
+  }
+  _skBusy = true;
+  var gen = _skGen, t = performance.now() / 1000, W = v.videoWidth, H = v.videoHeight, fr = skKeepFrame(v, W, H, t);
+  skPose(v, W, H).then(function (kp) { _skBusy = false; if (gen === _skGen && _skOpen) skOnRead(t, kp, fr, W, H); }, function () { _skBusy = false; });
+}
+/* A small copy of the frame for the replay: 15 a second at most, the last 12 s, the copies reused. */
+function skKeepFrame(v, W, H, t) {
+  if (t - _skRingAt < 0.066) return null;
+  _skRingAt = t;
+  var cw = 320, ch = Math.round(320 * H / W), old = _skRing.length >= 180 ? _skRing.shift() : null;
+  var cv = old && old.cv.width === cw && old.cv.height === ch ? old.cv : document.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  try { cv.getContext('2d').drawImage(v, 0, 0, cw, ch); } catch (_) { return null; }
+  var f = { cv: cv, t: t }; _skRing.push(f); return f;
+}
+function skOnRead(t, kp, fr, W, H) {
+  _skKp = kp; _skKpAt = t; _skKpWH = [W, H];
+  if (fr) { fr.kp = kp; fr.W = W; fr.H = H; }
+  _skRate.push(t); while (_skRate.length && _skRate[0] < t - 2) _skRate.shift();
+  var fp = document.getElementById('sk-fps'); if (fp) fp.textContent = (_skRate.length / 2).toFixed(1) + ' reads/s';
+  _skReads.push({ t: t, kp: kp }); while (_skReads.length && _skReads[0].t < t - 40) _skReads.shift();
+  var f = skFeat(kp);
+  if (!f || !f.gw) {
+    if (_skState === 'down') { if (t - _skSeenAt > 1.5) skShotEnd(t); }
+    else skSetMsg(_skRep ? 'Step back into view for the next shot.' : 'Phone on a stand, side-on to you, 7 to 10 feet away. Your whole body in view.');
+    return;
+  }
+  _skSeenAt = t;
+  if (_skState !== 'down') {
+    if (f.ang < 55) { _skState = 'down'; _skDownAt = t; _skUpSince = 0; skSetMsg('Watching your stroke…'); skBig(false); }
+    else { _skState = 'up'; skSetMsg(_skRep ? 'Get down on the next shot.' : 'Get down on a shot.'); }
+  } else if (f.ang > 65) { if (!_skUpSince) _skUpSince = t; if (t - _skUpSince >= 0.5) skShotEnd(t); }
+  else { _skUpSince = 0; if (t - _skDownAt > 30) skShotEnd(t); }
+}
+/* The player stood up (or was lost, or stayed down 30 s): read everything since they got down as one shot. */
+function skShotEnd(t) {
+  var long = t - _skDownAt;
+  _skState = 'up';
+  var S = _skReads.filter(function (r) { return r.t >= _skDownAt - 1; }), r = null;
+  try { r = strokeAnalyze(S); } catch (_) { r = null; }
+  if (!r) { if (long > 2) skSetMsg('Didn’t catch a stroke. Keep your whole side in view.'); return; }
+  _skRep = r; skReport(r);
+  /* the replay: from 2 s before the hit to 1.2 s after, copied so the ring can move on */
+  var fr = _skRing.filter(function (x) { return x.kp && x.t >= r.hit - 2 && x.t <= r.hit + 1.2; }).map(function (x) {
+    var c = document.createElement('canvas'); c.width = x.cv.width; c.height = x.cv.height; c.getContext('2d').drawImage(x.cv, 0, 0);
+    return { cv: c, t: x.t, kp: x.kp, W: x.W, H: x.H };
+  });
+  _skRep.frames = fr.length >= 6 ? fr : null; _skReplay = null; skReplayBtn();
+  skSetMsg('Get down on the next shot.');
+}
+function skBig(show) {
+  var g = document.getElementById('sk-big'); if (!g) return;
+  g.textContent = '';
+  if (!show || !_skRep || _skReplay) { g.hidden = true; return; }
+  _skRep.lines.slice(0, 2).forEach(function (l, i) {
+    var s = document.createElement('span'); s.className = l.ok ? 'ok' : 'bad';
+    s.textContent = (l.ok ? '\u2713 ' : '! ') + (i === 0 ? (l.ok ? 'HEAD STILL' : 'HEAD MOVED') : (l.ok ? 'STAYED DOWN' : 'CAME UP EARLY'));
+    g.appendChild(s);
+  });
+  g.hidden = false;
+}
+function skReport(r) {
+  var box = document.getElementById('sk-rep'); if (!box) return;
+  box.textContent = ''; skBig(!!r);
+  if (!r) return;
+  r.lines.forEach(function (l) {
+    var d = document.createElement('div'); d.className = 'sk-r' + (l.ok === true ? ' ok' : l.ok === false ? ' bad' : '');
+    var b = document.createElement('b'); b.textContent = l.k; d.appendChild(b); d.appendChild(document.createTextNode(l.t)); box.appendChild(d);
+  });
+}
+function skReplayBtn() {
+  var b = document.getElementById('sk-replay'); if (!b) return;
+  b.hidden = !(_skRep && _skRep.frames); b.textContent = _skReplay ? '● LIVE VIEW' : '▶ REPLAY';
+}
+function strokeReplay() {
+  if (!_skRep || !_skRep.frames) return;
+  _skReplay = _skReplay ? null : { at: performance.now() };
+  skReplayBtn(); skBig(!_skReplay && _skState !== 'down');
+}
+var SK_BONES = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]];
+function skDraw() {
+  var cv = document.getElementById('sk-cv'); if (!cv) return;
+  var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  var cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h);
+  var src, sw, sh, kp = null, kw, kh, tag = '', hit = false, now = performance.now() / 1000;
+  if (_skReplay && _skRep && _skRep.frames) {
+    var F = _skRep.frames, t0 = F[0].t, span = F[F.length - 1].t - t0, tt = t0 + (((now - _skReplay.at / 1000) * 0.5) % (span + 0.6));   // half speed, a moment's hold at the end
+    var f = F[0]; for (var i = 0; i < F.length; i++) if (F[i].t <= tt) f = F[i];
+    src = f.cv; sw = f.cv.width; sh = f.cv.height; kp = f.kp; kw = f.W; kh = f.H;
+    tag = 'REPLAY · ½ SPEED'; hit = Math.abs(f.t - _skRep.hit) < 0.1;
+  } else {
+    var v = document.getElementById('sk-video'); if (!v || !v.videoWidth) return;
+    src = v; sw = v.videoWidth; sh = v.videoHeight;
+    if (_skKp && now - _skKpAt < 0.5 && _skKpWH && _skKpWH[0] === sw) { kp = _skKp; kw = sw; kh = sh; }
+  }
+  var k = Math.min(w / sw, h / sh), dw = sw * k, dh = sh * k, ox = (w - dw) / 2, oy = (h - dh) / 2;
+  try { cx.drawImage(src, ox, oy, dw, dh); } catch (_) {}
+  if (kp) {
+    var sx = dw / kw, sy = dh / kh, P = function (j) { return kp[j][2] > 0.3 ? [ox + kp[j][0] * sx, oy + kp[j][1] * sy] : null; };
+    var fe = skFeat(kp), g = fe && fe.gw ? (fe.gw[0] === kp[9][0] && fe.gw[1] === kp[9][1] ? 0 : 1) : -1;   // the grip arm drawn gold
+    cx.lineWidth = 3; cx.lineCap = 'round';
+    SK_BONES.forEach(function (b) {
+      var a = P(b[0]), c = P(b[1]); if (!a || !c) return;
+      var grip = g >= 0 && ((b[0] === 5 + g && b[1] === 7 + g) || (b[0] === 7 + g && b[1] === 9 + g));
+      cx.strokeStyle = grip ? '#f0cd72' : 'rgba(255,255,255,.75)'; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(c[0], c[1]); cx.stroke();
+    });
+    if (fe && fe.head) { cx.strokeStyle = '#7fd6ff'; cx.beginPath(); cx.arc(ox + fe.head[0] * sx, oy + fe.head[1] * sy, Math.max(6, fe.torso * sx * 0.16), 0, 7); cx.stroke(); }
+    cx.fillStyle = '#fff'; for (var j = 5; j < 17; j++) { var p = P(j); if (p) { cx.beginPath(); cx.arc(p[0], p[1], 3.5, 0, 7); cx.fill(); } }
+  }
+  if (tag) {
+    cx.font = '700 14px "Barlow Condensed", sans-serif'; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(ox + 8, oy + 8, cx.measureText(tag).width + 16, 24);
+    cx.fillStyle = '#f0d27a'; cx.fillText(tag, ox + 16, oy + 25);
+    if (hit) { cx.font = '900 30px "Barlow Condensed", sans-serif'; cx.fillStyle = '#ffdf6a'; cx.fillText('HIT', ox + 16, oy + 66); }
+  }
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _skOpen) strokeClose(); });
 
 var _shopImg = null, _shopShut = false;
 function afterShotRead(found) {
@@ -13525,6 +13943,7 @@ function openHub() {
   /* Any way back to the menu ends the game too: its frame must never be
      left running under (or over) the menu. */
   if (typeof _gameOpen !== 'undefined' && _gameOpen) { try { gameClose(); } catch (_) {} }
+  if (typeof _skOpen !== 'undefined' && _skOpen) { try { strokeClose(); } catch (_) {} }
   hubOpen = true;
   document.body.classList.add('hub-mode');
   releaseCameraIfIdle();     // no live feed running behind the menu
@@ -20792,6 +21211,23 @@ try {
       <div class="hs-btns"><button type="button" class="hs-no" onclick="ownerClose()">Cancel</button><button type="button" class="hs-ok" onclick="ownerTry()">Unlock</button></div>
     </div>
     <div id="ow-done" hidden><p class="hs-p" id="ow-done-t"></p><div class="hs-btns"><button type="button" class="hs-ok" onclick="ownerClose()">Done</button></div></div>
+    <div class="hs-btns" id="ow-sk" hidden><button type="button" class="hs-no" onclick="strokeOpen()">Stroke Check (test)</button></div>
+  </div>
+</div>
+<!-- ═══ STROKE CHECK (a test; strokeOpen, from the card above only) ═══ -->
+<div id="stroke-check" role="dialog" aria-label="Stroke check">
+  <div id="sk-stage">
+    <canvas id="sk-cv"></canvas>
+    <video id="sk-video" playsinline muted autoplay></video>
+    <div id="sk-big" hidden></div>
+    <div id="sk-turn" hidden>Turn your phone sideways</div>
+  </div>
+  <div id="sk-col">
+    <div id="sk-top"><b>Stroke Check <span>TEST</span></b><button type="button" class="hs-x" onclick="strokeClose()" aria-label="Close">&#10005;</button></div>
+    <div id="sk-btns"><button type="button" id="sk-replay" onclick="strokeReplay()" hidden>&#9654; REPLAY</button><button type="button" id="sk-cam" onclick="strokeSwitchCam()" hidden>&#128260; CAMERA</button></div>
+    <div id="sk-status" aria-live="polite"></div>
+    <div id="sk-rep"></div>
+    <div id="sk-fps"></div>
   </div>
 </div>
 <div id="live-mode" role="dialog" aria-label="Live Tracking">
