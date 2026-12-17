@@ -3590,7 +3590,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.16.0559</span>
+    <span id="app-ver" hidden>· V12.16.0716</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -18904,7 +18904,7 @@ var HUB_TOUR = [
   { sel:'#modes-hub .hub-row[data-hub="scan"]', pic:'scan', n:'Scan & Read the Shot', d:'In your hand: one photo gives which ball, which pocket, how hard. Inside, 👋 Tour Scan and Read Mode shows you round.' },
   { sel:'#modes-hub .hub-row[onclick*="table"]', pic:'table', n:'Table Mode', d:'On a stand: after each shot it reads the table and shows a big answer. Lighter on the battery; part of the table will do.' },
   { sel:'#modes-hub .hub-row[onclick*="score"]', pic:'score', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
-  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', pic:'diamonds', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, on your own layout, with practice shots and the Corner-5 system.' },
+  { sel:'#modes-hub .hub-row[onclick*="diamonds"]', pic:'diamonds', n:'Learn the Diamonds', d:'Kicks, kick-to-pot and banks off any rail, practice shots, a Test me quiz and the Corner-5 system.' },
   { sel:'#hub-eye', pic:'eye', n:'Eye Check', d:'Your phone becomes an eye chart made of ball numbers, read from across the table. A quick check, not an eye exam.' },
   { sel:'#hub-about', pic:'about', n:'Curran Opticians', d:'Who built Shot Reader, and our custom billiard glasses. Every mode has a way back to this menu.' }
 ];
@@ -18912,11 +18912,12 @@ var SCAN_TOUR = [
   /* Dec 10 2026, Adam: the tour "needs better explaining of this mode and difference between simple and advance
      mode" - so it opens with what the mode does, and Simple and Advanced get a step each. */
   { sel:'#dest-bar', n:'Scan & Read: what it does', d:'Take or upload a photo of your table. The app finds the balls and tells you the best shot: which ball, which pocket and how hard. ‹ MENU goes back.' },
-  { sel:'#mini-view', n:'SIMPLE mode (the default)', d:'Just the answer, in plain words: the ball, the pocket and how hard the shot is. It reads by itself — nothing to set up. Best for most players.' },
+  { sel:'#mini-view', n:'SIMPLE mode (the default)', d:'Just the answer, in plain words: the ball, the pocket and how hard the shot is. It reads by itself. Best for most players.' },
   { sel:'#mini-view', n:'ADV (Advanced) mode', d:'Everything in SIMPLE, plus the details: aim lines on the photo, cut angles, the cue ball’s path, spin, diamond-system kicks and settings to tune the AI. Switch any time.' },
   { sel:'#view-mode-card', n:'Perspective Mode', d:'Player View for a normal standing angle, Overhead if the phone is above the table. Advanced only.' },
-  { sel:'#quick-setup', n:'Quick Setup — set once', d:'Game and table size, folded away. The 🎱 button on any answer changes the game too.' },
-  { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera — it never turns on by itself. Then it finds the table and the balls and reads the shot.' },
+  { sel:'#quick-setup', n:'Quick Setup — set once', d:'The game (and in ADV, the table size), folded away. The 🎱 button on any answer changes the game too.' },
+  { sel:'#step1-anchor', n:'Take a picture', d:'Upload a photo or tap Start Camera — it never turns on by itself. Then it reads the shot.' },
+  { sel:'.sotd-row', n:'No table handy?', d:'Shot of the day or 🎯 Practice: pick the ball and pocket, see how you did.' },
   { sel:'#sug-verdict', n:'The answer', d:'Which ball, which pocket and how hard. 📐 True angles lines the photo up for exact angles; 💾 Save keeps the read.' },
   { sel:'#main-canvas', n:'Fix a ball', d:'AI marked a ball wrong? Tap it on the photo to change it. The read updates by itself.' },
   { sel:'#unfold-btn', n:'Change something', d:'Table, balls or game: this opens the steps again.' },
@@ -19260,7 +19261,7 @@ try {
         <div class="help-sec-body">
         <div class="help-item">
           <div class="help-icon">1️⃣</div>
-          <div><div class="help-item-title">Pick a mode on the menu</div><div class="help-item-desc">The menu is home. New here? Tap <strong>Scan &amp; Read the Shot</strong>: one photo of your table, one answer. Playing with the phone on a stand? <strong>Table Mode</strong>. Every mode has a way back to the menu at the top.</div></div>
+          <div><div class="help-item-title">Pick a mode on the menu</div><div class="help-item-desc">The menu is home. New here? Tap <strong>Scan &amp; Read the Shot</strong>: one photo of your table, one answer. Playing with the phone on a stand? <strong>Table Mode</strong>, or <strong>Live Tracking</strong> once it opens. Every mode has a way back to the menu at the top.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">2️⃣</div>
@@ -19457,7 +19458,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📷</div>
-          <div><div class="help-item-title">When the camera is on</div><div class="help-item-desc">The camera <strong>never switches itself on</strong>. In <strong>Scan &amp; Read the Shot</strong> it waits for you to tap <strong>Start Camera</strong>, every session. <strong>Table Mode</strong> turns it on when you choose that mode, because it needs a live view. It <strong>switches itself off</strong> when you go back to the menu, open your saved reads, or leave Table Mode &mdash; so it is never quietly running in the background using your battery.</div></div>
+          <div><div class="help-item-title">When the camera is on</div><div class="help-item-desc">The camera <strong>never switches itself on</strong>. In <strong>Scan &amp; Read the Shot</strong> it waits for you to tap <strong>Start Camera</strong>, every session. <strong>Table Mode</strong> and <strong>Live Tracking</strong> turn it on when you choose them, because they need a live view. It <strong>switches itself off</strong> when you go back to the menu, open your saved reads, or leave Table Mode or Live &mdash; so it is never quietly running in the background using your battery.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">&#9888;&#65039;</div>
@@ -19481,7 +19482,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#128273;</div>
-          <div><div class="help-item-title">ANGLE &amp; TABLE FILLS readout</div><div class="help-item-desc">While the camera is live, two numbers sit under the motion bar. <strong>ANGLE</strong> is your phone&rsquo;s tilt &mdash; 0&deg; is flat overhead, 90&deg; is upright; under 25&deg; reads best because the geometry is exact. <strong>TABLE FILLS</strong> is how much of the frame the table covers &mdash; aim for roughly 15&ndash;80%. Both are measured independently of the table finder, so they keep telling you the truth even when it&rsquo;s struggling. (Phone height can&rsquo;t be measured &mdash; there&rsquo;s no sensor for it &mdash; and frame fill is what actually matters anyway.)</div></div>
+          <div><div class="help-item-title">ANGLE &amp; TABLE FILLS readout</div><div class="help-item-desc">While the camera is live, two numbers sit under the motion bar. <strong>ANGLE</strong> is your phone&rsquo;s tilt &mdash; 0&deg; is flat overhead, 90&deg; is upright; under 25&deg; reads best because the geometry is exact. <strong>TABLE FILLS</strong> is how much of the frame the table covers &mdash; anywhere from about 10% to 80% is fine. Both are measured independently of the table finder, so they keep telling you the truth even when it&rsquo;s struggling. (Phone height can&rsquo;t be measured &mdash; there&rsquo;s no sensor for it &mdash; and frame fill is what actually matters anyway.)</div></div>
         </div>
         </div>
       </div>
@@ -19537,7 +19538,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">⚪</div>
-          <div><div class="help-item-title">Cue ball &amp; 8-ball auto-marking</div><div class="help-item-desc">The model sometimes misreads a worn or yellowed cue ball as a stripe, and the 8 is its weakest class. So the app double-checks with the pixels: the <strong>cue ball</strong> is the one that&rsquo;s mostly white, and the <strong>8-ball</strong> is the only near-black ball on the table. If it&rsquo;s not certain it says so rather than guessing — and either way, <strong>tap any ball to correct it</strong>.</div></div>
+          <div><div class="help-item-title">The cue ball check</div><div class="help-item-desc">A worn or yellowed cue ball can be read as something else, so the app double-checks with the pixels: the <strong>cue ball</strong> is the one that&rsquo;s evenly white and round. Two that look like it? It asks rather than guessing &mdash; and either way, <strong>tap any ball to correct it</strong>.</div></div>
         </div>
         </div>
       </div>
