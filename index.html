@@ -3208,6 +3208,10 @@ body.hub-mode #modes-hub {
 .hub-soc a { width:44px; height:44px; border:1px solid #3a2c18; border-radius:12px; display:flex;
   align-items:center; justify-content:center; color:#8a7a66; text-decoration:none; }
 .hub-soc svg { width:19px; height:19px; }
+/* FOLLOW US over the social buttons (Dec 17 2026, Adam: his pick of two mockups, "A") - as EST. sits over the balls.
+   The buttons stay level with the shop link (.hub-shop lines the two up at the bottom). Off wherever EST. is off. */
+.hub-socw { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.hub-fol { font:700 9px/1 'Barlow Condensed',sans-serif; letter-spacing:1.8px; color:#e0bd4a; white-space:nowrap; }
 
 /* ONE SCREEN, NO SCROLLING (Adam, Dec 2026: "I don't want things getting
    lost at the bottom"). MEASURED on his S25 Ultra: ~804px visible, the hub
@@ -3330,7 +3334,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
 #modes-hub.hub-s3 .hub-txt > span { -webkit-line-clamp:1; font-size:12px; }
 #modes-hub.hub-s3 .hub-util { padding-top:6px; }
 #modes-hub.hub-s3 .hub-mark { padding-top:6px; }
-#modes-hub.hub-s4 #hub-est { display:none; }   /* EST. 1952: the smallest screens fit one screen without it */
+#modes-hub.hub-s4 #hub-est, #modes-hub.hub-s4 .hub-fol { display:none; }   /* EST. 1952: the smallest screens fit one screen without it */
 @media (max-width: 599px) {
   #modes-hub.hub-s3 .hub-row { padding-left:8px; padding-right:8px; }
 }
@@ -3471,7 +3475,7 @@ body.hub-mode #modes-hub { padding-bottom:0; }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 639px) {
   body.hub-mode #modes-hub .hub-txt > span { display:none; }
   body.hub-mode #modes-hub .hub-crest p { display:none; }
-  body.hub-mode #modes-hub #hub-est { display:none; }   /* EST. 1952: no room for it here */
+  body.hub-mode #modes-hub #hub-est, body.hub-mode #modes-hub .hub-fol { display:none; }   /* EST. 1952 and FOLLOW US: no room for them here */
   body.hub-mode #modes-hub .hub-txt b .hub-why { display:none; }   /* the locked "!": 11px short beside LOCKED at 568 wide (measured); the row's tap still opens the card */
   /* with INSTALL in the header too there is no room for the logo: it covered "Reader" (MEASURED at 568x320,
      Dec 15 2026). The menu's Curran Opticians row and the shop link still name the shop. */
@@ -3672,7 +3676,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.17.0841</span>
+    <span id="app-ver" hidden>· V12.17.1013</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -20457,10 +20461,13 @@ try {
       <div id="hub-est" aria-hidden="true"><span class="est">EST.</span><span class="hbr"><span class="hb b1"><i>1</i></span><span class="hb b9"><i>9</i></span><span class="hb b5" id="hub-b5"><i>5</i></span><span class="hb b2"><i>2</i></span></span></div>
       <a class="site" href="https://www.billiardglasses.com" target="_blank" rel="noopener">www.billiardglasses.com &nbsp;&rarr;</a>
     </div>
+    <div class="hub-socw">
+    <span class="hub-fol">FOLLOW US</span>
     <div class="hub-soc">
       <a href="https://www.facebook.com/share/1E9sQKpL2g/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.2c0-.9.2-1.4 1.5-1.4h1.6V4.1C16.3 4 15.4 4 14.4 4c-2.6 0-4.3 1.6-4.3 4.5V10H7.4v3h2.7v8h3.4z"/></svg></a>
       <a href="https://www.instagram.com/billiardglasses/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
       <a href="https://www.youtube.com/channel/UCAfefPaqc4y8AJ0eO922Lcg" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15.5v-7l6 3.5-6 3.5z"/></svg></a>
+    </div>
     </div>
     </div>
   </div>
