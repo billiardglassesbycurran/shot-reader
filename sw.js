@@ -6,8 +6,8 @@
    signal. That is only true if the things it fetches at runtime are cached,
    and it fetches four:
 
-     1. TensorFlow.js            cdn.jsdelivr.net
-     2. the COCO-SSD fallback    cdn.jsdelivr.net
+     1. TensorFlow.js            lib/ beside the page (Dec 18 2026; it came
+     2. the COCO-SSD fallback    from cdn.jsdelivr.net - see LOCAL LIBS below)
      3. the two ball finders     model-v94 (Tiny) and model-v93 (Nano), in
         folders beside the page: model.json + .bin weight shards (23 MB)
      4. Playfair / Barlow fonts  fonts.googleapis.com + fonts.gstatic.com
@@ -34,9 +34,16 @@ var RUNTIME_CACHE = 'shot-reader-runtime-v1';
    nothing at all. Each entry is now cached on its own for that reason. */
 var SHELL = ['./', './index.html', './manifest.webmanifest'];
 
+/* LOCAL LIBS (Dec 18 2026). TF.js and COCO-SSD now sit beside the page in lib/
+   (they came from cdn.jsdelivr.net). Kept from the first visit, so the AI works
+   offline after one online open. A new version gets a new file name, so
+   cache-first never strands a phone on an old copy. */
+var LIBS = ['./lib/tf-4.22.0.min.js', './lib/coco-ssd-2.2.3.min.js'];
+SHELL = SHELL.concat(LIBS);
+
 /* Hosts and paths whose responses are worth keeping for offline use. */
 function isCacheFirst(url) {
-  return url.hostname === 'cdn.jsdelivr.net'              // tfjs + coco-ssd
+  return /\/lib\/[^\/]+\.js$/.test(url.pathname)          // tfjs + coco-ssd, beside the page (LOCAL LIBS)
       || url.hostname === 'fonts.googleapis.com'          // font CSS
       || url.hostname === 'fonts.gstatic.com'             // font files
       || url.pathname.endsWith('.bin')                    // model weight shards
@@ -75,9 +82,13 @@ self.addEventListener('activate', function (e) {
     })
     .then(function () { return caches.open(RUNTIME_CACHE); })
     .then(function (c) {
-      return c.keys().then(function (reqs) {
-        return Promise.all(reqs.filter(function (r) { return RETIRED_MODELS.test(r.url); })
-                               .map(function (r) { return c.delete(r); }));
+      /* LOCAL LIBS: the old jsDelivr copies go too, once both local ones are kept */
+      return Promise.all(LIBS.map(function (u) { return caches.match(u); })).then(function (hits) {
+        var libsKept = hits.every(Boolean);
+        return c.keys().then(function (reqs) {
+          return Promise.all(reqs.filter(function (r) { return RETIRED_MODELS.test(r.url) || (libsKept && /^https:\/\/cdn\.jsdelivr\.net\//.test(r.url)); })
+                                 .map(function (r) { return c.delete(r); }));
+        });
       });
     })
     .catch(function () { /* housekeeping only - never block the new worker */ })
