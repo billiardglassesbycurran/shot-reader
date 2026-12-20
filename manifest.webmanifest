@@ -1,7 +1,7 @@
 {
   "name": "Curran's Shot Reader",
   "short_name": "Shot Reader",
-  "description": "See the table. Read the shot. Free billiards shot analysis by Curran Opticians — since 1952.",
+  "description": "See the table. Make the shot. A free billiards app from Curran Opticians — since 1952.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

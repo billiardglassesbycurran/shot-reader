@@ -41,6 +41,7 @@ body.port #hud{height:58px}
 /* ☰ SIDEWAYS (Dec 17 2026, Adam: "Yes, fix it"): the top bar is 44 high there, so ☰ was drawn 38x35, under the 44 every other button keeps. It is 44 wide and a size bigger - the 6 taken from the bar's edge and the gap, so the players' panels do not move - and taps 44 high: the extra reaches into the bar's own edge above and below it. */
 body.land #btnMenu{width:44px;margin:0 -3px;font-size:21px;position:relative}
 body.land #btnMenu::after{content:'';position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+body.port #btnMenu{position:relative}body.port #btnMenu::after{content:'';position:absolute;top:0;bottom:0;left:-3px;right:-3px}   /* TAP SIZE: upright it is 38 wide; tapped as 44 */
 /* MENU HINT: a pointer to ☰ until the player has opened it once */
 /* BRIAN TEACHES: his tip at the start of a trick, under the top bar */
 #tkTip{position:absolute;left:6px;top:54px;z-index:6;max-width:min(330px,calc(100vw - 80px));display:flex;align-items:flex-start;gap:9px;padding:9px 12px 9px 9px;border-radius:14px;border:1px solid var(--gold2);background:rgba(20,16,11,.94);color:#efe6d2;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.5);font:inherit}
@@ -65,6 +66,10 @@ button.tkc .ava{width:44px;height:44px}
 #menuHint b{color:var(--gold2);font-size:14px;letter-spacing:.04em}
 #menuHint:before{content:"";position:absolute;left:12px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--gold2)}
 body.port #menuHint{top:68px}
+/* FIRST-TIME PLAYER (Dec 19 2026): sideways the card covered the top 80px of the PULL bar and a pull started there did
+   nothing until it went. Right of the bar now, as Brian's tip (#tkTip); ☰ still glows, so no arrow (it would point past it). */
+body.land #menuHint{left:66px;max-width:min(270px,calc(100vw - 150px))}
+body.land #menuHint:before{display:none}
 #btnMenu.hint{box-shadow:0 0 0 2px var(--gold2),0 0 14px rgba(227,181,74,.6);animation:mhPulse 1.2s ease-in-out infinite}
 @keyframes mhIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes mhPulse{50%{box-shadow:0 0 0 2px var(--gold2),0 0 4px rgba(227,181,74,.2)}}
@@ -164,13 +169,22 @@ body.port #think{top:64px}
 #spinLimit{position:absolute;left:50%;top:50%;border-radius:50%;border:2px dashed rgba(40,90,160,.75);transform:translate(-50%,-50%);pointer-events:none;background:rgba(60,130,220,.07)}
 #spinPt{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#d22d2d;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.5);pointer-events:none}
 .spinlab{font-size:11px;color:#b9ad95;text-align:center;line-height:1.4}
+/* SPIN CARD SIDEWAYS (Dec 19 2026): stacked, it was 354 tall - cut top and bottom on a 320-high phone on its side (before the
+   44-high buttons, too). On a short screen the ball (190, its point is placed in px) sits left, the words and buttons right. */
+@media (orientation:landscape) and (max-height:420px){
+  #spinPanel .card{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-areas:"ball t" "ball l" "ball r";column-gap:16px;row-gap:10px;width:min(470px,94vw);align-items:center;justify-items:start}
+  #spinPanel .card>b{grid-area:t;align-self:end}
+  #spinBall{grid-area:ball}
+  #spinPanel .spinlab{grid-area:l;text-align:left}
+  #spinPanel .card>.row{grid-area:r;align-self:start}
+}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 
 /* ---------- buttons / menus ---------- */
 .btn{padding:11px 18px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:14px;min-height:44px}
 .btn:active{transform:scale(.97)}
 .btn.gold{background:linear-gradient(#f3d27a,#c9993a);color:#2c1f06;border-color:#f6d67d}
-.btn.sm{padding:7px 12px;min-height:36px;font-size:13px}
+.btn.sm{padding:7px 12px;min-height:44px;font-size:13px}   /* TAP SIZE (Dec 19 2026): was 36 - ‹ Back, Start career, Erase, the spin card's Done */
 .btn[disabled]{opacity:.35;pointer-events:none}
 #screen{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;z-index:30;
   background:radial-gradient(120% 90% at 50% 0%,rgba(22,112,74,.55),rgba(8,20,14,.93) 55%,rgba(6,6,5,.97))}
@@ -195,7 +209,7 @@ body.port #think{top:64px}
 .menu .tile:active{transform:scale(.985)}
 .tile.soon{opacity:.6}.tile.soon:active{transform:none}.tile.soon i{font-style:normal;font-size:10px;letter-spacing:.12em;color:#e3b54a;border:1px solid rgba(227,181,74,.55);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.tabs button{padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.07);font-weight:700;font-size:13px;white-space:nowrap;border:1px solid transparent}
+.tabs button{padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.07);font-weight:700;font-size:13px;white-space:nowrap;border:1px solid transparent;min-height:44px}   /* TAP SIZE: was 36 */
 .tabs button.on{background:rgba(227,181,74,.2);border-color:rgba(227,181,74,.7);color:var(--gold2)}
 .pcard{display:flex;gap:12px;align-items:center}
 .ava{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;background:var(--c,#555);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25)}
@@ -235,7 +249,7 @@ body.port #think{top:64px}
 .proslot{display:flex;flex-direction:column;gap:6px;min-width:0}
 .note{font-size:11px;color:#9d927c;line-height:1.5;text-align:center}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:13px;min-height:40px}
+.seg button{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:13px;min-height:44px}   /* TAP SIZE: was 40 */
 .seg button.on{background:rgba(227,181,74,.22);border-color:var(--gold);color:var(--gold2)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b9ad95;letter-spacing:.08em;text-transform:uppercase}
 label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
@@ -249,6 +263,8 @@ label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);backg
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
 .kv b{color:var(--gold2)}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button,.st .plus{position:relative}   /* TAP SIZE: drawn as before, tapped as 44 x 44 */
+.swatches button::after,.st .plus::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .swatches button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:var(--c)}
 .swatches button.on{border-color:#fff}
 .help li{margin:6px 0;line-height:1.45;font-size:14px}
@@ -283,7 +299,7 @@ body.port .avwrap{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)
 .lrow{display:flex;flex-direction:column;gap:6px}
 .lt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b9ad95}
 .swatches.sm button{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
-.seg.sm button{padding:7px 11px;min-height:36px;font-size:12.5px}
+.seg.sm button{padding:7px 11px;min-height:44px;font-size:12.5px}   /* TAP SIZE: was 36 (the player creator) */
 
 /* ---------- VENUE EXTRAS: darts, and the bartender ---------- */
 .prow{display:flex;gap:10px}
@@ -408,7 +424,7 @@ body.lights:not(.walking) #power,body.lights:not(.walking) #side{visibility:hidd
 body:not(.land) #remote{left:50%;bottom:14px;transform:translateX(-50%)}
 body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
 #rmDev{display:flex;gap:6px}
-#rmDev button{flex:1;min-width:0;min-height:40px;padding:0 4px;border-radius:10px;background:#1c1c20;border:1px solid #3c3c44;color:#9c9ca6;font-weight:800;font-size:10px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmDev button{flex:1;min-width:0;min-height:44px;padding:0 4px;border-radius:10px;background:#1c1c20;border:1px solid #3c3c44;color:#9c9ca6;font-weight:800;font-size:10px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rmDev button.on{color:var(--gold2);border-color:var(--gold);background:rgba(227,181,74,.15)}
 #rmLcd{height:58px;background:#0e1912;border:1px solid #25402e;border-radius:9px;padding:5px 9px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#9fe6ad;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
 #rmLcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -417,7 +433,8 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
 #rmL3{font-size:10px;letter-spacing:.1em;opacity:.85}
 #rmL3:empty{display:none}
 #rmLcd.msg #rmL2{white-space:normal;font-size:12px;line-height:1.3;color:#ffd7a0}
-#rmKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#rmKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#rmFiles{letter-spacing:0;padding:0 2px}   /* THE REMOTE: + VIDEOS fits its key, and the keys keep one width (Dec 19 2026) */
 .rk{min-height:44px;border-radius:12px;background:linear-gradient(#3c3c43,#25252a);border:1px solid #4c4c55;color:#ececf2;font-weight:800;font-size:12px;letter-spacing:.05em;white-space:nowrap}
 .rk:active{transform:scale(.95);background:#1b1b1f}
 .rk.red{background:linear-gradient(#bf4a3f,#8c2c24);border-color:#d85d50;color:#fff}
@@ -522,7 +539,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="remote" class="hidden">
       <div id="rmDev"><button id="rmMusic" data-k="music" class="on">JUKEBOX</button><button id="rmTv" data-k="tv">TV</button></div>
       <div id="rmLcd"><div id="rmL1"></div><div id="rmL2"></div><div id="rmL3"></div></div>
-      <div id="rmKeys"><button class="rk red" data-k="pow">POWER</button><button class="rk" data-k="mute">MUTE</button><button class="rk" data-k="files">FILES</button><button class="rk" data-k="prev" id="rmPrev">‹ PREV</button><button class="rk" data-k="play" id="rmPlay">PLAY</button><button class="rk" data-k="next" id="rmNext">NEXT ›</button><button class="rk" data-k="vdn">VOL −</button><button class="rk" data-k="vup">VOL +</button><button class="rk done" data-k="done">DONE</button></div>
+      <div id="rmKeys"><button class="rk red" data-k="pow">POWER</button><button class="rk" data-k="mute">MUTE</button><button class="rk" data-k="files" id="rmFiles">+ SONGS</button><button class="rk" data-k="prev" id="rmPrev">‹ PREV</button><button class="rk" data-k="play" id="rmPlay">PLAY</button><button class="rk" data-k="next" id="rmNext">NEXT ›</button><button class="rk" data-k="vdn">VOL −</button><button class="rk" data-k="vup">VOL +</button><button class="rk done" data-k="done">DONE</button></div>
     </div>
   </div>
   <!-- LIGHTS: over the walk or, from the ☰ menu, over the table (SHORTCUTS, Dec 13 2026) -->
@@ -1384,7 +1401,7 @@ const TRICKS = (() => {
     add('train', 'The Train', 'Three balls frozen in a line. Hit the 1 and the 3 goes in.',
       { cue: u.cue, balls: [[3, 226, 24], [2, b[0], b[1]], [1, c[0], c[1]]], first: 1, targets: [3], note: 'Hit the 1 · pot the 3' }); }
   { const a = tkLine(5, [214, 96], 90);
-    add('hop', 'Hop Over', 'The 8 is in the way. Tap JUMP, then hit it hard to hop over it.',
+    add('hop', 'Hop Over', 'The 8 is in the way. JUMP is on: hit it hard to hop over it.',
       { cue: a.cue, balls: [[1, 214, 96], [8, ...a.at(32)]], first: 1, targets: [1], over: [8], jump: 1, note: 'Jump the 8' }); }
   { const C = [100, 70], nn = [-0.438, -0.899], o1 = [C[0] + nn[0] * 2 * R, C[1] + nn[1] * 2 * R], inc = [-0.945, -0.326];
     add('carom', 'Carom', 'Hit the 1 and let the cue ball carry on into the 2.',
@@ -6302,7 +6319,8 @@ const MenuHint = {
 const Backup = {
   MAX: 4e6, pending: null, kept: null,
   keep() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => { Backup.kept = !!ok; }, () => { }); } catch (e) { } },
-  file() { return 'chalk-up-progress-' + new Date().toISOString().slice(0, 10) + '.json'; },
+  day(t) { const d = new Date(t), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); },   // the phone's own day, not UTC's
+  file() { return 'chalk-up-progress-' + this.day(Date.now()) + '.json'; },
   save() {
     this.keep();
     const url = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ app: 'chalkup', saved: new Date().toISOString() }, Save.data))], { type: 'application/json' })), a = document.createElement('a');
@@ -6322,7 +6340,8 @@ const Backup = {
     const pros = obj(d.pros) ? d.pros : {}, photos = obj(d.photos) ? d.photos : {}, out = { v: 1, career: c || null, pros: {}, photos: {}, flags: {}, darts: d.darts, arcade: d.arcade, rec: d.rec, trick: d.trick, feat: d.feat, cueId: d.cueId, troph: d.troph };
     for (const k of Object.keys(pros)) if (/^[a-z0-9_]{1,24}$/.test(k) && int(pros[k], 0, 99)) out.pros[k] = pros[k];
     for (const k of Object.keys(photos)) if (/^[a-z0-9_]{1,24}$/.test(k) && typeof photos[k] === 'string' && photos[k].length < 3e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photos[k])) out.photos[k] = photos[k];
-    out.when = typeof d.saved === 'string' && /^\d{4}-\d\d-\d\d/.test(d.saved) ? d.saved.slice(0, 10) : '';
+    out.when = typeof d.saved === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(d.saved) && Number.isFinite(Date.parse(d.saved)) ? Backup.day(Date.parse(d.saved))
+      : typeof d.saved === 'string' && /^\d{4}-\d\d-\d\d/.test(d.saved) ? d.saved.slice(0, 10) : '';   // the day it was saved on the phone
     return out;
   },
   read(f) {
@@ -6865,7 +6884,7 @@ const srand2 = s => () => (s = (s * 16807) % 2147483647) / 2147483647;   // ARCA
 // weight's radius, Z3 / Z2 / FOUL the 3 line, 2 line and foul line from the far edge, A the slowing (units a second
 // squared), K how far a full push goes (1.12 = past the end), MAXA the widest line, TO the game, HP / HA the house's spread
 // in pace and line, HK how often it tries to knock your leading weight off
-const SHUF = { L: 7, V0: 0.4, R: 0.058, Z3: 0.4, Z2: 1.0, FOUL: 2.2, A: 2.2, K: 1.12, MAXA: 0.075, TO: 15, HP: 0.1, HA: 0.02, HK: 0.35,
+const SHUF = { P0: 0.35, L: 7, V0: 0.4, R: 0.058, Z3: 0.4, Z2: 1.0, FOUL: 2.2, A: 2.2, K: 1.12, MAXA: 0.075, TO: 15, HP: 0.1, HA: 0.02, HK: 0.35,
   // HOW TO PLAY: where a straight push of each length stops, as parts of the POWER bar [from, to, colour, label]
   bands() { const p = v => (v - this.V0) / ((this.L - this.V0) * this.K), L = this.L, R = this.R;
     return [[0, p(L - this.FOUL + R), 'rgba(160,160,160,0.25)', ''], [p(L - this.FOUL + R), p(L - this.Z2 + R), '#3f6f96', '1'], [p(L - this.Z2 + R), p(L - this.Z3 + R), '#5c9e6a', '2'],
@@ -7388,7 +7407,10 @@ const Arcade = {
   shAim() {   // the push: its length toward the far end is the power, its line the aim (half the finger's angle, for a fine aim)
     const s = this.sh, P = s && s.push, m = this.shM; if (!P || !m) return null;
     const fw = m.land ? P.x - P.x0 : P.y0 - P.y, sd = m.land ? P.y - P.y0 : P.x - P.x0, full = (m.land ? this.w : this.h) * 0.62;
-    return { len: fw, pull: Math.max(0, Math.min(1, fw / full)), ang: Math.max(-SHUF.MAXA, Math.min(SHUF.MAXA, Math.atan2(sd, Math.max(1, fw)) * 0.5)) };
+    // P0 (Dec 19 2026, Adam: "Fix"): the first 60% of the bar is short of the foul line, so everyday pushes (118 and 169 px on
+    // a phone on its side, measured) stopped short. The push now starts a third of the way up the bar: the same pixels a zone
+    // (so no easier to judge), less to push - sideways about 90-190 px reaches the scoring end, the 3 at about 170-185.
+    return { len: fw, pull: Math.max(0, Math.min(1, SHUF.P0 + fw / full)), ang: Math.max(-SHUF.MAXA, Math.min(SHUF.MAXA, Math.atan2(sd, Math.max(1, fw)) * 0.5)) };
   },
   shUp(p) {
     const s = this.sh; if (!s || !s.push) return; this.shMove(p); const a = this.shAim(); s.push = null;
@@ -7759,8 +7781,8 @@ const Remote = {
     if (k === 'music' || k === 'tv') { this.dev = k; this.sync(); return; }
     if (k === 'done') { this.close(); return; }
     if (k === 'files') { const f = $(tv ? 'videoIn' : 'songIn'); f.value = ''; f.click(); return; }
-    if (!tv && !M.songs.length) { this.flash('No songs yet. FILES chooses some from this device.'); return; }
-    if (tv && M.rp && (k === 'mute' || k === 'vup' || k === 'vdn')) { this.flash(M.vids.length ? 'The replay has no sound. CH + for your videos.' : 'The replay has no sound. FILES adds your own videos.'); return; }
+    if (!tv && !M.songs.length) { this.flash('No songs yet. + SONGS picks some from this device.'); return; }
+    if (tv && M.rp && (k === 'mute' || k === 'vup' || k === 'vdn')) { this.flash(M.vids.length ? 'The replay has no sound. CH + for your videos.' : 'The replay has no sound. + VIDEOS adds your own videos.'); return; }
     if (k === 'vup' || k === 'vdn') { if (M.volOk) M.volStep(tv, k === 'vup' ? 1 : -1); else this.flash('Use the phone’s own volume buttons.'); return; }
     if (k === 'pow') { if (tv) M.tvPower(!M.tvPow); else M.toggle(); }
     else if (k === 'play') { if (tv) M.tvToggle(); else M.toggle(); }
@@ -7777,16 +7799,17 @@ const Remote = {
       const n = M.vids.length + 1, on = M.tvPow;   // REPLAY: channel 1 is the replay
       a = d[1] + ' · ' + (on ? 'ON' : 'OFF');
       b = M.rp ? 'CH 1/' + n + ' · REPLAY' : 'CH ' + (M.ch + 2) + '/' + n + ' · ' + M.vname;
-      c = !on ? '' : M.rp ? (Replay.hold ? 'PAUSED' : n > 1 ? 'LAST SHOT · CH + FOR MORE' : 'LAST SHOT · FILES ADDS VIDEOS') : (M.video && M.video.paused ? 'PAUSED · ' : '') + (!M.tvSound ? 'MUTED' : M.volOk ? 'VOL ' + Math.round(M.tvVol * 10) : 'SOUND ON');
+      c = !on ? '' : M.rp ? (Replay.hold ? 'PAUSED' : n > 1 ? 'LAST SHOT · CH + FOR MORE' : '+ VIDEOS ADDS YOUR OWN') : (M.video && M.video.paused ? 'PAUSED · ' : '') + (!M.tvSound ? 'MUTED' : M.volOk ? 'VOL ' + Math.round(M.tvVol * 10) : 'SOUND ON');
     } else {
       const n = M.songs.length, s = M.songs[M.at];
       a = d[0] + ' · ' + (!n ? 'NO SONGS' : M.playing() ? 'ON' : 'OFF');
-      b = !n ? 'FILES chooses songs' : s ? (M.at + 1) + '/' + n + ' · ' + s.name : n + (n === 1 ? ' song' : ' songs');
+      b = !n ? '+ SONGS picks some' : s ? (M.at + 1) + '/' + n + ' · ' + s.name : n + (n === 1 ? ' song' : ' songs');
       c = !n ? '' : M.mute ? 'MUTED' : M.volOk ? 'VOL ' + Math.round(M.vol * 10) : 'SOUND ON';
     }
     if (this.msg) { b = this.msg; c = ''; }
     $('rmLcd').classList.toggle('msg', !!this.msg);
     put('rmL1', a); put('rmL2', b); put('rmL3', c);
+    put('rmFiles', tv ? '+ VIDEOS' : '+ SONGS');   // THE REMOTE (Dec 19 2026): it said FILES on both tabs; on the TV tab it picks videos only
     put('rmPrev', tv ? 'CH −' : '‹ PREV'); put('rmNext', tv ? 'CH +' : 'NEXT ›'); put('rmPlay', (tv ? (M.rp ? M.tvPow && !Replay.hold : M.tvPlaying()) : M.playing()) ? 'PAUSE' : 'PLAY');
   }
 };
@@ -8273,7 +8296,7 @@ const UI = {
       (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
       (R3.active ? '<div>' + lab + 'ROOM SOUND</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setAmb" data-v="' + o[0] + '" class="' + ((s.amb !== false) === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Glasses at the bar, a sigh after a miss, the arena’s announcer.</div></div>' : '') +
       (PROS_ON ? '<div>' + lab + 'PRO AIM GUIDE</div><div class="seg">' + [['short', 'Short'], ['full', 'Full']].map(o => '<button data-act="setProGuide" data-v="' + o[0] + '" class="' + ((s.proGuide === 'full') === (o[0] === 'full') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Against a pro: a short line for the object ball and none for the cue ball after contact.</div></div>' : '') +
-      '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and a video from this device</button></div>' +
+      '<div>' + lab + 'MUSIC &amp; TV</div><button class="btn sm" data-act="media">Play songs and videos from this device</button></div>' +
       (inGame ? '' : '<div>' + lab + 'SAVE DATA</div><div class="note" id="saveNote" style="text-align:left;margin-bottom:8px">This is a web app: your progress is kept in this browser, on this device only. A new phone, another browser, or clearing this browser’s data starts it over &ndash; unless you keep a backup.</div>' +
         '<div class="row" style="margin-bottom:8px"><button class="btn" data-act="backupSave">Back up progress</button><button class="btn" data-act="backupLoad">Restore a backup</button></div>' +   // BACKUP
         '<div class="note" style="text-align:left;margin-bottom:8px">A backup is a small file saved to your phone. Keep a copy on another device or email it to yourself too: we don’t store your progress, so we can’t get it back for you. Restore puts it back, here or on a new phone.</div>' +
@@ -8610,7 +8633,7 @@ const TK_LESSON = [
   'Start with The Train. Have fun out there!'];
 const TK_TIP = {
   train: 'Hit the 1 full. The 2 passes it on and the 3 drops.',
-  hop: 'Tap JUMP, aim at the 1 and let go in the green. The 8 never sees it coming.',
+  hop: 'JUMP is on. Aim at the 1 and let go in the green. The 8 never sees it coming.',   // it starts on: the old words told a new player to tap it, which turned it off (Dec 19 2026)
   carom: 'Glance off the 1 and let the cue ball run on into the 2.',
   side: 'JUMP on. Cut the 1 into the side pocket and let go in the green.',
   wall: 'Three balls in a wall. Let go in the green and you clear them all.',
