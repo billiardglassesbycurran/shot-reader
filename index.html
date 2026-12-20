@@ -3760,7 +3760,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.19.0913</span>
+    <span id="app-ver" hidden>· V12.20.0550</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -6137,6 +6137,7 @@ function _paintSearching(g, cw, ch, t) {
   g.fillRect(L, sy - 34, R - L, 40);
   g.restore();
   var _why = window._scanWhy;
+  if (_why && /too small|too little/.test(_why) && (window._feltDark || 0) >= DARK_MID) _why = 'too dark to see the whole table \u2014 turn on more lights';   // DARK ROOM (Dec 20 2026)
   var _searchTxt = tableMode
     ? (_why ? plainSay(_why) : 'Looking for your table\u2026')
     : (_why ? ('\ud83d\udd0d Scanning\u2026 ' + _why) : '\ud83d\udd0d Fit all 6 pockets in view \u00b7 phone up high');   // PHOTO TIP, Dec 16 2026
@@ -6357,7 +6358,11 @@ function updatePosBar() {
     var pc = Math.round(f * 100);
     if (fv) fv.textContent = pc + '%';
     if (fn2) {
-      if (pc < 9)       { fn2.textContent = 'move closer';            fn2.style.color = '#ff9d7a'; }
+      /* Not "move closer" when the line above says the table runs off the
+         photo (it said "move back" - both at once, Dec 20 2026), nor in a dark
+         room, where the cloth it measures is only what the lamps light. */
+      if (pc < 9 && (window._tableOffFrame || (window._feltDark || 0) >= DARK_MID)) { fn2.textContent = ''; }
+      else if (pc < 9)  { fn2.textContent = 'move closer';            fn2.style.color = '#ff9d7a'; }
       else if (pc > 82) { fn2.textContent = 'move back';              fn2.style.color = '#ff9d7a'; }
       else              { fn2.textContent = '\u2713 good';            fn2.style.color = '#5df0a5'; }
     }
@@ -9848,6 +9853,15 @@ function _detectTableCorners(el, natW, natH) {
   sx.drawImage(el, 0, 0, SW, SH);
   const data = sx.getImageData(0, 0, SW, SH).data;
   const P = (x, y) => { const i = (y * SW + x) * 4; return [data[i], data[i+1], data[i+2]]; };
+  /* DARK ROOM (Dec 20 2026, Adam at a friend's table: three lamps lit pools of
+     cloth and the rest was near black, so this finder saw only the pools and
+     the words said "move closer"). How much of the picture's middle is dark.
+     Read only by the words that tell the player what to do (Live's setup card,
+     the Scan camera's line) - nothing here uses it. */
+  { let dn = 0, dd = 0;
+    for (let y = Math.round(SH * 0.2); y < Math.round(SH * 0.9); y++)
+      for (let x = Math.round(SW * 0.15); x < Math.round(SW * 0.85); x++) { const i = (y * SW + x) * 4; dn++; if (0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2] < 45) dd++; }
+    window._feltDark = dn ? dd / dn : 0; }
   /* REFERENCE COLOUR = the dominant saturated surface in the WHOLE frame.
      It used to be the median of a small box at the centre of the picture,
      which assumes the felt is dead centre. Shoot from a low angle and that box
@@ -15911,7 +15925,7 @@ function liveClothShare(v) {
     return { share: n / ch[0].length, spread: Math.max(m[0], m[1], m[2]) - Math.min(m[0], m[1], m[2]) };
   } catch (_) { return null; }
 }
-function liveSetupSee(seen, ok, why, offC, now, v) {
+function liveSetupSee(seen, ok, why, offC, now, v, dark) {
   var s = _lvSetup || { first: now }, code, quad = null, cut = { l: 0, r: 0, t: 0, b: 0 };
   if (ok) { code = 'steady'; quad = ok; }
   else if (seen) { code = liveSaneWhy(seen) || 'unclear'; quad = seen; }
@@ -15936,6 +15950,15 @@ function liveSetupSee(seen, ok, why, offC, now, v) {
     if (cs && cs.share >= 0.75 && cs.spread >= 25) code = 'close';
     else if (code === 'nocloth' && _lvTracks.filter(function (t) { return t.hits >= 3; }).length >= 3) code = 'light';
   }
+  /* DARK ROOM (Dec 20 2026, Adam at a friend's table: "super dark. Even I had
+     issues seeing"). The finder saw only the cloth under the lamps, so a table
+     filling the picture read as small and the card said "Move the phone
+     closer". MEASURED, the share of the picture's middle that is near black
+     (`_feltDark`): his pictures 0.27-0.47 (0.37 and 0.47 on the two "closer"
+     ones); real tables in normal light 0.20 at most (drill videos, his own
+     table, 53 pictures). Balls in a black foam tray reach 0.71, so this only
+     changes what is SAID when the table already looks small or missing. */
+  if (!ok && !offC && (code === 'small' || code === 'nocloth') && (dark || 0) >= DARK_MID) code = 'dark';
   var inView = quad ? quad.filter(function (c) { return c.fx > 0.035 && c.fx < 0.965 && c.fy > 0.035 && c.fy < 0.965; }).length : 0;
   /* What it says changes only when two looks running agree: a table right at
      the edge of the picture is found on one look and cut off on the next. */
@@ -15962,11 +15985,12 @@ function liveSetupSee(seen, ok, why, offC, now, v) {
   } else pos = 't-c';
   _lvSetup = { first: s.first, at: now, code: code, quad: quad, cut: cut, inView: inView, pos: pos, flip: s.flip || 0, cflip: cf };
 }
+var DARK_MID = 0.28;   // DARK ROOM: this much of the picture's middle near black, and a table that looks small or missing = say the light
 function liveSetupWords(s) {
   if (!s) return null;
   var tilt = (typeof _tiltDeg === 'number') ? _tiltDeg : null, x = 'All 6 showing? Tap 📐 TABLE.';
   if (s.code === 'steady') return ['Hold still', 'Locking onto the table…', ''];
-  if (tilt !== null && tilt > 80 && /nocloth|small|unclear|light/.test(s.code))
+  if (tilt !== null && tilt > 80 && /nocloth|small|unclear|light|dark/.test(s.code))
     return ['Tilt the phone down', 'Aim it down at the table from up high, all 6 pockets in view.', x];
   if (s.code === 'off') {
     /* Edges of the PICTURE, never the table's own ends or sides: which rail is
@@ -15979,8 +16003,9 @@ function liveSetupWords(s) {
       : c.t ? 'Tilt the phone up a little, or move it back.'
       : c.l ? 'Turn the phone a little to the left, or move it back.'
       : 'Turn the phone a little to the right, or move it back.';
-    return [t, p, x];
+    return [t, p, 'Can\u2019t back up far enough? Tap 📐 TABLE, then PART.'];   // a small room (Dec 20 2026): part of the table is there, and nothing said so
   }
+  if (s.code === 'dark') return ['Too dark to see the table', 'Turn on more lights over the table. Or tap 📐 TABLE and tap the 4 corners.', ''];
   if (s.code === 'small') return ['Move the phone closer', 'The table is small in the picture. Fill it, all 6 pockets in view.', x];
   if (s.code === 'close') return ['Move the phone back', 'Too close to the table. Back up until all 6 pockets show.', x];
   if (s.code === 'nocloth') return ['Point the phone at the table', 'Up high at one end, sideways, all 6 pockets in view.', x];
@@ -15993,7 +16018,7 @@ function liveSetupShown(now) {
 function drawLiveSetup(g, dx, dy, dw, dh, dpr) {
   var s = _lvSetup, now = performance.now();
   _lvSetupPx = { dx: dx / dpr, dy: dy / dpr, dw: dw / dpr, dh: dh / dpr, W: g.canvas.width / dpr, H: g.canvas.height / dpr };
-  if (!liveSetupShown(now) || !s.quad || now - s.at > 1500) return;
+  if (!liveSetupShown(now) || !s.quad || now - s.at > 1500 || s.code === 'dark') return;   // in a dark room the outline is only the lit cloth
   var P = function (c) { return [dx + c.fx * dw, dy + c.fy * dh]; };
   g.save();
   g.lineWidth = 2 * dpr; g.setLineDash([7 * dpr, 6 * dpr]); g.strokeStyle = 'rgba(255,224,138,.9)';
@@ -16033,14 +16058,14 @@ function liveLockTick(v) {
   if (_lvTap || now - _lvLockAt < (_lvLock ? 3000 : 400)) return;
   if (_lvLock && _lvLock.manual) return;                      // the player's own corners are kept
   _lvLockAt = now;
-  var C = null, prev = window._tableOffFrame, keep = [window._scanWhy, window._offFrameC, window._feltFill], why = '', offC = null;
+  var C = null, prev = window._tableOffFrame, keep = [window._scanWhy, window._offFrameC, window._feltFill, window._feltDark], why = '', offC = null, dark = 0;
   window._scanWhy = '';
-  try { C = _detectTableCorners(v, v.videoWidth, v.videoHeight); _lvOffFrame = !C && !!window._tableOffFrame; why = window._scanWhy || ''; offC = _lvOffFrame ? window._offFrameC : null; } catch (_) { C = null; }
+  try { C = _detectTableCorners(v, v.videoWidth, v.videoHeight); _lvOffFrame = !C && !!window._tableOffFrame; why = window._scanWhy || ''; offC = _lvOffFrame ? window._offFrameC : null; dark = window._feltDark || 0; } catch (_) { C = null; }
   window._tableOffFrame = prev;                               // the Scan page's flag is not ours to change
-  window._scanWhy = keep[0]; window._offFrameC = keep[1]; window._feltFill = keep[2];   // nor its reasons
+  window._scanWhy = keep[0]; window._offFrameC = keep[1]; window._feltFill = keep[2]; window._feltDark = keep[3];   // nor its reasons
   var seen = C;                                               // as found, before the ball check
   if (C && !liveTableSane(C)) C = null;
-  if (!_lvLock) liveSetupSee(seen, C, why, offC, now, v);
+  if (!_lvLock) liveSetupSee(seen, C, why, offC, now, v, dark);
   if (_lvLock) {
     /* The trim follows the lock. A table SEEN somewhere else - even one the
        ball check then refuses, because the balls it checks against came
@@ -20564,7 +20589,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">&#128273;</div>
-          <div><div class="help-item-title">ANGLE &amp; TABLE FILLS readout</div><div class="help-item-desc">While the camera is live, two numbers sit under the motion bar. <strong>ANGLE</strong> is your phone&rsquo;s tilt &mdash; 0&deg; is flat overhead, 90&deg; is upright; under 25&deg; reads best because the geometry is exact. <strong>TABLE FILLS</strong> is how much of the frame the table covers &mdash; anywhere from about 10% to 80% is fine. Both are measured independently of the table finder, so they keep telling you the truth even when it&rsquo;s struggling. (Phone height can&rsquo;t be measured &mdash; there&rsquo;s no sensor for it &mdash; and frame fill is what actually matters anyway.)</div></div>
+          <div><div class="help-item-title">ANGLE &amp; TABLE FILLS readout</div><div class="help-item-desc">While the camera is live, two numbers sit under the motion bar. <strong>ANGLE</strong> is your phone&rsquo;s tilt &mdash; 0&deg; is flat overhead, 90&deg; is upright; under 25&deg; reads best because the geometry is exact. <strong>TABLE FILLS</strong> is how much of the frame the cloth it can see covers &mdash; anywhere from about 10% to 80% is fine. In a dim room it sees only the cloth under the lights, so the number reads low and the line above it says to add light. (Phone height can&rsquo;t be measured &mdash; there&rsquo;s no sensor for it &mdash; and frame fill is what actually matters anyway.)</div></div>
         </div>
         </div>
       </div>
@@ -20844,7 +20869,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">📱</div>
-          <div><div class="help-item-title">Set it up</div><div class="help-item-desc">Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture. Keep it still. Until it finds the table, a card on the picture says what to change &mdash; which edge the table runs off (marked in red), and to move the phone back, closer or tilt it. It locks onto the table by itself, or tap <strong>📐 TABLE</strong> and tap the 4 corner pockets.</div></div>
+          <div><div class="help-item-title">Set it up</div><div class="help-item-desc">Turn the phone <strong>sideways</strong> &mdash; Live only runs that way &mdash; and stand it where <strong>all 6 pockets</strong> are in the picture. Keep it still. Until it finds the table, a card on the picture says what to change &mdash; which edge the table runs off (marked in red), to move the phone back, closer or tilt it, or that the room is too dark to see the table. It locks onto the table by itself, or tap <strong>📐 TABLE</strong> and tap the 4 corner pockets.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧩</div>
