@@ -2250,6 +2250,7 @@ body.live-mode #live-mode{ display:flex; }
   transform:translate(-50%,-50%); }
 .x-btn:active{ background:rgba(200,151,46,.22); border-color:var(--gold); }
 .x-btn.on{ background:rgba(200,151,46,.3); border-color:var(--gold); color:var(--gold-bright); }
+#hist-rail #hist-clear.arm{ width:auto; padding:0 12px; font-size:14px; font-weight:700; background:#3a1410; color:#ffb59a; border-color:#a04a32; white-space:nowrap; }
 
 /* Existing round icon buttons already had 44px targets but flat grey rims.
    Same geometry, brass material - overrides colour only. */
@@ -2818,6 +2819,11 @@ body.table-mode.tm-read #tm-mute { margin-top: 0; }
 /* VOICE on the big read is the icon alone: four worded buttons pushed EXIT off a phone held sideways */
 body.table-mode.tm-read #tm-voice { min-width: 48px; padding: 6px 10px; }
 body.table-mode.tm-read #tm-voice .tv-w { display: none; }
+body.table-mode.tm-read #tm-btns.tight { gap: 4px; }
+body.table-mode.tm-read #tm-btns.tight > button { padding-left: 7px !important; padding-right: 7px !important; }
+body.table-mode.tm-read #tm-btns.tighter #tm-view .w { display: none; }
+body.table-mode.tm-read #tm-btns.tighter #tm-view { min-width: 48px; }
+body.table-mode.tm-read #tm-btns.tighter > button { min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
 @media (orientation: landscape) {
   body.table-mode.tm-read #tm-btns { gap: 6px; }
   body.table-mode.tm-read #tm-view, body.table-mode.tm-read #tm-exit, body.table-mode.tm-read #tm-game { padding-left: 9px; padding-right: 9px; }
@@ -3686,6 +3692,10 @@ body.hist-mode #history-panel {
    Landscape has no height to spare (a second row came straight out of the
    table), so there it stays on one row: tighter, with Enlarge as its icon. */
 #canvas-toolbar.two-row > button.btn { white-space: nowrap; }
+#align-cancel { display: none; }
+#canvas-toolbar.aligning > *:not(.undo-btn):not(#align-cancel) { display: none !important; }
+#canvas-toolbar.aligning > #align-cancel { display: inline-flex; align-items: center; min-height: 44px; margin-left: 6px; background: #2a1414; color: #ffb59a; border: 1px solid #7a3a2a; padding: 7px 14px; font-size: 14px; }
+#canvas-toolbar.aligning > .undo-btn { margin-left: auto; }
 @media (orientation: portrait) {
   #canvas-toolbar.two-row > div[style*="flex:1"] { display: block !important; flex: 0 0 100% !important; height: 0; }
   #canvas-toolbar.two-row > .undo-btn { margin-left: auto; }
@@ -3760,7 +3770,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.20.0550</span>
+    <span id="app-ver" hidden>· V12.21.0506</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -4199,6 +4209,7 @@ body.hist-mode #history-panel {
       <div class="icon-btn undo-btn" title="Undo last mark" aria-label="Undo last mark" role="button" onclick="undoMark()">↩<span class="tb-word2">&nbsp;Undo</span></div>
       <div class="icon-btn" title="Clear all marks" onclick="clearMarks()">⊘</div>
       <div class="icon-btn" title="Discard frame" onclick="discardFrame()">✕</div>
+      <button class="btn" id="align-cancel" onclick="cancelAlign()">&#10005; Cancel</button>
     </div>
 
     <!-- CANVAS -->
@@ -6621,6 +6632,7 @@ function loadImageFile(file) {
    CANVAS RENDER
 ═══════════════════════════════════════════ */
 function renderCanvas() {
+  updateAlignChrome();   // a new photo or a reset clears aligning without saying so
   if (typeof sotdLive === 'function' && !sotdLive()) sotdHide();   // SHOT OF THE DAY: its box goes with its table
   try { assignBallLabels(); } catch (_) {}
   if (typeof updateScanSteps === 'function') updateScanSteps();
@@ -8087,6 +8099,19 @@ function dlRailNumber(rail, p) {
    matters, and a bank that needs a 90-degree cut is not a shot. That check
    is the only thing added here.                                          */
 
+/* SIDE POCKET ENTRY (Dec 21 2026): a ball running nearly along the rail cannot
+   drop in a side pocket - its mouth closes as the angle flattens. The lesson
+   drew banks into a side pocket 8.7 degrees off the rail. Same rule as the Scan
+   engine's room for error (aimMargin): the mouth is 2.22 balls wide, open as
+   the cosine of the angle in, so a ball needs cos >= 2 / 4.44 (about 27 degrees
+   or more off the rail). */
+var DL_SIDE_COS = 2 / 4.44;
+function dlIsSide(pk) { return !!pk && Math.abs(pk.x - dlX(4)) < 1 && (pk.y === DL_Y0 || pk.y === DL_Y1); }
+function dlSideOk(a, pk) {
+  if (!dlIsSide(pk)) return true;
+  var dx = pk.x - a.x, dy = pk.y - a.y, L = Math.hypot(dx, dy) || 1;
+  return Math.abs(dy) / L >= DL_SIDE_COS;
+}
 function dlBankShots() {
   if (!_dlCue || !_dlObj) return [];
   var out = [], rails = ['top', 'bottom', 'left', 'right'];
@@ -8118,6 +8143,7 @@ function dlBankShots() {
          layouts hit a pocket mouth (no cushion there) or would have dropped
          the ball in a different pocket on the way. */
       if (dlRailNumber(rails[ri], hit).pocket) continue;
+      if (!dlSideOk(hit, pk)) continue;
       if (dlCrossesPocket(_dlObj, hit)) continue;
       var _via = dlCrossesPocket(hit, pk); if (_via && _via !== pk) continue;
       /* Both legs clear, and the cue's path to the ghost clear. */
@@ -8403,6 +8429,7 @@ function dlObjectPath(fromHit) {
   for (i = 0; i < pk.length; i++) {
     var t = (pk[i].x - _dlObj.x) * dx + (pk[i].y - _dlObj.y) * dy;   // along the ray
     if (t <= 0 || t > tBest + DL_POCKET) continue;
+    if (!dlSideOk(_dlObj, pk[i])) continue;          // too flat to drop in a side pocket: it rolls on
     var px = _dlObj.x + dx * t, py = _dlObj.y + dy * t;
     var miss = Math.hypot(pk[i].x - px, pk[i].y - py);               // perpendicular miss
     if (miss < DL_POCKET && t < pottedT) { potted = pk[i]; pottedT = t; }
@@ -8568,7 +8595,7 @@ function dlKickPath(rails, target) {
     var last = pts[pts.length - 2], ex = target.x - last.x, ey = target.y - last.y, eL = Math.hypot(ex, ey) || 1;
     var cs = (ex * target.ux + ey * target.uy) / eL;
     cut = Math.round(Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI);
-    cutBad = cs < 0.17;
+    cutBad = cs < 0.17 || !dlSideOk(_dlObj, target.pocket);
     objBlocked = dlSegBlocked(_dlObj, target.pocket);
     /* A red running along the rail into a corner passes over the side pocket
        on the way - and can drop there first (0.6% of clean pot routes). */
@@ -9345,7 +9372,11 @@ function dlRender() {
 
   var eq = document.getElementById('dl-eq');
   if (eq) {
-    if (!best && gh) {
+    if (!best && gh && !dlSideOk(_dlObj, gh.pocket)) {
+      eq.className = 'dl-eq bad';
+      eq.innerHTML = '<div class="warn">The red can\u2019t drop in ' + gh.pocket.name +
+                     ' from where it sits \u2014 it would come in too flat along the rail. Try another pocket, or move a ball.</div>';
+    } else if (!best && gh) {
       eq.className = 'dl-eq bad';
       eq.innerHTML = '<div class="warn">No kick of up to three cushions makes it in ' + gh.pocket.name +
                      ' from here \u2014 the cut would be too thin. Try another pocket, or move a ball.</div>';
@@ -9815,9 +9846,15 @@ function rebuildFromCorners() {
   // Photos often don't show the whole table — only create pockets that are
   // actually inside the frame (small tolerance for pockets right on the edge).
   let placed = 0;
+  /* ONE POCKET A PLACE (Dec 21 2026): a pocket placed by hand (the sample and
+     Shot of the day draw their table and mark its six holes) is not doubled
+     by the box's own - the sample showed 12 rings and "+ Pocket" said
+     "Pocket 12 of 6". */
+  const hand = marks.filter(m => m.type === 'pocket' && !m.fromBox);
   const add = (x,y) => {
     const fx = x/W, fy = y/H, tol = 0.02;
     if (fx < -tol || fx > 1+tol || fy < -tol || fy > 1+tol) return;
+    if (hand.some(h => Math.hypot((h.fx - fx) * W, (h.fy - fy) * H) < 0.05 * Math.max(W, H))) { placed++; return; }
     marks.push({ type:'pocket', fx: Math.max(0,Math.min(1,fx)), fy: Math.max(0,Math.min(1,fy)), fromBox:true });
     placed++;
   };
@@ -10367,7 +10404,7 @@ function autoAlignTable() {
     C.forEach((c, idx) => marks.push({ type:'corner', idx, fx:c.fx, fy:c.fy, _auto:true }));
     window._tLongFlip = false;          // a fresh alignment starts from the app's own guess
     rebuildFromCorners();
-    renderCanvas(); hideSuggestion();
+    renderCanvas(); hideSuggestion(); autoReread();
     var _pc = window._alignPlaced ? window._alignPlaced() : 6;
     setStatus('\u2728 Table found \u2014 '+_pc+' pocket'+(_pc===1?'':'s')+' placed. Drag any corner to fine-tune, or \ud83d\udcd0 Align Table to redo by hand.','live');
   } catch (e) {
@@ -10430,8 +10467,15 @@ function halfAlignCorners(dst) {
   if (!past(dst[3], dst[0], nl) || !past(dst[2], dst[1], nr)) return null;
   return [dst[0], dst[1], nr, nl];
 }
+/* CANCEL ALIGN (Dec 21 2026): lining up by hand wiped the pockets and hid the
+   whole toolbar, so there was no way back but AUTO or a new photo. The table
+   as it was is kept until the four taps are done; ✕ Cancel (and Undo past the
+   first corner) puts it back. */
+var _alignBak = null;
 function startAlign() {
   if (!sourceImg) { setStatus('Take or upload a photo first','warn'); return; }
+  if (!aligning) _alignBak = { img: sourceImg, m: JSON.parse(JSON.stringify(marks.filter(m => m.type === 'corner' || m.type === 'pocket'))),
+    H: window._tableH, hf: window._tHf, hinv: window._tHinv, cl: window._tCanonLong, fl: window._tLongFlip };
   _alignHalf = false;
   // Option A: aligning starts a clean slate — old pockets and any old box go.
   marks = marks.filter(m => m.type !== 'corner' && m.type !== 'pocket');
@@ -10439,12 +10483,26 @@ function startAlign() {
   aligning = true;
   updateAlignChrome();
   renderCanvas(); hideSuggestion();
-  setStatus('Align: tap the table\'s TOP-LEFT corner (1 of 4). Only part of the table in your photo? Use \uFF0B Pocket instead.','gold');
+  setStatus('Align: tap the table\'s TOP-LEFT corner (1 of 4). \u2715 Cancel keeps the table as it was.','gold');
 }
-// Hide the canvas toolbar while aligning so nothing distracts from corner taps.
+function cancelAlign() {
+  if (!aligning) return;
+  var b = _alignBak; _alignBak = null;
+  marks = marks.filter(m => m.type !== 'corner' && m.type !== 'pocket');
+  if (b && b.img === sourceImg) {
+    marks = marks.concat(b.m);
+    window._tableH = b.H; window._tHf = b.hf; window._tHinv = b.hinv; window._tCanonLong = b.cl; window._tLongFlip = b.fl;
+  }
+  aligning = false; _alignHalf = false;
+  updateAlignChrome(); renderCanvas();
+  setStatus('Alignment cancelled \u2014 the table is as it was', '');
+  autoReread();
+}
+// While aligning only Undo and Cancel show in the photo toolbar (a class, so
+// the buttons' own inline display is left alone).
 function updateAlignChrome() {
   var b = document.getElementById('canvas-toolbar');
-  if (b) b.style.display = aligning ? 'none' : 'flex';
+  if (b) b.classList.toggle('aligning', !!aligning);
 }
 // One-tap pocket drop (works in Simple, no digging into Advanced). Lands near the
 // top rail; the user drags it onto the real pocket with the zoom mini-map.
@@ -12366,7 +12424,13 @@ function nextBallType(m) {
   if (m.type === 'cue')    return 'obj';
   return 'obj';
 }
+/* QUIET PHOTO (Dec 21 2026): the sample, Shot of the day and Practice buttons
+   sit where the photo then appears, so the second tap of a double tap landed
+   on the new photo and added a ball. Taps on it are ignored for a moment. */
+var _photoQuietUntil = 0;
+function photoQuiet() { _photoQuietUntil = Date.now() + 500; }
 function handleTap(fx, fy) {
+  if (Date.now() < _photoQuietUntil) return;
   const R = Math.max(9, Math.min(canvas.width, canvas.height) * 0.027);
   const tapX = fx*canvas.width, tapY = fy*canvas.height;
   const englishEl = document.getElementById('english-toggle');
@@ -12438,7 +12502,7 @@ function handleTap(fx, fy) {
         m._lowFlash = Date.now();
         setTimeout(function(){ delete m._flash; delete m._lowFlash; if (sourceImg) renderCanvas(); }, 1300);
         try { playChime(); } catch(_) {}
-        renderCanvas(); hideSuggestion(); syncLowestBallBtn();
+        renderCanvas(); hideSuggestion(); syncLowestBallBtn(); autoReread();
         setStatus('\u2705 Lowest ball set \u2014 tap \u201cPotted \u2014 Next Ball\u201d when it\u2019s gone. No need to tap it again.','live');
         return;
       }
@@ -12587,7 +12651,7 @@ canvas.addEventListener('pointerdown', function(e) {
   const fx0 = (e.clientX - rect.left) / rect.width, fy0 = (e.clientY - rect.top) / rect.height;
   if (fx0 < -0.03 || fx0 > 1.03 || fy0 < -0.03 || fy0 > 1.03) return;   // a touch on the dark bar beside the picture
   const fx = clamp01(fx0), fy = clamp01(fy0);
-  if (sotdLive() && _sotd.stage) { sotdTap(fx, fy); return; }   // SHOT OF THE DAY: picking, not marking
+  if (sotdLive() && _sotd.stage) { if (Date.now() >= _photoQuietUntil) sotdTap(fx, fy); return; }   // SHOT OF THE DAY: picking, not marking
 
   // ALIGN MODE: taps drop the 4 table corners in order (TL, TR, BR, BL).
   if (aligning) {
@@ -12625,6 +12689,7 @@ canvas.addEventListener('pointerdown', function(e) {
       } else {
         setStatus('✓ Table aligned — '+_pc+' pocket'+(_pc===1?'':'s')+' placed'+(_pc<6?' (rest are outside the photo — add any by hand in Advanced)':'')+'. Drag any corner to fine-tune.','live');
       }
+      autoReread();
     } else {
       const names = ['TOP-LEFT','TOP-RIGHT','BOTTOM-RIGHT','BOTTOM-LEFT'];
       renderCanvas();
@@ -13931,8 +13996,10 @@ function makeThumb() {
     t.height = Math.max(1, Math.round(THUMB_W * ar));
     var g = t.getContext('2d');
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    // the MAIN canvas already holds the photo plus every line and marker
-    g.drawImage(canvas, 0, 0, t.width, t.height);
+    /* CLEAN SAVES (Dec 21 2026): the photo alone, as the canvas frames it. A
+       saved picture with the lines drawn in got them drawn AGAIN on top when
+       it was opened, and could not be read again. */
+    g.drawImage(sourceImg, 0, 0, t.width, t.height);
     return t.toDataURL('image/jpeg', 0.82);
   } catch (e) { return null; }
 }
@@ -13958,7 +14025,7 @@ function saveCurrentShot() {
     detail = n + ' ball' + (n === 1 ? '' : 's') + ' marked';
   }
   shotHistory.unshift({ t: Date.now(), title: title, detail: detail, thumb: thumb,
-                        game: gameMode, marks: JSON.parse(JSON.stringify(marks)) });
+                        game: gameMode, marks: JSON.parse(JSON.stringify(marks)), clean: 1 });
   while (shotHistory.length > HIST_MAX) shotHistory.pop();
   if (persistHistory()) setStatus('Saved \u2014 ' + shotHistory.length + ' of ' + HIST_MAX + ' kept', 'live');
   renderHistory();
@@ -14037,6 +14104,7 @@ function openHistory() {
   if (p) p.scrollTop = 0;
 }
 function closeHistory() {
+  histClearDisarm();
   document.body.classList.remove('hist-mode');
   setPageTitle('SCAN & READ');
   closeHub();                // entered from Scan & Read, so return there
@@ -14117,13 +14185,18 @@ function restoreShot(i) {
   var im = new Image();
   im.onload = function(){
     sourceImg = im;
-    marks = it.marks ? JSON.parse(JSON.stringify(it.marks)) : [];
-    /* The thumbnail is a FLATTENED picture - photo plus lines already drawn in.
-       The homography cannot be rebuilt from it, so alignment is cleared rather
-       than left pointing at geometry that no longer matches. */
+    /* A clean save (the photo alone) is read again in full: its corners rebuild
+       the table exactly, as they are fractions of the picture. A save from
+       before is a FLATTENED picture - photo plus lines already drawn in - so it
+       is shown as it was saved, with nothing drawn over it a second time. */
+    var clean = it.clean === 1;
+    marks = clean && it.marks ? JSON.parse(JSON.stringify(it.marks)) : [];
+    if (it.game === '8ball' || it.game === '9ball' || it.game === 'straight') { if (clean && it.game !== gameMode) quickSetGame(it.game); }
     window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
+    aligning = false; _alignHalf = false; _pickingLowest = false; _awaitingPocket = false; _sampleMode = false;
     hideSuggestion();
     if (typeof renderCanvas === 'function') renderCanvas();
+    if (clean && marks.filter(function (m) { return m.type === 'corner'; }).length === 4) { try { rebuildFromCorners(); } catch (_) {} }
     /* The canvas starts display:none and only the capture/upload/sample paths
        ever unhide it. Without this, restore painted the photo into a hidden
        element and the "Your photo shows up here" placeholder stayed up, so
@@ -14134,9 +14207,10 @@ function restoreShot(i) {
     document.body.classList.remove('hist-mode');   // land on Scan & Read...
     setPageTitle('SCAN & READ');
     closeHub();                                     // ...not the hub (closeHistory would re-open it)
-    setStatus('Restored \u2014 a saved picture, so re-align if you need the diamonds', 'gold');
+    setStatus(clean ? 'Saved read opened' : 'An older save \u2014 shown as it was saved', 'gold');
     var c = document.getElementById('canvas-card');
     if (c) try { c.scrollIntoView({behavior:'smooth', block:'center'}); } catch(_) {}
+    if (clean && marks.some(function (m) { return m.type === 'cue'; })) { try { suggestShot(); } catch (_) {} }
   };
   im.onerror = function(){ setStatus('That saved read couldn\u2019t be opened', 'warn'); };
   im.src = it.thumb;
@@ -14149,8 +14223,24 @@ function deleteShot(i) {
   setStatus('Removed', 'gold');
 }
 
+/* Two taps (Dec 21 2026): one tap on the bin deleted every saved read. The
+   first now asks "Delete all?" for 4 s, as Past matches' CLEAR ALL does. */
+var _histClearArm = 0, _histClearT = null;
+function histClearDisarm() {
+  _histClearArm = 0; clearTimeout(_histClearT);
+  var b = document.getElementById('hist-clear');
+  if (b) { b.innerHTML = '&#128465;'; b.classList.remove('arm'); b.setAttribute('aria-label', 'Clear all'); }
+}
 function clearHistory() {
   if (!shotHistory.length) return;
+  if (!_histClearArm || Date.now() - _histClearArm > 4000) {
+    _histClearArm = Date.now();
+    var b = document.getElementById('hist-clear');
+    if (b) { b.textContent = 'Delete all?'; b.classList.add('arm'); b.setAttribute('aria-label', 'Tap again to delete every saved read'); }
+    clearTimeout(_histClearT); _histClearT = setTimeout(histClearDisarm, 4000);
+    return;
+  }
+  histClearDisarm();
   shotHistory = [];
   try { localStorage.removeItem(HIST_KEY); } catch (e) {}
   renderHistory(); refreshHubState();
@@ -15055,6 +15145,7 @@ function eyeBreakRows(mode, typed) {
 var _eyeFaint = false;
 function eyeStop(how) {
   if (_eyeRun) { clearTimeout(_eyeRun); _eyeRun = null; }
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}   // Stop / ✕ silence the voice too (Dec 21 2026)
   _eyeFaint = false;
   eyeListen(false); eyeMeterOff();
   try { releaseWakeLock(); } catch (_) {}
@@ -15402,7 +15493,9 @@ function eyeExtras(line, rows) {
     var st = eyeHistFind(h, 1, function (x) { return same(x) && !x.s && x.e === cur.e && x.c === cur.c; });
     if (st && line >= 0) {
       var d = st.L - line;
+      /* d < 0 = BETTER down on a shot (Dec 21 2026: it said "as well as"). */
       notes.push(d > 0 ? 'Down on a shot you read ' + eyeLines(d) + ' bigger than standing (20/' + EYE_LINES[line] + ' against 20/' + EYE_LINES[st.L] + ').'
+        : d < 0 ? 'Down on a shot you read ' + eyeLines(-d) + ' smaller than standing (20/' + EYE_LINES[line] + ' against 20/' + EYE_LINES[st.L] + ').'
         : 'Down on a shot you read as well as standing (20/' + EYE_LINES[st.L] + ').');
     } else if (!st) notes.push('Do the test standing too, to compare.');
   }
@@ -15853,7 +15946,9 @@ function liveUI() {
   /* the answer card */
   var card = document.getElementById('lv-ans');
   if (card) {
-    var a = _lvAns;
+    /* Not while the table is marked by hand (Dec 21 2026): a pocket under the
+       card could not be tapped - the tap opened the full read. */
+    var a = _lvTap ? null : _lvAns;
     card.classList.toggle('show', !!a);
     card.classList.toggle('more', !!(a && a.full));
     if (a) {
@@ -16418,6 +16513,24 @@ function livePots(now) {
   if (!cbReady() || !_lvSnap) return [];
   var count = function (arr) { var n = [0, 0, 0, 0]; arr.forEach(function (b) { n[b.k]++; }); return n; };
   var before = count(_lvSnap), after = count(now), R = BALL_R(), pk = cbPockets(), out = [];
+  /* THE CUE BALL FOUND AGAIN (Dec 21 2026, a false "Scratch" on Drill 1 at 17 s found in the play-test): a struck
+     cue ball can outrun its outline and come back as a NEW one read as a stripe - the count is a cue ball short and
+     the lost outline, heading for a side pocket, was called a scratch. With the cue ball short, the cue ball's own
+     outline now read as something else, or a new outline that has been read as the cue ball at least once (of a kind
+     with more new outlines than lost ones - balls do not appear mid-shot), counts as the cue ball. */
+  if (after[0] < before[0]) {
+    var inNow = {}, inSnap = {}, lost = [0, 0, 0, 0], fresh = [0, 0, 0, 0];
+    now.forEach(function (b) { inNow[b.id] = true; });
+    _lvSnap.forEach(function (b) { inSnap[b.id] = b.k; if (!inNow[b.id]) lost[b.k]++; });
+    now.forEach(function (b) { if (!(b.id in inSnap)) fresh[b.k]++; });
+    now.filter(function (b) {
+      if (b.k === 0) return false;
+      if (b.id in inSnap) return inSnap[b.id] === 0;
+      var t = null; _lvTracks.forEach(function (q) { if (q.id === b.id) t = q; });
+      if (!t || !(t.hist[0] > 0) || fresh[b.k] <= lost[b.k]) return false;
+      fresh[b.k]--; return true;
+    }).slice(0, before[0] - after[0]).forEach(function (b) { after[b.k]--; after[0]++; });
+  }
   [0, 1, 2, 3].forEach(function (k) {
     var budget = before[k] - after[k];
     if (budget <= 0) return;
@@ -17266,6 +17379,7 @@ var SB_ORDER = ['8ball', '9ball', '10ball', 'straight', 'onepocket', 'bank'];
 var sbGame = null;          // set on first visit from the reader's game
 var sbRace = {};            // the player's own targets, per game
 var _sbHist = [];           // snapshots for UNDO
+var _sbSnapGame = null;     // the game a snapshot is taken for, while sbPickGame switches
 var _sbWinShown = false;    // the winner screen shows once per win
 var _sbWinRec = null;       // id of the saved record of the match on the board, once won
 function sbDef() { return SB_GAMES[sbGame] || SB_GAMES['8ball']; }
@@ -17294,8 +17408,11 @@ function sbHeadline() {
 /* UNDO. A tap at a bar table is easy to get wrong, and the board is the only
    record of the match, so every change can be taken back. */
 function sbSnap() {
+  /* k: the game the snapshot belongs to (UNDO FIX, Dec 21 2026): undo after
+     a game change put the old scores under the NEW game's race, called the
+     finished match not won and deleted its record from Past matches. */
   _sbHist.push(JSON.stringify({ p: players, a: activePlayer, g: groupFilter, f: (typeof _foulStreak === 'number') ? _foulStreak : 0,
-                               w: _sbWinShown, r: _sbWinRec }));
+                               w: _sbWinShown, r: _sbWinRec, k: _sbSnapGame || sbGame }));
   if (_sbHist.length > 60) _sbHist.shift();
 }
 function sbUndo() {
@@ -17303,6 +17420,7 @@ function sbUndo() {
   var s = JSON.parse(_sbHist.pop());
   for (var i = 0; i < 2; i++) Object.assign(players[i], s.p[i]);
   activePlayer = s.a; groupFilter = s.g;
+  if (s.k && SB_GAMES[s.k]) sbGame = s.k;
   if (typeof _foulStreak === 'number') _foulStreak = s.f;
   _sbCloseOverlays();
   /* PAST MATCHES: the match this undo steps back over is no longer won, so
@@ -17423,7 +17541,10 @@ function openSbSetup() {
   var w = document.createElement('div');
   w.id = 'sb-setup'; w.className = 'sb-rn';
   document.body.appendChild(w);
-  w.onclick = function (e) { if (e.target === w) _sbCloseOverlays(); };
+  /* A tap outside closes it like DONE: a race lowered past a score wins now
+     (RACE FIX, Dec 21 2026 - it closed silently and the NEXT tap, any tap,
+     crowned the winner on a score the match never ended on). */
+  w.onclick = function (e) { if (e.target === w) sbSetupDone(); };
   sbRenderSetup();
 }
 function sbRenderSetup() {
@@ -17464,8 +17585,9 @@ function sbRules() { _sbCloseOverlays(); toggleRules(); }
 function sbPickGame(k) {
   if (!SB_GAMES[k] || k === sbGame) return;
   var started = players.some(function (x) { return x.score || x.racks || x.fouls || (x.group && x.group !== 'all'); });
+  var was = sbGame;
   sbGame = k;
-  if (started) sbNewMatch(); else { _sbWinShown = false; _sbWinRec = null; saveSettings(); renderScoreboard(); }
+  if (started) { _sbSnapGame = was; try { sbNewMatch(); } finally { _sbSnapGame = null; } } else { _sbWinShown = false; _sbWinRec = null; saveSettings(); renderScoreboard(); }
   if (!document.getElementById('sb-setup')) openSbSetup(); else sbRenderSetup();
 }
 /* Lowering the race to or below a player's score wins the match - say so
@@ -18110,6 +18232,7 @@ function buildSampleTableImage() {
 function startSampleShot() {
   const img = new Image();
   img.onload = function() {
+    photoQuiet();
     if (typeof cameraOn !== 'undefined' && cameraOn && typeof stopCamera === 'function') stopCamera();
     sourceImg = img; photoCheck(null); marks = []; aligning = false;
     window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
@@ -18247,6 +18370,7 @@ function startShotOfDay(pracSeed) {
   var prac = typeof pracSeed === 'string' && pracSeed.length > 0;
   var day = sotdDay(), img = new Image();
   img.onload = function () {
+    photoQuiet();
     if (typeof cameraOn !== 'undefined' && cameraOn && typeof stopCamera === 'function') stopCamera();
     sourceImg = img; photoCheck(null); marks = []; aligning = false;
     window._tableH = null; window._tHf = null; window._tHinv = null; window._tCanonLong = null; window._tLongFlip = false;
@@ -18406,7 +18530,8 @@ function quickSetGame(mode) {
     var oc = p.getAttribute('onclick') || '';
     if (oc.indexOf("setGame('" + mode + "'") !== -1) pill = p;
   });
-  setGame(mode, pill);
+  _quickSetting = true;
+  try { setGame(mode, pill); } finally { _quickSetting = false; }
   updateQuickModeRow();
 }
 function updateQuickModeRow() {
@@ -18416,7 +18541,14 @@ function updateQuickModeRow() {
   if (sr) sr.style.display = (gameMode === 'straight') ? 'block' : 'none';
   if (typeof syncPlayersUI === 'function') syncPlayersUI();
 }
+/* ANSWER STAYS (Dec 21 2026): in Simple there is no Suggest button, so a change
+   that hides the answer must read again - a game picked in Quick Setup, Undo,
+   the lowest ball set, the table found or lined up. Before, the answer went and
+   nothing brought it back. The 🎱 picker re-reads itself (_quickSetting). */
+var _quickSetting = false;
+function sugIsUp() { var s = document.getElementById('suggestion'); return !!(s && s.classList.contains('show')); }
 function setGame(mode,el) {
+  var _wasUp = sugIsUp();
   _modeChosen = true;
   _pickingLowest = false;
   if (mode !== '9ball') { marks.forEach(function(m){ delete m._mustHit; }); if (sourceImg) renderCanvas(); }
@@ -18435,6 +18567,7 @@ function setGame(mode,el) {
   if (el) el.classList.add('active'); hideSuggestion();
   updateGroupFilterVisibility();
   saveSettings();
+  if (_wasUp && !_quickSetting && sourceImg && marks.some(function (x) { return x.type === 'cue'; })) { try { suggestShot(); } catch (_) {} }
 }
 
 var groupFilter = 'all'; // 'all' | 'solids' | 'stripes'
@@ -18581,12 +18714,19 @@ function undoMark() {
     // Mid-alignment: undo removes the last placed corner (or exits align mode).
     const cs = marks.filter(m=>m.type==='corner');
     if (cs.length) { marks.splice(marks.indexOf(cs[cs.length-1]), 1); }
-    if (!marks.some(m=>m.type==='corner')) { aligning = false; updateAlignChrome(); setStatus('Alignment cancelled',''); }
+    if (!marks.some(m=>m.type==='corner')) { cancelAlign(); return; }
     else setStatus('Corner removed — '+marks.filter(m=>m.type==='corner').length+' of 4 placed','gold');
     if (sourceImg) renderCanvas(); hideSuggestion();
     return;
   }
-  if (!marks.length) return;
+  if (!marks.length) {
+    var cb = _clearBak; _clearBak = null;
+    if (cb && cb.img === sourceImg) {
+      marks = cb.m; window._tableH = cb.H; window._tHf = cb.hf; window._tHinv = cb.hinv; window._tCanonLong = cb.cl; window._tLongFlip = cb.fl;
+      renderCanvas(); setStatus('Marks brought back', 'gold'); autoReread();
+    }
+    return;
+  }
   const last = marks[marks.length-1];
   if (last.type === 'corner' || last.fromBox) {
     // Undoing the alignment: remove the whole box + its auto-pockets as one unit,
@@ -18598,15 +18738,17 @@ function undoMark() {
     marks.pop();
     setStatus(marks.length?marks.length+' mark(s) remaining':'All marks removed','');
   }
-  if (sourceImg) renderCanvas(); hideSuggestion();
+  if (sourceImg) renderCanvas(); hideSuggestion(); autoReread();
 }
 
+var _clearBak = null;   // what ⊘ cleared, so ↩ Undo can bring it back (Dec 21 2026)
 function clearMarks() {
+  if (marks.length) _clearBak = { img: sourceImg, m: JSON.parse(JSON.stringify(marks)), H: window._tableH, hf: window._tHf, hinv: window._tHinv, cl: window._tCanonLong, fl: window._tLongFlip };
   marks=[]; aligning=false; window._tableH=null; window._tHf=null; window._tHinv=null; window._tCanonLong=null; window._tLongFlip=false;
   _pickingLowest=false; window._pendingPocketRemove=null;
   if (sourceImg) renderCanvas(); hideSuggestion();
   document.getElementById('detections-box').classList.remove('show');
-  setStatus('Marks cleared','');
+  setStatus('Marks cleared \u2014 \u21a9 Undo brings them back','');
 }
 
 function discardFrame() {
@@ -19351,6 +19493,7 @@ function tmFit() {
     st.setProperty('--tm-vh', Math.round(Math.max(160, Math.min(H - lt - mh - ph - bh, W / a))) + 'px');
     st.setProperty('--tm-bh', bh + 'px');
   }
+  _tmFitBtns();
 }
 (function () {
   var q = false, go = function () {
@@ -19409,6 +19552,20 @@ function tableModeUnmute() {
    player changes it back or leaves Table Mode. */
 /* Keep the big title to two lines: shrink it a step at a time until it fits,
    and never below the 26px the distance check demands. */
+/* THE BUTTONS ON ONE ROW SIDEWAYS (Dec 21 2026): on Adam's S25 with its camera
+   strip the big read's four buttons needed 323px of 314, so ✕ EXIT wrapped to a
+   row of its own, 11px off the bottom. Tighter first; then LIVE VIEW / SHOW
+   READ keep only their icon. */
+function _tmFitBtns() {
+  var b = document.getElementById('tm-btns'), x = document.getElementById('tm-exit'), v = document.getElementById('tm-view');
+  if (!b || !x || !v) return;
+  b.classList.remove('tight', 'tighter');
+  if (!document.body.classList.contains('tm-read')) return;
+  var bad = function () { return x.getBoundingClientRect().bottom > window.innerHeight - 1 ||
+    (window.innerWidth > window.innerHeight && x.offsetTop > v.offsetTop + 4); };
+  if (bad()) b.classList.add('tight');
+  if (bad()) b.classList.add('tighter');
+}
 function _tmFitTitle() {
   var t = document.getElementById('tm-title');
   if (!t) return;
@@ -19509,8 +19666,13 @@ function updateTableBanner() {
   var elL = document.getElementById('tm-conf-lbl');
   var elV = document.getElementById('tm-view');
   if (!w) {
-    elT.textContent = window._rackedNow ? 'Break first' : 'Looking for a shot\u2026';
-    elA.textContent = window._rackedNow ? 'The balls are racked. Break, let them settle, and I\u2019ll read the table.' : 'Keep the whole table in view.';
+    /* Balls read but no cue ball (Dec 21 2026): it said "Keep the whole table in
+       view" with the whole table in view. A tap on the picture reads again. */
+    var _noCue = !window._rackedNow && sourceImg && !marks.some(function (m) { return m.type === 'cue'; }) &&
+                 marks.some(function (m) { return m.type === 'obj' || m.type === 'stripe' || m.type === 'eight'; });
+    elT.textContent = window._rackedNow ? 'Break first' : _noCue ? 'No cue ball found' : 'Looking for a shot\u2026';
+    elA.textContent = window._rackedNow ? 'The balls are racked. Break, let them settle, and I\u2019ll read the table.'
+      : _noCue ? 'Is the white ball in view? Tap the picture to read again.' : 'Keep the whole table in view.';
     elC.textContent = '\u2013'; elC.style.color = '';
     var elR0 = document.getElementById('tm-room'); if (elR0) elR0.textContent = '';
     if (elL) { elL.textContent = 'DIFFICULTY'; elL.style.color = ''; }
@@ -19538,10 +19700,11 @@ function updateTableBanner() {
   } catch (_) {}
   if (elV) {
     elV.style.display = 'inline-flex';
-    elV.innerHTML = _tmLive ? '&#127919; SHOW READ' : '&#128247; LIVE VIEW';
+    elV.innerHTML = _tmLive ? '&#127919;<span class="w">&nbsp;SHOW READ</span>' : '&#128247;<span class="w">&nbsp;LIVE VIEW</span>';
   }
   document.body.classList.toggle('tm-read', !_tmLive);
   _tmFitTitle();          // the class decides the size, so measure after it
+  _tmFitBtns();
 
   speakShot(buildSpokenSummary());   // silent unless chime-toggle is on
 }
@@ -21682,7 +21845,7 @@ try {
 <div id="history-panel" role="dialog" aria-label="Shot history">
   <div id="hist-rail">
     <h2>SHOT HISTORY</h2>
-    <button class="x-btn" onclick="clearHistory()" aria-label="Clear all" title="Clear all">&#128465;</button>
+    <button class="x-btn" id="hist-clear" onclick="clearHistory()" aria-label="Clear all" title="Clear all">&#128465;</button>
     <button class="x-btn" onclick="closeHistory()" aria-label="Close">&#10005;</button>
   </div>
   <div class="hist-list" id="hist-list"></div>

@@ -110,6 +110,7 @@ body.port #power{right:0;top:58px;bottom:70px;width:54px}
 /* JUMP ARC: the pull that clears, green on the power bar; the side view of the hop */
 #pJump{position:absolute;inset:0;pointer-events:none}
 #pJump i{position:absolute;left:0;right:0;background:rgba(79,209,106,.42);border-top:2px solid #6fe08a;border-bottom:2px solid #6fe08a;box-sizing:border-box}
+#pTrack.jband #pKnob{left:5px;right:5px}   /* JUMP BAND FIX: with the green band up the knob is narrower, so the band still shows either side of it while pulling */
 #jArc{position:absolute;z-index:3;width:min(236px,60vw);height:100px;border-radius:12px;background:rgba(10,8,6,.74);border:1px solid rgba(227,181,74,.5);pointer-events:none}
 body.port #jArc{left:8px;bottom:78px}
 body.land #jArc{left:66px;bottom:8px;width:214px;height:92px}
@@ -4264,6 +4265,9 @@ const R3 = (function () {
       S.menuSpin += dt * 0.07; const a = S.menuSpin;
       tmpP.set(Math.cos(a) * 330, 95, Math.sin(a) * 270); tmpL.set(0, 0, 0); return;
     }
+    // BALL IN HAND FIX: while the finger is placing the cue ball the camera holds still, so the ball stays under the finger (the
+    // shot view followed the ball and it ran away: a 40px move sent it 41-47 cm); once the finger lifts the camera eases to it
+    if (G.drag && G.drag.type === 'cue' && G.state === 'aim') { tmpP.copy(c.pos); tmpL.copy(c.look); tmpU.copy(c.up); return; }
     const cb = G.sim.cue();
     let mode = c.mode;
     const myShot = G.human && (G.state === 'aim' || G.state === 'stroke');
@@ -6845,7 +6849,7 @@ const Cue = {
   },
   close(resume) {
     if (!this.on) return; this.on = false; $('cues').classList.add('hidden');
-    if (resume && this.from === 'pause' && Game.state !== 'off') $('pause').classList.remove('hidden');
+    if (resume && this.from === 'pause' && Game.state !== 'off') { $('pause').classList.remove('hidden'); if (UI.pauseRows) UI.pauseRows(); }   // PAUSE ROWS FIX
     else if (resume) Game.paused = false;
   },
   pick(id) {
@@ -8092,8 +8096,10 @@ const UI = {
   // JUMP ARC (Dec 13 2026, Adam: "For trick shots. Needs to be an arch shot gauge/guide")
   jumpBand(w) {   // the pulls that clear, green on the power bar (from Game.jumpWindow)
     const el = $('pJump'); if (!el) return; el.textContent = '';
-    el.classList.toggle('hidden', !(w && w.length)); if (!w) return;
-    for (const [a, b] of w) { const d = document.createElement('i'); d.style.top = (a * 100) + '%'; d.style.height = ((b - a) * 100) + '%'; el.appendChild(d); }
+    el.classList.toggle('hidden', !(w && w.length)); $('pTrack').classList.toggle('jband', !!(w && w.length)); if (!w) return;
+    // JUMP BAND FIX: a pull p puts the knob's middle 13px + p x (the bar less the knob's 26px) down the bar (UI.power, the finger's
+    // pv), so the band is drawn on that scale - drawn on the whole bar it sat up to 13px off the knob (9px at a pull of 0.85)
+    for (const [a, b] of w) { const d = document.createElement('i'); d.style.top = 'calc(13px + ' + a.toFixed(4) + ' * (100% - 26px))'; d.style.height = 'calc(' + (b - a).toFixed(4) + ' * (100% - 26px))'; el.appendChild(d); }
   },
   jumpArc() {   // the hop seen from the side, true to scale along the shot: the cue ball's path, the balls in its way, a verdict
     const cv = $('jArc'), G = Game, gd = G.guide, m = G.mode, trick = !!(m && m.cfg && m.cfg.trick), d = trick ? m.shot : null;   // JUMP SHOTS: no d in a game
@@ -8696,7 +8702,7 @@ Object.assign(UI.acts, {
   two: () => UI.two(),
   freeMenu: () => UI.freeMenu(),
   settings: () => UI.settings(),
-  setBack: () => { $('screen').classList.add('hidden'); if (Game.state !== 'off' && Game.paused) $('pause').classList.remove('hidden'); $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off'); UI.layout(); },   // back to the pause menu
+  setBack: () => { $('screen').classList.add('hidden'); if (Game.state !== 'off' && Game.paused) { $('pause').classList.remove('hidden'); if (UI.pauseRows) UI.pauseRows(); } $('pSound').textContent = 'Sound: ' + (Save.data.settings.sound ? 'On' : 'Off'); UI.layout(); },   // back to the pause menu, its rows set for the room now (PAUSE ROWS FIX)
   help: d => UI.help(d.back),
   trophies: () => UI.trophies(),   // TROPHIES
   backupSave: () => Backup.save(),   // BACKUP
@@ -8745,7 +8751,8 @@ Object.assign(UI.acts, {
   tpRace: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; UI.tp.race = +d.v; UI.two(); },
   tpPts: d => { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; if (RACES14.indexOf(+d.v) >= 0) UI.tp.pts = +d.v; UI.two(); },
   tpPlay: () => {
-    const t = UI.tp; t.n1 = ($('tp1').value || '').trim() || 'Player 1'; t.n2 = ($('tp2').value || '').trim() || 'Player 2';
+    const t = UI.tp, i1 = $('tp1'), i2 = $('tp2');   // REMATCH FIX: from the result screen the name boxes are gone - the names, game and race kept in UI.tp are used
+    if (i1) t.n1 = (i1.value || '').trim() || 'Player 1'; if (i2) t.n2 = (i2.value || '').trim() || 'Player 2';
     const a = { id: 'p1', name: t.n1, kind: 'human', stats: flatStats(70), cue: '#7a1f1f', color: '#a33a2f' }, b = { id: 'p2', name: t.n2, kind: 'human', stats: flatStats(70), cue: '#1f4f7a', color: '#2f6fa3' };
     UI.quitTo = () => UI.two();
     Game.start(new Match({ game: t.game, players: [a, b], raceTo: t.game === '14' ? t.pts || 25 : t.race, firstBreak: 0, jumpable: true }), m => {
@@ -8870,16 +8877,20 @@ function boot() {
   $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; MenuHint.soon(600); });
   // pause menu
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
-  const pause = on => {
-    if (on && Lights.on) { Lights.menu = false; Lights.close(); }   // ☰ over the Lights card: the card goes, the match stays paused
-    Game.paused = on; $('pause').classList.toggle('hidden', !on);
-    if (on) MenuHint.done();   // MENU HINT: the menu has been seen, however it was opened
-    if (on) { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here() || Walk.on);
+  // PAUSE ROWS FIX: the rows are set from the room each time the menu shows - on ☰, and again on Back from Settings or the cue
+  // rack (UI.pauseRows): a room or graphics changed in Settings mid-match left the old room's rows up, and they did nothing
+  const pauseRows = () => { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here() || Walk.on);
       // SHORTCUTS (Dec 13 2026, Adam: "We have short cuts for certain things but not all things"): everything the room has
       // is here as well as where it stands - Lights in 3D, the pool hall's two machines, the dive bar's shuffleboard
       $('pLights').classList.toggle('hidden', !R3.active); $('pShuffle').classList.toggle('hidden', Venue.now !== 'bar');
       $('pHoops').classList.toggle('hidden', Venue.now !== 'hall'); $('pHockey').classList.toggle('hidden', Venue.now !== 'hall');
-      $('pResume').textContent = Walk.on ? 'Back to walking' : 'Resume'; }
+      $('pResume').textContent = Walk.on ? 'Back to walking' : 'Resume'; };
+  UI.pauseRows = pauseRows;
+  const pause = on => {
+    if (on && Lights.on) { Lights.menu = false; Lights.close(); }   // ☰ over the Lights card: the card goes, the match stays paused
+    Game.paused = on; $('pause').classList.toggle('hidden', !on);
+    if (on) MenuHint.done();   // MENU HINT: the menu has been seen, however it was opened
+    if (on) pauseRows();
     else { Darts.close(); Arcade.close(); Cue.close(); Bar.close(); Media.close(); if (Game.state !== 'off') $('screen').classList.add('hidden'); }
   };
   // VENUE MEDIA: the player's songs and video
