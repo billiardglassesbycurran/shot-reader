@@ -80,6 +80,14 @@ self.addEventListener('activate', function (e) {
         if (k !== SHELL_CACHE && k !== RUNTIME_CACHE) return caches.delete(k);
       }));
     })
+    /* a weather answer the worker before this one may have kept (it holds a rough area) goes */
+    .then(function () { return caches.open(SHELL_CACHE); })
+    .then(function (c) {
+      return c.keys().then(function (reqs) {
+        return Promise.all(reqs.filter(function (r) { return /^https:\/\/api\.(weather\.gov|met\.no)\//.test(r.url); })
+                               .map(function (r) { return c.delete(r, { ignoreVary: true }); }));
+      });
+    })
     .then(function () { return caches.open(RUNTIME_CACHE); })
     .then(function (c) {
       /* LOCAL LIBS: the old jsDelivr copies go too, once both local ones are kept */
@@ -105,6 +113,8 @@ self.addEventListener('fetch', function (e) {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   /* the menu's UPDATE check: straight to the site, never kept, never answered from the cache (Dec 11 2026) */
   if (url.searchParams.has('sr-check')) return;
+  /* the game's weather (Dec 22 2026): straight to the weather service. A copy kept here would hold a player's rough area and old weather */
+  if (url.hostname === 'api.weather.gov' || url.hostname === 'api.met.no') return;
 
   /* ── the heavy, stable things: cache first ───────────────────────────── */
   if (isCacheFirst(url)) {

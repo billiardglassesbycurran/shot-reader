@@ -2124,6 +2124,10 @@ body.live-mode #live-mode{ display:flex; }
   background:#0d2430; color:#9fe4ff; border:1px solid #2c4a63;
 }
 #half-align-btn .sub{ opacity:.6; font-weight:400; }
+/* LONG WORDS STAY IN THEIR BUTTONS (Dec 22 2026, the robot player): .btn never wraps, so on a small phone held sideways these
+   ran 7-28px out of theirs, and "Saved - see saved reads" on Adam's S25 too. They take a second line instead. */
+#half-align-btn, #step2-anchor, #unfold-btn, #lowest-ball-btn{ white-space:normal; flex-wrap:wrap; line-height:1.25; text-align:center; column-gap:7px; row-gap:0; }
+#sug-actions .btn{ white-space:normal; line-height:1.2; text-align:center; }
 #sug-actions #sug-true{ background:#2a1e07; color:#ffe08a; border-color:#8a6a2c; }
 #swap-rails-btn{
   width:100%; min-height:44px; font-size:13px; font-weight:600;
@@ -2823,7 +2827,7 @@ body.table-mode.tm-read #tm-exit {
   display: inline-flex !important; margin-top: 0; min-height: 48px; padding: 6px 14px;
   font-size: clamp(13px, 3.6vw, 16px); font-weight: 700;
 }
-body.table-mode.tm-read #tm-mute { margin-top: 0; }
+body.table-mode.tm-read #tm-mute { margin-top: 0; box-sizing: border-box; min-height: 44px; padding: 10px; font-size: 13px; line-height: 22px; white-space: nowrap; }
 /* VOICE on the big read is the icon alone: four worded buttons pushed EXIT off a phone held sideways */
 body.table-mode.tm-read #tm-voice { min-width: 48px; padding: 6px 10px; }
 body.table-mode.tm-read #tm-voice .tv-w { display: none; }
@@ -2832,6 +2836,7 @@ body.table-mode.tm-read #tm-btns.tight > button { padding-left: 7px !important; 
 body.table-mode.tm-read #tm-btns.tighter #tm-view .w { display: none; }
 body.table-mode.tm-read #tm-btns.tighter #tm-view { min-width: 48px; }
 body.table-mode.tm-read #tm-btns.tighter > button { min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+body.table-mode.tm-read #tm-btns.tiniest > button { font-size: 12px !important; letter-spacing: 0; padding-left: 4px !important; padding-right: 4px !important; min-width: 44px; }
 @media (orientation: landscape) {
   body.table-mode.tm-read #tm-btns { gap: 6px; }
   body.table-mode.tm-read #tm-view, body.table-mode.tm-read #tm-exit, body.table-mode.tm-read #tm-game { padding-left: 9px; padding-right: 9px; }
@@ -2844,10 +2849,20 @@ body.table-mode.tm-read #tm-btns.tighter > button { min-height: 44px !important;
      667x375) is limited by BOTH, and sizing off height alone pushed the
      buttons 27px off the bottom of that screen. */
   body.table-mode.tm-read #tm-title { font-size: clamp(26px, min(13.5vh, 6.2vw), 66px); }
-  body.table-mode.tm-read #tm-advice { font-size: clamp(14px, min(5.4vh, 2.6vw), 26px); }
-  body.table-mode.tm-read #tm-key svg { height: clamp(70px, 25vh, 140px); }
-  body.table-mode.tm-read #tm-conf { font-size: clamp(30px, 13vh, 62px); }
+  body.table-mode.tm-read #tm-advice { font-size: clamp(14px, calc(min(5.4vh, 2.6vw) * var(--tmk, 1)), 26px); }
+  body.table-mode.tm-read #tm-key svg { height: calc(clamp(70px, 25vh, 140px) * var(--tmk, 1)); }
+  body.table-mode.tm-read #tm-conf { font-size: calc(clamp(30px, 13vh, 62px) * var(--tmk, 1)); }
   body.table-mode.tm-read #tm-conf-lbl { font-size: clamp(12px, 4.6vh, 20px); }
+  /* MUTED beside the difficulty: under the buttons it ran 22-30px off the bottom of every phone held sideways
+     (Dec 22 2026, the robot player). _tmFitRead shrinks the rest (--tmk) until every button is on the screen. */
+  body.table-mode.tm-read #tm-side { grid-template-columns: auto auto minmax(0, 1fr); }
+  body.table-mode.tm-read #tm-key:empty + #tm-rate { grid-column: 1 / 3; }
+  body.table-mode.tm-read #tm-mute { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; }
+}
+@media (orientation: landscape) and (max-width: 760px) {   /* a narrow column: two short lines */
+  body.table-mode.tm-read #tm-mute { padding: 5px 8px; line-height: 16px; }
+  body.table-mode.tm-read #tm-mute .md { display: none; }
+  body.table-mode.tm-read #tm-mute .mt { display: block; }
 }
 
 /* ═══ SCOREBOARD MODE ════════════════════════════════════════════════
@@ -3737,6 +3752,12 @@ body.hist-mode #history-panel {
   .sticky-action-bar .btn { font-size: 12.5px; padding-left: 5px; padding-right: 5px; min-width: 0; white-space: nowrap; }
   .sticky-action-bar #conf-chip { min-width: 56px !important; }
 }
+@media (max-width: 345px) {   /* a first iPhone SE upright: "Suggest Best Shot" ran 17px off the right edge (Dec 22 2026, the robot player) */
+  .sticky-action-bar { padding-left: 6px; padding-right: 6px; }
+  .sticky-action-bar > div:last-child { gap: 5px !important; }
+  .sticky-action-bar .btn { font-size: 12.5px; padding-left: 5px; padding-right: 5px; min-width: 0; }
+  .sticky-action-bar #conf-chip { min-width: 56px !important; }
+}
 @media (max-width: 384px) {
   #canvas-toolbar { gap: 4px !important; }
   #canvas-toolbar > div[style*="flex:1"] { display: none; }
@@ -3778,7 +3799,7 @@ body.hist-mode #history-panel {
          the Scan page - the logo is on the menu now, and Rules and the Guide are the menu's. Table Mode's
          Rules went too (Dec 10 2026, Adam): Table Mode hides this second row. The version is
          kept, unseen, for the menu's long-press screen numbers (screenInfoShow) and the stamp. -->
-    <span id="app-ver" hidden>· V12.21.0219</span>
+    <span id="app-ver" hidden>· V12.22.0215</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -3892,16 +3913,18 @@ body.hist-mode #history-panel {
        count it maintained itself would drift and quietly lie. The player
        taps, so the number is always right. -->
   <div id="straight-run-row" style="display:none;margin:2px 0 8px">
-    <div style="display:flex;align-items:center;gap:8px">
-      <div style="flex:1;min-width:0">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">   <!-- narrow: the buttons take a row of their own (Reset hung off the screen) -->
+      <div style="flex:2 1 118px;min-width:0">
         <div class="autoscan-label">Score</div>
         <div class="autoscan-desc">+1 a ball potted &middot; &minus;1 a foul</div>
         <div id="foul-streak" style="display:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.6px;margin-top:2px"></div>
       </div>
       <div id="run-count" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;color:var(--gold);min-width:44px;text-align:center;line-height:1">0</div>
-        <button class="btn" onclick="bumpRun(-1)" style="min-width:56px;background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">&minus;1</button>
-      <button class="btn" onclick="bumpRun(1)" style="min-width:60px;background:#0d2e1c;color:#5df0a5;border:1px solid #34c96a">+1</button>
-      <button class="btn" onclick="resetRun()" style="min-width:52px;background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">Reset</button>
+      <div style="display:flex;gap:8px;flex:1 1 184px">
+      <button class="btn" onclick="bumpRun(-1)" style="flex:1 1 auto;min-width:56px;background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">&minus;1</button>
+      <button class="btn" onclick="bumpRun(1)" style="flex:1 1 auto;min-width:60px;background:#0d2e1c;color:#5df0a5;border:1px solid #34c96a">+1</button>
+      <button class="btn" onclick="resetRun()" style="flex:1 1 auto;min-width:52px;background:#2a1414;color:#ff9d7a;border:1px solid #7a3a2a">Reset</button>
+      </div>
     </div>
   </div>
 
@@ -4142,7 +4165,7 @@ body.hist-mode #history-panel {
           <button id="tm-voice" onclick="voiceOpen()" aria-label="Spoken voice">&#128483;&#65039;<span class="tv-w">&nbsp;VOICE</span></button>
           <button id="tm-exit" onclick="exitTableMode()">✕ EXIT</button>
         </div>
-        <div id="tm-mute" onclick="tableModeUnmute()" role="button" tabindex="0" style="display:none">🔇 MUTED — TAP</div>
+        <div id="tm-mute" onclick="tableModeUnmute()" role="button" tabindex="0" style="display:none">🔇 MUTED<span class="md"> — </span><span class="mt">TAP</span></div>
       </div>
     </div>
     <!-- Stage 7: single large recovery target, hidden unless something broke -->
@@ -4626,6 +4649,22 @@ const motionCtx = motionCvs.getContext('2d', { willReadFrequently: true });
 /* ═══════════════════════════════════════════
    LOAD CUSTOM MODEL
 ═══════════════════════════════════════════ */
+/* Weight shards are fetched from the folder model.json is in. The exported
+   manifest's shard paths did not resolve on their own, hence the rewrite:
+   a relative path, or a .bin from anywhere else, goes to BASE + filename. */
+function modelLoad(modelUrl) {
+  const BASE = new URL('.', new URL(modelUrl, location.href)).href;
+  return tf.loadGraphModel(new URL(modelUrl, location.href).href, {
+    fetchFunc: async (url, init) => {
+      if (!url.startsWith('http') && !url.startsWith('file:')) {
+        url = BASE + url;
+      } else if (url.includes('.bin') && !url.startsWith(BASE)) {
+        url = BASE + url.split('/').pop();
+      }
+      return fetch(url, init);
+    }
+  });
+}
 async function loadModel() {
   setModelStatus('🎱 Warming up Curran\'s AI…', 'loading');
   setStatus('Getting the table ready…', '');
@@ -4637,22 +4676,7 @@ async function loadModel() {
     await tf.ready();
     setModelStatus('Engine ready — fetching the ball finder…', 'loading');
 
-    /* Weight shards are fetched from the folder model.json is in. The exported
-       manifest's shard paths did not resolve on their own, hence the rewrite:
-       a relative path, or a .bin from anywhere else, goes to BASE + filename. */
-    const loadFrom = (modelUrl) => {
-      const BASE = new URL('.', new URL(modelUrl, location.href)).href;
-      return tf.loadGraphModel(new URL(modelUrl, location.href).href, {
-        fetchFunc: async (url, init) => {
-          if (!url.startsWith('http') && !url.startsWith('file:')) {
-            url = BASE + url;
-          } else if (url.includes('.bin') && !url.startsWith(BASE)) {
-            url = BASE + url.split('/').pop();
-          }
-          return fetch(url, init);
-        }
-      });
-    };
+    const loadFrom = modelLoad;
     const testModel = MODEL_URL !== DEFAULT_MODEL_URL;
     /* A test model reads alone (Live too). Otherwise the app is READY AS SOON
        AS NANO IS (3.7 MB, fetched first):
@@ -4689,7 +4713,7 @@ async function loadModel() {
        make that call themselves; the 8-ball and cue-ball checks still run. */
     window._modelTrustsGroups = /(^|\/)model-v\d+\/model\.json$/i.test(loadedUrl);   // whichever model actually loaded
 
-    modelReady = true;
+    modelReady = true; aiWatch();
     setModelStatus(window._testModel ? '🧪 Test model loaded — ' + MODEL_URL.split('/').slice(-2, -1)[0] + ' (open with ?model=default to go back)'
                  : window._testModelFailed ? '⚠️ Test model would not load — using the standard AI'
                  : '✅ Curran\'s AI Is Ready —  ✅ All Systems Online', 'ready');
@@ -4716,7 +4740,7 @@ async function tryCocoFallback() {
   try {
     await loadScript('lib/coco-ssd-2.2.3.min.js');
     tfModel = await cocoSsd.load({ base: 'mobilenet_v2' });
-    modelReady = true;
+    modelReady = true; aiWatch();
     setModelStatus('Using a backup ball finder — limited', 'ready');
     aiBtn.disabled = false;
     aiBtn.classList.add('ready');
@@ -4775,6 +4799,92 @@ function modelsKeep() {
   };
   if (navigator.serviceWorker.controller) go();
   else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+}
+
+/* THE PHONE TOOK THE GRAPHICS AWAY (Dec 22 2026, found by the robot player).
+   A phone may wipe an app's graphics memory at any time: in the background,
+   short of memory, or when too many 3-D pictures are open. The ball finders
+   live in that memory and TF.js never puts them back. MEASURED (Chromium and
+   Safari's engine): a photo that read 14 balls read 0, every photo after it
+   too, Live saw nothing, no error and no message, until the app was restarted.
+   Now the page notices three ways - the browser says so, the engine's picture
+   is gone when a read starts, or a read comes back all zeros (a finder never
+   gives that) - makes the engine again and loads the finders again from the
+   phone's own copy; a read that was cut off is done once more (findBalls).
+   It starts by itself when the page is in view, and any read waits for it. */
+var _aiGl = null, _aiDead = false, _aiLosses = 0, _aiWaking = null, _aiTiny = null, _aiWakes = [];
+function aiWatch() {
+  _aiGl = null;
+  try {
+    if (tf.getBackend() !== 'webgl') return;
+    var gl = tf.backend().gpgpu.gl; _aiGl = gl;
+    gl.canvas.addEventListener('webglcontextlost', function () { if (_aiGl === gl) { aiLost(); setTimeout(aiWakeSoon, 600); } });
+  } catch (_) {}
+}
+function aiLost() { if (!_aiDead) { _aiDead = true; _aiLosses++; } Array.from(_aiWaits).forEach(function (f) { f(); }); }
+/* A read may never answer once the graphics are gone (measured: the page sat on "Detecting" for good) - so it is given up the moment they go. */
+var _aiWaits = new Set();
+function aiOr(p) {
+  return new Promise(function (ok, no) {
+    var f = function () { _aiWaits.delete(f); no(new Error('the graphics went away')); };
+    _aiWaits.add(f);
+    p.then(function (v) { _aiWaits.delete(f); ok(v); }, function (e) { _aiWaits.delete(f); no(e); });
+  });
+}
+function aiGone() {
+  try { if (!_aiDead && _aiGl && _aiGl.isContextLost()) aiLost(); } catch (_) {}
+  return _aiDead;
+}
+/* By itself at most 4 times a minute - a phone that keeps taking it away is not fought; the next read still asks. */
+function aiWakeSoon() {
+  if (document.hidden || !aiGone() || _aiWaking) return;
+  var now = Date.now(); _aiWakes = _aiWakes.filter(function (t) { return now - t < 60000; });
+  if (_aiWakes.length >= 4) return;
+  _aiWakes.push(now); aiAwake();
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(aiWakeSoon, 300); });
+/* -> true once the ball finders can read. Everything that reads waits here first. */
+function aiAwake() {
+  if (_aiWaking) return _aiWaking;
+  if (!aiGone()) return Promise.resolve(true);
+  _aiWaking = (async function () {
+    for (var i = 0; i < 4; i++) {
+      if (i) await new Promise(function (r) { setTimeout(r, [0, 500, 1500, 3000][i]); });
+      try { await aiRebuild(); if (!aiGone()) return true; } catch (e) { _aiDead = true; console.warn('The ball finder is not back yet:', e && e.message); }
+    }
+    return false;
+  })().then(function (ok) {
+    _aiWaking = null;
+    if (!ok) setModelStatus('\u26a0 The ball finder stopped \u2014 close the app and open it again', 'err');
+    else if (_aiSaid) setModelStatus('\u2705 Curran\u2019s AI Is Ready \u2014  \u2705 All Systems Online', 'ready');
+    var lm = document.getElementById('lv-msg'), sw = 'The ball finder stopped. Close the app and open it again.';
+    if (lm && liveMode && !ok) lm.textContent = sw; else if (lm && ok && lm.textContent === sw) lm.textContent = '';
+    _aiSaid = !ok;
+    return ok;
+  });
+  return _aiWaking;
+}
+var _aiSaid = false;
+async function aiRebuild() {
+  var coco = !!(tfModel && tfModel.detect), old = [tfModel, tfModelNano, personModel, _skModel];
+  old.forEach(function (m) { try { if (m && m.dispose) m.dispose(); } catch (_) {} });
+  personModel = null; _skModel = null; _skLoading = null; _aiTiny = null; _aiGl = null;
+  var make = tf.findBackendFactory('webgl');
+  if (make) { try { tf.removeBackend('webgl'); } catch (_) {} tf.registerBackend('webgl', make, 2); }
+  if (!(await tf.setBackend('webgl'))) throw new Error('no graphics yet');
+  await tf.ready();
+  _aiDead = false; aiWatch();
+  if (coco) tfModel = await cocoSsd.load({ base: 'mobilenet_v2' });
+  else if (window._testModel) { tfModel = await modelLoad(MODEL_URL); tfModelNano = null; }
+  else {
+    var nano = await modelLoad(SECOND_MODEL_URL).catch(function () { return null; });   // Nano first, as at the start: Live reads again soonest
+    if (!nano) { tfModel = await modelLoad(DEFAULT_MODEL_URL); tfModelNano = null; }
+    else {
+      tfModel = nano; tfModelNano = null;
+      _aiTiny = modelLoad(DEFAULT_MODEL_URL).then(function (t) { if (tfModel === nano && !aiGone()) { tfModelNano = nano; tfModel = t; } else { try { t.dispose(); } catch (_) {} } }).catch(function () {});
+    }
+  }
+  if (cameraOn) ensurePersonModel();
 }
 
 function loadScript(src) {
@@ -4871,6 +4981,7 @@ async function runDetection(_full) {
       _cropFw * sourceImg.width, _cropFh * sourceImg.height,
       0, 0, 640, 640);
 
+    if (aiGone()) await aiAwake();
     if (tfModel.detect) {
       // COCO-SSD style
       const preds = await tfModel.detect(inferCanvas);
@@ -5421,7 +5532,9 @@ async function runDetection(_full) {
     console.error('Detection error:', err);
     // Give a more helpful message based on error type
     const msg = err.message || '';
-    if (msg.includes('memory') || msg.includes('tensor')) {
+    if (msg.includes('ai_stopped') || msg.includes('graphics went away')) {
+      setStatus('⚠️ The ball finder stopped — close the app and open it again, or mark the balls yourself', 'err');
+    } else if (msg.includes('memory') || msg.includes('tensor')) {
       setStatus('⚠️ The AI ran out of room — tap 🤖 AI Detect again, or mark the balls yourself', 'err');
     } else if (msg.includes('network') || msg.includes('fetch')) {
       setStatus('⚠️ Model not loaded — check connection and reload', 'err');
@@ -5449,17 +5562,21 @@ async function runYOLOInference(canvasEl, model) {
   }
 
   let rawOutput;
-  try { rawOutput = await (model || tfModel).executeAsync(inputTensor); }
+  try { rawOutput = await aiOr((model || tfModel).executeAsync(inputTensor)); }
   finally { inputTensor.dispose(); }
 
   // executeAsync may return a single tensor OR an array of tensors
   const outTensor = Array.isArray(rawOutput) ? rawOutput[0] : rawOutput;
 
   // Parse YOLOv8 output — auto-detect orientation [1,8,8400] vs [1,8400,8]
-  const data = await outTensor.data();
+  const data = await aiOr(outTensor.data());
   const outShape = outTensor.shape;
   if (Array.isArray(rawOutput)) rawOutput.forEach(t => t.dispose());
   else rawOutput.dispose();
+
+  /* all zeros (or not numbers): the graphics memory was wiped - a finder always gives its boxes a size */
+  let _alive = false; for (let k = 0; k < data.length && !_alive; k += 97) _alive = data[k] > 0 || data[k] < 0;
+  if (!_alive) { aiLost(); throw new Error('ai_blank'); }
 
   const detections = [];
   const numBoxes = 8400;
@@ -5555,9 +5672,19 @@ async function findBalls(img, shp, pw, ph, conf) {
   function un(list) {
     return !shp ? list : list.map(function (d) { var b = photoUnshape(d.bboxFrac, shp); return b ? { class: d.class, score: d.score, bboxFrac: b } : null; }).filter(Boolean);
   }
-  var a = un(await runYOLOInference(img, tfModel));
-  if (!tfModelNano) return a;
-  return mergeFinders(a, un(await runYOLOInference(img, tfModelNano)), pw, ph, conf);
+  var read = async function () {
+    if (_aiTiny) await Promise.race([_aiTiny, new Promise(function (r) { setTimeout(r, 8000); })]);   // just rebuilt: a photo is read by both
+    var a = un(await runYOLOInference(img, tfModel));
+    if (!tfModelNano) return a;
+    return mergeFinders(a, un(await runYOLOInference(img, tfModelNano)), pw, ph, conf);
+  };
+  for (var i = 0; ; i++) {   // THE PHONE TOOK THE GRAPHICS AWAY: a read cut off by it is done again
+    if (!(await aiAwake())) throw new Error('ai_stopped');
+    var n = _aiLosses, r = null, err = null;
+    try { r = await read(); } catch (e) { err = e; }
+    if (n === _aiLosses && !aiGone()) { if (err) throw err; return r; }
+    if (i >= 2) throw err || new Error('ai_stopped');
+  }
 }
 
 /* ═══════════════════════════════════════════
@@ -13565,7 +13692,7 @@ async function skPose(v, W, H) {
   var x0 = Math.max(0, c.x), y0 = Math.max(0, c.y), x1 = Math.min(W, c.x + c.s), y1 = Math.min(H, c.y + c.s);
   if (x1 > x0 && y1 > y0) _skPx.drawImage(v, x0, y0, x1 - x0, y1 - y0, (x0 - c.x) * k, (y0 - c.y) * k, (x1 - x0) * k, (y1 - y0) * k);
   var out = tf.tidy(function () { return _skModel.execute(tf.browser.fromPixels(_skPc).toInt().expandDims(0)); });
-  var d = await out.data(); out.dispose();
+  var d = await aiOr(out.data()); out.dispose();
   var kp = []; for (var i = 0; i < 17; i++) kp.push([c.x + d[i * 3 + 1] * c.s, c.y + d[i * 3] * c.s, d[i * 3 + 2]]);
   var ok = function (j) { return kp[j][2] > 0.2; };
   if ((ok(11) || ok(12)) && (ok(5) || ok(6))) {
@@ -13589,6 +13716,7 @@ function skLoop() {
   var v = document.getElementById('sk-video'), tr = _skStream && _skStream.getVideoTracks()[0];
   if (tr && tr.readyState === 'ended' && !_skCamBusy && !document.hidden) { skStartCamera(); return; }   // the phone took the camera back (a call, the app hidden)
   if (up || document.hidden || !_skStream || !v.videoWidth || _skBusy || _skCamBusy) return;
+  if (aiGone()) { aiWakeSoon(); return; }
   if (!_skModel) {
     if (_skLoadErr) skSetMsg('The body tracker didn’t load. Check the connection, then close this and open it again.');
     else { skSetMsg('Loading the body tracker…'); skLoadModel(); }
@@ -14323,11 +14451,11 @@ function hubRemember(where) {
 /* NEW TAG (Dec 13 2026, Adam: "make users excited for it"): the game's row says NEW until the player has opened the
    game since its last big addition (GAME_NEW names it - change the word to show NEW again after the next one). A mark,
    not a sentence; junk in storage just shows NEW until the game is opened. */
-var GAME_NEW = 'tricks1';
+var GAME_NEW = 'lake1';
 function gameNewSync() {
   var t = document.getElementById('hub-game-tag'); if (!t) return;
   var seen = false; try { seen = localStorage.getItem('rr_game_new') === GAME_NEW; } catch (_) {}
-  t.textContent = seen ? 'GAME' : 'NEW \u00b7 TRICK SHOTS';
+  t.textContent = seen ? 'GAME' : 'NEW \u00b7 THE LAKE';
 }
 function refreshHubState() {
   hubMarkLast(); gameNewSync(); syncLiveRow();
@@ -16914,7 +17042,7 @@ function liveLoop() {
   if (document.visibilityState !== 'visible') return;
   liveLockTick(v);
   if (ready) liveStillTick(v);
-  if (!_lvBusy && ready && performance.now() - _lvLastStart >= gap) liveRead(v);
+  if (!_lvBusy && ready && !_aiWaking && performance.now() - _lvLastStart >= gap) { if (aiGone()) aiWakeSoon(); else liveRead(v); }
 }
 /* One frame at a time: the next read starts only when this one is done, so
    a slow phone reads less often instead of falling behind. */
@@ -17006,7 +17134,8 @@ async function liveRead(v) {
     var _keepConf = CONF_THRESHOLD; CONF_THRESHOLD = Math.min(0.2, _keepConf);
     /* LIVE READS WITH NANO ALONE (Dec 14 2026, Adam: "Can't be slow for live. Needs to be quick.") - about 0.65x
        the old model's time; the photo reader (Tiny) only when Nano did not load, or a test model. */
-    var raw; try { raw = await runYOLOInference(_lvInfer, tfModelNano || tfModel); } finally { CONF_THRESHOLD = _keepConf; }
+    var raw, _ln = _aiLosses; try { raw = await runYOLOInference(_lvInfer, tfModelNano || tfModel); } finally { CONF_THRESHOLD = _keepConf; }
+    if (_ln !== _aiLosses || aiGone()) throw new Error('the graphics went away');   // not "no balls": the next look reads again
     /* A BALL IN A POCKET'S NET (Dec 14 2026). Nano sees a potted ball lying in
        a pocket's net, and Live showed it on the table: MEASURED on the Drill 10
        video, a ball in the near side pocket's net shown as a stripe at all 11
@@ -18529,6 +18658,7 @@ function pickGame(m) {
 }
 function syncTableGameBtn() {
   var b = document.getElementById('tm-game'); if (b) b.innerHTML = '&#127921; ' + gameWord(gameMode).toUpperCase();
+  if (tableMode) _tmFitRead();
 }
 function quickSetGame(mode) {
   // Find the main game pill by its onclick and route through setGame, so the
@@ -19501,7 +19631,8 @@ function tmFit() {
     st.setProperty('--tm-vh', Math.round(Math.max(160, Math.min(H - lt - mh - ph - bh, W / a))) + 'px');
     st.setProperty('--tm-bh', bh + 'px');
   }
-  _tmFitBtns();
+  if (col && window.scrollY > 0) window.scrollTo(0, 0);   // sideways nothing scrolls: a page scrolled upright and then turned kept the buttons above the screen
+  _tmFitRead();
 }
 (function () {
   var q = false, go = function () {
@@ -19539,7 +19670,8 @@ function refreshTableMuteChip() {
      prompts mid-shot is worse than a silent one. */
   var banner = document.getElementById('tm-banner');
   var recovering = !!(banner && banner.classList.contains('recover'));
-  chip.style.display = (tableMode && muted && !recovering) ? 'block' : 'none';
+  var was = chip.style.display; chip.style.display = (tableMode && muted && !recovering) ? 'block' : 'none';
+  if (was !== chip.style.display && tableMode) _tmFitRead();
 }
 
 function tableModeUnmute() {
@@ -19567,12 +19699,27 @@ function tableModeUnmute() {
 function _tmFitBtns() {
   var b = document.getElementById('tm-btns'), x = document.getElementById('tm-exit'), v = document.getElementById('tm-view');
   if (!b || !x || !v) return;
-  b.classList.remove('tight', 'tighter');
+  b.classList.remove('tight', 'tighter', 'tiniest');
   if (!document.body.classList.contains('tm-read')) return;
   var bad = function () { return x.getBoundingClientRect().bottom > window.innerHeight - 1 ||
     (window.innerWidth > window.innerHeight && x.offsetTop > v.offsetTop + 4); };
   if (bad()) b.classList.add('tight');
   if (bad()) b.classList.add('tighter');
+  if (bad() && window.innerWidth > window.innerHeight) b.classList.add('tiniest');
+}
+/* EVERY BUTTON ON THE SCREEN (Dec 22 2026, the robot player). A three-line answer, a long warning or a phone turned
+   while an answer was up pushed the whole button row under the bottom edge, EXIT too. The title is fitted again after
+   a turn (it kept the size it had upright), then the words, the contact ball and the number shrink a step at a time
+   until the lowest button is on the screen. The title never goes under 26px, the advice never under 14. */
+function _tmFitRead() {
+  var s = document.getElementById('tm-side'), r = document.getElementById('tm-row'), rd = document.body.classList.contains('tm-read');
+  if (!s || !r) return;
+  r.style.removeProperty('--tmk');
+  _tmFitTitle(); _tmFitBtns();
+  if (!rd) return;
+  var sb = parseFloat(getComputedStyle(document.getElementById('tm-banner')).paddingBottom) || 0;
+  var over = function () { return s.getBoundingClientRect().bottom > window.innerHeight - Math.min(4, sb); };
+  for (var k = 0.94; k > 0.55 && over(); k -= 0.06) { r.style.setProperty('--tmk', k.toFixed(2)); _tmFitBtns(); }
 }
 function _tmFitTitle() {
   var t = document.getElementById('tm-title');
@@ -19711,8 +19858,7 @@ function updateTableBanner() {
     elV.innerHTML = _tmLive ? '&#127919;<span class="w">&nbsp;SHOW READ</span>' : '&#128247;<span class="w">&nbsp;LIVE VIEW</span>';
   }
   document.body.classList.toggle('tm-read', !_tmLive);
-  _tmFitTitle();          // the class decides the size, so measure after it
-  _tmFitBtns();
+  _tmFitRead();           // the class decides the size, so measure after it
 
   speakShot(buildSpokenSummary());   // silent unless chime-toggle is on
 }
@@ -20616,7 +20762,7 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🔒</div>
-          <div><div class="help-item-title">Private and free</div><div class="help-item-desc">Everything runs right on your phone — your photos are never uploaded to a server. No account, no sign-up, and it&rsquo;s free to use.<span id="help-stats" hidden> We count visits anonymously to see how much the app is used &mdash; no cookies, and nothing that says who you are.</span></div></div>
+          <div><div class="help-item-title">Private and free</div><div class="help-item-desc">Everything runs right on your phone — your photos are never uploaded to a server. No account, no sign-up, and it&rsquo;s free to use. Your location is only used if you turn on <strong>My weather</strong> in Chalk Up Billiards, and it goes to the weather service, not to us.<span id="help-stats" hidden> We count visits anonymously to see how much the app is used &mdash; no cookies, and nothing that says who you are.</span></div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🛠️</div>
@@ -21208,15 +21354,23 @@ try {
         </div>
         <div class="help-item">
           <div class="help-icon">🏛️</div>
-          <div><div class="help-item-title">Four rooms</div><div class="help-item-desc">A pool hall, a dive bar, a basement and a tournament arena. It picks the room for the match by itself, or choose one in Settings. Rooms change the look and the sound, and the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the hall and the arena (Settings: <strong>Table size</strong>; drills are always on 9 ft). Against a pro the aim guide is shorter (Settings: <strong>Pro aim guide</strong>).</div></div>
+          <div><div class="help-item-title">Five rooms</div><div class="help-item-desc">A pool hall, a dive bar, a basement, a tournament arena and <strong>the Lake</strong>, outdoors. It picks the room for the match by itself, or choose one in Settings (the Lake is only there when you pick it). Rooms change the look and the sound, and the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest (Settings: <strong>Table size</strong>; drills are always on 9 ft). Against a pro the aim guide is shorter (Settings: <strong>Pro aim guide</strong>).</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">☰</div>
-          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, <strong>Lights</strong>, and the room&rsquo;s games: <strong>darts</strong> and a drink in the dive bar and basement (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play), <strong>shuffleboard</strong> in the dive bar, <strong>basketball</strong> and <strong>air hockey</strong> in the pool hall. Walking has its own ☰ with the same list.</div></div>
+          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, <strong>Lights</strong>, and the room&rsquo;s games: <strong>darts</strong> and a drink in the dive bar and basement (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play), <strong>shuffleboard</strong> in the dive bar, <strong>basketball</strong> and <strong>air hockey</strong> in the pool hall, two <strong>pinball</strong> machines in the basement, <strong>fishing</strong> at the Lake. Walking has its own ☰ with the same list.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🚶</div>
-          <div><div class="help-item-title">Walk the room (3D)</div><div class="help-item-desc">Walk with the stick, drag to look around, sit in any chair. Use the remote for the music and TV, dim the lights, play basketball and air hockey in the pool hall, shuffleboard in the dive bar, grab a beer from the basement cooler, knock on the basement door, and see your trophies in the basement&rsquo;s trophy case. The match carries on; your turn waits for you.</div></div>
+          <div><div class="help-item-title">Walk the room (3D)</div><div class="help-item-desc">Walk with the stick, drag to look around, sit in any chair. Use the remote for the music and TV, dim the lights, play basketball and air hockey in the pool hall, shuffleboard in the dive bar and pinball in the basement, grab a beer from the basement cooler, knock on the basement door, and see your trophies in the basement&rsquo;s trophy case. The match carries on; your turn waits for you.</div></div>
+        </div>
+        <div class="help-item" id="help-lake">
+          <div class="help-icon">🎣</div>
+          <div><div class="help-item-title">The Lake and fishing (3D)</div><div class="help-item-desc">Pick <strong>The Lake</strong> in the game&rsquo;s Settings to play outdoors. It gets light and dark there when it does where you are, or choose the time yourself under <strong>Lights</strong>. Walk down the dock to the boathouse, sit by the campfire, or tap ☰ and <strong>Go fishing</strong>: face the rings on the water, hold the button and let go in the green, and tap when the bobber goes under. Then hold to reel, and ease off before the red or the line snaps. Your biggest fish is kept in Your Stats.</div></div>
+        </div>
+        <div class="help-item" id="help-sky">
+          <div class="help-icon">🌦️</div>
+          <div><div class="help-item-title">Real time and weather (3D)</div><div class="help-item-desc">The wall clocks, the calendar, the windows and the Lake go by your phone&rsquo;s own date and time. Weather is up to you: tap ☰, then <strong>Lights</strong>, then <strong>My weather</strong> (or use the game&rsquo;s Settings), and rain, snow, fog or clouds near you show up in the game. Your phone asks for your location first. It&rsquo;s rounded to a rough area, within a few miles, and sent straight to the US National Weather Service, or to MET Norway outside the US, about twice an hour while you&rsquo;re in a room with a view outside. Like any website, they see your internet address. We never receive any of it. <strong>Fair</strong> turns it off and erases the area from your phone. MET Norway&rsquo;s weather is used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">💾</div>
