@@ -1949,6 +1949,42 @@ class SoloClear {
   aiContext() { return null; }
 }
 
+// ---- YOUR TABLE (Dec 22 2026): a table photographed in Shot Reader, handed over as numbers only (which balls, where, the
+// shot it recommends) and laid out here to be played. Built on the free table: play on from any miss; AGAIN puts the balls
+// back as they were on the photo. The first shot starts lined up, tip and pull included - the same physics works them out.
+class YourTable extends SoloClear {
+  constructor(t, player) { super({ id: 'photo', name: 'Your table', order: 'any', free: true, by: 'misses', thr: [0, 0, 0], t }, player); this.photo = true; }
+  startRack(sim) {
+    sim.balls.length = 0; for (const b of this.cfg.t.balls) sim.add(b[0], b[1] * TW, b[2] * TH);
+    this.isBreak = false; this.kitchen = false; this.bih = false; this.needRack = false; this.timing = false; this.first = true; this.shots = 0;
+  }
+  resolve(sim, ev) {
+    this.first = false; const r = super.resolve(sim, ev);
+    if (!ev.pocketed.some(e => e.n === 0)) this.bih = false;   // the cue ball is played from where it stopped, as in a game
+    if (this.needRack) r.msgs[r.msgs.length - 1] = 'Table cleared! Here it is again';
+    return r;
+  }
+  pocketMarks() { const out = [0, 0, 0, 0, 0, 0], s = this.cfg.t.shot; if (this.first && s) out[s[1]] = 2; return out; }
+  // the start of a turn: the first one is lined up on the shot from the photo
+  lineUp(G) {
+    const h = this.cfg.t.hit; if (!this.first || !h) return;
+    G.aim = G.aimShown = h[0]; const m = Stat.maxSpin(G.stats); G.spin = { a: 0, b: Math.max(-m, Math.min(m, h[2])) }; G.guideDirty = true; UI.spinDot();
+    const at = v => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const p = (a + b) / 2; if (Stat.vmax(G.stats) * powCurve(p) < v) a = p; else b = p; } return (a + b) / 2; };
+    UI.jumpBand([[Math.max(0.03, at(h[1] * 0.93)), Math.max(0.06, at(h[1] * 1.07))]]);   // how hard: green on the power bar
+  }
+}
+// what came from the app, checked: whole ball numbers once each, places on the table, a shot that could be. null = not a table
+function yourTableClean(d) {
+  if (!d || typeof d !== 'object' || d.chalkup !== 'table' || !Array.isArray(d.balls) || d.balls.length < 2 || d.balls.length > 16) return null;
+  const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b, seen = {}, balls = [];
+  for (const b of d.balls) { if (!Array.isArray(b) || !Number.isInteger(b[0]) || b[0] < 0 || b[0] > 15 || seen[b[0]] || !num(b[1], 0, 1) || !num(b[2], 0, 1)) return null; seen[b[0]] = 1; balls.push([b[0], b[1], b[2]]); }
+  if (balls[0][0] !== 0) return null;
+  const s = d.shot, h = d.hit;
+  return { ft: d.ft === 8 || d.ft === 9 ? d.ft : 7, balls,
+    shot: Array.isArray(s) && seen[s[0]] && s[0] > 0 && Number.isInteger(s[1]) && s[1] >= 0 && s[1] <= 5 ? [s[0], s[1]] : null,
+    hit: Array.isArray(h) && num(h[0], -7, 7) && num(h[1], 30, 1200) && num(h[2], -0.5, 0.5) ? [h[0], h[1], h[2]] : null };
+}
+
 // ============================================================
 // AI — finds pots geometrically, then verifies and chooses speed
 // and spin by running the real physics forward on a copy.
@@ -6667,7 +6703,7 @@ const Chalk = {
   },
   // called as the human lets the power bar go: what the tip does to this shot
   shot(spin, stats) {
-    const fx = { dth: 0, kv: 1, ks: 1, kind: null }; if (!this.who) return fx;
+    const fx = { dth: 0, kv: 1, ks: 1, kind: null }; if (!this.who || (Game.mode && Game.mode.photo)) return fx;   // YOUR TABLE (Dec 23 2026): the photo's shot goes as it was shown - AGAIN and again, chalk has no say
     const lv = this.lv, r = this.rand;
     if (lv > this.HIGH && Cue.cur().chalk > 0) {   // CUES: The Curran never throws from too much chalk
       const o = Math.min(1, (lv - this.HIGH) / (100 - this.HIGH));
@@ -6750,7 +6786,7 @@ const Game = {
        In a set of shots (drills and the set challenges) the cue now starts 4-9 degrees off to a random side; matches keep it. */
     if (!mode.isBreak && tgt && mode.kind === 'set' && this.human) this.aim += (Math.random() < 0.5 ? -1 : 1) * (0.07 + Math.random() * 0.09);
     this.aimShown = this.aim; this.guideDirty = true; this.cuePull = 0;
-    UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human); UI.jumpBtn();
+    UI.hud(); UI.power(0); UI.spinDot(); Chalk.turn(sh, this.human); UI.jumpBtn(); if (mode.photo) mode.lineUp(this);   // YOUR TABLE
     if (this.human) {
       this.state = 'aim';
       const g = mode.kind === 'match' ? mode.game : '';
@@ -6863,6 +6899,7 @@ const Game = {
     this.pull0 = this.cuePull; this.strokeT = 0; this.state = 'stroke';
     this.drag = null; this.charging = false;
     UI.closeSpin(); TkTip.stop(); if (this.arcShown) UI.jumpArc(); if (this.jumpKey) { this.jumpKey = ''; this.jumpWin = null; UI.jumpBand(null); }   // JUMP ARC: off once the shot is played
+    if (mode.photo) { UI.jumpBand(null); UI.jumpBtn(); }   // YOUR TABLE
   },
 
   // CUE FIX: where the stick is drawn. While aiming and striking, at the cue ball; after the hit, where the ball WAS struck.
@@ -6978,13 +7015,16 @@ const Game = {
   jumpShown() {
     const m = this.mode; if (!m) return false;
     if (m.cfg && m.cfg.trick) return true;
-    if (m.kind === 'clear') return !!m.free;
+    if (m.kind === 'clear') return !!m.free && !m.photo;
     return m.kind === 'match' && !!m.jumpable && !!(Save.data && Save.data.settings && Save.data.settings.jumps === 'on');
   },
   // ...and when it can be used: a person's turn (the computer never jumps), never on a break
   jumpAllowed() { return this.jumpShown() && this.human && !this.mode.isBreak; },
   jumpEl() { const m = this.mode; return m && m.jump && this.jumpAllowed() ? JUMP.EL : 0; },
+  // YOUR TABLE: the balls back where the photo has them (the AGAIN button, in the JUMP button's place)
+  again() { const m = this.mode; if (!m || !m.photo || this.paused || this.state === 'off') return; Replay.clear(); Snd.rack(); UI.power(0); this.drag = null; this.charging = false; this.hitAt = null; this.nextRack(); },
   jumpToggle() {
+    if (this.mode && this.mode.photo) { this.again(); return; }
     const m = this.mode; if (!m || this.state !== 'aim' || !this.jumpAllowed()) return;
     m.jump = !m.jump; this.guideDirty = true; UI.jumpBtn();
     UI.toast(m.jump ? (this.jumpHidden() ? 'Jump on: hit it hard to hop' : 'Jump on: let go in the green on the power bar to hop') : 'Jump off: a level cue', 'info');
@@ -7361,6 +7401,7 @@ const Venue = {
 const Table = {
   setting() { const v = Save.data && Save.data.settings && Save.data.settings.table; return v === 7 || v === 8 || v === 9 ? v : 'auto'; },
   pick(mode) {
+    if (mode && mode.photo) return mode.cfg.t.ft;   // YOUR TABLE: the size it is in Shot Reader
     if (!mode || !(mode.kind === 'match' || (mode.kind === 'clear' && mode.free))) return 9;
     const s = this.setting(); if (s !== 'auto') return s;
     const room = Venue.pick(mode); return room === 'bar' ? 7 : room === 'basement' ? 8 : 9;
@@ -9589,8 +9630,8 @@ const UI = {
       set(P1, m.player.name, '', m.shot && m.shot.note ? m.shot.note : m.shot && m.shot.bank ? 'Bank required' : m.zone ? 'Stop in the ring' : m.shot && m.shot.first ? 'Hit the ' + m.shot.first + ' first' : '', false, m.player);
     } else {
       const c = m.cfg, on = sim.onTable();
-      set(P0, c.name, '', m.free ? 'Free practice' : (c.order === 'any' ? 'Any order' : 'Lowest ball first'), true);
-      $('midT').textContent = m.free ? 'Practice' : c.by === 'time' ? 'Time' : 'Misses';
+      set(P0, c.name, '', m.photo ? (m.first && c.t.shot ? 'First: ' + mb(c.t.shot[0]) : 'From your photo') : m.free ? 'Free practice' : (c.order === 'any' ? 'Any order' : 'Lowest ball first'), true);
+      $('midT').textContent = m.photo ? 'Shot Reader' : m.free ? 'Practice' : c.by === 'time' ? 'Time' : 'Misses';
       if (c.by === 'time') { this.lastClock = -1; this.clock(); }
       else $('midS').textContent = m.free ? '' : m.misses + ' / ' + c.thr[2];
       let s = ''; on.slice().sort((a, b) => a - b).forEach(n => s += mb(n)); set(P1, m.player.name, '', s || 'Cleared', false, m.player);
@@ -9623,7 +9664,9 @@ const UI = {
   openSpin() { if (Game.state !== 'aim' || !Game.human) return; $('spinPanel').classList.remove('hidden'); this.spinPanelSync(); },
   closeSpin() { $('spinPanel').classList.add('hidden'); },
   jumpBtn() {   // TRICK SHOTS / JUMP SHOTS: shown where the cue may be raised (Game.jumpShown); gold while it is
-    const b = $('jumpBtn'); if (!b) return; const G = Game, t = G.jumpShown(), on = !!G.jumpEl();
+    const b = $('jumpBtn'); if (!b) return; const G = Game, ph = !!(G.mode && G.mode.photo), t = ph || G.jumpShown(), on = !!G.jumpEl();
+    b.firstChild.textContent = ph ? 'AGAIN' : 'JUMP'; b.setAttribute('aria-label', ph ? 'Put the balls back as they were' : 'Jump shot');
+    if (ph) { b.classList.remove('hidden', 'on'); b.setAttribute('aria-pressed', 'false'); b.lastChild.textContent = '\u21ba'; b.disabled = false; document.body.classList.add('jumpon'); return; }   // YOUR TABLE
     b.classList.toggle('hidden', !t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = on ? 'ON' : 'OFF';
     b.disabled = !G.jumpAllowed(); document.body.classList.toggle('jumpon', t);
     this.jumpArc(); if (!on) this.jumpBand(null);   // JUMP ARC
@@ -9796,6 +9839,7 @@ const UI = {
       sec('Aim and shoot', '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk round the table to each shot.</li></ul><b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul><b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li></ul>') +
       sec('Spin and chalk', '<ul><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button (or press C). Each shot wears some off.</li><li>Keep its bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>; the button pulses amber when you are low. Too much throws the shot a little. A center hit never miscues.</li></ul>') +
       sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li><b>Jumping in a game</b>: Free Table always has JUMP. For 2 Players and Play the Computer, turn on <b>Jump shots</b> in Settings (many bars don&#39;t allow them). There the card says <b>CLEARS</b> when the cue ball hops the ball in its way and makes a legal hit, or what goes wrong: <b>HITS THE 5</b>, <b>SCRATCHES</b>, a <b>FOUL</b>. Not on the break, and the computer never jumps.</li><li>Career, the Pro Tour, drills and challenges are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
+      (EMBED ? sec('Your own table', '<ul><li>In Shot Reader, <b>Play this table in 3-D</b> under an answer lays out the balls from your photo here, the shot lined up. Pull to the green and let go.</li><li><b>AGAIN</b> puts the balls back as they were. ☰, then <b>Back to my photo</b>, goes back.</li></ul>') : '') +
       sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
       sec('Mini games', '<ul><li><b>Darts</b> (dive bar, basement): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li><b>Pinball</b> (basement): ☰, then <b>Pinball</b>. Two machines, <b>20/20 VISION</b> and <b>RUN THE TABLE</b>; <b>Other machine</b> changes over. Hold to pull the plunger, then tap the left or right half of the screen for the flippers. Three balls.</li><li><b>Fishing</b> (the Lake, 3D): ☰, then <b>Go fishing</b>. Face the rings on the water, hold the button and let go in the green. When the bobber goes under, tap. Hold to reel and ease off before the red, or the line snaps.</li><li>In 3D you can also walk up to each one. All but darts have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
       sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>. The stick walks; drag anywhere else to look round.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar, the <b>Cooler</b> by the basement couch, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire.</li><li>Tap Tobi, the dog in the basement and at the Lake, or a cup in the basement&#39;s trophy case.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
@@ -10321,6 +10365,18 @@ Object.assign(UI.acts, {
 const EMBED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const tellApp = m => { if (EMBED) try { window.parent.postMessage(m, '*'); } catch (e) { } };
 UI.acts.exitApp = () => tellApp('chalkup:exit');
+// YOUR TABLE (Dec 22 2026): the one thing the app may say to the game, and only from the page this frame sits in.
+const YOURS_SAY = 'Lined up for you. Pull to the green and let go';
+function playYours(t) {
+  const c = Save.data.career, pl = { id: c ? 'me' : 'you', name: c ? c.name : 'You', kind: 'human', stats: flatStats(70), cue: c ? c.cue : '#7a1f1f', color: c ? '#c9993a' : '#a33a2f', look: c ? c.look : undefined };
+  UI.quitTo = () => { if (EMBED) tellApp('chalkup:exit'); else UI.home(); };
+  Game.start(new YourTable(t, pl), () => UI.home());
+  if (t.hit && $('coach').classList.contains('hidden')) UI.toast(YOURS_SAY, 'info');
+}
+window.addEventListener('message', e => {
+  if (!EMBED || e.source !== window.parent || (location.protocol !== 'file:' && e.origin !== location.origin)) return;
+  const t = yourTableClean(e.data); if (t && Save.data) { try { playYours(t); } catch (err) { console.warn('your table:', err && err.message); UI.home(); } }
+});
 
 // ---------- wiring ----------
 function boot() {
@@ -10411,19 +10467,21 @@ function boot() {
   $('spinDone').addEventListener('click', () => UI.closeSpin());
   $('spinPanel').addEventListener('click', e => { if (e.target === $('spinPanel')) UI.closeSpin(); });
 
-  $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; MenuHint.soon(600); });
+  $('coachOk').addEventListener('click', () => { $('coach').classList.add('hidden'); Game.paused = false; MenuHint.soon(600); if (Game.mode && Game.mode.photo && Game.mode.first && Game.mode.cfg.t.hit) UI.toast(YOURS_SAY, 'info'); });
   // pause menu
   // VENUE EXTRAS: the menu offers what this room has; leaving the pause (Resume, Escape) also shuts the dartboard and the bar
   // PAUSE ROWS FIX: the rows are set from the room each time the menu shows - on ☰, and again on Back from Settings or the cue
   // rack (UI.pauseRows): a room or graphics changed in Settings mid-match left the old room's rows up, and they did nothing
-  const pauseRows = () => { $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); $('pWalk').textContent = Walk.on ? 'Back to the table' : 'Walk the room';
+  let pNoneWas = ''; const pauseRows = () => { $('pQuit').textContent = EMBED && Game.mode && Game.mode.photo ? 'Back to my photo' : 'Quit to menu';   /* YOUR TABLE */ $('pDarts').classList.toggle('hidden', !Darts.here()); $('pDrink').classList.toggle('hidden', !Bar.here()); $('pDrink').textContent = Bar.cooler() ? 'Grab a beer' : 'Order a drink'; $('pWalk').classList.toggle('hidden', !Walk.here()); $('pWalk').textContent = Walk.on ? 'Back to the table' : 'Walk the room';
       // SHORTCUTS (Dec 13 2026, Adam: "We have short cuts for certain things but not all things"): everything the room has
       // is here as well as where it stands - Lights in 3D, the pool hall's two machines, the dive bar's shuffleboard
       $('pLights').classList.toggle('hidden', !R3.active); $('pShuffle').classList.toggle('hidden', Venue.now !== 'bar');
       $('pHoops').classList.toggle('hidden', Venue.now !== 'hall'); $('pHockey').classList.toggle('hidden', Venue.now !== 'hall'); $('pPin').classList.toggle('hidden', Venue.now !== 'basement'); $('pFish').classList.toggle('hidden', !(R3.active && Venue.now === 'lake'));
       $('pResume').textContent = Walk.on ? 'Back to walking' : 'Resume';
       // MENU SPOTS: an odd last one fills its row; the arena has no games, and says so where they would be
-      $('pNone').classList.toggle('hidden', !(R3.active && Venue.now === 'arena')); const L = [...$('pVenue').querySelectorAll('.btn')].filter(b => !b.classList.contains('hidden')); for (const b of $('pVenue').querySelectorAll('.btn')) b.classList.toggle('wide', L.length % 2 === 1 && b === L[L.length - 1]); };
+      if (!pNoneWas) pNoneWas = $('pNone').textContent;
+      // Classic 2D too (Dec 23 2026, the robot player): no walk and no lights there, so the arena and the Lake came out a row short and everything under it sat higher
+      const lake2 = !R3.active && Venue.now === 'lake'; $('pNone').textContent = lake2 ? 'Fishing is in the 3D view' : pNoneWas; $('pNone').classList.toggle('hidden', !(Venue.now === 'arena' || lake2)); const L = [...$('pVenue').querySelectorAll('.btn')].filter(b => !b.classList.contains('hidden')); for (const b of $('pVenue').querySelectorAll('.btn')) b.classList.toggle('wide', L.length > 1 && L.length % 2 === 1 && b === L[L.length - 1]); };
   UI.pauseRows = pauseRows;
   const pause = on => {
     if (on && Lights.on) { Lights.menu = false; Lights.close(); }   // ☰ over the Lights card: the card goes, the match stays paused

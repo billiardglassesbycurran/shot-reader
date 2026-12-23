@@ -8,7 +8,7 @@
 
      1. TensorFlow.js            lib/ beside the page (Dec 18 2026; it came
      2. the COCO-SSD fallback    from cdn.jsdelivr.net - see LOCAL LIBS below)
-     3. the two ball finders     model-v94 (Tiny) and model-v93 (Nano), in
+     3. the two ball finders     model-v102 (Tiny) and model-v99 (Nano), in
         folders beside the page: model.json + .bin weight shards (23 MB)
      4. Playfair / Barlow fonts  fonts.googleapis.com + fonts.gstatic.com
 
@@ -68,10 +68,11 @@ self.addEventListener('install', function (e) {
 });
 
 /* RETIRED MODELS (Dec 14 2026). The ball finders the page no longer loads -
-   model-v2 (12 MB) and the original rack-reader-v3 model - would otherwise sit
+   model-v2 (12 MB), the original rack-reader-v3 model and, since Dec 2026,
+   model-v93 and model-v94 (23 MB) - would otherwise sit
    in every installed phone's offline store for good. A model folder is never
    reused (sw.js keeps model files forever), so a retired one is safe to drop. */
-var RETIRED_MODELS = /\/(model-v2|rack-reader-v3)\//;
+var RETIRED_MODELS = /\/(model-v2|model-v93|model-v94|rack-reader-v3)\//;
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(
