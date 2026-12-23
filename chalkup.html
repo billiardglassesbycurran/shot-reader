@@ -317,7 +317,10 @@ body.land #bar .card{width:min(340px,52vw)}
 #barMenu{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
 #barMenu .btn{flex:1 1 40%;padding-left:8px;padding-right:8px}
 @media (max-height:340px){#bar .card{gap:7px;padding:12px}}
-@media (max-height:420px){#barMenu .btn,#barFoot .btn{padding-top:6px;padding-bottom:6px;min-height:40px}#barMenu{gap:6px}#bar.bmenu #barNote{display:none}}   /* five drinks on a phone on its side: no scrolling (the note shows with the drink) */
+@media (max-height:420px){#barMenu .btn,#barFoot .btn{padding-top:6px;padding-bottom:6px;min-height:40px}#barMenu{gap:6px}#bar.bmenu #barNote{display:none}#bar.one #barMenu .btn{min-height:44px}}   /* five drinks on a phone on its side: no scrolling (the note shows with the drink); at the cooler there is one */
+body.wonm #power,body.wonm #side,body.wonm #think,body.wonm #toasts,body.seen #hud,body.seen #power,body.seen #side,body.seen #think,body.seen #toasts,body.seen #walk{visibility:hidden}body.seen #walk .btn{visibility:hidden}body.seen #banner::before,body.wonm #banner::before{content:'';position:absolute;inset:-22px -56px;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.34) 55%,rgba(0,0,0,0))}
+body.land.seen #banner{left:auto!important;right:5%;transform:none!important}body.land.seen-l #banner{right:auto;left:5%!important}
+body.wonm #banner,body.seen #banner{top:auto;bottom:max(7%,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%)}
 body.barcam #hud,body.barcam #power,body.barcam #side,body.barcam #think,body.barcam #toasts,body.barcam #banner{visibility:hidden}
 #darts{background:#17110d;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;touch-action:none}
 body.land #darts{flex-direction:row}
@@ -580,7 +583,7 @@ body.land #remote{right:12px;top:50%;transform:translateY(-50%)}
     <div id="wkTop"><button class="btn" id="wkBack">‹ Back to the table</button><button class="btn" id="wkMenu" aria-label="Menu">☰</button><button class="btn" id="wkRemote">Remote</button></div>
     <div id="wkSay"></div>
     <div id="wkPad"><div id="wkKnob"></div></div>
-    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn gold hidden" id="wkGus">Talk to Gus</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn hidden" id="wkCue">Cue rack</button><button class="btn hidden" id="wkHoops">Basketball</button><button class="btn hidden" id="wkHockey">Air hockey</button><button class="btn hidden" id="wkShuffle">Shuffleboard</button><button class="btn hidden" id="wkPin">Pinball</button><button class="btn gold hidden" id="wkFish">Fish</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
+    <div id="wkAct"><button class="btn gold hidden" id="wkKnock">Knock</button><button class="btn gold hidden" id="wkGus">Talk to Gus</button><button class="btn gold hidden" id="wkPet">Pet Tobi</button><button class="btn hidden" id="wkBeer">Cooler</button><button class="btn hidden" id="wkDarts">Darts</button><button class="btn hidden" id="wkCue">Cue rack</button><button class="btn hidden" id="wkHoops">Basketball</button><button class="btn hidden" id="wkHockey">Air hockey</button><button class="btn hidden" id="wkShuffle">Shuffleboard</button><button class="btn hidden" id="wkPin">Pinball</button><button class="btn gold hidden" id="wkFish">Fish</button><button class="btn" id="wkLights">Lights</button><button class="btn" id="wkSit">Sit down</button></div>
     <div id="remote" class="hidden">
       <div id="rmDev"><button id="rmMusic" data-k="music" class="on">JUKEBOX</button><button id="rmTv" data-k="tv">TV</button></div>
       <div id="rmLcd"><div id="rmL1"></div><div id="rmL2"></div><div id="rmL3"></div></div>
@@ -3893,6 +3896,7 @@ const R3 = (function () {
       const bm = [[botG, glassB], [lblG, std({ map: lblT, roughness: 0.7, envMapIntensity: 0.1 })], [capG, cap]].map(([geo, mat]) => { const m = new THREE.InstancedMesh(geo, mat, bots.length); m.frustumCulled = false; g.add(m); return m; }), ob = new THREE.Object3D();
       bots.forEach((p, i) => { ob.position.set(cx0 + p[0], FLOOR + p[1], cz0 + p[2]); ob.rotation.set(p[3], p[5], p[4], 'YXZ'); ob.scale.setScalar(1.15); ob.updateMatrix(); for (const m of bm) m.setMatrixAt(i, ob.matrix); });
       for (const m of bm) m.instanceMatrix.needsUpdate = true;
+      S.bottleMake = () => { const q = new THREE.Group(); q.add(mesh(botG, glassB, true), mesh(lblG, bm[1].material)); q.scale.setScalar(1.15); return q; };   // SEEN: one of them in your hand, its cap off
       S.cooler = [cx0, cz0]; }
     S.coolerAt = () => S.venue === 'basement' ? S.cooler : S.venue === 'lake' && LK.g ? LK.g.userData.cooler : null;
     // TROPHY CASE (Dec 9 2026, Adam: "a trophy case in basement venue only of the user's achievements. kinda like the
@@ -4159,26 +4163,27 @@ const R3 = (function () {
     // trousers, a neck, hands, hair short or long. They were a cone with a ball on it. Three draws a half as before, plus one
     // for long hair; about 230 small triangles a person. Each faces the table, turned a little, the back rows in less light.
     const white = lam({ color: 0xffffff }), cloth = lam({ color: 0xffffff, vertexColors: true });
-    const join = list => {   // [shape, brightness] laid into one, unindexed
-      const P = [], N = [], C = []; for (const [q, b] of list) { const f = q.toNonIndexed(); P.push(...f.attributes.position.array); N.push(...f.attributes.normal.array); for (let i = 0; i < f.attributes.position.count; i++) C.push(b, b, b); q.dispose(); f.dispose(); }
-      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return o;
+    const join = list => {   // [shape, brightness, part (MOVES: 1 back and head, 2 and 4 the left arm, 3 and 5 the right)] laid into one, unindexed
+      const P = [], N = [], C = [], Q = []; for (const [q, b, m] of list) { const f = q.toNonIndexed(); P.push(...f.attributes.position.array); N.push(...f.attributes.normal.array); for (let i = 0; i < f.attributes.position.count; i++) { C.push(b, b, b); Q.push(m || 0); } q.dispose(); f.dispose(); }
+      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.userData.part = Uint8Array.from(Q); return o;
     };
     const limb = (a, b, r0, r1, seg) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), q = new THREE.CylinderGeometry(r1, r0, d.length(), seg || 4, 1, true); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); q.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2); return q; };
     const trunk = new THREE.LatheGeometry([[8.6, 0], [8.4, 11], [10.5, 24], [7.4, 30], [2.4, 32]].map(p => new THREE.Vector2(p[0], p[1])), 7); trunk.scale(1.12, 1, 0.68);
-    const bodyG = join([[trunk, 1], [limb([-11, 26, 0], [-13, 13, 4], 3.6, 2.9), 0.92], [limb([11, 26, 0], [13, 13, 4], 3.6, 2.9), 0.92], [limb([-13, 13.5, 3], [-5, 9, 14], 2.9, 2.2), 0.92], [limb([13, 13.5, 3], [5, 9, 14], 2.9, 2.2), 0.92],
+    const bodyG = join([[trunk, 1, 1], [limb([-11, 26, 0], [-13, 13, 4], 3.6, 2.9), 0.92, 3], [limb([11, 26, 0], [13, 13, 4], 3.6, 2.9), 0.92, 2], [limb([-13, 13.5, 3], [-5, 9, 14], 2.9, 2.2), 0.92, 5], [limb([13, 13.5, 3], [5, 9, 14], 2.9, 2.2), 0.92, 4],
       [limb([-5.5, 3, 2], [-7, 4, 21], 5.2, 4), 0.22], [limb([5.5, 3, 2], [7, 4, 21], 5.2, 4), 0.22], [limb([-7, 6, 20], [-7, -20, 21], 4, 3), 0.2], [limb([7, 6, 20], [7, -20, 21], 4, 3), 0.2]]);
     const ball = (r, w, h, sx, sy, sz, x, y, z) => { const q = new THREE.SphereGeometry(r, w, h); q.scale(sx, sy, sz); q.translate(x, y, z); return q; };
-    const headG = join([[ball(6.2, 7, 5, 0.88, 1.14, 0.98, 0, 39.5, 0.6), 1], [limb([0, 30, -0.4], [0, 35.5, 0], 3, 2.7), 0.86], [ball(1.3, 3, 2, 1, 1.2, 1, 0, 39, 6.7), 1], [ball(1, 3, 2, 1, 0.8, 0.5, -2.3, 41, 5.9), 0.1], [ball(1, 3, 2, 1, 0.8, 0.5, 2.3, 41, 5.9), 0.1], [ball(1.5, 3, 2, 1.1, 0.35, 0.5, 0, 36, 5.5), 0.42], [ball(2.4, 4, 2, 1, 0.9, 1.2, -3.6, 8.6, 15), 1], [ball(2.4, 4, 2, 1, 0.9, 1.2, 3.6, 8.6, 15), 1]]);
-    const hairS = join([[ball(6.5, 7, 4, 0.94, 1.1, 1, 0, 41, -1.2), 1]]), hairL = join([[ball(6.7, 7, 4, 0.98, 1.1, 1.02, 0, 41, -1.4), 1], [ball(6, 6, 3, 1.02, 1.4, 0.62, 0, 35.5, -3.8), 1]]);
-    const crowd = [new THREE.Group(), new THREE.Group()];
+    const headG = join([[ball(6.2, 7, 5, 0.88, 1.14, 0.98, 0, 39.5, 0.6), 1, 1], [limb([0, 30, -0.4], [0, 35.5, 0], 3, 2.7), 0.86, 1], [ball(1.3, 3, 2, 1, 1.2, 1, 0, 39, 6.7), 1, 1], [ball(1, 3, 2, 1, 0.8, 0.5, -2.3, 41, 5.9), 0.1, 1], [ball(1, 3, 2, 1, 0.8, 0.5, 2.3, 41, 5.9), 0.1, 1], [ball(1.5, 3, 2, 1.1, 0.35, 0.5, 0, 36, 5.5), 0.42, 1], [ball(2.4, 4, 2, 1, 0.9, 1.2, -3.6, 8.6, 15), 1, 5], [ball(2.4, 4, 2, 1, 0.9, 1.2, 3.6, 8.6, 15), 1, 4]]);
+    const hairS = join([[ball(6.5, 7, 4, 0.94, 1.1, 1, 0, 41, -1.2), 1, 1]]), hairL = join([[ball(6.7, 7, 4, 0.98, 1.1, 1.02, 0, 41, -1.4), 1, 1], [ball(6, 6, 3, 1.02, 1.4, 0.62, 0, 35.5, -3.8), 1, 1]]);
+    const crowd = [0, 1, 2, 3].map(() => new THREE.Group()), folk = [];   // MOVES: four quarters, each with its own shapes to move (crowdPose)
+    const own = g => { const o = g.clone(); o.userData = { part: g.userData.part, p0: g.attributes.position.array, n0: g.attributes.normal.array }; o.attributes.position.setUsage(THREE.DynamicDrawUsage); o.attributes.normal.setUsage(THREE.DynamicDrawUsage); return o; };
     crowd.forEach((cg, n) => {
-      const mine = seats.filter((p, i) => i % 2 === n);
+      const mine = seats.filter((p, i) => i % 4 === n), [bG, hG, sG, lG] = [bodyG, headG, hairS, hairL].map(own); folk.push([bG, hG, sG, lG]);
       const dim = (hex, k) => [16, 8, 0].reduce((v, b) => v | Math.min(255, Math.round((hex >> b & 255) * k)) << b, 0);
       // f: which way the row faces (the table), turned a little each; k: less light on the rows further back; lg: long hair
       const who = mine.map((p, i) => { const h = Math.abs(Math.sin(p.x * 12.9 + p.z * 78.2) * 43758.5) % 1, row = (p.y - FLOOR - ROW0) / RISE; return { p, f: (p.bx ? (p.x > 0 ? -Math.PI / 2 : Math.PI / 2) : p.z > 0 ? Math.PI : 0) + (h - 0.5) * 0.7, k: 1.2 - row * 0.1, hair: skins.indexOf(p.skin) > 2 && p.hair > 0x500000 && p.hair !== 0x8a8a8a ? 0x17110e : p.hair, lg: h * 7 % 1 < 0.38 }; });
       const at = (w, hex) => [w.p.x, w.p.y, w.p.z, w.p.sc, w.p.sc, w.p.sc, dim(hex, w.k), w.f];
-      cg.add(vMany(bodyG, cloth, who.map(w => at(w, w.p.shirt)))); cg.add(vMany(headG, cloth, who.map(w => at({ p: w.p, f: w.f, k: Math.min(w.k, 0.98) }, w.p.skin))));
-      cg.add(vMany(hairS, white, who.filter(w => !w.lg).map(w => at(w, w.hair)))); cg.add(vMany(hairL, white, who.filter(w => w.lg).map(w => at(w, w.hair))));
+      cg.add(vMany(bG, cloth, who.map(w => at(w, w.p.shirt)))); cg.add(vMany(hG, cloth, who.map(w => at({ p: w.p, f: w.f, k: Math.min(w.k, 0.98) }, w.p.skin))));
+      cg.add(vMany(sG, white, who.filter(w => !w.lg).map(w => at(w, w.hair)))); cg.add(vMany(lG, white, who.filter(w => w.lg).map(w => at(w, w.hair))));
       g.add(cg);
     });
     // camera flashes in the crowd after a big moment
@@ -4228,8 +4233,38 @@ const R3 = (function () {
     vBox(lamp, 268, 9, 126, black, 0, 124, 0);
     const glow = mesh(new THREE.PlaneGeometry(256, 114), new THREE.MeshBasicMaterial({ color: 0xfff4da, toneMapped: false })); glow.rotation.x = Math.PI / 2; glow.position.y = 119.3; lamp.add(glow);
     for (const x of [-128, 128]) for (const z of [-58, 58]) vCyl(lamp, 0.5, 0.5, RY - 128, black, x, 128 + (RY - 128) / 2, z, 5);
-    g.userData = { lamp, top, topY: RY - 16, crowd, flash, seats };
+    g.userData = { lamp, top, topY: RY - 16, crowd, folk, flash, seats };
     return g;
+  }
+  // MOVES: the crowd claps and cheers as people do. Each quarter of it has its own copy of the four shapes a person is made of (body,
+  // head, short and long hair), and while there is something to applaud the backs, heads, arms and hands of those copies are put where the
+  // recorded clap (or the raised fist) has them, every quarter at another moment of it, two of them left-handed. About 4,000 points a
+  // frame, no new shader and nothing at all once the hands are back in the laps. w: how far from there (0-1); big: a rack is won.
+  const crF = new Float32Array(63), crM = [0, 1, 2, 3, 4, 5].map(() => new THREE.Matrix4()), crV = Array.from({ length: 12 }, () => new THREE.Vector3()), crQ = new THREE.Quaternion(), crT = new THREE.Matrix4();
+  const CRA = [[11, 26, 0], [13, 13, 4], [13, 13.5, 3], [5, 9, 14]];   // an arm at rest: the upper arm's two ends, the forearm's
+  function crowdPose(u, time, w, big) {
+    if (!u.folk || (w <= 0 && !u.moved)) return; u.moved = w > 0; const [sp, ax, az, e0, h0, e1, h1, a, b, c, d, s] = crV;
+    if (!u.moved) { for (const f of u.folk) for (const g of f) { const P = g.attributes.position, N = g.attributes.normal; P.array.set(g.userData.p0); N.array.set(g.userData.n0); P.needsUpdate = N.needsUpdate = true; } return; }
+    u.folk.forEach((f, n) => {
+      const mir = n % 2 ? -1 : 1, v = (o, i) => o.set(crF[i] * mir, crF[i + 1], crF[i + 2]).normalize(); MV.at(big && n < 2 ? 'cheer' : 'clap', big && n < 2 ? (time * 0.95 + n * 0.6) % 2.3 : time * (0.94 + n * 0.05) + n * 0.47, crF);
+      sp.set(0, 1, 0).lerp(v(a, 3), w).normalize(); v(b, 6).multiplyScalar(mir); ax.set(1, 0, 0).lerp(b, w).addScaledVector(sp, -ax.dot(sp)).normalize(); az.crossVectors(ax, sp); crM[1].makeBasis(ax, sp, az);
+      // where the wrists are to one another in the recording, so that hands that clap meet
+      const arm = (sg, half, e, h) => { const i = sg * mir > 0 ? 21 : 33; e.copy(sp).multiplyScalar(26).addScaledVector(ax, half * sg).addScaledVector(v(a, i), 13.9); h.copy(e).addScaledVector(v(a, i + 3), 13.6); };
+      arm(1, 7.1, e0, h0); arm(-1, 7.1, e1, h1); s.subVectors(h0, h1); const near = Math.max(0, Math.min(1, (30 - s.length()) / 16));
+      arm(1, 11, e0, h0); arm(-1, 11, e1, h1); s.sub(c.subVectors(h0, h1)).multiplyScalar(0.5 * near); h0.add(s); e0.addScaledVector(s, 0.5); h1.sub(s); e1.addScaledVector(s, -0.5);
+      if (!big || n > 1) { h0.y -= 7.5; h1.y -= 7.5; e0.y -= 2; e1.y -= 2; }   // clapping in front of the chest: at the chin, as recorded, the hands hid the faces from down here
+      for (const [sg, e, h, p] of [[1, e0, h0, 2], [-1, e1, h1, 3]]) {   // parts: 2 and 4 the left arm, 3 and 5 the right
+        const R = (o, i) => o.set(CRA[i][0] * sg, CRA[i][1], CRA[i][2]); e.lerpVectors(R(c, 1), e, w); h.lerpVectors(R(c, 3), h, w);
+        a.copy(sp).multiplyScalar(26).addScaledVector(ax, 11 * sg); b.subVectors(R(c, 1), R(d, 0)).normalize(); crQ.setFromUnitVectors(b, s.subVectors(e, a).normalize()); crM[p].makeRotationFromQuaternion(crQ).setPosition(a).multiply(crT.makeTranslation(-d.x, -d.y, -d.z));
+        b.subVectors(R(c, 3), R(d, 2)).normalize(); s.subVectors(h, e).normalize(); a.copy(d).lerp(e.addScaledVector(s, -1.5), w); crQ.setFromUnitVectors(b, s); crM[p + 2].makeRotationFromQuaternion(crQ).setPosition(a).multiply(crT.makeTranslation(-d.x, -d.y, -d.z));
+      }
+      for (const g of f) {
+        const P = g.attributes.position, N = g.attributes.normal, p0 = g.userData.p0, n0 = g.userData.n0, part = g.userData.part, p = P.array, q = N.array;
+        for (let i = 0, k = 0; i < part.length; i++, k += 3) { if (!part[i]) continue; const m = crM[part[i]].elements, x = p0[k], y = p0[k + 1], z = p0[k + 2], nx = n0[k], ny = n0[k + 1], nz = n0[k + 2];
+          p[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; p[k + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; p[k + 2] = m[2] * x + m[6] * y + m[10] * z + m[14]; q[k] = m[0] * nx + m[4] * ny + m[8] * nz; q[k + 1] = m[1] * nx + m[5] * ny + m[9] * nz; q[k + 2] = m[2] * nx + m[6] * ny + m[10] * nz; }
+        P.needsUpdate = N.needsUpdate = true;
+      }
+    });
   }
   // LAKE BEGIN ============================================================
   // THE LAKE (Dec 22 2026, Adam: "Have outside area. With outside pool table, fishing area lake and other things"; shown five
@@ -4581,8 +4616,14 @@ const R3 = (function () {
   }
   // -- FISHING, the part you see: the rod in your hands, the line, the bobber, the rings, the fish. The game (Fish) says what
   //    happens and when; this only draws it. World space: the lake is +x, the end of the boathouse's floor x = 1500. --
-  const FI = { on: false, spots: [], B: new THREE.Vector3(), T: new THREE.Vector3(), rg: [0, 0, 0] };
-  const FI_AT = { x: 1462, z: 290 };
+  const FI = { on: false, spots: [], B: new THREE.Vector3(), T: new THREE.Vector3(), rg: [0, 0, 0], butt: new THREE.Vector3(), dir: new THREE.Vector3() };
+  const FI_AT = FI.at = { x: 1462, z: 290 };
+  // FISHING, SEEN: is it your player you see (there is one, and nothing is being held up before your eyes)
+  S.fishTp = () => !!(FI.on && FI.mode !== 'show' && S.walk && Actors.list[S.walk.me]);
+  S.fishCam = function (P, L) {   // behind the shoulder away from the rod, looking where the cast will go
+    const w = S.walk, c = Math.cos(w.yaw), n = Math.sin(w.yaw), up = S.portrait, b = up ? 262 : 205, a = Actors.list[w.me], s = (up ? 34 : 74) * (a && a.look && a.look.hand === 1 ? -1 : 1), y = FLOOR + 176; P.set(FI_AT.x - c * b + n * s, y, FI_AT.z - n * b - c * s);
+    const d = 760; L.set(FI_AT.x + c * d, y + Math.tan(w.pitch) * (d + b) + 34, FI_AT.z + n * d);
+  };
   S.fishNear = () => { const w = S.walk; return !!(w && S.venue === 'lake' && !w.seat && Math.hypot(w.x - FI_AT.x + 40, w.z - FI_AT.z) < 170); };
   // light painted once on something held close: from above and a little to the side
   function lkShade(g) { const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < c.count; i++) { const k = 0.5 + 0.6 * Math.max(0, n.getX(i) * 0.25 + n.getY(i) * 0.8 + n.getZ(i) * 0.5) + 0.12 * Math.max(0, -n.getZ(i)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } return g; }
@@ -4624,17 +4665,17 @@ const R3 = (function () {
   function fiSpot(i, near) { const a = (Math.random() - 0.5) * 0.84, d = near || 330 + Math.random() * 820; FI.spots[i] = { x: 1500 + Math.cos(a) * d, z: 290 + Math.sin(a) * d, d, a, r: Math.random() * 60, t: 14 + Math.random() * 14 }; }
   S.fishStart = function () {
     const w = S.walk; if (!w || S.venue !== 'lake' || w.g < 1) return false; if (!FI.g) fiMake();
-    FI.on = true; FI.mode = 'idle'; FI.ten = 0; FI.dip = 0; FI.k = 0; FI.cr = 0; FI.g.visible = true; w.fish = 1; w.seat = null; w.ga = { x: w.x, z: w.z, eye: w.eye, yaw: w.yaw, pitch: w.pitch }; w.gb = { x: FI_AT.x, z: FI_AT.z, eye: WALK.eye, yaw: 0, pitch: -0.13 }; w.g = 0; w.gd = 0.7;
+    FI.on = true; FI.mt = undefined; FI.rw = 0; FI.mode = 'idle'; FI.ten = 0; FI.dip = 0; FI.k = 0; FI.cr = 0; FI.g.visible = true; w.fish = 1; w.seat = null; w.ga = { x: w.x, z: w.z, eye: w.eye, yaw: w.yaw, pitch: w.pitch }; w.gb = { x: FI_AT.x, z: FI_AT.z, eye: WALK.eye, yaw: 0, pitch: -0.13 }; w.g = 0; w.gd = 0.7;
     fiSpot(0, 420 + Math.random() * 200); fiSpot(1); const b = LK.phase === 'night' ? 0.55 : LK.phase === 'sunset' ? 0.88 : 1; FI.vm.color.setScalar(b); S.fishShow(null); return true;
   };
-  S.fishStop = function () { FI.on = false; if (FI.g) FI.g.visible = false; if (S.walk) S.walk.fish = 0; if (LK.wu) for (const r of LK.wu.rg.value) r.w = 0; };
+  S.fishStop = function () { FI.on = false; if (S.walk) { const a = Actors.list[S.walk.me]; if (a) { a.mv = null; a.op = 0; a.opA = -1; } } if (FI.g) FI.g.visible = false; if (S.walk) S.walk.fish = 0; if (LK.wu) for (const r of LK.wu.rg.value) r.w = 0; };
   S.fishSpots = () => FI.spots; S.fishGet = () => FI;
   // where a cast of power p (0-1) comes down, along the way you look -> { x, z, d, spot (which rings, or -1) }
   const fiReach = p => 190 + 1080 * p;
   S.fishAim = function () { const w = S.walk; if (!w) return null; let best = null; FI.spots.forEach((s, i) => { const da = Math.abs(angD(Math.atan2(s.z - w.z, s.x - w.x), w.yaw)), d = Math.hypot(s.x - w.x, s.z - w.z); if (da < 0.16 && (!best || da < best.da)) best = { i, da, p: (d - 190) / 1080 }; }); return best; };
   S.fishCast = function (p) {
     const w = S.walk, d = fiReach(p), x = w.x + Math.cos(w.yaw) * d, z = w.z + Math.sin(w.yaw) * d; let sp = -1, bd = 125; FI.spots.forEach((s, i) => { const q = Math.hypot(s.x - x, s.z - z); if (q < bd) { bd = q; sp = i; } });
-    FI.L = [x, z]; FI.mode = 'fly'; FI.t = 0; FI.from = FI.T.clone(); FI.k = 0; FI.dip = 0; FI.ten = 0; FI.whip = 1; return { x, z, d, spot: sp };
+    FI.L = [x, z]; FI.mode = 'fly'; FI.t = -1; FI.from = FI.T.clone(); FI.k = 0; FI.dip = 0; FI.ten = 0; FI.whip = 1; return { x, z, d, spot: sp };
   };
   S.fishSet = o => Object.assign(FI, o);
   S.fishUsed = i => { if (FI.spots[i]) fiSpot(i); };
@@ -4650,18 +4691,19 @@ const R3 = (function () {
     FI.whip = Math.max(0, (FI.whip || 0) - dt * 2.2); const back = FI.mode === 'load' ? FI.load || 0 : 0, ben = FI.mode === 'fight' ? 0.2 + FI.ten * 0.85 + Math.sin(t * 23) * 0.025 * FI.ten : show ? 0.16 : 0.03 + FI.dip * 0.16;
     const bx = i => { fiA.set(ex, ey, ez).addScaledVector(fiD, 48).addScaledVector(fiR, side).addScaledVector(fiU, -low); return fiA; }; bx();
     // the way the rod points: up and out, back over the shoulder while you hold a cast, forward as it is thrown
-    const lift = (show ? 0.95 : 0.62) + back * 0.75 - FI.whip * 0.55 + (FI.mode === 'fight' ? 0.16 : 0); fiB.copy(fiD).multiplyScalar(Math.cos(lift)).addScaledVector(fiU, Math.sin(lift)).addScaledVector(fiR, -0.1).normalize(); fiC.copy(fiD).multiplyScalar(0.6).addScaledVector(fiU, -1).normalize();
+    const lift = (show ? 0.95 : 0.62) + back * 0.75 - FI.whip * 0.55 + (FI.mode === 'fight' ? 0.16 : 0); fiB.copy(fiD).multiplyScalar(Math.cos(lift)).addScaledVector(fiU, Math.sin(lift)).addScaledVector(fiR, -0.1).normalize(); fiC.copy(fiD).multiplyScalar(0.6).addScaledVector(fiU, -1).normalize(); const tp = S.fishTp(); if (tp) { fiA.copy(FI.butt); fiB.copy(FI.dir); }   // FISHING, SEEN: from the player's hands
     const L = 150, P = FI.rod.geometry.attributes.position.array, N = FI.N, K = FI.K; let px = 0, py = 0, pz = 0, tx = 0, ty = 0, tz = 0;
     for (let i = 0; i <= N; i++) { const u = i / N, b = ben * 0.62 * u * u, x = fiA.x + fiB.x * L * u + fiC.x * L * b, y = fiA.y + fiB.y * L * u + fiC.y * L * b, z = fiA.z + fiB.z * L * u + fiC.z * L * b, r = i < 3 ? 1.75 : 1.05 * (1 - u) + 0.22; for (let j = 0; j < K; j++) { const a = j / K * 6.2832, q = Math.cos(a) * r, s = Math.sin(a) * r; P[(i * K + j) * 3] = x + fiR.x * q + fiC.x * s; P[(i * K + j) * 3 + 1] = y + fiR.y * q + fiC.y * s; P[(i * K + j) * 3 + 2] = z + fiR.z * q + fiC.z * s; } if (i === 3) { px = x; py = y; pz = z; } tx = x; ty = y; tz = z; }
     FI.rod.geometry.attributes.position.needsUpdate = true; FI.T.set(tx, ty, tz); FI.reel.position.set(px + fiC.x * 7, py + fiC.y * 7, pz + fiC.z * 7); FI.reel.rotation.set(0, -w.yaw + Math.PI / 2, 0); FI.crank.rotation.x += dt * (FI.cr || 0) * 13;
     // the bobber
     const B = FI.B, wave = Math.sin(t * 1.9) * 1.3 + Math.sin(t * 3.1) * 0.7;
-    if (FI.mode === 'fly') { FI.t += dt / 0.85; const u = Math.min(1, FI.t), a = FI.from; B.set(a.x + (FI.L[0] - a.x) * u, a.y + (WATER + 2 - a.y) * u + Math.sin(u * Math.PI) * 190, a.z + (FI.L[1] - a.z) * u); if (u >= 1) { FI.mode = 'float'; S.fishSplash(0.42); if (S.onFish) S.onFish('land'); } }
+    if (FI.mode === 'fly' && FI.t < 0) { if (!tp || FI.mt >= 2.02 || (FI.t += dt * 0.6) >= -0.05) { FI.t = 0; FI.from.copy(FI.T); } B.set(tx, ty - 20, tz); }   // FISHING, SEEN: it leaves as the rod comes over (or after a second and a half, whatever the arms are doing)
+    else if (FI.mode === 'fly') { FI.t += dt / 0.85; const u = Math.min(1, FI.t), a = FI.from; B.set(a.x + (FI.L[0] - a.x) * u, a.y + (WATER + 2 - a.y) * u + Math.sin(u * Math.PI) * 190, a.z + (FI.L[1] - a.z) * u); if (u >= 1) { FI.mode = 'float'; S.fishSplash(0.42); if (S.onFish) S.onFish('land'); } }
     else if (FI.mode === 'float') B.set(FI.L[0], WATER + 1.5 + wave - FI.dip * 26, FI.L[1]);
     else if (FI.mode === 'fight') { const k = Math.max(0, FI.k), a = 1500 + 40, sw = Math.sin(t * (1.1 + FI.ten)) * 60 * (1 - k * 0.6) * (0.5 + FI.ten); B.set(FI.L[0] + (a - FI.L[0]) * k, WATER - 16, FI.L[1] + (290 - FI.L[1]) * k + sw); if ((FI.wk = (FI.wk || 0) + dt) > 0.5 - 0.25 * FI.ten) { FI.wk = 0; S.fishRing(0.45 + FI.ten * 0.5); } }
     else if (show) { const q = S.portrait ? 100 : 84; B.set(ex, ey, ez).addScaledVector(fiD, q).addScaledVector(fiU, S.portrait ? 12 : 4).addScaledVector(fiR, S.portrait ? -1 : -6); }
     else B.set(tx, ty - 26 + Math.sin(t * 2.2) * 1.2, tz);
-    FI.bob.position.copy(B); FI.bob.visible = !show && FI.mode !== 'fight'; FI.bob.scale.setScalar(FI.mode === 'float' || FI.mode === 'fly' ? 1.5 : 0.55); FI.bob.rotation.z = FI.mode === 'float' ? Math.sin(t * 1.4) * 0.16 : 0;
+    FI.bob.position.copy(B); FI.bob.visible = !show && FI.mode !== 'fight'; FI.bob.scale.setScalar(FI.mode === 'float' || (FI.mode === 'fly' && FI.t >= 0) ? 1.5 : 0.55); FI.bob.rotation.z = FI.mode === 'float' ? Math.sin(t * 1.4) * 0.16 : 0;
     { const q = FI.line.geometry.attributes.position.array, sag = FI.mode === 'float' ? 34 * (1 - FI.dip) : FI.mode === 'fly' ? 20 : 0, by = B.y + (FI.bob.visible ? 9 : 0); for (let i = 0; i <= 16; i++) { const u = i / 16; q[i * 3] = tx + (B.x - tx) * u; q[i * 3 + 1] = ty + (by - ty) * u - sag * 4 * u * (1 - u); q[i * 3 + 2] = tz + (B.z - tz) * u; } FI.line.geometry.attributes.position.needsUpdate = true; }
     // the catch, turning on the line; or the fish leaping while you fight it
     const H = FI.fishH; if (show) { FI.look += dt; H.visible = true; H.position.copy(B); H.rotation.set(0, -w.yaw + Math.PI / 2 + Math.sin(FI.look * 1.15) * 0.5, FI.hang ? -1.15 : 0.05 * Math.sin(FI.look * 3)); }
@@ -5034,10 +5076,13 @@ const R3 = (function () {
       const d = Math.max(205 * S.h / rh, 120 * S.h / rw) / (2 * f), P = S.PV;
       tmpP.set(P.x + Math.sin(P.yaw) * d, FLOOR + 108, P.z + Math.cos(P.yaw) * d); tmpL.set(P.x, FLOOR + 100, P.z); return;
     }
+    if (S.seen) { const q = S.seen; tmpP.fromArray(seenCam(...q.from)); tmpL.fromArray(q.look); S.cam.snap = true; return; }   // SEEN
+    if (S.walk && S.walk.fish && S.fishTp()) { S.fishCam(tmpP, tmpL); return; }   // FISHING, SEEN
     if (S.walk) { // WALK: the player's own eyes
       const w = S.walk, cp = Math.cos(w.pitch), y = FLOOR + w.eye;
       tmpP.set(w.x, y, w.z); tmpL.set(w.x + Math.cos(w.yaw) * cp * 100, y + Math.sin(w.pitch) * 100, w.z + Math.sin(w.yaw) * cp * 100); return;
     }
+    if (S.won) { const N = S.wonAt(); tmpP.set(N.cam[0], N.cam[1], N.cam[2]); tmpL.set(N.look[0], N.look[1], N.look[2]); return; }   // THE WIN, SEEN
     if (S.focus && S.venue === 'bar') { // VENUE EXTRAS: across the bar at the bartender while a drink is ordered
       const land = S.w > S.h * 1.02, sx = BARMAN.x + (land ? 52 : 0);
       tmpP.set(sx + 10, FLOOR + 140, -ROOM.z + 212); tmpL.set(sx, FLOOR + (land ? 134 : 120), BARMAN.z); return;
@@ -5081,7 +5126,7 @@ const R3 = (function () {
     c.pos.lerp(tmpP, k); c.look.lerp(tmpL, k); c.up.lerp(tmpU, k).normalize();
     S.camera.position.copy(c.pos); S.camera.up.copy(c.up); S.camera.lookAt(c.look);
     // slide the picture so its centre sits in the part of the screen that is free of controls
-    const A = S.preview || (G.state !== 'off' && G.sim && !S.walk ? S.area : null);
+    const A = S.preview || (G.state !== 'off' && G.sim && !S.walk && !S.won && !S.seen ? S.area : null);
     const ox = A ? Math.round(S.w / 2 - (A.l + A.r) / 2) : 0, oy = A ? Math.round(S.h / 2 - (A.t + A.b) / 2) : 0;
     if (ox !== S.vox || oy !== S.voy) { S.vox = ox; S.voy = oy; if (ox || oy) S.camera.setViewOffset(S.w, S.h, ox, oy, S.w, S.h); else S.camera.clearViewOffset(); }
     // the lamp would block a view from above
@@ -5201,7 +5246,7 @@ const R3 = (function () {
     S.lampStd.visible = false; S.lamp = u.lamp || S.lampStd; S.lamp.visible = S.cam.pos.y <= 96;
     S.vtop = u.top || null; S.vtopY = u.topY || 0; if (S.vtop) S.vtop.visible = S.cam.pos.y <= S.vtopY;
     S.vshaft = u.shaft || null; S.vshaftY = u.shaftY || 0; if (S.vshaft) S.vshaft.visible = !!S.walk || S.cam.pos.y <= S.vshaftY;
-    const ar = S.venueG.arena && S.venueG.arena.userData; if (ar) { ar.crowd[0].position.y = ar.crowd[1].position.y = 0; ar.flash.visible = false; }   // the crowd sits down whichever room comes next
+    const ar = S.venueG.arena && S.venueG.arena.userData; if (ar) { for (const c of ar.crowd) c.position.y = 0; crowdPose(ar, 0, 0); ar.flash.visible = false; }   // the crowd sits down whichever room comes next
     S.focus = false; S.serve(null);
     if (name === 'basement' && S.trophyCase && S.trophyKinds) S.trophyCase(S.trophyKinds());
     S.skyTick(); if (S.dog) S.dog.t = 99;   // ROOM LIFE: windows by the clock; the dog asleep   // TROPHY CASE: always what the save holds now
@@ -5379,10 +5424,11 @@ const R3 = (function () {
     w.knockNear = false; return true;
   };
   S.KNOCK = KNOCK; S.DOORW = DOORW;   // for the tests
-  function fovNow() { return S.walk ? (S.portrait ? 72 : 60) : S.portrait ? 62 : S.w / S.h < 1.5 ? 50 : 42; }
+  function fovNow() { return S.seen ? (S.portrait ? 52 : 36) : S.walk ? (S.portrait ? 72 : 60) : S.portrait ? 62 : S.w / S.h < 1.5 ? 50 : 42; }
   function fovSet() { S.camera.fov = fovNow(); S.camera.updateProjectionMatrix(); }
   const lookAtTable = (x, z, eye) => -Math.atan2(eye - 82, Math.max(60, Math.hypot(x, z)));
   S.walkStart = function (me, x, z) {
+    S.wonEnd();
     S.walk = { x, z, eye: WALK.eye, yaw: Math.atan2(-z, -x), pitch: lookAtTable(x, z, WALK.eye), mx: 0, mz: 0, turn: 0, me, seat: null, near: -1, g: 1, ga: null, gb: null, back: null };
     walkPush(S.walk); fovSet(); S.cam.snap = true;
   };
@@ -5400,8 +5446,44 @@ const R3 = (function () {
     w.seat = null; w.ga = { x: w.x, z: w.z, eye: w.eye }; w.gb = w.back; w.g = 0; return true;
   };
   S.dogPerk = () => { if (S.dog && (S.venue === 'basement' || S.venue === 'lake') && S.dog.t > 2) { S.dog.t = 0; if (Snd.jingle) Snd.jingle(); } };
-  S.SEATS = SEATS; S.walkBoxes = walkBoxes; S.walkPush = walkPush;   // for the tests
-  S.cheer = function (k) { if (S.ready && S.venue === 'arena') { S.cheerK = Math.max(0.3, Math.min(1, k || 0.5)); S.cheerT = 0.9 + 1.3 * S.cheerK; S.flashN = 4; } };
+  S.SEATS = SEATS; S.walkBoxes = walkBoxes; S.walkPush = walkPush; S.crowdPose = crowdPose;   // for the tests
+  S.cheer = function (k) { if (S.ready && S.venue === 'arena') { S.cheerK = Math.max(0.3, Math.min(1, k || 0.5)); S.cheerT = k > 1 ? 4.4 : S.cheerK > 0.7 ? 2.5 : 0.9 + 1.3 * S.cheerK; S.flashN = 4; } };   // MOVES: as long as the moment it is for
+  // THE WIN, SEEN (MOVES, Dec 23 2026): until now a rack ended with both players cut off at the edge of the picture and the winner's name
+  // over the table. For that moment (2.4 s as before; 4.4 s for a match, a tap ends either) the camera cuts to the far side of the table:
+  // the winner pumps a fist, or for the match has both arms up; the loser behind takes it hard. Then it cuts back. Looks only: who won,
+  // the score and what comes next are as they were. S.won = { t, w: which player won, over: the match }.
+  // Where: out from the middle of the table along f, sideways along l; at the Lake with the water behind, else the long wall.
+  const WONF = { lake: [1, 0] };
+  S.wonAt = function () {
+    const f = WONF[S.venue] || [0, -1], l = [-f[1], f[0]], H = f[0] ? TW / 2 + OUT : TH / 2 + OUT, up = S.portrait, at = (d, s) => ({ x: f[0] * (H + d) + l[0] * s, z: f[1] * (H + d) + l[1] * s, yaw: Math.atan2(-f[0], -f[1]) });
+    const w = at(96, up ? -14 : -34), o = at(up ? 178 : 158, up ? 66 : 92); o.yaw += 0.25; return { f, l, w, o, cam: [f[0] * (H + 96 - (up ? 330 : 296)), up ? 52 : 44, f[1] * (H + 96 - (up ? 330 : 296))], look: [f[0] * (H + 96) + l[0] * (up ? 10 : 18), up ? 16 : 24, f[1] * (H + 96) + l[1] * (up ? 10 : 18)] };
+  };
+  S.wonShow = function (w, over) { if (!S.ready || S.walk || S.seen || !Actors.list[w]) return false; S.won = { t: 0, w, over: !!over }; S.cam.snap = true; return true; };
+  // SEEN (MOVES): your own player doing something in the room, watched from outside for a few seconds: down beside Tobi with a hand on his back,
+  // or on the basement couch with a cold one. The camera cuts there and back; a tap ends it. S.seen = { k, t, end, me, x, z, yaw, up, from, look }.
+  const sv = new THREE.Vector3(), sn = new THREE.Vector3();
+  function seenCam(x, y, z, dx, dz, h, w) {   // far enough back along (dx, dz) to have h cm of height and w cm of width in the picture
+    const t = Math.tan((S.portrait ? 52 : 36) * Math.PI / 360), d = Math.max(h / 2 / t, w / 2 / (t * S.w / S.h)), l = Math.hypot(dx, dz) || 1; return [x + dx / l * d, y + d * 0.14, z + dz / l * d];
+  }
+  S.seenStart = function (k, me) {
+    const a = Actors.list[me]; if (!S.ready || !a || S.seen || S.won) return false; let q = null; const s = handSide(a), hs = a.hs;
+    if (k === 'pet') {   // across his body: a right-hander's hand runs from his neck to his tail, so his nose is to their left (the other way round for a left-hander)
+      const d = S.dog; if (!d || (S.venue !== 'basement' && S.venue !== 'lake')) return false; d.g.updateWorldMatrix(true, false); sv.setFromMatrixPosition(d.g.matrixWorld); sn.setFromMatrixColumn(d.g.matrixWorld, 0).setY(0).normalize();
+      const yaw = Math.atan2(-s * sn.z, s * sn.x), c = Math.cos(yaw), n = Math.sin(yaw), lx = -22 * s * hs, lz = 63 * hs, x = sv.x - (lx * c + lz * n), z = sv.z - (-lx * n + lz * c), mx = (x + sv.x * 1.4) / 2.4, mz = (z + sv.z * 1.4) / 2.4;
+      q = { x, z, yaw, up: 0, end: 5.7, left: s < 0, look: [mx, FLOOR + 44, mz], from: [mx, FLOOR + 52, mz, n * 0.86 + sn.x * 0.52, c * 0.86 + sn.z * 0.52, 128, 128] };
+    } else if (k === 'sip') {
+      // the couch in the basement; at the Lake the deck chair by the cooler
+      const lk = S.venue === 'lake', st = lk ? SEATS.lake[0] : null; if (!lk && S.venue !== 'basement') return false; const yaw = lk ? Math.atan2(-st[0], -st[1]) : Math.PI, n = Math.sin(yaw), c = Math.cos(yaw), x = lk ? st[0] + n * 4 : -48, z = lk ? st[1] + c * 4 : 371;
+      q = { x, z, yaw, up: lk ? 0 : 14, end: 6.9, left: true, look: [x + n * 12, FLOOR + (lk ? 62 : 74), z + c * 12], from: [x + n * 12, FLOOR + (lk ? 62 : 74), z + c * 12, n - c * 0.42 * s, c + n * 0.42 * s, 150, 124] };
+    }
+    if (!q) return false; S.seen = Object.assign({ k, t: 0, me }, q); S.cam.snap = true; fovSet(); return true;
+  };
+  S.seenEnd = function () {
+    const q = S.seen; if (!q) return; S.seen = null; S.cam.snap = true; fovSet(); const a = Actors.list[q.me]; if (a) { a.mv = null; a.op = S.walk ? 0 : 1; a.opA = -1; if (a.beer) a.beer.visible = false; }
+    if (S.onSeen) S.onSeen(q.k);
+  };
+  const handSide = a => a.look && a.look.hand === 1 ? -1 : 1;
+  S.wonEnd = function () { if (!S.won) return; S.won = null; S.cam.snap = true; for (const a of Actors.list) { a.mv = null; a.op = 1; a.opA = -1; } };
   S.resize = function (w, h, area) {
     // the picture fills the window; 'area' is the part not covered by controls
     const c = S.canvas; w = Math.max(50, w); h = Math.max(50, h);
@@ -5439,6 +5521,7 @@ const R3 = (function () {
 
   S.frame = function (G, time, dt) {
     if (!S.ready || S.lost) return;
+    if (S.seen && (S.seen.t += dt) > S.seen.end) S.seenEnd();   // SEEN: over before anything is drawn, so the camera and the figure leave in the same picture
     if (S.walk) walkStep(dt);
     S.skyLive(dt);   // THE SKY OUTSIDE
     if (S.venue === 'lake' && LK.built) lkFrame(dt);
@@ -5514,9 +5597,9 @@ const R3 = (function () {
     // VENUES: the arena crowd, for a moment after a good shot
     if (S.cheerT > 0 && S.venue === 'arena' && S.venueG.arena) {
       const u = S.venueG.arena.userData; S.cheerT = Math.max(0, S.cheerT - dt);   // game time, like everything else in the frame
-      const k = Math.min(1, S.cheerT / 0.5) * S.cheerK;
-      u.crowd[0].position.y = Math.abs(Math.sin(time * 11)) * 6 * k; u.crowd[1].position.y = Math.abs(Math.sin(time * 11 + 1.3)) * 6 * k;
-      const big = S.cheerK > 0.7 && S.cheerT > 0.3; u.flash.visible = big;
+      const k = Math.min(1, S.cheerT / 0.5) * S.cheerK, won = S.cheerK > 0.7; S.cheerW = Math.min(1, (S.cheerW || 0) + dt / 0.22);
+      crowdPose(u, time, Math.min(S.cheerW, S.cheerT / 0.45), won); if (won) u.crowd.forEach((c, i) => { c.position.y = Math.abs(Math.sin(time * 5.4 + i * 1.3)) * (i < 2 ? 5 : 2) * k; }); if (!S.cheerT) S.cheerW = 0;   // MOVES: clapping, and on their feet for a rack
+      const big = won && S.cheerT > 0.3; u.flash.visible = big;
       if (big && (S.flashN = (S.flashN || 0) + 1) % 5 === 0) {
         const a = u.flash.geometry.attributes.position, n = 3 + Math.floor(Math.random() * 7);
         for (let i = 0; i < n; i++) { const p = u.seats[Math.floor(Math.random() * u.seats.length)]; a.setXYZ(i, p.x, p.y + 50, p.z); }
@@ -5625,6 +5708,46 @@ const Photos = {
     fr.readAsDataURL(file);
   }
 };
+
+// ============================================================
+// MOVES BEGIN (Dec 23 2026, Adam, asked what Mixamo has for the game, then "Yes, add them"). Real people's movements, recorded
+// (motion capture): eight moves from his own Mixamo account, looks only. Mixamo's terms let them be used inside a game and not
+// handed on as files, so they are not here as files: our own tool turned the parts the game uses into what ITS figures are posed
+// by, 63 small numbers a key, packed below. MEASURED against the recordings on a figure of the game's size: 95 joints in 100 are
+// within 0.4 cm (1.1 for a clap; the ones that go round and round are eased at the seam).
+//  A key: the hips' middle (cm); which way the back, the shoulders, the hips and the neck point, the face, the top of the head;
+//  each arm - upper arm, forearm, fingers, thumb side; each leg - the ankle (cm), the way the knee bends, the toes.
+//  clap, cheer: sitting (the arena's crowd). win, pump, lose: after a rack. cast, reel: fishing. sip: a drink on the couch.
+//  crouch, pet: down beside Tobi. n keys, f a second, l: it goes round and round.
+// ============================================================
+const MOVES = {
+  clap: { n: 38, f: 20.1818, l: 1, lo: [-0.12,54.02,-0.24,21.4,7.0,41.89,-19.24,7.0,42.9], hi: [0.38,54.52,0.26,21.9,7.5,42.39,-18.74,7.5,43.4], d: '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' },
+  cheer: { n: 35, f: 14.7826, l: 0, lo: [-1.19,52.21,-0.42,21.4,7.0,38.11,-19.29,7.0,42.88], hi: [0.44,54.97,1.53,22.22,8.67,41.97,-18.79,7.5,43.38], d: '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' },
+  win: { n: 64, f: 11.0526, l: 0, lo: [-1.89,89.74,-4.51,20.32,7.0,-7.3,-20.15,7.0,-6.98], hi: [2.99,91.31,0.85,22.81,7.5,-6.19,-17.18,7.5,-5.55], d: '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' },
+  pump: { n: 32, f: 11.9231, l: 0, lo: [-3.82,91.78,0.03,17.01,7.15,6.95,-8.13,7.0,-3.93], hi: [0.53,94.92,3.16,17.51,7.65,7.45,-7.63,7.5,-3.43], d: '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' },
+  lose: { n: 48, f: 12.0513, l: 0, lo: [-4.39,86.83,-11.78,17.9,7.0,-6.24,-17.02,7.0,-7.48], hi: [2.44,91.29,8.95,19.58,21.52,-2.93,-16.33,7.5,-6.98], d: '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' },
+  cast: { n: 39, f: 11.875, l: 0, lo: [-7.29,90.99,-5.71,10.38,7.67,16.04,-16.01,7.0,-15.66], hi: [9.7,94.88,16.91,12.01,11.07,19.19,-10.71,14.4,-9.41], d: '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' },
+  reel: { n: 18, f: 9.8077, l: 1, lo: [2.77,93.58,0.22,11.85,7.72,16.04,-10.64,7.14,-15.97], hi: [3.8,94.08,2.92,12.35,8.22,16.54,-10.14,7.64,-15.47], d: 'aiH/gP1s+oWh9IS0cvSza2n7e/2XnA2vF2rDe4/+Z/yGYDvmnpf5g3D+/I+VBwAtTIzzcHv+AGqPOnLpBX+hAADlgf1s+oai9oOwdvWxbG78gP6Sng2tF2nEeZH+Y/yDTzPYtKrsjmH6/omKBAIYUY31cHv+CVS9QHHsBX+hAx69gv1s+oSk9YOydvWvbXH9gP6QnQ2tFmvDd5H+ZPyCTj3fs7vlj4P+/pGHBgIiT431cHv+IU6qPnLrBX+hGCSvg/1r+YGl84O1c/Wwa278ff6Rmg2uFW7CdI/+av2FW0jsoKL2hYb//ZKQCwE2TY3zcHv+TzWYOHPoBYGhABatg/1p+oOk9YOycvO0aWX6efyamg2vFm7DdJD9a/2DWDzkpJf3h1/7/YySBQIeUI31cHv+WyDAO3LqBoGiNBV1g/1q+oWk9YOwdPSxaGr7fv2WnA2uF2rEc5L9Z/2BUDbbsbPqkm38/ZiHAQMLUY71cHv+TA2SP3LsBoCioRYygv1r+oWj9YOydferaHX8gP+LmgytGGnFc5P9Z/yAUzzhrL3mkZD9+aeBBQMWT4/0cHv+TwdIOXXpBoGivRUigv1r+oWj9YOxdPinZnv8gf+FmQyuGGjEc5T9av2AXD/nn5/3hIz++aWOBAMPUJD1cHv+RgY7OnXpBoGivwoegv1q+oej9oOvdvmlY3/8g/+CmgytGGbFc5T9af1/UzXcqaD0jm/9+56MAAMAUpD1cHv+NgA/PHTrBoCj/woAgv1r+oek9YOydvmkZYH8hf+AmQyuGGXDcpT9aP1/TjzfrLXrjJT9+aeECAIaTpD0cHv+SwsLNnbnBoGj9hILg/1r+YSl9IO0dPioZHn8gP+HlgyvFmfCcZT8Z/x+UkTmpavxgqH7+qOKCwIkTZDzcHv+WBwANXbmBoKjnRA5hP1q+oOl9YOydPerY3P7f/6NlgywFmjCcZT8Zvx+Tzzgp5v2i3D9/ZONBgIUT4/0cHv+RyEgOHXoBoGjgRI+hP1r+YKm84O1d/iqZHf8hP+KlQywFmbCcJT8Zvx+SDrasK7sjIn+/ZaHCwEoTI7zcHv+PyYdNXXmBoGjXRtThP1s+YCl84O2dverY3X7gv6MlA2xFmnCcZT8Zvx/TUDhrK7uhqv4+56FCwEvS47zcHv+KDM2NHXlBYChCCaVhP1q+n+k9IS0dvavZG77gP6TlA2xFmvDcpP9Zvx/Uj7ip5X3iG7+/oiPBAEYTo30cHv+FENsOnPpBYChEiyzg/1r+oGk9IS0ePavaG/8g/6RlgywFmrDdJL9ZvyBSjnatK7qkHX+/oqGBAEcTo30cHv+CVF3O3LqBYChWDDNgv1t+oKj84S2dPSxamv7f/2VmQ2wFmrCeJD+ZvyEVELmqrHthqD7/ZSKCgA0S4zzcHv+Bl59OHPoBYChaiH/gP1s+oWh9IS0cvSza2n7e/2XnA2vF2rDe4/+Z/yGYDvmnpf5g3D+/I+VBwAtTIzzcHv+AGqPOnLpBX+h' },
+  sip: { n: 52, f: 9.0533, l: 1, lo: [-0.05,44.07,-0.07,15.03,9.11,35.33,-23.0,8.76,27.13], hi: [0.45,44.57,0.43,15.53,9.61,35.83,-22.5,9.26,27.63], d: 'Lg0vhv9+/HOa+4yddO+8UmLydvychxXFKlnVI5DVXvNVPiW7u27vubzg7ahMCAMAqtjRmH79CAMHTNnKNn/oNgoohv9//HOZ+4yddO+8UmLzd/ychRbGKljVI5HVX/NWOye8uXbxtp7v28ZLBgMCqtjSmH79CAMKTNnKNn/oNQ0rhv9//HOY+4ydde+8U2Lzd/ucgxbHKljVJJPVYfNVNy6/tYXzuGXvxOhpBwQCqtjRmH79CgMLTNnKNn/oLRMwh/9//HKW+4ydde+8VGLzd/udgRfHKlfUJJXVY/RVNTbHrof2tUvmuvCKCAMCq9jRmH79DQQOTNnLNn/oHxoxh/9//HKV+4uddu+8VGLzd/udfxfIKlfUJJbVZfVWNznMqIP5s0zor/OYCgUFq9jRmH79DQYRTNnLNn/oByArh/+A/XKU+4uddu+9VGLzd/udfhjIK1bUJZfVZ/ZXOjnPo3/6q1nxoPeeCgADq9jRmH79DQQOTNnLN3/oCxcwhv+A/XOU+4yddu+9VmH0ePuefhjIK1bUJZjVafdZPjXOoHr7omb4lPqeDwIFrNjRmH79DQMOTNnLN3/oFBUmhv+A/XST+4yddu+9V2H0d/uefhjIK1bUKJjYaPZZPi3Ho3P5mm77kPubDgEErNjRmH79DwQKTNnLN3/oEw4zhv+A/XSU+4yddu+9WGL1d/ucfRjIK1bUKJjZaPdaPyS6p2v3kXT9kfyXCwQIrNjRmH79DAMMTNnLN3/oFAQchf+A/XSV+4yddfC8V2X1ePyafRfHKFjSJZLXZvliPx2urGb0iXj+k/yVBQYLq9jRmH79BQMETNnKN3/oAAIDhf+A/XOU+4yddvC6VWj1ef2XfhbFJlvSI4nWYvprPxupsmXxhn3/kP2SAAcNq9jRmH79AAMAS9nKN3/oCgAAhf+A/HGV+4ydd/K4VG/2e/6QgRTDJl7TH33RTfJoNySvuXHwlIb9h/6LDAkNrNjRmH79AQIATNnKN3/oOQYShf+A/G+X+4ydd/O0VXf3ff+IhBLAKWLYGGnFLNRSLTK3xILroJL6gf+BEQYLrdjQmH79CgIGTNnLN3/oRQ41hP+A+2yZ+4ydePWwVH/3f/+AhxG9K2LZFlGzIag3JEO/0I/hrZ3zf/93EwQJrtfQmH79DgEJTdnLN3/oNRo2hP+A+meZ+4ycefetU4f3gf95hxG9K2HZGUqzIJsxIVLH3JnUvaboff1tFgQGrtfQmH79DgAITdnLN3/oFCIzhP+A+WSa+4ycefiqU432gv5zhxG9LGDaGkq1H5wzIGDN45/JyrnWdvhZDgQFrtfQmH79DAAHTNjLN3/oDCgqhP+A+WOb+4udevmmVJT1hP1shxG+LF/aG0q2H5wzH2vQ5qHE0sfDcfBHCgMErdfQmH79CAAGTNjLN3/oDy4uhf9/+GKb+4ude/qjVJr0hfxnhxG+LV7aHEi3H5wzH3PR6KLA18y0cOg5CwIErdfQmH79CQEFTNjLN3/oEjAwhf9/+GCc+4ucfPugVJ/ziPtihxK+LV3aHUi5Hpw0H3rR6aO/286qceAuCwEDrtfQmH79DAEJTNjLN3/oEzAxhf9/92Cd+4qcfvueVqPyivpehxK/Ll3aHUm6Hp01Hn/R6aW+3dChc9clCgEDrtfQmH79DAAPTNjLN3/oDjEwhv9/91+e+4qdgPycV6fyjflchxK/LlzaHkm7Hp41HoLR6aa93tGad80bCQIDrdfQmH79DgIITNjLN3/oCy40hv9+91+e+4qdgfyaV6nxj/hZhxLALlvaH0m8Hp81HoXR6Ki939KUecMUBgIErdfQmH79CwEKTNjLN3/oBjMwhv9+9l6f+4qdgv2ZV6zwkPdYhhPBLlvaH0m+Hp82HojQ56m+39OPfLoPBgMBrdfQmH79DQEKTNjLN3/oBzMuh/999l6f+4qdg/2YWK3wkvdWhhPBL1raIEq/HaA2HorQ5qq/39OMgbELBwMBrdfQmH79DgEKTNjLN3/oCjcph/999l6g+4qdhP2XWK/vk/ZVhRPCL1raIUrAHaE3HovQ5avA39OJhagHBwIBrdfQmH79DQIKTNjLN3/oDjouh/999l6g+4qdhP2WWLDvlPVUhRTCL1naIUrBHaI4Ho3Q5ay/4NOFiJ4FBgMDrdfQmH79CwILTNjLN3/oDT4qiP989l6g+4qdhf2VWbHulPVThRTDMFnaIkvDHaM5Ho/Q5a6+4NOAipUDBwUCrdfQmH79DQILTNjLN3/oD0AhiP989l6h+4mdhv2UWbPulfRShBTDMFjaI0vEHaU6H5HQ5a694dJ8jIwCCQYBrdjQmH79DwQMTNjLN3/oE0QjiP989l6h+4mdhv2TWbTtlvRQhBXEMVjbJEvGHaY6H5LQ5a+94dJ5j4UCCAUCrdfQmH79DwQNTNjLN3/oEkUmiP979l+h+4mdh/6SWbbsl/NPhBXEMVfbJEzHHac7H5PP5bG74tF1kXwCCgUDrdjQmH79DwIOTNjLN3/oCk8mif979l+h+4mdiP6RWbfsmPJOgxXFMVfbJUzIHag8H5TQ5bK64s9xknMDBAUDrdjQmH79DAMLTNjLN3/oCFUkif979l+h+4mdiP6QWbjrmfJNgxbFMlbbJk3KHao9H5bP5rO5481ulGwEBwUCrdjQmH79DAQMTNjLN3/oD1ofif979mCi+4mdif6QWrnrmfFMgxbGMlbbJk7LHas+H5fP5rS35MxrlmQGBwYCrdjQmH79DgQMTNjLN3/oGF8div979mCi+4mdiv6PWrrqmvFLgxbGMlbbJ07MHa0/H5jP5rW25cppmF0ICgUErdjQmH79DwQOTNjLN3/oGWQjiv979mGi+4mdiv6OWrvqm/BLghbGM1XbKE/NHa5AIJjP5ra05clmmFcKCgYCrdjQmH79DwUPTdjMN3/oGGoeiv5692Gh+4mdi/6OWrzpm/BKghfHM1XcKU/OHLBBIJnQ57iy5cdkmVENCQgCrdjQmH79DwUOTdjMN3/oGWwdiv5692Kh+4mci/6NW73pnO9JghfHNFTcKk/PHbFCIZnQ5rmw5cdimk4OCwgDrdjQmH79EgYMTNjMN3/oFXwdiv5692Kh+4mci/6NW77pnO9JghfINFTcKk/QHbNDIZnQ5ruv5cdhmkwPCgkDrdjQmH79EAYOTNjMN3/oEoEeiv5692Oh+4mdjP6MW77one9JgRfINFTcK1DRHbREIZnQ5ryu5MdgmkoQCQkGrdjRmH79DwYNTNjMN3/oEIkciv5692Oh+4mdjP6MW7/one5IgRjINVPcLFHTHbZFIZrQ5r2t5Mdgm0gRBgkErNjRmH79DQgPTNjMN3/oE4wYi/5692Oh+4mdjP6MW7/one5IgRjJNVPcLVHTHrdGIZrQ5ryt5MdfnEUTBgkFrNjRmH79DwcPTNjMN3/oGZQZi/5692Og+4mdjf6MXL/onu5IgRjJNVPcLVLUHrlHIZvP57yt5MZenEMUCAkGrNjRmH79DAgOTNjMN3/oIJQci/5692Kg+4mdjf6MXL/onu5IgRjJNlPdLlLVHrtIIZzP57us5MVcnEAWCAoKrNjRmH79DgsUTNjMN3/oKZMUiv56+GKf+4mdjf6MXL/pnu5JgRjJNlPdLlPWH71JIZzP6Lus5MVbnD4XCAgArNjRmH79EAsVTdjMNn/oKIgXiv57+GOe+4mdjP6PXLrrnfFNghjJNlPdLlfYIMFLIJzP6Lqs5MVbnT0YCQgArNjRmH79DwoVTdjMN3/oKHASiv97+WWd+4mdiv2UWrLum/RUghjJNlTeLmHcJclPHo3P5ryv3s5fpkAZBwgCrNjRmH79DgsTTNjLNn/oOFYKif98+mmc+4qdh/yaWKrxl/hcgxjJNlXeLnXgLtZSHXXP47q31d1vtk0ZCwcBrNjRmH79DQoQTNjLNn/oOkIfiP99+mub+4qdhPufVqHzkvtkhBfINVfeMIriPuRWIF7M37XCy+aHx2EcDQUArNjRmH79DggRTNjLNn/oKy83h/9++22b+4udgPqlU5X1jf1vhRfHNVnfM5niTO1YJ0jI2azPweih1ncjCQQAq9jRmH79DwQSTNjLN3/oKR83h/9++3Cb+4udfPesUYb2hv98hhfGM1veMqPeXPJWLzjC0J/dueG74IsuCAUBq9jRmH79DAMLTNnLN3/oMBE3hv9++3Gb+4udd/O0T3P1ff6NhxbGL1zbKqPXZ/VVNyy+xonqt9LQ6Js8BgUDq9jRmH79CgMHTNnLN3/oLg0vhv9+/HOa+4yddO+8UmLydvychxXFKlnVI5DVXvNVPiW7u27vubzg7ahMCAMAqtjRmH79CAMHTNnKNn/o' },
+  crouch: { n: 52, f: 11.9531, l: 0, lo: [-0.66,30.07,-10.09,6.81,7.0,-3.83,-6.94,7.0,-3.33], hi: [0.65,93.58,-2.49,7.31,10.09,-0.33,-5.81,10.36,0.66], d: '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' },
+  pet: { n: 19, f: 9.8182, l: 1, lo: [-0.12,30.3,-4.91,6.92,9.37,-1.52,-6.98,9.98,-0.02], hi: [0.38,30.8,-4.41,7.42,9.87,-1.02,-6.48,10.48,0.48], d: 'LVJNh+3B/W91/3p6ps/caWL5vemlsg1uhAyzjSTWI6DQRkDdfFD1Tl3v6FK4D1KDipn8jl/6JTxedZ37c1T2gx9Rh+3B/W52/3l7pdHaamX6uuyjsw1uhAyzjCPWIqDPQkHbdFT2YHn77VayABUgipf8jWH6ISk/dZ37c1X32AA5hu3B/W14/3p8otXZaWj7te+ftA5sgwyziyLVIqDPRT/ceVn5kLXy/GyTDwAAipf9jWL7HxYidp37c1X36xw6he3B/W16/3t7ntfXbGr7rvOctA5sgwyyiyLVIqDPVDzim2T5uMjZ8ZdLNzRYi5j8jWD6LA8Zdp37c1b3zD1Che3C/Wx6/3t7m9nWaWz7q/SbtA5shAuyiyPVIqDPYzzntV7u0LnR2a0xXFeqjJn8jV76MBsudp37clX3t14qhezC/Wt7/3x6nNnWaG37q/WatA5shAyzjCPWIqDPajfmsk/q3JvT3aMxV1q6i5r8jl35MChGdp37clX3nocdhezD/Wt7/3x6ndfYZ2z7rfOdtA5rgwyzjSTWIqDPazPjqUjq2pLY4qE2SF/Ai5r8jl35KEp+dp77clT2i5E5hezD/Wt7/3x6n9TaZmj6sfGhtA5pgwyzjSTXIqDPZTLgpUbr2pHY4p81UHLbi5r8jlz5KFyed577clP2nINghezD/Wt6/3x6oNLcZGX5tO6ktA5pgwyzjSTXIqDPXTPenUPs24bZ5ZQ2XIf7i5r8jlz5LFmZd577clP2pYSBhuzD/Wx5/3t7odHdYWX4tuyntA5qggyzjSTWIqDPVDTckEHt1nre64s8S4/0i5n8jlz5H2Wrdp77clP2mIWvhuzD/W55/3p8odDdX2X4uOuosw5qgguyjSTWI6DQTDbZgz7szXDk8IhFGWubipf8jV76C3fCdp77c1L2n22thuzD/m55/3l9otDcX2b4uuqnsw5rgguyjSPWI6DQRTfWdjzrvWfs+IJVDUxtipb9jV/6Bm6wdZ77c1L2tVRzhuzD/m95/3l+otDdXWb3u+mosw5sgguyjSPWIqDQQjjVbz3rqlzy/X1oCD5ciZf9jWD6AFeIdZ77dFP2u0NRhezD/m95/3p9otDdXWX3u+mpsw5sgwuyjSPWIqDQRTrYbz/soFf0/n5yCD9fiZf9jWD6Ei9IdZ77c1T3kDc8hezC/m94/3p8oc/eXWP3uumqsw1thAyzjSTWIqDQTDrcbEDsmlX1/4J6CUhtiZj8jl/6JA8WdZ37c1b3RCsThezC/nB2/3t7os/dX2P3ueqpsw1thAyzjiTWI6DQTDrcbUHtklP1/4WDCDteipn8jmD6KwICdp37c1b3Gh4AhuzC/nF0/3t6o8/dYWL4ueqpsg1uhQy0jSTXI6HQSjrbcELuhFD1/oaSCzNVipn8jmD6LwAAdp37c1b3ADEUhuzC/XBz/3t5pc/cZmL5u+qnsg1uhQy0jSTXI6HQRzvaekjyalL0+HOmEj5nipr8jl/6KRQgdpz7c1X3LVJNh+3B/W91/3p6ps/caWL5vemlsg1uhAyzjSTWI6DQRkDdfFD1Tl3v6FK4D1KDipn8jl/6JTxedZ37c1T2' }
+};
+const MV = {
+  POS: [0, 1, 2, 45, 46, 47, 54, 55, 56], made: {},
+  get(k) {   // unpacked the first time it is asked for
+    if (this.made[k]) return this.made[k]; const s = MOVES[k], b = atob(s.d), K = new Float32Array(s.n * 63), at = new Int8Array(63).fill(-1); this.POS.forEach((c, i) => { at[c] = i; });
+    for (let i = 0; i < K.length; i++) { const p = at[i % 63], v = b.charCodeAt(i); K[i] = p < 0 ? (v - 128) / 127 : s.lo[p] + v / 255 * (s.hi[p] - s.lo[p]); }
+    return (this.made[k] = { K, n: s.n, f: s.f, l: s.l, sec: (s.n - 1) / s.f });
+  },
+  // the move t seconds in, 63 numbers into out: a curve through its keys
+  at(k, t, out) {
+    const m = this.get(k), e = m.n - 1, K = m.K; let u = t * m.f; u = m.l ? ((u % e) + e) % e : Math.max(0, Math.min(e - 1e-4, u));
+    const i = Math.floor(u), f = u - i, g = j => (m.l ? ((j % e) + e) % e : Math.max(0, Math.min(e, j))) * 63, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2);
+    for (let q = 0; q < 63; q++) { const A = K[a + q], B = K[b + q], C = K[c + q], D = K[d + q]; out[q] = B + 0.5 * f * (C - A + f * (2 * A - 5 * B + 4 * C - D + f * (3 * (B - C) + D - A))); }
+    return out;
+  }
+};
+// MOVES END
 
 const Actors = (function () {
   const NONE = { list: [], shooterEngaged: true, preview: null, setup() { }, clear() { }, update() { }, busy() { return false; }, setPreview() { }, refreshPlates() { }, sizeT() { } };
@@ -6452,6 +6575,45 @@ const Actors = (function () {
     for (const c of h.children) c.visible = c.userData.k === kind;
   }
 
+  // MOVES: a figure put into a recorded move. m: { k: which, t: seconds in, w: how far from the pose it stands in (0-1), up: how much higher (cm)
+  // its seat is than the one the person sat on, hands: [left, right] shapes, reach: moves the right wrist (petting Tobi) }.
+  // The arms and legs keep the figure's own lengths; hands that meet in the recording meet here too, whatever the shoulders' width.
+  const mF = new Float32Array(63), mQ = new THREE.Quaternion(), mPart = ['torso', 'vest', 'pelvis', 'neck', 'collar', 'head', 'thL', 'snL', 'ftL', 'thR', 'snR', 'ftR', 'uaL', 'faL', 'hL', 'uaR', 'faR', 'hR'], mWas = mPart.map(() => [tv(), new THREE.Quaternion()]), hx = tv(), mE = tv(), mG = tv(), mW0 = tv(), mW1 = tv();
+  const mv3 = (v, i) => v.set(mF[i], mF[i + 1], mF[i + 2]);
+  function mArm(out, el, sg, i, half, u, f) {   // where the elbow and the wrist of one arm are for these lengths
+    el.copy(shC).addScaledVector(X, half * sg).addScaledVector(spine, -3.5); mv3(t1, i).normalize(); el.addScaledVector(t1, u); mv3(t2, i + 3).normalize(); return out.copy(el).addScaledVector(t2, f);
+  }
+  function movePose(a, m) {
+    const P = a.parts, w = Math.max(0, Math.min(1, m.w === undefined ? 1 : m.w)), up = m.up || 0, bw = a.bw, sw = a.sw; if (w <= 0) return; MV.at(m.k, m.t, mF); a.mvd = true;
+    if (w < 1) mPart.forEach((k, i) => { const o = P[k]; if (o) { mWas[i][0].copy(o.position); mWas[i][1].copy(o.quaternion); } });
+    hipC.set(mF[0], mF[1] + up, mF[2]); mv3(spine, 3).normalize(); shC.copy(hipC).addScaledVector(spine, 50);
+    mv3(X, 6).addScaledVector(spine, -X.dot(spine)).normalize(); Z.crossVectors(X, spine); const sx0 = sx.copy(X);
+    P.torso.position.copy(hipC).addScaledVector(spine, 26); setBasis(P.torso, X, spine, Z); if (P.vest) { P.vest.position.copy(P.torso.position); P.vest.quaternion.copy(P.torso.quaternion); }
+    mv3(hx, 9).normalize(); P.pelvis.position.copy(hipC); P.pelvis.position.y -= 1; Y.copy(UP).lerp(spine, 0.5).addScaledVector(hx, -Y.dot(hx)).normalize(); Z.crossVectors(hx, Y); setBasis(P.pelvis, hx, Y, Z);
+    // neck and head
+    mv3(t1, 12); t1.z = Math.max(-0.22, t1.z); t1.normalize(); t2.copy(shC).addScaledVector(spine, 0.5); cA.copy(t2).addScaledVector(t1, 9); span(P.neck, t2, cA); P.head.position.copy(t2).addScaledVector(t1, 17);
+    if (P.collar) { X.copy(sx0).addScaledVector(t1, -sx0.dot(t1)).normalize(); Z.crossVectors(X, t1); P.collar.position.copy(t2).addScaledVector(t1, a.collarUp); setBasis(P.collar, X, Z.negate(), t1); }
+    mv3(Z, 15).normalize(); mv3(Y, 18); if (Z.y > 0.38) { const l = Math.hypot(Z.x, Z.z) || 1; Z.set(Z.x / l * 0.925, 0.38, Z.z / l * 0.925); Y.copy(UP); }   // a head thrown right back shows only the underside of the chin
+    Y.addScaledVector(Z, -Y.dot(Z)).normalize(); X.crossVectors(Y, Z); setBasis(P.head, X, Y, Z); P.plate.position.set(P.head.position.x, P.head.position.y + 27, P.head.position.z);
+    // legs: the feet where the recording has them, a little wider apart for wider hips; a shoe follows the toes
+    for (const [s, sg, i] of [['L', 1, 45], ['R', -1, 54]]) {
+      const hp = s === 'L' ? hipL : hipR, out = 9.5 * bw - 8; hp.copy(hipC).addScaledVector(hx, 9.5 * bw * sg); hp.y -= 2; mv3(cA, i); cA.x += hx.x * out * sg; cA.z += hx.z * out * sg;
+      limb(P['th' + s], P['sn' + s], hp, cA, 44, 43, mv3(t1, i + 3)); mv3(cB, i + 6).normalize(); const f = P['ft' + s], y = Math.atan2(cB.x, cB.z), p = -Math.asin(Math.max(-1, Math.min(1, cB.y)));
+      f.rotation.set(p, y, 0, 'YXZ'); f.position.copy(end).addScaledVector(cB, 5.5); f.position.x -= Math.sin(y) * Math.sin(p) * 3.6; f.position.y -= Math.cos(p) * 3.6; f.position.z -= Math.cos(y) * Math.sin(p) * 3.6;
+    }
+    // arms
+    X.copy(sx0); shL.copy(shC).addScaledVector(X, sw).addScaledVector(spine, -3.5); shR.copy(shC).addScaledVector(X, -sw).addScaledVector(spine, -3.5);
+    mArm(mW0, cA, 1, 21, 14.7, 27.2, 27.7); mArm(mW1, cA, -1, 33, 14.7, 27.2, 27.7); mW0.sub(mW1); const near = sm((62 - mW0.length()) / 34);   // how the recording's own wrists lie to one another
+    mArm(wL, mE, 1, 21, sw, 29, 27); mArm(wR, mG, -1, 33, sw, 29, 27); cB.subVectors(wL, wR); mW0.sub(cB).multiplyScalar(0.5 * near); wL.add(mW0); wR.sub(mW0); if (m.reach) m.reach(wR, wL, shR, shL);
+    const hk = m.hands || ['relax', 'relax'];
+    t1.subVectors(mE, shL); limb(P.uaL, P.faL, shL, wL, 29, 27, t1); handAt(P.hL, end, mv3(cD, 30), mv3(t2, 27), false, hk[0]);
+    t1.subVectors(mG, shR); limb(P.uaR, P.faR, shR, wR, 29, 27, t1); handAt(P.hR, end, mv3(cD, 42), mv3(t2, 39), true, hk[1]); if (m.hold) m.hold(a, end, t2, cD);
+    if (w < 1) { const e = sm(w); mPart.forEach((k, i) => { const o = P[k]; if (o) { o.position.lerpVectors(mWas[i][0], o.position, e); o.quaternion.copy(mQ.copy(mWas[i][1]).slerp(o.quaternion, e)); } }); }
+    P.cue.visible = false;
+  }
+  // back to standing: what pose() never turns is put straight
+  function moveOff(a) { if (!a.mvd) return; a.mvd = false; a.mv = null; const P = a.parts; P.pelvis.quaternion.identity(); P.ftL.rotation.set(0, 0, 0); P.ftR.rotation.set(0, 0, 0); }
+
   // ---------- where to stand ----------
   const inRect = (x, z, m) => Math.abs(x) < HX + m && Math.abs(z) < HZ + m;
   // LEFTY (Dec 12 2026, Adam: "right hand or left hand. And that determines holding the cue stick stance"): the side a
@@ -6520,6 +6682,61 @@ const Actors = (function () {
   }
   const O = { cueTip: tv(), cueDir: tv(), bridge: tv(), feet: null, rest: null, railP: tv(), railN: tv() }, ballW = tv();
 
+  // THE WIN, SEEN: both players on their marks for the moment (S.wonAt), the winner celebrating
+  function wonFrame(time, dt, S) {
+    const W = S.won, N = S.wonAt(); W.t += dt;
+    for (const a of A.list) {
+      const win = a.idx === W.w, q = win ? N.w : N.o; a.hand = handOf(a); a.bend = 0; a.walk = 0; a.onCue = 0; a.eng = false; a.noCarry = win || (W.over && !proById(a.p.id)); a.rx = q.x; a.rz = q.z;
+      a.g.position.set(q.x, S.FLOOR, q.z); a.g.rotation.y = q.yaw; a.g.scale.set(a.hs * a.hand, a.hs, a.hs); pose(a, time, null);
+      a.mv = win ? { k: W.over ? 'win' : 'pump', t: Math.max(0, W.t + (W.over ? 0.3 : -0.1)), hands: W.over ? ['grip', 'grip'] : ['relax', 'grip'] } : W.over && !proById(a.p.id) ? { k: 'lose', t: W.t + 0.15 } : null;   // a professional (a real person) stands there with the cue and takes it
+      if (a.mv) movePose(a, a.mv); else moveOff(a); a.op = 1; setOp(a, 1); a.parts.plate.visible = false;
+    }
+  }
+  // SEEN: your player where the room's camera is looking for a moment (R3.seenStart)
+  function seenFrame(a, time, dt, S) {
+    const q = S.seen; a.hand = handOf(a); a.bend = 0; a.walk = 0; a.onCue = 0; a.eng = false; a.noCarry = true;
+    a.g.position.set(q.x, S.FLOOR, q.z); a.g.rotation.y = q.yaw; a.g.scale.set(a.hs * a.hand, a.hs, a.hs); pose(a, time, null);
+    if (q.k === 'pet') {
+      const t = q.t + 0.45, c = MV.get('crouch').sec; if (S.dog) S.dog.t = Math.min(S.dog.t, 0.8);   // he likes it
+      a.mv = { k: t < c ? 'crouch' : 'pet', t: t < c ? t : t - c, hands: ['relax', 'relax'], reach: w => { const k = sm((w.z - 44) / 16); w.y -= 12 * k; w.z -= 3 * k; } };   // the person petted something taller
+    } else {
+      a.mv = { k: 'sip', t: q.t, up: q.up, hands: ['relax', 'grip'], hold: beerIn, reach: w => toLips(a, w, q.up) };
+      if (!a.beer && R3.bottleMake) { a.beer = R3.bottleMake(); a.g.add(a.beer); } if (a.beer) a.beer.visible = true;
+    }
+    movePose(a, a.mv); a.op = 1; setOp(a, 1); a.parts.plate.visible = false;
+  }
+  // the bottle's mouth to the player's own: as the hand comes up, the wrist goes where that puts it (the person recorded held a can, and is built differently)
+  function toLips(a, w, up) {
+    const k = sm((w.y - up - 82) / 20); if (k <= 0) return; mv3(t1, 42).normalize(); mv3(t2, 39).addScaledVector(t1, -t2.dot(t1)).normalize(); cB.crossVectors(t1, t2);
+    cA.copy(a.parts.head.position).addScaledVector(mv3(cD, 18).normalize(), -7).addScaledVector(mv3(cD, 15).normalize(), 10.5).addScaledVector(t1, -13).addScaledVector(t2, -HAND.gy).addScaledVector(cB, -HAND.gz); w.lerp(cA, k);
+  }
+  // a bottle standing in the closed right hand: along the thumb, a little up its body (f: the fingers, th: the thumb side, w: the wrist)
+  function beerIn(a, w, f, th) {
+    const b = a.beer; if (!b) return; Y.copy(th).normalize(); X.copy(f).addScaledVector(Y, -f.dot(Y)).normalize(); Z.crossVectors(X, Y); cA.crossVectors(Y, X); b.position.copy(w).addScaledVector(X, HAND.gy).addScaledVector(cA, HAND.gz).addScaledVector(Y, -13); setBasis(b, X, Y, Z);
+  }
+  // FISHING, SEEN (MOVES): off the end of the boathouse it is your own player casting, seen from behind the shoulder: the arms go back as you hold the
+  // cast, whip it out as you let go, then the far hand holds the rod while the near one turns the reel. This poses the player and says where
+  // the rod is (FI.butt, FI.dir, in the world); fiFrame draws it. FI.mt: seconds into the recorded cast. A catch is still held up before your own eyes.
+  const fG = tv(), fD = tv(), fN = tv();
+  function fishFrame(a, time, dt, S) {
+    const F = S.fishGet(), w = S.walk, m = F.mode, base = 3.05; a.hand = handOf(a); a.bend = 0; a.walk = 0; a.onCue = 0; a.eng = false; a.noCarry = true;
+    a.g.position.set(F.at.x, S.FLOOR, F.at.z); a.g.rotation.y = Math.PI / 2 - w.yaw; a.g.scale.set(a.hs * a.hand, a.hs, a.hs); pose(a, time, null);
+    let t = F.mt === undefined ? base : F.mt, tg = m === 'load' ? 0.35 + 0.98 * (F.load || 0) : m === 'fly' ? 2.75 : m === 'idle' ? 0.12 + 0.1 * Math.sin(time * 1.3) : base;
+    if (m === 'fly') t = Math.min(tg, t + dt * (t < 1.5 ? 4.6 : 2.3)); else { if (m === 'load' && t > 2) t = 0.1; const v = (m === 'load' ? 5 : 1.6) * dt; t = Math.abs(tg - t) > 1.6 && m === 'idle' ? tg : t + Math.max(-v, Math.min(v, tg - t)); } F.mt = t;
+    const crank = m === 'fight' ? 1 : 0; F.rw = (F.rw || 0) + (crank - (F.rw || 0)) * Math.min(1, dt * 6); F.rt = (F.rt || 0) + dt * Math.max(0, Math.min(1.4, F.cr || 0)) * 1.1;
+    const rod = (wl) => {   // the rod through the far hand: a little forward of square to its fingers, as a rod is held
+      mv3(fD, 30).normalize(); mv3(fN, 27).normalize(); fG.copy(wl).addScaledVector(fN, HAND.gy); cB.crossVectors(fN, fD).normalize(); fG.addScaledVector(cB, HAND.gz); fD.multiplyScalar(0.76).addScaledVector(fN, 0.65).normalize();
+      fD.x += 0.42 * F.rw; fD.y += (0.2 + 0.3 * (F.ten || 0)) * F.rw; fD.normalize();   // a fish on: the rod up and out to the side, where you see it bend
+    };
+    const both = (wr, wl) => {   // the near hand higher up the same rod, or on the reel's handle
+      rod(wl); mv3(t1, 42).normalize(); mv3(t2, 39).addScaledVector(t1, -t2.dot(t1)).normalize(); cA.crossVectors(t1, t2); cB.copy(fG).addScaledVector(fD, 17).addScaledVector(t2, -HAND.gy).addScaledVector(cA, -HAND.gz);
+      if (F.rw > 0.01) { const q = F.crank ? F.crank.rotation.x : 0; cA.copy(fG).addScaledVector(fD, 24); cA.x -= 12; cA.y += -4 - Math.cos(q) * 6; cA.z += -9 + Math.sin(q) * 6; cB.lerp(cA, F.rw); } wr.copy(cB);
+    };
+    a.mv = { k: 'cast', t, hands: ['grip', 'grip'], reach: both }; movePose(a, a.mv);
+    if (F.rw > 0.01) { a.mv = { k: 'reel', t: F.rt, w: F.rw, hands: ['grip', 'grip'], reach: both }; movePose(a, a.mv); }
+    a.g.updateMatrixWorld(true); F.butt.copy(fG).addScaledVector(fD, -9).applyMatrix4(a.g.matrixWorld); F.dir.copy(fD).transformDirection(a.g.matrixWorld);
+    a.op = 1; setOp(a, 1); a.parts.plate.visible = false;
+  }
   A.update = function (G, time, dt, S) {
     const bar = S.venue === 'bar' && S.venueG && S.venueG.bar;
     if (bar) {   // VENUE EXTRAS: the bartender, in the dive bar and nowhere else
@@ -6534,6 +6751,7 @@ const Actors = (function () {
     }
     const playing = G.state !== 'off' && G.sim && A.list.length;
     if (!playing) { for (const a of A.list) a.g.visible = false; A.shooterEngaged = true; return; }
+    if (S.won) { wonFrame(time, dt, S); return; }   // THE WIN, SEEN
     const mode = G.mode, si = mode.kind === 'match' ? mode.turn : 0, st = G.state, cam = S.camera.position;
     const active = st === 'aim' || st === 'think' || st === 'aiplace' || st === 'aiaim' || st === 'stroke';
     const c = G.sim.cue(), cx = c.x - S.CX, cz = c.y - S.CZ;
@@ -6570,6 +6788,8 @@ const Actors = (function () {
       return (inside ? -best : best) * z - r;
     };
     for (const a of A.list) {
+      if (S.seen && a.idx === S.seen.me) { seenFrame(a, time, dt, S); continue; }   // SEEN
+      if (S.walk && S.walk.fish && a.idx === S.walk.me && S.fishTp()) { fishFrame(a, time, dt, S); continue; }   // FISHING, SEEN
       const shooter = a.idx === si; let speed = 0, down = false, atTable = false, sn = null;
       if (shooter && active) {
         sn = stance(a, cx, cz, st === 'think' ? G.aim : G.aimShown); atTable = true;
@@ -6623,7 +6843,7 @@ const Actors = (function () {
         };
         o = O;
       }
-      pose(a, time, o);
+      pose(a, time, o); if (a.mv) movePose(a, a.mv); else moveOff(a);   // MOVES
       // fade when the camera is inside the character, or when the player's own body hides the shot
       a.g.updateMatrixWorld(true);
       a.parts.head.getWorldPosition(headW); a.parts.torso.getWorldPosition(chestW);
@@ -6751,7 +6971,7 @@ const Game = {
     Darts.hint();
     if (proGuide(mode)) UI.toast(mode.players.some(p => p.kind === 'human' && p.look && p.look.glasses === 2) ? 'Pro match: your billiard glasses keep the full aim guide' : 'Pro match: short aim guide (Settings to change)', 'info');   // PRO GUIDE, BILLIARD GLASSES
   },
-  stop() { if (Rec.on) { Rec.on = false; Save.store(); }   // YOUR STATS: balls and runs of a match quit part way are kept; the match is not counted
+  stop() { this.wonOff(); if (Rec.on) { Rec.on = false; Save.store(); }   // YOUR STATS: balls and runs of a match quit part way are kept; the match is not counted
     if (R3.ready && R3.wallScore) R3.wallScore(null); TkTip.stop(); this.state = 'off'; this.mode = null; this.sim = null; this.guide = null; Actors.clear(); Venue.refresh(); UI.showGame(false); UI.jumpBtn(); Lights.close(); Sky.close(); },
   // screen point -> table coordinates (null when a 3D ray misses the table plane)
   pt(x, y) { return R3.active ? R3.tablePoint(x, y) : View.s2w(x, y); },
@@ -7044,12 +7264,13 @@ const Game = {
     res.msgs.forEach((m, i) => UI.toast(m, res.foul && i === 0 ? 'bad' : (res.good ? 'good' : 'info')));
     if (res.msgs.length) wait = 1.25;
     if (res.foul) Snd.bad();
-    if (res.rackWinner !== undefined) Venue.cheer(1); else if (res.good && !res.foul) { Venue.cheer(0.5); if (Math.random() < 0.35) Announcer.say(['Nice shot.', 'Beautiful.', 'Great shot.'][Math.floor(Math.random() * 3)]); }
+    if (res.rackWinner !== undefined) Venue.cheer(mode.over && R3.active ? 1.4 : 1); else if (res.good && !res.foul) { Venue.cheer(0.5); if (Math.random() < 0.35) Announcer.say(['Nice shot.', 'Beautiful.', 'Great shot.'][Math.floor(Math.random() * 3)]); }
     if (res.rackWinner !== undefined) { const w = mode.players[res.rackWinner]; Announcer.say(mode.over ? w.name + ' wins the match!' : 'Rack to ' + w.name + '. ' + mode.score[0] + ' to ' + mode.score[1] + '.'); }
     if (res.rackWinner !== undefined) {
       const m = mode, w = m.players[res.rackWinner];
-      UI.banner(m.over ? w.name + ' wins!' : 'Rack to ' + w.name, m.score[0] + ' – ' + m.score[1], 2.2);
-      wait = 2.4; (w.kind !== 'ai' ? Snd.good() : Snd.bad());
+      const seen = R3.active && R3.wonShow && R3.wonShow(res.rackWinner, m.over); document.body.classList.toggle('wonm', !!seen);   // THE WIN, SEEN
+      wait = seen && m.over ? 4.4 : 2.4; UI.banner(m.over ? w.name + ' wins!' : 'Rack to ' + w.name, m.score[0] + ' – ' + m.score[1], wait - 0.2);
+      (w.kind !== 'ai' ? Snd.good() : Snd.bad());
     } else if (wasSet && mode.results.length > nRes) {
       const ok = mode.results[mode.results.length - 1];
       UI.banner(ok ? '✓' : '✗', (idxBefore + 1) + ' of ' + mode.cfg.shots.length, 1.1, ok ? 'good' : 'bad');
@@ -7059,8 +7280,9 @@ const Game = {
     this.state = 'pause'; this.waitT = wait;
   },
 
+  wonOff() { if (R3.won) { UI.bannerOff(); } if (R3.wonEnd) R3.wonEnd(); document.body.classList.remove('wonm'); },   // THE WIN, SEEN
   proceed() {
-    const mode = this.mode;
+    const mode = this.mode; this.wonOff();
     if (mode.over) { this.state = 'over'; Rec.end(mode); const cb = this.onEnd; if (cb) cb(mode); return; }   // YOUR STATS: before the result screen, so its trophies count
     if (mode.needRack) this.nextRack(); else this.beginTurn();
   },
@@ -7392,7 +7614,7 @@ const Venue = {
     if (R3.ready && R3.setVenue) R3.setVenue(this.now);
   },
   // the arena's crowd, after a good shot (k 0.5) or a rack won (k 1)
-  cheer(k) { if (this.now !== 'arena') return; Snd.crowd(k); if (R3.active && R3.cheer) R3.cheer(k); }
+  cheer(k) { if (this.now !== 'arena') return; Snd.crowd(Math.min(1, k)); if (k > 1) Snd.later(1700, () => { if (this.now === 'arena') Snd.crowd(0.8); }); if (R3.active && R3.cheer) R3.cheer(k); }   // over 1: a match won, applause twice as long
 };
 
 // TABLE SIZES: which table a game is played on (Settings -> TABLE SIZE). Auto goes by the room: the dive bar's bar box
@@ -7490,7 +7712,7 @@ const Bar = {
     const chat = step === 'chat';
     $('barSay').textContent = chat ? '“' + this.chatSaid + '”' : cool ? this.COOL[step] : step === 'served' ? '“One ' + this.DRINKS[this.drink] + '. Enjoy.”' : this.SAY[step];
     $('barAsk').classList.toggle('hidden', !(step === 'ask' || (chat && !this.age)));
-    $('barMenu').classList.toggle('hidden', !(step === 'menu' || (chat && this.age > 0))); $('bar').classList.toggle('bmenu', step === 'menu');
+    $('barMenu').classList.toggle('hidden', !(step === 'menu' || (chat && this.age > 0))); $('bar').classList.toggle('bmenu', step === 'menu'); $('bar').classList.toggle('one', cool);
     $('barNote').classList.toggle('hidden', step !== 'menu' && step !== 'served');
     $('barChat').classList.toggle('hidden', cool);
   },
@@ -7504,7 +7726,9 @@ const Bar = {
   answer(yes) { if (!this.on || this.age) return; this.age = yes ? 1 : -1; this.show(yes ? 'menu' : 'no'); },
   order(k) {
     if (!this.on || this.age !== 1 || !this.DRINKS.hasOwnProperty(k) || (this.cooler() && k !== 'beer')) return;
-    this.drink = k; if (!(this.cooler() && Snd.fx('cap', 0.55))) Snd.pour(); if (R3.active && R3.serve && !this.cooler()) R3.serve(k); this.show('served');
+    this.drink = k; if (!(this.cooler() && Snd.fx('cap', 0.55))) Snd.pour(); if (R3.active && R3.serve && !this.cooler()) R3.serve(k);
+    if (this.cooler() && R3.active) { this.close(true); if (Seen.go('sip', 'Cheers!', 'One cold Curran beer')) return; this.open(); }   // SEEN: on the couch, or the deck chair, with it
+    this.show('served');
   },
   close(resume) {
     if (!this.on) return;
@@ -9196,6 +9420,15 @@ const Remote = {
     put('rmPrev', tv ? 'CH −' : '‹ PREV'); put('rmNext', tv ? 'CH +' : 'NEXT ›'); put('rmPlay', (tv ? (M.rp ? M.tvPow && !Replay.hold : M.tvPlaying()) : M.playing()) ? 'PAUSE' : 'PLAY');
   }
 };
+// SEEN (MOVES, Dec 23 2026): your own player, watched from outside for a few seconds (R3.seenStart). The room keeps waiting as it was.
+const Seen = {
+  go(k, big, small) {
+    if (!R3.active || !R3.seenStart || !Game.mode || Game.state === 'off' || !R3.seenStart(k, Walk.me())) return false;
+    R3.onSeen = () => this.done(); this.held = !Walk.on; if (this.held) Game.hold = true; if (Walk.on) { Remote.close(); Lights.close(); Walk.padEnd(); Walk.look = null; Walk.keys = {}; Walk.say(''); } document.body.classList.add('seen'); document.body.classList.toggle('seen-l', !!R3.seen.left); UI.banner(big, small, 30); return true;
+  },
+  off() { if (R3.seenEnd) R3.seenEnd(); },
+  done() { if (this.held) { this.held = false; Game.hold = false; } UI.bannerOff(); document.body.classList.remove('seen', 'seen-l'); }
+};
 const Walk = {
   on: false, pad: null, look: null, keys: {}, near: -2, seat: -1, mine: null, sayT: 0,
   WHERE: { hall: 'Walk up to one of the stools to sit.', bar: 'Walk up to a bar stool, or a stool by the high table, to sit.', basement: 'Walk up to the couch to sit.', arena: 'Walk up to the boards along a long side to sit in the front row.', lake: 'Walk up to a chair to sit: on the deck, round the fire or in the boathouse.' },
@@ -9204,7 +9437,7 @@ const Walk = {
   open() {
     if (this.on || !this.here()) return;
     const me = this.me(), sp = (Actors.SPOTS || [[-135, -205], [135, -205]])[me % 2];
-    this.on = true; Game.hold = true; Game.paused = false; Game.charging = false; Game.keys = {};
+    Game.wonOff(); this.on = true; Game.hold = true; Game.paused = false; Game.charging = false; Game.keys = {};
     R3.walkStart(me, sp[0], sp[1]);
     document.body.classList.add('walking'); $('walk').classList.remove('hidden');
     this.near = -2; this.seat = -1; this.mine = null; this.keys = {}; this.kn = null; this.dv = null;
@@ -9212,7 +9445,7 @@ const Walk = {
     this.say(matchMedia('(pointer: coarse)').matches ? 'Drag to look round. The stick walks.' : 'Drag to look round. Arrow keys or W A S D walk.', 5);
   },
   close() {
-    if (!this.on) return; Fish.close(); this.on = false; Game.hold = false; Remote.close(); Lights.close(); this.padEnd(); this.look = null; this.keys = {};
+    if (!this.on) return; Seen.off(); Fish.close(); this.on = false; Game.hold = false; Remote.close(); Lights.close(); this.padEnd(); this.look = null; this.keys = {};
     if (R3.walkEnd) R3.walkEnd();
     document.body.classList.remove('walking', 'wk-seated', 'wk-knock'); $('walk').classList.add('hidden'); this.say('');
   },
@@ -9247,6 +9480,7 @@ const Walk = {
     if (R3.venue === 'hall' && !this.arcSet && R3.arcShow) { this.arcSet = 1; R3.arcShow({ best: Arcade.save().hoops | 0 }); }
     const cl = R3.coolerAt ? R3.coolerAt() : null, cn = !!(cl && !w.seat && Math.hypot(w.x - cl[0], w.z - cl[1]) < 115);   // COOLER: beside it
     if (cn !== this.cn) { this.cn = cn; $('wkBeer').classList.toggle('hidden', !cn); }
+    const pt = this.dogNear(); if (pt !== this.pt) { this.pt = pt; $('wkPet').classList.toggle('hidden', !pt); }   // PET TOBI
     // GUS (Dec 12 2026, Adam: "Gus the bartender does nothing when I approach him. I should be able to talk to him and get a
     // drink"): within 85 of the counter, standing or on a bar stool (the counter is 440 wide, its front 131 from the wall;
     // the walk starts 104 from it, so the button is not up before you walk over)
@@ -9284,8 +9518,14 @@ const Walk = {
   padEnd(e) { if (e && (!this.pad || e.pointerId !== this.pad.id)) return; this.pad = null; $('wkKnob').style.transform = ''; },
   lookDown(e) { this.look = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now() }; },
   // TROPHY CASE: a tap (no drag) on a cup, or the mouse resting on one, names it in the caption
+  // PET TOBI (MOVES): beside him, down on your heels with a hand along his back. Too far off, or with nobody to show, he only barks as before
+  dogNear() { const w = R3.walk, d = R3.dog && (R3.venue === 'basement' || R3.venue === 'lake') && R3.dog.g; if (!w || !d || w.seat || w.fish || w.knock) return false; const e = d.matrixWorld.elements; return Math.hypot(w.x - e[12], w.z - e[14]) < 150; },
+  pet() {
+    if (!this.dogNear() || !Seen.go('pet', 'Good boy!', 'Tobi · Adam’s dog')) return false; Snd.jingle(); Snd.later(1500, () => { if (R3.seen) Snd.bark(); });
+    if (!Save.data.feat.tobi) { feat('tobi'); trophyToast(); } return true;
+  },
   trophyTap(x, y) { const t = R3.trophyAt && R3.trophyAt(x, y); if (t) { this.say('🏆 ' + t.name + ' · ' + t.desc, 4); this.tHov = null; return true; }
-    if (R3.dogAt && R3.dogAt(x, y)) { this.say('🐾 Tobi · Adam’s dog, keeping an eye on the table', 4); Snd.bark(); if (R3.dog) R3.dog.t = 0; if (!Save.data.feat.tobi) { feat('tobi'); trophyToast(); } return true; }   // TOBI
+    if (R3.dogAt && R3.dogAt(x, y)) { if (this.pet()) return true; this.say('🐾 Tobi · Adam’s dog, keeping an eye on the table', 4); Snd.bark(); if (R3.dog) R3.dog.t = 0; if (!Save.data.feat.tobi) { feat('tobi'); trophyToast(); } return true; }   // TOBI
     return false; },
   trophyHover(e) {
     if (e.pointerType !== 'mouse' || this.look) return; const t = R3.trophyAt && R3.trophyAt(e.clientX, e.clientY);
@@ -9570,7 +9810,7 @@ const UI = {
     if (Game.sim) for (const b of Game.sim.balls) b.dirty = true;
   },
   showGame(on) {
-    Walk.close();
+    Seen.off(); Walk.close();
     if (Darts.on || Arcade.on || Cue.on || Bar.on || (Media.on && Media.inGame)) { Darts.close(); Arcade.close(); Cue.close(); Bar.close(); Media.close(); Game.paused = false; }   // VENUE EXTRAS: none of them outlives the match it was opened from
     $('game').classList.toggle('hidden', !on);
     $('coachTx').innerHTML = R3.active ?
@@ -9753,6 +9993,8 @@ const UI = {
     clearTimeout(this.bannerT); this.bannerT = setTimeout(() => { b.className = ''; }, (dur || 1.5) * 1000);
   },
 
+  bannerOff() { clearTimeout(this.bannerT); const b = $('banner'); b.style.transition = 'none'; b.className = ''; void b.offsetWidth; b.style.transition = ''; },   // gone at once, with the picture it belongs to
+
   // ---------- screens ----------
   screen(html, cls) {
     const s = $('screen'); s.className = cls || ''; s.innerHTML = cls === 'see' ? html : '<div class="wrap">' + html + '</div>'; s.scrollTop = 0;
@@ -9842,7 +10084,7 @@ const UI = {
       (EMBED ? sec('Your own table', '<ul><li>In Shot Reader, <b>Play this table in 3-D</b> under an answer lays out the balls from your photo here, the shot lined up. Pull to the green and let go.</li><li><b>AGAIN</b> puts the balls back as they were. ☰, then <b>Back to my photo</b>, goes back.</li></ul>') : '') +
       sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
       sec('Mini games', '<ul><li><b>Darts</b> (dive bar, basement): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li><b>Pinball</b> (basement): ☰, then <b>Pinball</b>. Two machines, <b>20/20 VISION</b> and <b>RUN THE TABLE</b>; <b>Other machine</b> changes over. Hold to pull the plunger, then tap the left or right half of the screen for the flippers. Three balls.</li><li><b>Fishing</b> (the Lake, 3D): ☰, then <b>Go fishing</b>. Face the rings on the water, hold the button and let go in the green. When the bobber goes under, tap. Hold to reel and ease off before the red, or the line snaps.</li><li>In 3D you can also walk up to each one. All but darts have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
-      sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>. The stick walks; drag anywhere else to look round.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar, the <b>Cooler</b> by the basement couch, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire.</li><li>Tap Tobi, the dog in the basement and at the Lake, or a cup in the basement&#39;s trophy case.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
+      sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>. The stick walks; drag anywhere else to look round.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar, the <b>Cooler</b>, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire.</li><li><b>Pet Tobi</b>, the dog in the basement and at the Lake. Take a beer from the cooler and you sit down with it. Tap a cup in the basement&#39;s trophy case to see what it is for.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
       sec('The rooms', '<ul><li>The room suits the match, or pick one in Settings. So does the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest (Settings, Table size).</li><li><b>The Lake</b> is outdoors, and you pick it in Settings. The sun there, the clocks and the windows go by your phone’s own time. ☰, <b>Lights</b>, <b>My weather</b> brings in the rain, snow, fog or clouds near you.</li><li>Gus tends the dive bar: <b>Order a drink</b>, or <b>Chat with Gus</b> for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Now and then a room makes its own sounds: a glass set down, a sigh after a miss, the announcer in the arena (Settings, Room sound).</li></ul>') +
       sec('Rules', '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' + '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' + '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' + '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' + '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' + '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>') +
       sec('Career and Pro Mode', '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '</ul>') +
@@ -10401,6 +10643,8 @@ function boot() {
   for (const cv of [$('cv'), $('cv3')]) {
     cv.addEventListener('pointerdown', e => {
       if (Game.state === 'off') return; e.preventDefault(); if (Game.pull) return;   // PULL
+      if (R3.seen) { if (R3.seen.t > 0.5) Seen.off(); return; }   // SEEN: a tap goes back
+      if (Game.state === 'pause' && R3.won) { if (R3.won.t > 0.6 && !Game.paused) Game.waitT = 0; return; }   // THE WIN, SEEN: a tap goes on
       try { cv.setPointerCapture(e.pointerId); } catch (x) { }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 2 && R3.active) { Game.drag = null; pinch = pdist(); return; }
@@ -10550,6 +10794,7 @@ function boot() {
     acv.addEventListener('pointermove', e => Arcade.move(e));
     acv.addEventListener('pointerup', e => Arcade.up(e));
     acv.addEventListener('pointercancel', e => Arcade.cancel(e)); }
+  $('wkPet').addEventListener('click', () => { Snd.ui(); Walk.pet(); });
   $('wkBeer').addEventListener('click', () => { Snd.ui(); Walk.beer(); });
   $('wkGus').addEventListener('click', () => { Snd.ui(); Walk.beer(); });   // GUS: the bar's own sheet - the 21 question first
   $('wkLights').addEventListener('click', () => { Snd.ui(); if (Lights.on) Lights.close(); else Lights.open(); });
