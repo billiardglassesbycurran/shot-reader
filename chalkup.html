@@ -3583,7 +3583,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 S.dogAt = (cx, cy) => {
 if ((S.venue !== 'basement' && S.venue !== 'lake' && S.venue !== 'beach') || !S.walk || !S.canvas) return false;
 const b = S.canvas.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1);
-ray.setFromCamera(ndc, S.camera); ray.far = 450; return ray.intersectObject(dog, true).length > 0; }; }
+ray.setFromCamera(ndc, S.camera); ray.far = dogIn() ? 520 : 450; return ray.intersectObject(dog, true).length > 0; }; }
 vCyl(g, 1.6, 1.6, 150, steel, 140, FLOOR + 75, ROOM.z - 30, 8); vCyl(g, 14, 16, 3, steel, 140, FLOOR + 1.5, ROOM.z - 30, 14);
 vCyl(g, 13, 20, 26, new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }), 140, FLOOR + 158, ROOM.z - 30, 16);
 const winT = vClamp(tex(128, 48, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#31466e'); gr.addColorStop(1, '#16203a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#d7d2c4'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4); c.fillRect(0, 0, 4, h); c.fillRect(w - 4, 0, 4, h); c.fillRect(w / 2 - 2, 0, 4, h); }));
@@ -3983,12 +3983,12 @@ const X = LK.cabX, q = S.cabinInfo ? S.cabinInfo() : {}, key = JSON.stringify(q)
 if (q.look) { const f = fiFish(q.look); f.traverse(e => { if (e.material && e.material.isMeshBasicMaterial) e.material.color.multiplyScalar(X.fishK); }); f.scale.setScalar(Math.max(52, Math.min(100, q.len * 1.85))); g.add(f); } X.cups.count = Math.max(0, Math.min(12, q.cups | 0));
 const cv = X.pt.image, c = cv.getContext('2d'), t = q.text || ''; c.fillStyle = '#c9a24a'; c.fillRect(0, 0, 512, 80); c.strokeStyle = '#7a5c1c'; c.lineWidth = 5; c.strokeRect(5, 5, 502, 70); c.fillStyle = '#2a1c08'; c.textAlign = 'center'; let s = 40; do c.font = '700 ' + s + 'px Georgia, serif'; while (c.measureText(t).width > 470 && --s > 14); c.fillText(t, 256, 40 + s * 0.34); X.pt.needsUpdate = true;
 }
-const cabPet = s => { if (LK.cabX && LK.cabX.dog && S.venue === 'lake') S.dog.g.rotation.y = Math.atan2(s * 0.66, s * 0.75); };
-const DOGS = [[-215, 215, 0.55], [-(CAB.z + 112), CAB.x - 200, 2.35]], cabF = new THREE.Frustum(), cabV = new THREE.Matrix4(), cabS = new THREE.Sphere(new THREE.Vector3(), 75);
+const cabAt = (x, z, a) => [-(CAB.z + z), CAB.x + x, a, 0.6], DOGS = [[-215, 215, 0.55, 0], cabAt(-258, 158, -1.134), cabAt(-212, 167, 0), cabAt(-212, 147, Math.PI)], dogPut = i => { const q = DOGS[i], g = S.dog.g; g.position.set(q[0], FLOOR + q[3], q[1]); g.rotation.y = q[2]; };
+const dogIn = () => !!(S.dog && S.venue === 'lake' && LK.cabX && LK.cabX.dog), cabF = new THREE.Frustum(), cabV = new THREE.Matrix4(), cabS = new THREE.Sphere(new THREE.Vector3(), 75);
 function cabFrame(n) {
 const X = LK.cabX, w = S.walk, c = S.camera; if (!X) return; const k = !w ? 0 : w.x < 300 ? 2 : 1; if (X.was !== k || !X.key) { X.was = k; cabDress(); }
 { for (const m of [LK.cabM, LK.cabB, LK.cabA]) m.color.setScalar(0.965 + 0.05 * (n - 0.86) / 0.16); const f = X.flame, a = CAB.x + X.fire[0], b = CAB.z; f.rotation.y = Math.atan2(c.position.z - a, -c.position.x - b); f.scale.set(1, 0.9 + 0.14 * n, 1); }
-const d = S.dog; if (!d || S.seen || d.g.parent !== S.venueG.lake) return; const in1 = w && -w.x > 470 ? 1 : 0; if ((X.dog || 0) !== in1) { let ok = !w; if (w) { cabF.setFromProjectionMatrix(cabV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); ok = !DOGS.some((q, i) => { cabS.center.set(q[0], FLOOR + 30, q[1]); return (i === 0 || -w.x > 660) && cabF.intersectsSphere(cabS); }); } if (ok) { X.dog = in1; const q = DOGS[in1]; d.g.position.set(q[0], FLOOR, q[1]); d.g.rotation.y = q[2]; d.t = 99; } }
+const d = S.dog; if (!d || S.seen || d.g.parent !== S.venueG.lake) return; const in1 = w && -w.x > 470 ? 1 : 0; if ((X.dog || 0) !== in1) { let ok = !w; if (w) { cabF.setFromProjectionMatrix(cabV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); ok = ![0, 1].some(i => { const q = DOGS[i]; cabS.center.set(q[0], FLOOR + 30, q[1]); return (i === 0 || -w.x > 660) && cabF.intersectsSphere(cabS); }); } if (ok) { X.dog = in1; dogPut(in1); d.t = 99; } }
 const V = VLIGHT.lake.neonP; if (X.dog) { S.neonL.position.set(-CAB.z, FLOOR + 70, CAB.x + X.fire[0] + 60); S.neonL.intensity = 0.55 * n; } else S.neonL.position.set(V[0], V[1], V[2]);
 }
 let lkGr = null, lkBd = null, lkWv = null;
@@ -4129,8 +4129,8 @@ const fl = LK.flame = lkFlame(LK.gu.t, wn);
 fl.position.set(LK.fire[0], F + 70, LK.fire[2]); fl.renderOrder = 7; fl.userData.noWalk = 1; g.add(fl);
 lkCabinIn(g, { grain, boards, flame: fl, pts });
 const at = (x, z, r, d) => [x - r, x + r, z - (d || r), z + (d || r)];
-U.boxes = [at(-400, -365, 40), [378, 540, 288, 460], [396, 540, -154, -86], [404, 540, 26, 150], at(LK.fire[0], LK.fire[2], 64, 34), at(LK.fire[0], LK.fire[2], 34, 64), at(170, -1400, 40), at(410, -1400, 40), [-606, -500, -90, -20], [-540, -462, -150, -132], [-540, -462, 132, 150], [462, 540, -150, -132], [200, 231, -447, -427], [349, 380, -447, -427], [200, 231, -709, -691], [200, 231, -1090, -1031], [0, 58, -1124, -1040], [522, 580, -1124, -1040], [0, 54, -1290, -1270], [526, 580, -1290, -1270]].concat(U.camp.map(c => at(c[0], c[1], 34)), [[-8, 78, -110, 130], [-202, -98, -230, -70], [-136, -6, -8, 52], [-330, -210, -106, 106], [80, 330, 108, 225], [262, 330, -62, 94], [46, 146, -225, -190], [-240, -170, -352, -235], [170, 240, -352, -235]].map(b => [CAB.x + b[0], CAB.x + b[1], CAB.z + b[2], CAB.z + b[3]])).map(lkB);
-U.shades = [at(-400, -365, 34), at(420, 330, 34), at(430, -120, 30), at(440, 60, 30), at(170, -1400, 34), at(410, -1400, 34), at(222, -436, 8), at(358, -436, 8), at(222, -700, 8), at(222, -1040, 8), at(-470, -140, 8), at(-470, 140, 8), at(470, -140, 8), at(470, 140, 8)].concat(U.camp.map(c => at(c[0], c[1], 34)), [[-6, 76, -108, 128], [-196, -104, -168, -76], [-134, -42, -6, 50], [84, 330, 112, 225], [264, 330, -58, 90], [-235, -175, -345, -287], [175, 235, -345, -287]].map(b => [CAB.x + b[0], CAB.x + b[1], CAB.z + b[2], CAB.z + b[3]])).map(lkB); U.shades.push([-250, -180, 192, 240]); U.cooler = lkW(...U.cooler);
+U.boxes = [at(-400, -365, 40), [378, 540, 288, 460], [396, 540, -154, -86], [404, 540, 26, 150], at(LK.fire[0], LK.fire[2], 64, 34), at(LK.fire[0], LK.fire[2], 34, 64), at(170, -1400, 40), at(410, -1400, 40), [-606, -500, -90, -20], [-540, -462, -150, -132], [-540, -462, 132, 150], [462, 540, -150, -132], [200, 231, -447, -427], [349, 380, -447, -427], [200, 231, -709, -691], [200, 231, -1090, -1031], [0, 58, -1124, -1040], [522, 580, -1124, -1040], [0, 54, -1290, -1270], [526, 580, -1290, -1270]].concat(U.camp.map(c => at(c[0], c[1], 34)), [[-8, 78, -110, 130], [-202, -98, -230, -70], [-136, -6, -8, 52], [-330, -210, -106, 226], [-212, -110, 186, 226], [-36, 81, 193, 226], [80, 330, 108, 225], [262, 330, -62, 94], [46, 146, -225, -190], [-240, -170, -352, -235], [170, 240, -352, -235]].map(b => [CAB.x + b[0], CAB.x + b[1], CAB.z + b[2], CAB.z + b[3]])).map(lkB);
+U.shades = [at(-400, -365, 34), at(420, 330, 34), at(430, -120, 30), at(440, 60, 30), at(170, -1400, 34), at(410, -1400, 34), at(222, -436, 8), at(358, -436, 8), at(222, -700, 8), at(222, -1040, 8), at(-470, -140, 8), at(-470, 140, 8), at(470, -140, 8), at(470, 140, 8)].concat(U.camp.map(c => at(c[0], c[1], 34)), [[-6, 76, -108, 128], [-196, -104, -168, -76], [-134, -42, -6, 50], [84, 330, 112, 225], [264, 330, -58, 90], [-288, -218, 132, 180], [-235, -175, -345, -287], [175, 235, -345, -287]].map(b => [CAB.x + b[0], CAB.x + b[1], CAB.z + b[2], CAB.z + b[3]])).map(lkB); U.shades.push([-250, -180, 192, 240]); U.cooler = lkW(...U.cooler);
 { const A = lkPile(), z1 = 278, h = 46, sl = Math.hypot(z1, h), a = Math.atan2(h, z1); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) { const x = -490 + 70 * (i + 0.5), c = i % 2 ? '#2f5a3c' : '#efe8d6'; A.box(70, 1.6, sl, c, x, F + 330 + h / 2, s * z1 / 2, s * a, 0, 0); A.box(70, 20, 1.6, c, x, F + 321, s * z1); }
 for (const x of [-470, 470]) { for (const z of [-140, 140]) A.box(7, 60, 7, '#5a3d26', x, F + 322, z); A.box(7, 7, 556, '#5a3d26', x, F + 326, 0); } A.box(980, 7, 7, '#5a3d26', 0, F + 326 + h - 5, 0);
 const q = A.geo(); lkPaintAdd(q, 0.8); const m = LK.tent = mesh(q, LK.propM); m.userData.noWalk = 1; m.visible = false; top.add(m); }
@@ -5224,16 +5224,16 @@ const w = at(96, up ? -14 : -34), o = at(up ? 178 : 158, up ? 66 : 92); o.yaw +=
 };
 S.wonShow = function (w, over) { if (!S.ready || S.walk || S.seen || !Actors.list[w]) return false; S.won = { t: 0, w, over: !!over }; S.cam.snap = true; return true; };
 const sv = new THREE.Vector3(), sn = new THREE.Vector3();
-const cabNear = () => S.venue === 'lake' && S.seen && S.seen.k === 'pet' && LK.cabX && LK.cabX.dog;
+const cabNear = () => S.seen && S.seen.k === 'pet' && dogIn();
 function seenCam(x, y, z, dx, dz, h, w) {
 const t = Math.tan((S.portrait ? 52 : 36) * Math.PI / 360), d = Math.min(cabNear() ? 255 : 1e9, Math.max(h / 2 / t, w / 2 / (t * S.w / S.h))), l = Math.hypot(dx, dz) || 1; return [x + dx / l * d, y + d * 0.14, z + dz / l * d];
 }
 S.seenStart = function (k, me) {
 const a = Actors.list[me]; if (!S.ready || !a || S.seen || S.won) return false; let q = null; const s = handSide(a), hs = a.hs;
 if (k === 'pet') {
-const d = S.dog; if (!d || (S.venue !== 'basement' && S.venue !== 'lake' && S.venue !== 'beach')) return false; cabPet(s); d.g.updateWorldMatrix(true, false); sv.setFromMatrixPosition(d.g.matrixWorld); sn.setFromMatrixColumn(d.g.matrixWorld, 0).setY(0).normalize();
-const yaw = Math.atan2(-s * sn.z, s * sn.x), c = Math.cos(yaw), n = Math.sin(yaw), lx = -22 * s * hs, lz = 63 * hs, x = sv.x - (lx * c + lz * n), z = sv.z - (-lx * n + lz * c), mx = (x + sv.x * 1.4) / 2.4, mz = (z + sv.z * 1.4) / 2.4;
-q = { x, z, yaw, up: 0, end: 5.7, left: s < 0, look: [mx, FLOOR + 44, mz], from: [mx, FLOOR + 52, mz, n * 0.86 + sn.x * 0.52, c * 0.86 + sn.z * 0.52, 128, 128] };
+const d = S.dog; if (!d || (S.venue !== 'basement' && S.venue !== 'lake' && S.venue !== 'beach')) return false; const cab = dogIn(); if (cab) { dogPut(s > 0 ? 2 : 3); S.neonL.position.set(-(CAB.z + 95), FLOOR + 90, CAB.x - 150); } d.g.updateWorldMatrix(true, false); sv.setFromMatrixPosition(d.g.matrixWorld); sn.setFromMatrixColumn(d.g.matrixWorld, 0).setY(0).normalize();
+const yaw = Math.atan2(-s * sn.z, s * sn.x), c = Math.cos(yaw), n = Math.sin(yaw), lx = -22 * s * hs, lz = 63 * hs, x = sv.x - (lx * c + lz * n), z = sv.z - (-lx * n + lz * c), mx = (x + sv.x * 1.4) / 2.4, mz = (z + sv.z * 1.4) / 2.4, e = cab && s < 0 ? 0.1 : 0.52;
+q = { x, z, yaw, up: 0, end: 5.7, left: s < 0, look: [mx, FLOOR + 44, mz], from: [mx, FLOOR + 52, mz, n * 0.86 + sn.x * e, c * 0.86 + sn.z * e, 128, 128] };
 } else if (k === 'sip') {
 const lk = S.venue === 'lake' || S.venue === 'beach', st = lk ? SEATS[S.venue][0] : null; if (!lk && S.venue !== 'basement') return false; const yaw = lk ? Math.atan2(-st[0], -st[1]) : Math.PI, n = Math.sin(yaw), c = Math.cos(yaw), x = lk ? st[0] + n * 4 : -48, z = lk ? st[1] + c * 4 : 371;
 q = { x, z, yaw, up: lk ? 0 : 14, end: 6.9, left: true, look: [x + n * 12, FLOOR + (lk ? 62 : 74), z + c * 12], from: [x + n * 12, FLOOR + (lk ? 62 : 74), z + c * 12, n - c * 0.42 * s, c + n * 0.42 * s, 150, 124] };
@@ -5241,7 +5241,7 @@ q = { x, z, yaw, up: lk ? 0 : 14, end: 6.9, left: true, look: [x + n * 12, FLOOR
 if (!q) return false; S.seen = Object.assign({ k, t: 0, me }, q); S.cam.snap = true; fovSet(); return true;
 };
 S.seenEnd = function () {
-const q = S.seen; if (!q) return; S.seen = null; S.cam.snap = true; fovSet(); const a = Actors.list[q.me]; if (a) { a.mv = null; a.op = S.walk ? 0 : 1; a.opA = -1; if (a.beer) a.beer.visible = false; }
+const q = S.seen; if (!q) return; S.seen = null; if (q.k === 'pet' && dogIn()) dogPut(1); S.cam.snap = true; fovSet(); const a = Actors.list[q.me]; if (a) { a.mv = null; a.op = S.walk ? 0 : 1; a.opA = -1; if (a.beer) a.beer.visible = false; }
 if (S.onSeen) S.onSeen(q.k);
 };
 const handSide = a => a.look && a.look.hand === 1 ? -1 : 1;
