@@ -3983,12 +3983,18 @@ const X = LK.cabX, q = S.cabinInfo ? S.cabinInfo() : {}, key = JSON.stringify(q)
 if (q.look) { const f = fiFish(q.look); f.traverse(e => { if (e.material && e.material.isMeshBasicMaterial) e.material.color.multiplyScalar(X.fishK); }); f.scale.setScalar(Math.max(52, Math.min(100, q.len * 1.85))); g.add(f); } X.cups.count = Math.max(0, Math.min(12, q.cups | 0));
 const cv = X.pt.image, c = cv.getContext('2d'), t = q.text || ''; c.fillStyle = '#c9a24a'; c.fillRect(0, 0, 512, 80); c.strokeStyle = '#7a5c1c'; c.lineWidth = 5; c.strokeRect(5, 5, 502, 70); c.fillStyle = '#2a1c08'; c.textAlign = 'center'; let s = 40; do c.font = '700 ' + s + 'px Georgia, serif'; while (c.measureText(t).width > 470 && --s > 14); c.fillText(t, 256, 40 + s * 0.34); X.pt.needsUpdate = true;
 }
+const dogSeen = (i, w) => {
+const q = DOGS[i], d = dogFar(q, w), cz = -w.x - CAB.z, D = -CAB.D; cabS.center.set(q[0], FLOOR + 30, q[1]); if (!cabF.intersectsSphere(cabS)) return false; if (i) return cz > D || d < 560; if (cz <= D) return !(d > 450 && d < 580);
+const t = (D - cz) / (-q[0] - CAB.z - cz), x = w.z - CAB.x + (q[1] - w.z) * t, m = 50 * t; return CAB.win.concat([CAB.door]).some(h => x + m > h[0] && x - m < h[1] && 160 - 110 * t > h[2] && 160 - 165 * t < h[3]);
+};
+const dogOff = (q, w) => Math.abs(angD(Math.atan2(q[1] - w.z, q[0] - w.x), w.yaw)), dogFar = (q, w) => Math.hypot(q[0] - w.x, q[1] - w.z);
+const dogWant = w => { const r = w ? -w.x : 0; if (r <= 470) return 0; if (r <= 785) return dogOff(DOGS[1], w) < dogOff(DOGS[0], w) ? 1 : 0; return !w.seat && Math.cos(w.yaw) > 0.25 && Math.abs(w.z + Math.tan(w.yaw) * (r - 785)) < 70 && dogFar(DOGS[1], w) > 200 ? 0 : 1; };
 const cabAt = (x, z, a) => [-(CAB.z + z), CAB.x + x, a, 0.6], DOGS = [[-215, 215, 0.55, 0], cabAt(-258, 158, -1.134), cabAt(-212, 167, 0), cabAt(-212, 147, Math.PI)], dogPut = i => { const q = DOGS[i], g = S.dog.g; g.position.set(q[0], FLOOR + q[3], q[1]); g.rotation.y = q[2]; };
 const dogIn = () => !!(S.dog && S.venue === 'lake' && LK.cabX && LK.cabX.dog), cabF = new THREE.Frustum(), cabV = new THREE.Matrix4(), cabS = new THREE.Sphere(new THREE.Vector3(), 75);
 function cabFrame(n) {
 const X = LK.cabX, w = S.walk, c = S.camera; if (!X) return; const k = !w ? 0 : w.x < 300 ? 2 : 1; if (X.was !== k || !X.key) { X.was = k; cabDress(); }
 { for (const m of [LK.cabM, LK.cabB, LK.cabA]) m.color.setScalar(0.965 + 0.05 * (n - 0.86) / 0.16); const f = X.flame, a = CAB.x + X.fire[0], b = CAB.z; f.rotation.y = Math.atan2(c.position.z - a, -c.position.x - b); f.scale.set(1, 0.9 + 0.14 * n, 1); }
-const d = S.dog; if (!d || S.seen || d.g.parent !== S.venueG.lake) return; const in1 = w && -w.x > 470 ? 1 : 0; if ((X.dog || 0) !== in1) { let ok = !w; if (w) { cabF.setFromProjectionMatrix(cabV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); ok = ![0, 1].some(i => { const q = DOGS[i]; cabS.center.set(q[0], FLOOR + 30, q[1]); return (i === 0 || -w.x > 660) && cabF.intersectsSphere(cabS); }); } if (ok) { X.dog = in1; dogPut(in1); d.t = 99; } }
+const d = S.dog; if (!d || S.seen || d.g.parent !== S.venueG.lake) return; const in1 = dogWant(w); if ((X.dog || 0) !== in1) { let ok = !w; if (w) { cabF.setFromProjectionMatrix(cabV.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); ok = !dogSeen(0, w) && !dogSeen(1, w); } if (ok) { X.dog = in1; dogPut(in1); d.t = 99; } }
 const V = VLIGHT.lake.neonP; if (X.dog) { S.neonL.position.set(-CAB.z, FLOOR + 70, CAB.x + X.fire[0] + 60); S.neonL.intensity = 0.55 * n; } else S.neonL.position.set(V[0], V[1], V[2]);
 }
 let lkGr = null, lkBd = null, lkWv = null;
