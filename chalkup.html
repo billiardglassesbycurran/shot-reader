@@ -302,6 +302,23 @@ body.land #screen.hm .menu{grid-template-columns:repeat(4,1fr);max-height:520px}
 .plw .row{justify-content:flex-start}.plw .row .btn{flex:1 1 auto;max-width:320px}.plw .btn:not(.gold){background:rgba(18,14,10,.72);border-color:rgba(255,255,255,.28)}
 .plw .here{flex:0 1 auto;align-self:center;font-size:12.5px;line-height:1.35;color:#efe6cf;text-shadow:0 1px 3px rgba(0,0,0,.8);padding:0 4px}.plw .here b{display:block;font-size:14px;color:var(--gold2)}
 body.land .plw{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:16px}body.land .plw b.pln{font-size:clamp(28px,6vw,46px)}body.land .plw p{margin-bottom:0}body.land .plw p.pl2{margin-top:2px}body.land .plw .row{flex-wrap:nowrap}body.land .plw .btn{white-space:nowrap}
+#screen#screen.scn{background:linear-gradient(rgba(6,8,7,.06),rgba(6,8,7,.1) 32%,rgba(6,8,7,.66) 58%,rgba(6,6,5,.9))}body.land #screen#screen.scn{background:rgba(6,8,7,.42)}
+#screen.scn::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(120% 90% at 50% 0%,#15432f,#0a1912 55%,#070807);transition:opacity .5s;pointer-events:none}#screen.scn.up::before{opacity:0}
+.sth{display:flex;flex-direction:column;align-items:center;gap:12px}.sts{flex:1 1 auto}body.port .sts{flex-grow:4}.stl{align-self:center;letter-spacing:.14em;font-size:13px;line-height:1.5;color:#e2efe7;padding:6px 14px;border-radius:18px;background:rgba(8,12,10,.74)}
+#screen.scn .big{align-self:center;padding:5px 20px;border-radius:20px;background:rgba(8,12,10,.62);text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}#screen.scn .strs{align-self:center;padding:0 14px;border-radius:18px;background:rgba(8,12,10,.62)}#screen.scn .btn:not(.gold){background:rgba(16,20,18,.8);border-color:rgba(255,255,255,.3)}@media (prefers-reduced-motion: reduce){#screen.scn::before{transition:none}}
+@media (max-height:460px){body.land #screen.scn .wrap{padding:10px 14px 12px;gap:8px}body.land #screen.scn .sth{flex-direction:row;justify-content:center;gap:16px}body.land #screen.scn .sth .big{font-size:24px;line-height:1}body.land #screen.scn .vs{padding:12px 16px}
+body.land #screen.scn .vs .side{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;text-align:left}body.land #screen.scn .vs .side .st{grid-column:1/-1}}
+.chp{border-radius:13px;border:1px solid var(--line);background:var(--panel);overflow:hidden;flex:none}.chp.now{border-color:rgba(227,181,74,.75)}.chp.done{border-color:rgba(88,201,138,.4)}
+.ch{display:flex;align-items:stretch;width:100%;min-height:66px;padding:0;text-align:left}.ch[disabled]{pointer-events:none}.ch i,.whr i{flex:none;background-size:cover;background-position:center}.ch i{width:clamp(76px,27vw,132px)}.chp.no .ch{opacity:.62}
+.ch>span{flex:1;min-width:0;padding:9px 4px 9px 12px;align-self:center}.ch small{display:block;font-size:10px;letter-spacing:.15em;font-weight:700;color:#e3b54a}.ch b{display:block;font-size:16px;line-height:1.2;margin:1px 0}.ch em{display:block;font-style:normal;font-size:12px;line-height:1.3;color:#b9ad95}
+.ch strong{align-self:center;flex:none;font-size:12px;color:#b9ad95;white-space:nowrap;padding-left:6px}.chp.now strong{color:var(--gold2)}.chp.done strong{color:#58c98a}
+.ch u{align-self:center;flex:none;width:7px;height:7px;margin:0 16px 0 10px;border:solid #b9ad95;border-width:0 2px 2px 0;transform:rotate(-45deg)}.ch[aria-expanded] u{transform:translateY(-2px) rotate(45deg)}.ch[aria-expanded=true] u{transform:translateY(2px) rotate(225deg)}.ch[disabled] u{display:none}.ch[disabled] strong{padding-right:14px;font-size:10px;letter-spacing:.12em}
+.chin{display:flex;flex-direction:column;gap:7px;padding:2px 8px 8px}.chin[hidden]{display:none}.chin .item{padding:9px 10px}
+.whr{display:flex;align-items:stretch;width:100%;min-height:52px;padding:0;text-align:left;border-radius:11px;border:1px solid var(--line);background:rgba(22,18,14,.72);overflow:hidden;flex:none}.whr i{width:84px}.whr span{flex:1;min-width:0;align-self:center;padding:6px 12px}
+.whr small{display:block;font-size:10px;letter-spacing:.15em;font-weight:700;color:#b9ad95}.whr b{font-size:15px}.whr em{align-self:center;flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--gold2);padding:0 14px 0 6px}.whauto button{flex:1}.plg.wh button{height:clamp(72px,calc((100vh - 266px)/3),190px)}@media (min-width:600px){.plg.wh button{height:clamp(72px,calc((100vh - 230px)/2),150px)}}@media (orientation:landscape) and (max-height:520px){.plg.wh button{height:max(64px,calc(50vh - 106px))}.wrap>.top~.note.whn{margin:-6px 0 -4px}}
+.endp{justify-content:flex-end}.endw{align-self:stretch;padding:96px 20px 26px;text-align:center;background:linear-gradient(rgba(8,6,5,0),rgba(8,6,5,.74) 40%,rgba(8,6,5,.95))}
+.endw>b{display:block;font-size:clamp(26px,7.8vw,40px);line-height:1.1;font-weight:900;color:#f6d488;overflow-wrap:anywhere;text-wrap:balance}.endw p{margin:9px 0 5px;font-size:clamp(15px,2.4vmin,22px);line-height:1.5;color:#f1e8d4}.endw small{display:block;margin-bottom:16px;font-size:clamp(13px,2vmin,18px);color:#cbbfa5}.endw .btn:not(.gold){background:rgba(18,14,10,.72);border-color:rgba(255,255,255,.28)}
+body.land .endw{align-self:flex-end;width:47%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:16px 20px;background:linear-gradient(90deg,rgba(8,6,5,0),rgba(8,6,5,.72) 24%,rgba(8,6,5,.9))}body.land .endw>b{font-size:clamp(24px,4vw,44px)}
 .tile b i.tnew{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;color:#1a1206;background:#e3b54a;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 .item .tx b i.tkj{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;color:#1a1206;background:#e3b54a;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 .item .tx small{display:block;color:#b9ad95;font-size:12px;line-height:1.35;margin-top:2px}
@@ -332,9 +349,10 @@ body.land .plw{flex-direction:row;align-items:flex-end;justify-content:space-bet
 .seg button.on{background:rgba(227,181,74,.22);border-color:var(--gold);color:var(--gold2)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b9ad95;letter-spacing:.08em;text-transform:uppercase}
 label.f input{padding:12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
+#coach .card{display:flex;flex-direction:column;gap:10px;width:min(360px,92vw);max-height:92vh;overflow:auto}@media (orientation:landscape) and (max-height:460px){#coach .card{width:min(660px,94vw);gap:8px;padding:12px 18px}}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
 .vs .mid{align-self:center;font-weight:900;font-size:22px;color:var(--gold2)}
-.vs .side{display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center;min-width:0}
+.vs .side{display:flex;flex-direction:column;gap:7px;align-items:center;align-self:end;text-align:center;min-width:0}
 .vs .side .st{width:100%;grid-template-columns:52px 1fr 24px;font-size:11px;text-align:left}
 .big{font-size:clamp(28px,8vw,46px);font-weight:900;text-align:center;letter-spacing:.03em;color:var(--gold2)}
 .big.bad{color:var(--bad)}
@@ -614,7 +632,7 @@ body.brun #chalkBtn{display:none}
   </div>
 
   <div id="coach" class="sheet hidden">
-    <div class="card" style="display:flex;flex-direction:column;gap:10px;width:min(360px,92vw);max-height:92vh;overflow:auto">
+    <div class="card">
       <b style="text-align:center;letter-spacing:.14em">HOW TO SHOOT</b>
       <div id="coachTx" style="font-size:14px;line-height:1.55;color:#e8dfca"></div>
       <button class="btn gold" id="coachOk">Got it</button>
@@ -1630,8 +1648,22 @@ stats: { pow: 96, acc: 99, spn: 97, pos: 99, str: 99, clu: 99, elite: 1 } }
 ];
 function houseOpen(c) { return !!c && PROS_ON && Number.isInteger(c.tour) && (c.tour >= careerTour().length || trophyKept('tour')); }
 function trophyKept(id) { const t = Save.data && Save.data.troph; return Array.isArray(t) && t.indexOf(id) >= 0; }
-function careerNext(c) { if (!c) return null; const t = careerTour(), k = houseWon(c); return c.tour < t.length ? { o: t[c.tour], go: () => playTour(c.tour) } : houseOpen(c) && k < HOUSE.length ? { o: HOUSE[k], go: () => playHouse(k) } : null; }
+function careerNext(c) { if (!c) return null; const t = careerTour(), k = houseWon(c); return c.tour < t.length ? { o: t[c.tour], go: () => playTour(c.tour) } : c.end !== 1 ? { end: 1, go: () => Ending.go() } : houseOpen(c) && k < HOUSE.length ? { o: HOUSE[k], go: () => playHouse(k) } : null; }
 function houseWon(c) { return c && Number.isInteger(c.bonus) && c.bonus >= 0 && c.bonus <= HOUSE.length ? c.bonus : 0; }
+const CHAPTER = { basement: ['The Basement', 'Where it starts'], bar: ['The Dive Bar', 'Your first wins'], hall: ['The Pool Hall', 'Getting noticed'], arena: ['The Arena', 'Under the lights'], lake: ['The Lake', 'Retire in peace'] };
+function careerChapters(c) {
+const t = careerTour(), all = c.tour >= t.length, won = houseWon(c), stars = (D, s) => D.reduce((n, d) => n + Math.max(0, Math.min(3, s[d.id] | 0)), 0);
+const L = [{ k: 'practice', v: 'basement', got: stars(DRILLS, c.drills) + stars(CHALLENGES, c.chall), of: 3 * (DRILLS.length + CHALLENGES.length) }];
+t.forEach((o, i) => {
+const v = Venue.auto({ kind: 'match', players: [{ kind: 'ai', id: o.id }] }), done = i < c.tour || beaten(c, o.id); let h = L.find(x => x.k === v); if (!h) L.push(h = { k: v, v, list: [], got: 0 });
+h.list.push({ o, act: 'tourMatch', i, done, locked: i > c.tour && !done }); if (done) h.got++; if (i === c.tour) h.now = true;
+});
+L.push({ k: 'lake', v: 'lake', shut: !all && c.end !== 1, now: all && c.end !== 1, done: c.end === 1 });
+L.forEach((h, i) => { h.n = i + 1; h.name = CHAPTER[h.v][0]; h.say = CHAPTER[h.v][1]; });
+if (houseOpen(c)) L.push({ k: 'bonus', v: 'basement', name: 'Battle the Bosses', say: 'Back where it started', got: won, now: all && c.end === 1 && won < HOUSE.length, list: HOUSE.map((o, i) => ({ o, act: 'houseMatch', i, done: i < won, locked: i > won })) });
+for (const h of L) { if (h.list) h.of = h.list.length; if (h.of) h.done = h.got >= h.of; }
+return L;
+}
 function proTour(id) {
 return PROS.filter(p => p.id !== id).sort((a, b) => b.rank - a.rank).map(p => ({
 id: p.id, name: p.name, style: p.style, tag: p.tag, game: p.game, race: 3, color: p.color, stats: p.stats, boss: true, rank: p.rank
@@ -5333,7 +5365,7 @@ const r = S.preview, f = Math.tan(S.camera.fov * Math.PI / 360), rw = Math.max(6
 const d = Math.max(205 * S.h / rh, 120 * S.h / rw) / (2 * f), P = S.PV;
 tmpP.set(P.x + Math.sin(P.yaw) * d, FLOOR + 108, P.z + Math.cos(P.yaw) * d); tmpL.set(P.x, FLOOR + 100, P.z); return;
 }
-if (S.seen) { const q = S.seen; tmpP.fromArray(seenCam(...q.from)); tmpL.fromArray(q.look); S.cam.snap = true; return; }
+if (S.seen) { const q = S.seen, F = q.from, low = S.portrait && q.low || 0; tmpP.fromArray(seenCam(F[0], F[1], F[2], F[3], F[4], low ? Math.max(F[5], 134 / Math.max(0.3, low - 0.03)) : F[5], q.side && !S.portrait ? 270 : F[6])); tmpL.fromArray(q.look); if (low) tmpL.y -= Math.max(0, 0.485 - low / 2) * 2 * tmpP.distanceTo(tmpL) * Math.tan(26 * Math.PI / 180); if (q.side && !S.portrait) { const dx = tmpL.x - tmpP.x, dz = tmpL.z - tmpP.z, k = q.side / (Math.hypot(dx, dz) || 1); tmpP.x -= dz * k; tmpL.x -= dz * k; tmpP.z += dx * k; tmpL.z += dx * k; } S.cam.snap = true; return; }
 if (S.walk && S.walk.fish && S.fishTp()) { S.fishCam(tmpP, tmpL); return; }
 if (S.walk) {
 const w = S.walk, cp = Math.cos(w.pitch), y = FLOOR + w.eye + (w.gy || 0);
@@ -5349,8 +5381,8 @@ const land = S.w > S.h * 1.02, B = S.venueG.beach.userData.barman, sx = B.x - (l
 tmpP.set(sx - 8, FLOOR + 143, B.z - 186); tmpL.set(sx, FLOOR + (land ? 128 : 114), B.z); return;
 }
 if (!playing && S.place) {
-const q = S.place; q.t += dt; q.yawNow = q.yaw + (S.portrait ? q.up : 0) + (S.calm ? 0 : Math.sin(q.t * 0.24) * 0.11); const cp = Math.cos(q.pitch), y = FLOOR + WALK.eye; S.cam.snap = true;
-tmpP.set(q.x, y, q.z); tmpL.set(q.x + Math.cos(q.yawNow) * cp * 100, y + Math.sin(q.pitch) * 100, q.z + Math.sin(q.yawNow) * cp * 100); return;
+const q = S.place; q.t += dt; q.yawNow = q.yaw + (S.portrait ? q.up : 0) + (S.calm ? 0 : Math.sin(q.t * 0.24) * 0.11); const pt = q.pitch - (S.portrait && q.dn || 0), cp = Math.cos(pt), y = FLOOR + WALK.eye; S.cam.snap = true;
+tmpP.set(q.x, y, q.z); tmpL.set(q.x + Math.cos(q.yawNow) * cp * 100, y + Math.sin(pt) * 100, q.z + Math.sin(q.yawNow) * cp * 100); return;
 }
 if (!playing) {
 S.menuSpin += dt * 0.07; const a = S.menuSpin;
@@ -5679,7 +5711,7 @@ w.seat = null; w.ga = { x: w.x, z: w.z, eye: w.eye }; w.gb = w.back; w.g = 0; re
 };
 S.dogPerk = () => { if (S.dog && (S.venue === 'basement' || S.venue === 'lake' || S.venue === 'beach') && S.dog.t > 2) { S.dog.t = 0; if (Snd.jingle) Snd.jingle(); } };
 S.SEATS = SEATS; S.walkBoxes = walkBoxes; S.walkPush = walkPush; S.crowdPose = crowdPose;
-S.fans = function (f) { S.fansK = Math.max(0, Math.min(1, +f || 0)); const u = S.venueG.arena && S.venueG.arena.userData; if (u && u.fill) u.fill(S.fansK); };
+S.fans = function (f) { S.fansK = Math.max(0, Math.min(1, +f || 0)); const u = S.venueG && S.venueG.arena && S.venueG.arena.userData; if (u && u.fill) u.fill(S.fansK); };
 S.cheer = function (k) { if (S.ready && S.venue === 'arena') { S.cheerK = Math.max(0.3, Math.min(1, k || 0.5)); S.cheerT = k > 1 ? 4.4 : S.cheerK > 0.7 ? 2.5 : 0.9 + 1.3 * S.cheerK; S.flashN = 4; } };
 const WONF = { lake: [1, 0], beach: [1, 0] };
 S.wonAt = function () {
@@ -5808,7 +5840,7 @@ Actors.update(G, time, dt * (G.timeScale || 1), S);
 if (S.pvLight.visible !== !!S.preview) S.pvLight.visible = !!S.preview;
 updateCamera(G, dt);
 const showG = playing && G.guide && (G.state === 'aim' || G.state === 'aiaim') && !(S.walk && G.human);
-if (!showG) { if (S.lastGuide) { S.lastGuide = null; while (S.guideG.children.length) { const c = S.guideG.children.pop(); c.geometry.dispose(); } S.ghost.visible = false; } }
+if (!showG) { if (S.lastGuide || S.guideG.children.length) { S.lastGuide = null; while (S.guideG.children.length) { const c = S.guideG.children.pop(); c.geometry.dispose(); } S.ghost.visible = false; } }
 else if (G.guide !== S.lastGuide || S.lastGuideCamT !== S.cam.mode + (S.cam.t > 0.5 ? 'h' : 'l')) rebuildGuide(G);
 if (S.cheerT > 0 && S.venue === 'arena' && S.venueG.arena) {
 const u = S.venueG.arena.userData; S.cheerT = Math.max(0, S.cheerT - dt);
@@ -6962,6 +6994,7 @@ aim: 0, aimShown: 0, power: 0, spin: { a: 0, b: 0 }, cuePull: 0, cueVis: 0, cueC
 guide: null, guideDirty: true, legal: null, acc: 0, drag: null, manualCall: false, paused: false,
 charging: false, keys: {}, hold: false,
 start(mode, onEnd) {
+Venue.sceneOff(true);
 Table.apply(mode);
 this.mode = mode; this.onEnd = onEnd; this.sim = new Sim(true);
 this.state = 'off'; this.paused = false; this.cueVis = 0; this.hitAt = null; Chalk.reset();
@@ -7375,9 +7408,10 @@ function careerFix(c) {
 const po = x => !!x && typeof x === 'object' && !Array.isArray(x);
 if (!po(c.stats)) c.stats = flatStats(START_STAT); for (const k of STAT_KEYS) { const v = c.stats[k]; if (!(Number.isFinite(v) && v >= 0 && v <= 100)) c.stats[k] = START_STAT; } for (const k of ['look', 'drills', 'chall', 'beat']) if (!po(c[k])) c[k] = {};
 if (typeof c.cue !== 'string' || !/^#[0-9a-f]{6}$/i.test(c.cue)) c.cue = '#7a1f1f';
-for (const [k, lo] of [['level', 1], ['xp', 0], ['sp', 0], ['tour', 0], ['wins', 0], ['losses', 0]]) if (!(Number.isFinite(c[k]) && c[k] >= lo)) c[k] = lo;
+for (const [k, lo] of [['level', 1], ['xp', 0], ['sp', 0], ['tour', 0], ['wins', 0], ['losses', 0]]) c[k] = Number.isFinite(c[k]) && c[k] >= lo ? Math.floor(c[k]) : lo;
 c.level = Math.min(999, c.level); c.xp = Math.min(xpForLevel(c.level), c.xp);
 if (c.owner !== 1) delete c.owner;
+if (c.end !== 1) delete c.end;
 return c;
 }
 const Save = {
@@ -7657,19 +7691,38 @@ const i = CLUB.findIndex(c => c.id === ai.id);
 return i >= 0 && i < 3 ? 'bar' : 'hall';
 },
 look: null,
-pick(mode) { if (this.look) return this.look; const s = this.setting(); return s === 'auto' ? this.auto(mode) : s; },
+pick(mode) { if (this.look) return this.look; const s = this.setting(); return s === 'auto' || (mode && mode.story) ? this.auto(mode) : s; },
+scene: null, sceneMode: null, sceneN: 0,
+stand(v, mode, balls) {
+const n = ++this.sceneN, mine = () => n === this.sceneN && Game.state === 'off'; this.scene = v; this.sceneMode = mode;
+const put = () => {
+if (!mine()) return; Table.apply(mode); this.refresh();
+if (R3.active && R3.placeSet) { let L = balls; if (!L) { const sim = new Sim(true); (mode.game === '9' ? rack9 : mode.game === '10' ? rack10 : rack8)(sim); L = sim.balls; } R3.placeSet(Object.assign(Places.from(v, L), { dn: 0.24 })); }
+let k = 0; const up = () => { if (!mine()) return; if (++k < 3) requestAnimationFrame(up); else $('screen').classList.add('up'); }; requestAnimationFrame(up);
+};
+if (balls) put(); else requestAnimationFrame(() => setTimeout(put, 30));
+},
+sceneOff(quiet) {
+if (!this.scene) return; this.scene = this.sceneMode = null; const n = ++this.sceneN; if (R3.placeSet) R3.placeSet(null);
+if (!quiet) requestAnimationFrame(() => setTimeout(() => { if (n === this.sceneN && Game.state === 'off' && !this.look) this.refresh(); }, 0));
+},
 refresh() {
 const s = this.setting();
-this.now = Game.mode ? this.pick(Game.mode) : this.look || (s === 'auto' ? 'hall' : s);
+this.now = Game.mode ? this.pick(Game.mode) : this.look || this.scene || (s === 'auto' ? 'hall' : s);
 View.venue = this.now;
-if (this.now === 'arena' && R3.fans) R3.fans(this.fans = Fans.share(Game.mode));
+if (this.now === 'arena' && R3.fans) R3.fans(this.fans = Fans.share(Game.mode || this.sceneMode));
 if (R3.ready && R3.setVenue) R3.setVenue(this.now);
 },
 cheer(k) { if (this.now !== 'arena') return; const f = this.fans === undefined ? 1 : this.fans; Snd.crowd(Math.min(1, k), f); if (k > 1) Snd.later(1700, () => { if (this.now === 'arena') Snd.crowd(0.8, f); }); if (R3.active && R3.cheer) R3.cheer(k); }
 };
+const WHERE = {
+free: [() => UI.freeMenu(), () => ({ kind: 'clear', free: true })], two: [() => UI.two(), () => ({ kind: 'match', players: [{ kind: 'human' }, { kind: 'human' }] })],
+cpu: [() => UI.cpu(), () => ({ kind: 'match', players: [{ kind: 'human' }, { kind: 'ai', id: UI.cp.opp }] })], tricks: [() => UI.tricks(), () => ({ kind: 'set' })],
+pro: [() => UI.proHub(UI.proId), () => ({ kind: 'match', players: [{ kind: 'human' }, { kind: 'ai', id: UI.ex.opp }] })], train: [() => UI.career('train'), () => ({ kind: 'set' })], chall: [() => UI.career('chall'), () => ({ kind: 'set' })]
+};
 const Places = {
 LIST: ['basement', 'bar', 'hall', 'arena', 'beach', 'lake'],
-on: false, n: 0, at: 0, told: false,
+on: false, n: 0, at: 0, told: false, dusk: false, sun: false, fair: false,
 SAY: { beach: 'Clear water · fish · tiki bar', lake: 'Fishing · campfire · cabin', hall: 'Air hockey · basketball', bar: 'Gus · darts · shuffleboard', basement: 'Pinball · darts · Tobi', arena: 'The crowd · front-row seats' },
 IN: { beach: 'at the Beach', lake: 'at the Lake', hall: 'in the Pool Hall', bar: 'at the Dive Bar', basement: 'in the Basement', arena: 'in the Arena' },
 TIP: { beach: 'Wade in with the fish, or walk up to the tiki bar', lake: 'Walk down the dock to fish, or into the cabin', hall: 'Walk up to the air hockey or the basketball to play', bar: 'Walk up to Gus, the darts or the shuffleboard', basement: 'Walk up to the pinball, the darts or Tobi', arena: 'Walk up to the boards to sit in the front row' },
@@ -7687,9 +7740,10 @@ requestAnimationFrame(up);
 },
 look(v) {
 Venue.look = v; Table.apply({ kind: 'clear', free: true }); Venue.refresh();
-const sim = new Sim(true); rack8(sim); const a = this.AT[v]; R3.placeSet({ x: a[0], z: a[1], yaw: a[2] * Math.PI / 180, up: (a[4] || 0) * Math.PI / 180, pitch: a[3] * Math.PI / 180, t: 0, balls: sim.balls });
+const sim = new Sim(true); rack8(sim); R3.placeSet(this.from(v, sim.balls));
 },
-leave() { this.n++; this.on = false; const was = Venue.look; Venue.look = null; if (R3.placeSet) R3.placeSet(null); if (was && Game.state === 'off') Venue.refresh(); },
+from(v, balls) { const a = this.AT[v]; return { x: a[0], z: a[1], yaw: a[2] * Math.PI / 180, up: (a[4] || 0) * Math.PI / 180, pitch: a[3] * Math.PI / 180, t: 0, balls }; },
+leave() { this.n++; this.on = this.dusk = this.sun = this.fair = false; const was = Venue.look; Venue.look = null; if (R3.placeSet) R3.placeSet(null); if (was && Game.state === 'off') Venue.refresh(); },
 walk(v) {
 if (!VENUES.hasOwnProperty(v) || !R3.active) return;
 const q = R3.place, yaw = q && isFinite(q.yawNow) ? q.yawNow : this.AT[v][2] * Math.PI / 180; this.n++;
@@ -9195,10 +9249,28 @@ put('rmFiles', tv ? '+ VIDEOS' : '+ SONGS');
 put('rmPrev', tv ? 'CH −' : '‹ PREV'); put('rmNext', tv ? 'CH +' : 'NEXT ›'); put('rmPlay', (tv ? (M.rp ? M.tvPow && !Replay.hold : M.tvPlaying()) : M.playing()) ? 'PAUSE' : 'PLAY');
 }
 };
+const Ending = {
+on: false, n: 0,
+go() {
+const c = Save.data.career; if (!c || (c.tour < careerTour().length && c.end !== 1)) return UI.career('tour');
+this.off(); const n = ++this.n, s = (k, w) => nf(k) + ' ' + w + (k === 1 ? '' : 's'); this.on = true; UI.hush(); if (c.end !== 1) { c.end = 1; Save.store(); }
+UI.screen('<div class="plp endp"><div class="plbg pl-lake"></div><div class="endw"><b>What a run, ' + esc(c.name) + '.</b><p>From a basement table to a full arena.<br>' + (PROS_ON ? 'Every pro beaten. ' : '') + nf(Fans.HOUSE) + ' fans on their feet.</p><small>' +
+s(c.wins, 'win') + ' · Level ' + c.level + ' · ' + s(trophyList().filter(t => t.got).length, 'trophy').replace('trophys', 'trophies') + '</small><div class="row"><button class="btn" data-act="endGo">Keep playing</button>' + (R3.active ? '<button class="btn gold" data-act="endStay">Stay at the Lake</button>' : '') + '</div></div></div>', 'see');
+if (R3.active) requestAnimationFrame(() => setTimeout(() => { if (n === this.n && this.on && Game.state === 'off' && R3.active) this.scene(n); }, 30));
+},
+scene(n) {
+Places.dusk = Places.sun = Places.fair = true; Places.walk('lake'); UI.quitTo = () => this.leave(); $('screen').classList.remove('hidden'); if (!R3.walk || !Seen.go('pet')) return; Object.assign(R3.seen, { end: 1e9, side: 62 }); R3.seen.from[5] = 146; Snd.jingle(); Snd.later(1500, () => { if (n === this.n) Snd.bark(); });
+this.fit(); let k = 0; const up = () => { if (n !== this.n) return; const e = document.querySelector('#screen .endp .plbg'); if (++k < 3) requestAnimationFrame(up); else if (e) e.classList.add('out'); }; requestAnimationFrame(up);
+},
+fit() { const b = document.querySelector('#screen .endw > b'); if (this.on && b && R3.seen) R3.seen.low = b.getBoundingClientRect().top / window.innerHeight; },
+off() { this.on = false; this.n++; Places.leave(); if (Game.state !== 'off') Game.stop(); },
+stay() { if (!R3.active || !R3.walk) return this.leave(); this.on = false; this.n++; Seen.off(); $('screen').classList.add('hidden'); UI.layout(); Walk.say(matchMedia('(pointer: coarse)').matches ? 'Drag to look around. The stick walks.' : 'Drag to look around. Arrow keys or W A S D walk.', 5); },
+leave() { this.off(); UI.career('tour'); }
+};
 const Seen = {
 go(k, big, small) {
 if (!R3.active || !R3.seenStart || !Game.mode || Game.state === 'off' || !R3.seenStart(k, Walk.me())) return false;
-R3.onSeen = () => this.done(); this.held = !Walk.on; if (this.held) Game.hold = true; if (Walk.on) { Remote.close(); Lights.close(); Walk.padEnd(); Walk.look = null; Walk.keys = {}; Walk.say(''); } document.body.classList.add('seen'); document.body.classList.toggle('seen-l', !!R3.seen.left); UI.banner(big, small, 30); return true;
+R3.onSeen = () => this.done(); this.held = !Walk.on; if (this.held) Game.hold = true; if (Walk.on) { Remote.close(); Lights.close(); Walk.padEnd(); Walk.look = null; Walk.keys = {}; Walk.say(''); } document.body.classList.add('seen'); document.body.classList.toggle('seen-l', !!R3.seen.left); if (big) UI.banner(big, small, 30); return true;
 },
 off() { if (R3.seenEnd) R3.seenEnd(); },
 done() { if (this.held) { this.held = false; Game.hold = false; } UI.bannerOff(); document.body.classList.remove('seen', 'seen-l'); trophyLate(); }
@@ -9212,7 +9284,7 @@ open() {
 if (this.on || !this.here()) return;
 const me = this.me(), sp = (Actors.SPOTS || [[-135, -205], [135, -205]])[me % 2];
 Game.wonOff(); this.on = true; Game.hold = true; Game.paused = false; Game.charging = false; Game.keys = {};
-R3.walkStart(me, sp[0], sp[1]); $('wkBack').textContent = Places.on ? '‹ Places' : '‹ Back to the table';
+R3.walkStart(me, sp[0], sp[1]); $('wkBack').textContent = Places.on ? Places.dusk ? '‹ Career' : '‹ Places' : '‹ Back to the table';
 document.body.classList.add('walking'); $('walk').classList.remove('hidden');
 this.near = -2; this.seat = -1; this.mine = null; this.keys = {}; this.kn = null; this.dv = null;
 R3.onKnock = k => this.knocked(k);
@@ -9223,6 +9295,10 @@ if (!this.on) return; Seen.off(); Fish.close(); this.on = false; Game.hold = fal
 if (R3.walkEnd) R3.walkEnd();
 document.body.classList.remove('walking', 'wk-seated', 'wk-knock'); $('walk').classList.add('hidden'); this.say('');
 if (Places.on) Places.table();
+},
+moved(v) {
+if (!this.on || !R3.walk) return; const a = Places.AT[v], me = R3.walk.me; Seen.off(); R3.walkEnd(); R3.walkStart(me, a[0], a[1]); R3.walk.yaw = a[2] * Math.PI / 180; R3.walk.pitch = a[3] * Math.PI / 180;
+this.near = -2; this.seat = -1; this.mine = this.foot = this.kn = this.dv = null; this.padEnd(); document.body.classList.remove('wk-seated', 'wk-knock');
 },
 say(m, sec) {
 const e = $('wkSay'); e.textContent = m; clearTimeout(this.sayT); this.sayT = 0;
@@ -9330,7 +9406,7 @@ $('ltTime').classList.toggle('hidden', R3.venue !== 'lake' && R3.venue !== 'beac
 $('lights').classList.remove('hidden'); document.body.classList.add('lights');
 },
 time(v) {
-const s = Save.data.settings; if (v) { if (v === 'day' || v === 'sunset' || v === 'night') s.lakeT = v; else delete s.lakeT; Save.store(); if (R3.lakeTick) R3.lakeTick(); }
+const s = Save.data.settings; if (v) { Places.sun = false; if (v === 'day' || v === 'sunset' || v === 'night') s.lakeT = v; else delete s.lakeT; Save.store(); if (R3.lakeTick) R3.lakeTick(); }
 const now = R3.lakeWant(); for (const b of $('ltTime').querySelectorAll('button')) b.classList.toggle('on', b.dataset.t === now); UI.aria($('ltTime'));
 },
 close() { if (!this.on) return; this.on = false; $('lights').classList.add('hidden'); document.body.classList.remove('lights'); if (this.menu) { this.menu = false; Game.paused = false; } },
@@ -9413,17 +9489,17 @@ if (this.msg) return this.msg; const w = this.st && this.W; if (!w) return this.
 const k = w.storm ? 'Thunderstorm' : w.fall ? (w.amt > 0.9 ? 'Heavy ' : w.amt < 0.5 ? 'Light ' : '') + w.fall : w.fog > 0.6 ? 'Fog' : w.cloud > 0.9 ? 'Cloudy' : w.cloud > 0.6 ? 'Mostly cloudy' : w.cloud > 0.3 ? 'Partly cloudy' : w.fog ? 'Hazy' : 'Clear'; return k[0].toUpperCase() + k.slice(1) + ' near you now. ' + w.by + '.';
 },
 ui() { const on = !!this.st; for (const b of document.querySelectorAll('[data-wx]')) { const w = (b.dataset.wx === 'real') === on; b.classList.toggle('on', w); b.setAttribute('aria-pressed', w ? 'true' : 'false'); } for (const n of document.querySelectorAll('.wxSay')) n.textContent = this.say(); },
-tap(v) { if (v === 'real') { if (this.st) { this.next = 0; this.refresh(true); } else this.on(); } else this.off(); },
+tap(v) { Places.fair = false; if (v === 'real') { if (this.st) { this.next = 0; this.refresh(true); } else this.on(); } else this.off(); },
 offer() { if (this.asked || !R3.active || Venue.now !== 'lake' || !navigator.geolocation || Game.state === 'off' || Game.paused || Walk.on || Game.charging || !$('wxAsk').classList.contains('hidden')) return; Game.paused = true; $('wxAsk').classList.remove('hidden'); },
 answer(yes) { if ($('wxAsk').classList.contains('hidden')) return; $('wxAsk').classList.add('hidden'); Game.paused = false; if (yes) this.on(); else { this.keep(); UI.toast('Fair weather. Change it in ☰ → Lights', 'info'); } },
 close() { $('wxAsk').classList.add('hidden'); }
 };
 Sky.load();
-R3.skyNow = fair => Sky.now(fair); try { R3.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+R3.skyNow = fair => Sky.now(fair || Places.fair); try { R3.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
 R3.onThunder = k => Snd.later(700 + Math.random() * 2300, () => { if (Venue.now === 'lake' || Venue.now === 'bar' || Venue.now === 'basement') Snd.thunder(k); });
 R3.lightFor = v => Lights.get(v);
 R3.cabinInfo = () => { const b = Fish.save().b; let k = null; for (const f of FISH) if (typeof f[7] !== 'string' && b[f[0]] && (!k || b[f[0]] > b[k[0]])) k = f; return { look: k ? k[7] : null, len: k ? k[5] * (0.55 + 0.45 * Math.cbrt(b[k[0]] / k[3])) : 0, text: k ? k[1].toUpperCase() + ' · ' + fishWt(b[k[0]]).toUpperCase() : 'YOUR FIRST FISH GOES HERE', cups: trophyList().filter(t => t.got).length }; };
-R3.lakeWant = () => { const s = Save.data && Save.data.settings && Save.data.settings.lakeT; return s === 'day' || s === 'sunset' || s === 'night' ? s : 'auto'; };
+R3.lakeWant = () => { if (Places.sun) return 'sunset'; const s = Save.data && Save.data.settings && Save.data.settings.lakeT; return s === 'day' || s === 'sunset' || s === 'night' ? s : 'auto'; };
 const fishClean = f => { const o = f && typeof f === 'object' && !Array.isArray(f) ? f : {}, b = o.b && typeof o.b === 'object' && !Array.isArray(o.b) ? o.b : {}, r = { n: Number.isInteger(o.n) && o.n >= 0 && o.n <= 99999 ? o.n : 0, b: {} }; for (const k of FISH) { const v = Object.prototype.hasOwnProperty.call(b, k[0]) ? b[k[0]] : 0; if (Number.isInteger(v) && v >= k[2] && v <= k[3]) r.b[k[0]] = v; } return r; };
 const fishWt = oz => (oz >= 16 ? Math.floor(oz / 16) + ' lb' + (oz % 16 ? ' ' : '') : '') + (oz % 16 || oz < 16 ? oz % 16 + ' oz' : '');
 const Fish = {
@@ -9527,7 +9603,7 @@ fall() {
 if (this.gone || !R3.active) return; this.gone = true; const run = Fish.on && Fish.run;
 Seen.off(); if (Walk.on) Walk.close(); Lights.close(); if (Game.wonOff) Game.wonOff();
 this.apply(); UI.layout(); if (UI.pauseRows) UI.pauseRows();
-if (!$('screen').classList.contains('hidden')) { if ($('avView')) UI.avatar(); else if (document.querySelector('#screen .plp')) UI.places(); }
+if (!$('screen').classList.contains('hidden')) { if ($('avView')) UI.avatar(); else if (Ending.on) Ending.go(); else if (document.querySelector('#screen .plp')) UI.places(); }
 if (run) { Fish.run = run; Fish.on = true; Fish.gone(); } else UI.toast('3-D stopped on this device. Classic 2D for now.', 'info');
 },
 apply() {
@@ -9727,6 +9803,7 @@ View.cloth = Save.data.settings.cloth;
 View.layout(w, h, area);
 if (R3.active) { R3.resize(w, h, area); R3.setCloth(View.cloth); }
 if (Darts.on) Darts.fit();
+if (Ending.on) Ending.fit();
 if (Arcade.on) Arcade.fit();
 this.previewSync(); this.homeFit(); if (inGame) this.hud();
 if (Game.sim) for (const b of Game.sim.balls) b.dirty = true;
@@ -9916,6 +9993,7 @@ clearTimeout(this.bannerT); this.bannerT = setTimeout(() => { b.className = ''; 
 },
 bannerOff() { clearTimeout(this.bannerT); const b = $('banner'); b.style.transition = 'none'; b.className = ''; void b.offsetWidth; b.style.transition = ''; },
 screen(html, cls) {
+if (!/^scn/.test(cls || '')) Venue.sceneOff();
 const s = $('screen'), ttl = () => { const h = s.querySelector('.top h1'); return h ? h.textContent : ''; }, was = s.classList.contains('hidden') ? '' : ttl(), y = s.scrollTop;
 s.className = cls || ''; s.innerHTML = cls === 'see' ? html : '<div class="wrap">' + html + '</div>'; s.scrollTop = was && was === ttl() ? y : 0;
 this.aria(s); if (cls !== 'see') { R3.preview = null; Actors.setPreview(null); }
@@ -9934,13 +10012,13 @@ home() {
 Places.leave(); if (Game.state !== 'off') Game.stop();
 Save.again(); Board.again();
 const c = Save.data.career, nx = careerNext(c), v = Venue.setting(), tro = trophyList(), half = (act, name, say) => '<button class="tile half" data-act="' + act + '"><b>' + name + '</b><span>' + say + '</span></button>';
-const hero = c ? esc(c.name) + ' · Level ' + c.level + '</span><span>' + (nx ? 'Next: ' + esc(nx.o.name) + ', <em>' + Places.IN[Venue.pick({ kind: 'match', players: [careerPlayer(), aiPlayer(nx.o)] })] + '</em>' : 'Every match won') : PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour';
+const hero = c ? esc(c.name) + ' · Level ' + c.level + '</span><span>' + (!nx ? 'Every match won' : nx.end ? 'Every pro beaten. <em>The Lake is waiting</em>' : 'Next: ' + esc(nx.o.name) + ', <em>' + Places.IN[Venue.pick({ kind: 'match', players: [careerPlayer(), aiPlayer(nx.o)], story: 1 })] + '</em>') : PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour';
 this.screen(
 '<div class="top"><button class="btn" data-act="exitApp">‹ Shot Reader</button><button class="btn" data-act="help" data-back="home">How to Play</button><button class="btn" data-act="settings">Settings</button></div>' +
 '<div class="logo"><div class="l1">CHALK UP</div><div class="l2">Billiards Simulator</div></div>' +
 (Save.mem ? '<div class="note nosave">This device can’t save here: its storage is blocked or full. Progress lasts until you close the page.</div>' : '') + Backup.row() +
 '<div class="menu">' +
-'<div class="tile hero"><button class="hmc" data-act="career"><b>Career</b><span>' + hero + '</span></button>' + (nx || !c ? '<button class="btn gold" data-act="next">' + (c ? 'Play' : 'Start') + '</button>' : '') + '</div>' +
+'<div class="tile hero"><button class="hmc" data-act="career"><b>Career</b><span>' + hero + '</span></button>' + (nx || !c ? '<button class="btn gold" data-act="next">' + (!c ? 'Start' : nx.end ? 'Go' : 'Play') + '</button>' : '') + '</div>' +
 '<button class="tile plt" data-act="places"><em class="plstrip">' + Places.LIST.map(k => '<i class="pl-' + k + '"></i>').join('') + '</em><b>Places' + (Save.data.flags.plc ? '' : ' <i class="tnew">NEW</i>') + '</b><span>' + (v === 'auto' ? 'The Beach, the Lake and more: take a look around' : 'Default location: ' + VENUES[v]) + '</span></button>' +
 half('freeMenu', 'Free Table', 'No rules, no pressure') + half('two', '2 Players', 'Pass and play') +
 half('cpu', 'Play Computer', 'Any game, any table') +
@@ -9962,8 +10040,18 @@ place(v) {
 if (!VENUES.hasOwnProperty(v)) return;
 this.screen('<div class="plp"><div class="plbg pl-' + (v === 'arena' && R3.active && Fans.own() < 1 ? 'few' : v) + '"></div><button class="btn" data-act="places">‹ Places</button><div class="plw"><div><b class="pln">' + VENUES[v] + '</b><p>' + (v === 'arena' && R3.active ? Fans.say() : Places.SAY[v]) + '</p>' + (R3.active ? '' : '<p class="pl2">The rooms are seen in 3D: Classic 2D shows the table from above.</p>') + '</div><div class="row">' +
 (R3.active ? '<button class="btn gold" data-act="placeWalk" data-v="' + v + '">Walk around</button>' : '') +
-(Venue.setting() === v ? '<div class="here"><b>✓ Default location</b>Every game is played here</div>' : '<button class="btn" data-act="placeSet" data-v="' + v + '">Make it my default</button>') + '</div></div></div>', 'see');
+(Venue.setting() === v ? '<div class="here"><b>✓ Default location</b>Every mode but Career plays here</div>' : '<button class="btn" data-act="placeSet" data-v="' + v + '">Make it my default</button>') + '</div></div></div>', 'see');
 Places.show(v);
+},
+where(k) {
+if (!R3.active) return ''; const v = Venue.pick(WHERE[k][1]());
+return '<button class="whr" data-act="where" data-v="' + k + '"><i class="pl-' + v + '"></i><span><small>WHERE</small><b>' + VENUES[v] + '</b></span><em>Change ›</em></button>';
+},
+hushAt: -1e9, hush() { this.hushAt = performance.now(); },
+whereTo(k) {
+if (!Object.prototype.hasOwnProperty.call(WHERE, k)) return; this.whereK = k; this.hush(); const s = Venue.setting();
+this.screen('<div class="top"><button class="btn sm" data-act="whereBack">‹ Back</button><h1>Where to play</h1></div><div class="note whn">For practice and every mode but Career, whose matches follow its chapters.</div><div class="plg wh">' +
+Places.LIST.map(v => '<button class="pl-' + v + (s === v ? ' on' : '') + '" data-act="whereSet" data-v="' + v + '"><span><b>' + VENUES[v] + '</b><small>' + Places.SAY[v] + '</small></span></button>').join('') + '</div><div class="seg whauto"><button data-act="whereSet" data-v="auto" class="' + (s === 'auto' ? 'on' : '') + '">Auto: the room that suits the match</button></div>');
 },
 restoreAsk(d, slip) {
 const c = d.career;
@@ -9980,7 +10068,7 @@ lab('OPPONENT') + '<div class="seg cpo">' + opps.map(o => '<button data-act="cpO
 lab('GAME') + '<div class="seg">' + GAMES.map(g => '<button data-act="cpGame" data-v="' + g + '"' + on(t.game === g) + '>' + gameName(g) + '</button>').join('') + '</div>' +
 '<div class="seg">' + (t.game === '14' ? RACES14.map(r => '<button data-act="cpPts" data-v="' + r + '"' + on(t.pts === r) + '>' + r + ' points</button>') : [1, 2, 3, 5].map(r => '<button data-act="cpRace" data-v="' + r + '"' + on(t.race === r) + '>Race to ' + r + '</button>')).join('') + '</div>' +
 lab('TABLE') + '<div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="cpTable" data-v="' + o[0] + '"' + on(Table.setting() === o[0]) + '>' + o[1] + '</button>').join('') + '</div>' +
-'<div class="note" style="text-align:left">' + (c ? 'You play as ' + esc(c.name) + ', with your ratings. Your career is not changed.' : 'You play with 70 ratings across the board.') + ' Finished matches go on Your Stats.</div>' +
+'<div class="note" style="text-align:left">' + (c ? 'You play as ' + esc(c.name) + ', with your ratings. Your career is not changed.' : 'You play with 70 ratings across the board.') + ' Finished matches go on Your Stats.</div>' + this.where('cpu') +
 '<button class="btn gold" data-act="cpPlay">Rack \'em</button></div>');
 },
 stats() {
@@ -10002,7 +10090,7 @@ const lesson = !co ? '' : pg < 0 ? '<button class="tkc" data-act="tkc" data-v="o
 : '<div class="tkc">' + ava(co) + '<div class="tx">' + who + '<p>' + esc(TK_LESSON[pg]) + '</p><div class="row"><small>' + (pg + 1) + ' of ' + TK_LESSON.length + '</small>' +
 (pg > 0 ? '<button class="btn" data-act="tkc" data-v="back">Back</button>' : '<button class="btn" data-act="tkc" data-v="done">Skip</button>') +
 '<button class="btn gold" data-act="tkc" data-v="' + (pg < TK_LESSON.length - 1 ? 'next">Next' : 'done">Got it') + '</button></div></div></div>';
-this.screen(this.head('Trick Shots', 'home') + lesson + '<div class="note" style="text-align:left">Three tries at each. The <b>JUMP</b> button raises the cue: let go in the <b>green</b> on the power bar and the cue ball hops. Everyone shoots with the same 70 ratings here.</div>' +
+this.screen(this.head('Trick Shots', 'home') + lesson + '<div class="note" style="text-align:left">Three tries at each. The <b>JUMP</b> button raises the cue: let go in the <b>green</b> on the power bar and the cue ball hops. Everyone shoots with the same 70 ratings here.</div>' + this.where('tricks') +
 '<div class="list">' + TRICKS.map(d => '<button class="item' + (t[d.id] === 3 ? ' done' : '') + '" data-act="trick" data-v="' + d.id + '"><div class="tx"><b>' + d.name + (d.shots[0].jump ? ' <i class="tkj">JUMP</i>' : '') + '</b><small>' + d.desc + '</small></div>' + starsHtml(t[d.id] || 0) + '</button>').join('') + '</div>');
 },
 trophies() {
@@ -10022,9 +10110,9 @@ sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine l
 sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
 sec('Mini games', '<ul><li><b>Pinball</b> (basement): ☰, then <b>Pinball</b>. Two machines, <b>20/20 VISION</b> and <b>RUN THE TABLE</b>; <b>Other machine</b> changes over. Hold to pull the plunger, then tap the left or right half of the screen for the flippers. Three balls.</li><li><b>Darts</b> (basement, dive bar, beach): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li><b>Fishing</b> (the Lake, 3D): ☰, then <b>Go fishing</b>. Face the rings on the water, hold the button and let go in the green. When the bobber goes under, tap. Hold to reel and ease off before the red, or the line snaps.</li><li>In 3D you can also walk up to each one. All but darts have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
 sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>; or <b>Places</b> on the home screen, then <b>Walk around</b>. The stick walks; drag anywhere else to look around.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar or <b>Steve</b> at the tiki bar, the <b>Cooler</b>, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Beach</b>, wade in among the fish, lie in the hammock or pull up a stool at the tiki bar. At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire.</li><li><b>Pet Tobi</b>, the dog in the basement, on the Beach and at the Lake. Take a beer from the cooler and you sit down with it. Tap a cup in the basement&#39;s trophy case to see what it is for.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
-sec('The rooms', '<ul><li>The room suits the match. <b>Places</b> on the home screen has a picture of each: walk around one, or make it your default location for every game. The table goes by the room: 8 ft in the basement, 7 ft at the dive bar, 9 ft in the rest (Settings, Table size).</li><li>The <b>Arena</b> starts out nearly empty. Beat opponents, level up and win trophies, and the stands fill.</li><li><b>The Beach</b> and <b>the Lake</b> are outdoors; matches are played there only when you choose them. The Beach is always sunny. The Lake’s cabin is open: sit by the fire, under your biggest fish. The sun, the clocks and the windows go by your phone’s own time. ☰, <b>Lights</b>, <b>My weather</b> brings in the rain, snow, fog or clouds near you, but never at the Beach.</li><li>Gus tends the dive bar and Steve the tiki bar on the Beach: <b>Order a drink</b>, or chat for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Now and then a room makes its own sounds: a glass set down, a sigh after a miss, the announcer in the arena (Settings, Room sound).</li></ul>') +
+sec('The rooms', '<ul><li>Career matches follow its chapters. For practice and every other mode, pick any room under <b>Where</b>, or leave it on Auto. <b>Places</b> on the home screen has a picture of each room, to walk around or to make your default. The table goes by the room: 8 ft in the basement, 7 ft at the dive bar, 9 ft in the rest (Settings, Table size).</li><li>The <b>Arena</b> starts out nearly empty. Beat opponents, level up and win trophies, and the stands fill.</li><li><b>The Beach</b> and <b>the Lake</b> are outdoors: pick one to play there. The Beach is always sunny. The Lake’s cabin is open: sit by the fire, under your biggest fish. The sun, the clocks and the windows go by your phone’s own time. ☰, <b>Lights</b>, <b>My weather</b> brings in the rain, snow, fog or clouds near you, but never at the Beach.</li><li>Gus tends the dive bar and Steve the tiki bar on the Beach: <b>Order a drink</b>, or chat for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Now and then a room makes its own sounds: a glass set down, a sigh after a miss, the announcer in the arena (Settings, Room sound).</li></ul>') +
 sec('Rules', '<b>Which ball?</b><ul><li>In a match a line at the top says what to hit. In 8-Ball a white ring marks each of your balls, and a red one the 8 until its turn. Settings, <b>Ball help</b>, turns this off.</li><li>Tap the names at the top to see the balls big, with their numbers. A ball fades when it goes in.</li></ul>' + '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' + '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' + '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' + '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' + '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' + '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>') +
-sec('Career and Pro Mode', '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '</ul>') +
+sec('Career and Pro Mode', '<b>Career</b><ul><li>Your story in chapters: practice in the basement, first wins at the dive bar, then the pool hall' + (PROS_ON ? ', the arena' : '') + ' and the Lake. Beat each opponent to unlock the next.</li><li>Practice and challenges earn XP and skill points.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '</ul>') +
 (Board.on() ? sec('Leaderboard', '<ul><li>One table a day for <b>8-Ball</b>, <b>9-Ball</b> and <b>High Run</b>, the same for everyone. Play it as often as you like: your best counts.</li><li><b>8-Ball and 9-Ball</b>: 100 a ball, up to 50 more for a hard shot. A miss or a foul costs 50, and five of them end it.</li><li><b>High Run</b>: Straight Pool. Call each ball and pocket. The first miss ends it.</li><li><b>Pinball</b>, <b>darts</b>, <b>basketball</b> and <b>fishing</b> have boards too. Only games started there count, and the luck of the day is the same for everyone.</li><li><b>Fishing</b> is five casts. The biggest fish are in the middle of the rings. A tap too soon, or a fish that gets away, uses one up.</li><li>At the pool tables everyone has the same cue and the same aim lines. A new day starts at midnight, New York time.</li><li>It needs a connection. Finish without one and your score waits on this device: open the game again the same day to send it.</li><li>Your name there is separate from your Career name. Once you pick it, nobody else can use it.</li><li>Only that name, your score and a replay of your game are sent. The replay shows the score is real.</li></ul>') : '') +
 sec('Trophies, cues and saving', '<ul><li><b>Trophies</b> (home screen): 50 to win, for your career, drills and challenges, trick shots, your record against the computer, the mini games and a few things around the rooms. The basement&#39;s trophy case shows every one you win.</li><li><b>Play Computer</b> is a quick match against a club player (or a pro you have unlocked) in any game, on any table size. It does not change your career. <b>Your Stats</b> keeps your record against the computer in every mode.</li><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li><li><b>Billiard glasses</b> (Your player, Glasses): you see the shot better. Longer aim lines, banks and kicks shown, and the full guide even against a pro.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>') +
 sec('Your ratings', '<ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul>') + '</div>');
@@ -10045,7 +10133,7 @@ this.screen(this.head('Settings', inGame ? 'setBack' : 'home') + '<div class="ca
 '<div>' + lab + 'BALL HELP</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setBalls" data-v="' + o[0] + '" class="' + ((s.balls === 'off') === (o[0] === 'off') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">In a match: rings on your balls, and a line that says what to hit.</div></div>' +
 '<div>' + lab + 'CLOTH</div><div class="seg">' + Object.keys(CLOTHS).map(k => '<button data-act="setCloth" data-v="' + k + '" class="' + (s.cloth === k ? 'on' : '') + '">' + (k === 'grey' ? 'Gray' : k[0].toUpperCase() + k.slice(1)) + '</button>').join('') + '</div></div>' +
 '<div>' + lab + 'VENUE</div><div class="seg">' + [['auto', 'Auto']].concat(Object.keys(VENUES).map(k => [k, VENUES[k]])).map(o => '<button data-act="setVenue" data-v="' + o[0] + '" class="' + (Venue.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
-'<div class="note" style="text-align:left;margin-top:6px">Auto suits the room to the match: practice in the basement, friends and the first club players at the dive bar, the rest in the pool hall' + (PROS_ON ? ', a pro in the arena.' : '.') + ' Pick the Lake or the Beach to play outdoors.' + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
+'<div class="note" style="text-align:left;margin-top:6px">For practice and every mode but Career, whose matches follow its chapters. Auto suits the room to the match: practice in the basement, friends at the dive bar' + (PROS_ON ? ', a pro in the arena.' : '.') + ' Pick the Lake or the Beach to play outdoors.' + (R3.active ? '' : ' The rooms are drawn in 3D.') + '</div></div>' +
 (R3.active ? '<div>' + lab + 'WEATHER OUTSIDE</div><div class="seg">' + [['fair', 'Fair'], ['real', 'My weather']].map(o => '<button data-act="setWx" data-wx="' + o[0] + '" class="' + (!!Sky.st === (o[0] === 'real') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note wxSay" style="text-align:left;margin-top:6px">' + esc(Sky.say()) + '</div></div>' : '') +
 '<div>' + lab + 'TABLE SIZE</div><div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="setTable" data-v="' + o[0] + '" class="' + (Table.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
 '<div class="note" style="text-align:left;margin-top:6px">Auto: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest. Drills and challenges are always on 9 ft.' + (inGame ? ' A new size starts with the next game.' : '') + '</div></div>' +
@@ -10074,38 +10162,38 @@ this.screen(this.head('New Career', 'home') + '<div class="card list">' +
 career(tab) {
 Save.again();
 const c = Save.data.career; if (!c) return this.careerCreate();
-tab = tab || this.tab || 'train'; this.tab = tab;
-const need = xpForLevel(c.level), tour = careerTour();
+tab = tab || this.tab || 'tour'; this.tab = tab;
+const need = xpForLevel(c.level);
 let h = '<div class="top"><button class="btn sm" data-act="home">‹ Menu</button><h1>Career</h1></div>' +
 '<div class="card pcard">' + ava({ id: 'me', name: c.name, color: c.cue }) + '<div class="who"><b>' + esc(c.name) + '</b><small>Level ' + c.level + ' · ' + c.xp + ' / ' + need + ' XP · ' + c.wins + 'W ' + c.losses + 'L</small><div class="xp"><i style="width:' + (100 * c.xp / need) + '%"></i></div></div>' +
 '<div class="ovr">' + Stat.overall(c.stats) + '<small>OVERALL</small></div></div>' + Backup.row() +
 '<div class="tabs">' + [['train', 'Practice'], ['chall', 'Challenges'], ['tour', 'Tour'], ['player', 'Player' + (c.sp ? ' (' + c.sp + ')' : '')]].map(t => '<button data-act="tab" data-v="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
 if (tab === 'train') {
-h += '<div class="list"><div class="item"><div class="tx"><b>Free Practice</b><small>Ball in hand on every shot. Nothing to win or lose.</small></div><button class="btn sm" data-act="free" data-v="8" data-who="career">8-Ball</button><button class="btn sm" data-act="free" data-v="9" data-who="career">9-Ball</button></div>' +
+h += this.where('train') + '<div class="list"><div class="item"><div class="tx"><b>Free Practice</b><small>Ball in hand on every shot. Nothing to win or lose.</small></div><button class="btn sm" data-act="free" data-v="8" data-who="career">8-Ball</button><button class="btn sm" data-act="free" data-v="9" data-who="career">9-Ball</button></div>' +
 DRILLS.map(d => '<button class="item' + (c.drills[d.id] === 3 ? ' done' : '') + '" data-act="drill" data-v="' + d.id + '"><div class="tx"><b>' + d.name + '</b><small>' + d.desc + '</small></div>' + starsHtml(c.drills[d.id] || 0) + '</button>').join('') + '</div>' +
 '<div class="note">Each new star earns ' + DRILL_XP + ' XP and 1 skill point.</div>';
 } else if (tab === 'chall') {
-h += '<div class="list">' + CHALLENGES.map(d => '<button class="item' + (c.chall[d.id] === 3 ? ' done' : '') + '" data-act="chall" data-v="' + d.id + '"><div class="tx"><b>' + d.name + '</b><small>' + d.desc + '<br>' + d.goal + '</small></div>' + starsHtml(c.chall[d.id] || 0) + '</button>').join('') + '</div>' +
+h += this.where('chall') + '<div class="list">' + CHALLENGES.map(d => '<button class="item' + (c.chall[d.id] === 3 ? ' done' : '') + '" data-act="chall" data-v="' + d.id + '"><div class="tx"><b>' + d.name + '</b><small>' + d.desc + '<br>' + d.goal + '</small></div>' + starsHtml(c.chall[d.id] || 0) + '</button>').join('') + '</div>' +
 '<div class="note">Each new star earns ' + CHALL_XP + ' XP and 1 skill point.</div>';
 } else if (tab === 'tour') {
-h += '<div class="list">' + tour.map((o, i) => {
-const done = i < c.tour || beaten(c, o.id), locked = i > c.tour && !done;
-return '<button class="item' + (o.boss ? ' boss' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="tourMatch" data-v="' + i + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
-'<div class="tx"><b>' + esc(o.name) + (o.boss ? '<span class="tag">BOSS</span>' : '') + '</b><small>' + (o.tag ? esc(o.tag) + ' · ' : '') + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
-'<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
-}).join('') + '</div>' + (houseOpen(c) ? '<div class="note" style="text-align:left">BONUS LEVEL · BATTLE THE BOSSES</div><div class="list">' + HOUSE.map((o, k) => {
-const won = houseWon(c), done = k < won, locked = k > won;
-return '<button class="item boss' + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-act="houseMatch" data-v="' + k + '"' + (locked ? ' disabled' : '') + '>' + ava(o) +
-'<div class="tx"><b>' + esc(o.name) + '<span class="tag">BOSS</span></b><small>' + esc(o.style) + ' · ' + gameName(o.game) + ', race to ' + o.race + '</small></div>' +
-'<div class="ovr">' + Stat.overall(o.stats) + '<small>' + (done ? 'BEATEN' : locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
-}).join('') + '</div>' : '') + '<div class="note">Beat each opponent to unlock the next.' + (PROS.length > 1 ? ' The pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.' : PROS_ON ? ' The pro is a boss fight — your first win is worth 5 skill points and unlocks Pro Mode.' : '') + '</div>';
+h += this.chapters(c) + '<div class="note">Beat each opponent to unlock the next.' + (PROS.length > 1 ? ' The pros are boss fights — the first win over each is worth 5 skill points and unlocks them in Pro Mode.' : PROS_ON ? ' The pro is a boss fight — your first win is worth 5 skill points and unlocks Pro Mode.' : '') + '</div>';
 } else {
 h += '<button class="item" data-act="avatar"><div class="tx"><b>Edit your player</b><small>Change your look, outfit, cue and photo</small></div><span class="tag g">AVATAR</span></button>' +
 '<div class="card list"><div class="kv"><span>Skill points to spend</span><b>' + c.sp + '</b></div>' +
 STAT_KEYS.map(k => '<div class="st up"><span>' + STAT_INFO[k][0] + '</span><div class="bar"><i style="width:' + c.stats[k] + '%"></i></div><b>' + c.stats[k] + '</b><button class="plus" aria-label="Add a point to ' + STAT_INFO[k][0] + '" data-act="upStat" data-v="' + k + '"' + (c.sp < 1 || c.stats[k] >= MAX_STAT ? ' disabled' : '') + '>+</button><div class="sdesc">' + STAT_INFO[k][1] + '</div></div>').join('') + '</div>';
 }
 this.screen(h);
-if (tab === 'tour') { const p = $('screen'), n = p.querySelector('.item:not(.done):not(.locked)'); const b = n ? n.getBoundingClientRect().bottom - p.clientHeight * .84 : 0; if (b > 0) p.scrollTop += b; }
+if (tab === 'tour') { const p = $('screen'), n = p.querySelector('.item:not(.done):not(.locked)') || p.querySelector('.chp.now'); const b = n ? n.getBoundingClientRect().bottom - p.clientHeight * .84 : 0; if (b > 0) p.scrollTop += b; }
+},
+chapters(c) {
+const L = careerChapters(c), key = c.tour + '.' + (c.end | 0) + '.' + houseWon(c); if (this.chFor !== key) { const h = L.find(x => x.now && x.list); this.chFor = key; this.chOpen = h ? h.k : ''; }
+const item = q => '<button class="item' + (q.o.boss || q.act === 'houseMatch' ? ' boss' : '') + (q.done ? ' done' : '') + (q.locked ? ' locked' : '') + '" data-act="' + q.act + '" data-v="' + q.i + '"' + (q.locked ? ' disabled' : '') + '>' + ava(q.o) +
+'<div class="tx"><b>' + esc(q.o.name) + (q.o.boss || q.act === 'houseMatch' ? '<span class="tag">BOSS</span>' : '') + '</b><small>' + (q.o.tag ? esc(q.o.tag) + ' · ' : '') + esc(q.o.style) + ' · ' + gameName(q.o.game) + ', race to ' + q.o.race + '</small></div>' +
+'<div class="ovr">' + Stat.overall(q.o.stats) + '<small>' + (q.done ? 'BEATEN' : q.locked ? 'LOCKED' : 'PLAY') + '</small></div></button>';
+return '<div class="list">' + L.map(h => '<div class="chp' + (h.now ? ' now' : h.done ? ' done' : h.shut || (h.list && !h.got) ? ' no' : '') + '"><button class="ch"' +
+(h.list ? ' data-act="chapter" data-v="' + h.k + '" aria-expanded="' + (this.chOpen === h.k) + '"' : h.k === 'lake' ? ' data-act="ending"' + (h.shut ? ' disabled' : '') : ' data-act="tab" data-v="train"') + '><i class="pl-' + h.v + '"></i>' +
+'<span><small>' + (h.n ? 'CHAPTER ' + h.n : 'BONUS LEVEL') + '</small><b>' + h.name + '</b><em>' + h.say + '</em></span><strong>' + (h.shut ? 'LOCKED' : h.of ? h.got + ' of ' + h.of + (h.list ? h.done ? ' ✓' : '' : ' ★') : h.now ? 'Go' : '') + '</strong><u></u></button>' +
+(h.list ? '<div class="chin"' + (this.chOpen === h.k ? '' : ' hidden') + '>' + h.list.map(item).join('') + '</div>' : '') + '</div>').join('') + '</div>';
 },
 avatar(isNew) {
 const c = Save.data.career; if (!c) return this.careerCreate();
@@ -10156,7 +10244,7 @@ tour.map((o, i) => { const done = i < prog, locked = i > prog; return '<button c
 '<div class="seg">' + others.map(o => '<button data-act="exOpp" data-v="' + o.id + '" class="' + (this.ex.opp === o.id ? 'on' : '') + '">' + esc(o.name) + '</button>').join('') + '</div>' +
 '<div class="seg">' + GAMES.map(g => '<button data-act="exGame" data-v="' + g + '" class="' + (this.ex.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + '</div>' +
 '<div class="seg">' + (this.ex.game === '14' ? RACES14.map(r => '<button data-act="exPts" data-v="' + r + '" class="' + ((this.ex.pts || 25) === r ? 'on' : '') + '">' + r + ' points</button>') : [1, 3, 5].map(r => '<button data-act="exRace" data-v="' + r + '" class="' + (this.ex.race === r ? 'on' : '') + '">Race to ' + r + '</button>')).join('') + '</div>' +
-'<div class="row"><button class="btn gold" data-act="exPlay">Play Exhibition</button><button class="btn" data-act="free" data-v="9" data-who="pro">Practice Table</button></div></div>');
+this.where('pro') + '<button class="btn gold" data-act="exPlay">Play Exhibition</button></div><button class="btn" data-act="free" data-v="9" data-who="pro">Practice Table</button>');
 },
 two() {
 this.tp = this.tp || { game: '8', race: 1, n1: 'Player 1', n2: 'Player 2' };
@@ -10164,26 +10252,29 @@ const t = this.tp;
 this.screen(this.head('2 Players', 'home') + '<div class="card list"><label class="f">Player 1<input id="tp1" maxlength="14" value="' + esc(t.n1) + '"></label><label class="f">Player 2<input id="tp2" maxlength="14" value="' + esc(t.n2) + '"></label>' +
 '<div class="seg">' + GAMES.map(g => '<button data-act="tpGame" data-v="' + g + '" class="' + (t.game === g ? 'on' : '') + '">' + gameName(g) + '</button>').join('') + '</div>' +
 '<div class="seg">' + (t.game === '14' ? RACES14.map(r => '<button data-act="tpPts" data-v="' + r + '" class="' + ((t.pts || 25) === r ? 'on' : '') + '">' + r + ' points</button>') : [1, 2, 3, 5].map(r => '<button data-act="tpRace" data-v="' + r + '" class="' + (t.race === r ? 'on' : '') + '">Race to ' + r + '</button>')).join('') + '</div>' +
-'<div class="note" style="text-align:left">Both players get the same ratings (70 across the board). Take turns on this device.</div>' +
+'<div class="note" style="text-align:left">Both players get the same ratings (70 across the board). Take turns on this device.</div>' + this.where('two') +
 '<button class="btn gold" data-act="tpPlay">Rack \'em</button></div>');
 },
 freeMenu() {
-this.screen(this.head('Free Table', 'home') + '<div class="card list"><div class="note" style="text-align:left">Ball in hand on every shot, balanced ratings, no fouls counted. The table re-racks when it is cleared.</div><div class="row"><button class="btn gold" data-act="free" data-v="8" data-who="guest">8-Ball rack</button><button class="btn gold" data-act="free" data-v="9" data-who="guest">9-Ball rack</button></div><div class="row"><button class="btn gold" data-act="free" data-v="10" data-who="guest">10-Ball rack</button><button class="btn gold" data-act="free" data-v="15" data-who="guest">15 balls</button></div></div>');
+this.screen(this.head('Free Table', 'home') + '<div class="card list"><div class="note" style="text-align:left">Ball in hand on every shot, balanced ratings, no fouls counted. The table re-racks when it is cleared.</div>' + this.where('free') + '<div class="row"><button class="btn gold" data-act="free" data-v="8" data-who="guest">8-Ball rack</button><button class="btn gold" data-act="free" data-v="9" data-who="guest">9-Ball rack</button></div><div class="row"><button class="btn gold" data-act="free" data-v="10" data-who="guest">10-Ball rack</button><button class="btn gold" data-act="free" data-v="15" data-who="guest">15 balls</button></div></div>');
 },
-versus(me, opp, game, race, boss, go) {
-this.vsGo = go;
-const keys = STAT_KEYS, on = { kind: 'match', players: [me, opp] }, room = Venue.pick(on);
+versus(me, opp, game, race, boss, go, story) {
+this.vsGo = go; this.hush();
+const keys = STAT_KEYS, on = { kind: 'match', game, players: [me, opp], story }, room = Venue.pick(on);
 const side = p => '<div class="side">' + ava(p) + '<b>' + esc(p.name) + '</b><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div>' + keys.map(k => '<div class="st"><span>' + k.toUpperCase() + '</span><div class="bar"><i style="width:' + p.stats[k] + '%"></i></div><b>' + p.stats[k] + '</b></div>').join('') + '</div>';
-this.screen('<div style="flex:1"></div>' + (boss ? '<div class="big bad">' + (boss === 'BOSSES' ? 'BATTLE THE BOSSES' : 'BOSS FIGHT') + '</div>' : '') + '<div class="center" style="letter-spacing:.2em;font-size:13px;color:#cfe8d9">' + gameName(game).toUpperCase() + ' · ' + raceName(game, race).toUpperCase() + ' · <span style="white-space:nowrap">' + VENUES[room].toUpperCase() + (room === 'arena' && R3.active ? ' · ' + Fans.n(Fans.share(on)) + ' FANS' : '') + '</span></div>' +
+this.screen('<div class="sts"></div><div class="sth">' + (boss ? '<div class="big bad">' + (boss === 'BOSSES' ? 'BATTLE THE BOSSES' : 'BOSS FIGHT') + '</div>' : '') + '<div class="center stl">' + gameName(game).toUpperCase() + ' · ' + raceName(game, race).toUpperCase() + ' · <span style="white-space:nowrap">' + VENUES[room].toUpperCase() + (room === 'arena' && R3.active ? ' · ' + Fans.n(Fans.share(on)) + ' FANS' : '') + '</span></div></div>' +
 '<div class="card vs">' + side(me) + '<div class="mid">VS</div>' + side(opp) + '</div>' +
-'<div class="row"><button class="btn" data-act="vsBack">Back</button><button class="btn gold" data-act="vsGo">Break!</button></div><div style="flex:1"></div>');
+'<div class="row"><button class="btn" data-act="vsBack">Back</button><button class="btn gold" data-act="vsGo">Break!</button></div><div style="flex:1"></div>', 'scn');
+Venue.stand(room, on);
 },
 result(o) {
-this.resBack = o.back; this.resAgain = o.again;
-if (Game.state !== 'off') Game.stop();
-this.screen('<div style="flex:1"></div><div class="big' + (o.bad ? ' bad' : '') + '">' + esc(o.title) + '</div>' + (o.stars !== undefined ? '<div class="center" style="font-size:34px">' + starsHtml(o.stars) + '</div>' : '') +
+this.resBack = o.back; this.resAgain = o.again; this.hush();
+const m = Game.state !== 'off' && Game.sim ? Game.mode : null, v = Venue.now, left = m && Game.sim.balls.map(b => Object.assign({}, b, { sink: null }));
+if (m) { Venue.scene = v; Venue.sceneMode = m; } if (Game.state !== 'off') Game.stop();
+this.screen('<div class="sts"></div><div class="big' + (o.bad ? ' bad' : '') + '">' + esc(o.title) + '</div>' + (o.stars !== undefined ? '<div class="center strs" style="font-size:34px">' + starsHtml(o.stars) + '</div>' : '') +
 '<div class="card">' + o.lines.map(l => '<div class="kv"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>').join('') + '</div>' +
-'<div class="row">' + (o.again ? '<button class="btn" data-act="resAgain">' + (o.againLabel || 'Play again') + '</button>' : '') + '<button class="btn gold" data-act="resBack">Continue</button></div><div style="flex:1"></div>');
+'<div class="row">' + (o.again ? '<button class="btn" data-act="resAgain">' + (o.againLabel || 'Play again') + '</button>' : '') + '<button class="btn gold" data-act="resBack">Continue</button></div><div style="flex:1"></div>', m ? 'scn up' : '');
+if (m) Venue.stand(v, m, left);
 }
 };
 function trophyList() {
@@ -10301,7 +10392,7 @@ function playTour(i) {
 const c = Save.data.career, o = careerTour()[i], me = careerPlayer(), opp = aiPlayer(o);
 UI.versus(me, opp, o.game, o.race, o.boss, () => {
 UI.quitTo = () => UI.career('tour');
-Game.start(new Match({ game: o.game, players: [me, opp], raceTo: o.race, firstBreak: 0 }), m => {
+Game.start(Object.assign(new Match({ game: o.game, players: [me, opp], raceTo: o.race, firstBreak: 0 }), { story: 1 }), m => {
 const win = m.winner === 0, first = win && i === c.tour;
 let xp = win ? (first ? o.xp : Math.round(o.xp * 0.4)) : Math.round(o.xp * 0.15), sp = 0; const had = Fans.n(Fans.own());
 if (win) c.wins++; else c.losses++;
@@ -10310,12 +10401,13 @@ const ups = addXp(c, xp); Save.store();
 const lines = [['Final score', scoreSay(m.score)], ['XP earned', '+' + xp]];
 if (sp) { lines.push(['Boss bonus', '+' + sp + ' skill points']); lines.push(['Pro Mode', 'Unlocked']); }
 if (ups) lines.push(['Level up!', 'Level ' + c.level + ' (+' + ups * SP_PER_LEVEL + ' skill points)']);
-if (first && c.tour >= careerTour().length) { lines.push(['Tour', PROS.length > 1 ? 'Complete — you beat every pro' : 'Complete']); if (houseWon(c) < HOUSE.length) lines.push(['Psst…', 'A bonus level waits in the basement']); }
+const end = first && c.tour >= careerTour().length, ch = first && !end ? careerChapters(c).filter(h => h.list && !h.k.startsWith('bonus')) : [], h0 = ch.find(h => h.list.some(q => q.i === i)), h1 = ch.find(h => h.now); if (h0 && h1 && h0 !== h1) lines.push(['Chapter ' + h0.n + ' complete', 'Next: ' + h1.name.replace(/^The/, 'the')]);
+if (end) { lines.push(['Tour', PROS.length > 1 ? 'Complete — you beat every pro' : 'Complete']); if (houseWon(c) < HOUSE.length) lines.push(['Psst…', 'A bonus level waits in the basement']); }
 trophyLines(lines);
 if (first && R3.active) { const n = Fans.n(Fans.own()); if (n > had) lines.push(['Your fans', n + ' (+' + (n - had) + ')']); }
-UI.result({ title: win ? (o.boss ? 'Boss defeated' : 'Victory') : 'Defeat', bad: !win, lines, again: () => playTour(i), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
+UI.result({ title: win ? (o.boss ? 'Boss defeated' : 'Victory') : 'Defeat', bad: !win, lines, again: () => playTour(i), againLabel: win ? 'Rematch' : 'Try again', back: () => end ? Ending.go() : UI.career('tour') });
 });
-}, () => UI.career('tour'));
+}, 1);
 UI.vsBackTo = () => UI.career('tour');
 }
 function playHouse(k) {
@@ -10323,7 +10415,7 @@ const c = Save.data.career, o = HOUSE[k]; if (!o || !houseOpen(c) || k > houseWo
 const me = careerPlayer(), opp = aiPlayer(o);
 UI.versus(me, opp, o.game, o.race, 'BOSSES', () => {
 UI.quitTo = () => UI.career('tour');
-Game.start(new Match({ game: o.game, players: [me, opp], raceTo: o.race, firstBreak: 0 }), m => {
+Game.start(Object.assign(new Match({ game: o.game, players: [me, opp], raceTo: o.race, firstBreak: 0 }), { story: 1 }), m => {
 const win = m.winner === 0, first = win && k === houseWon(c);
 const xp = win ? (first ? o.xp : Math.round(o.xp * 0.4)) : Math.round(o.xp * 0.15);
 if (win) c.wins++; else c.losses++;
@@ -10337,7 +10429,7 @@ else if (first) lines.push(['Up next', HOUSE[c.bonus].name]);
 trophyLines(lines);
 UI.result({ title: win ? 'Boss beaten' : 'Defeat', bad: !win, lines, again: () => playHouse(k), againLabel: win ? 'Rematch' : 'Try again', back: () => UI.career('tour') });
 });
-}, () => UI.career('tour'));
+}, 1);
 UI.vsBackTo = () => UI.career('tour');
 }
 function playPro(id, opp, game, race, tourIdx) {
@@ -10507,10 +10599,15 @@ backupNo: () => Backup.told(),
 backupDrop: () => { Backup.drop(); UI.home(); },
 backupYes: () => Backup.restore(),
 tab: d => { $('screen').scrollTop = 0; UI.career(d.v); More.fresh(); },
+chapter: d => { const p = $('screen'), B = [...p.querySelectorAll('.ch[aria-expanded]')], me = B.find(b => b.dataset.v === d.v); if (!me) return; const y = me.getBoundingClientRect().top; UI.chOpen = UI.chOpen === d.v ? '' : d.v;
+for (const b of B) { const on = b.dataset.v === UI.chOpen; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; } p.scrollTop += me.getBoundingClientRect().top - y; More.fresh(); },
+ending: () => Ending.go(), endGo: () => Ending.leave(), endStay: () => Ending.stay(),
+where: d => { if ($('tp1')) { UI.tp.n1 = $('tp1').value; UI.tp.n2 = $('tp2').value; } UI.whereTo(d.v); }, whereBack: () => { const w = WHERE[UI.whereK]; if (w) w[0](); else UI.home(); },
+whereSet: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); UI.acts.whereBack(); UI.hush(); requestAnimationFrame(() => setTimeout(() => { if (Game.state === 'off') Venue.refresh(); }, 0)); },
 pickCue: d => { UI.newCue = d.v; const n = $('nmIn').value; UI.careerCreate(); $('nmIn').value = n; },
-createCareer: () => { Save.join(); if (Save.data.career) { UI.home(); return; } const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.data.troph = []; trophyNew(true); Save.store(); Backup.keep(); UI.tab = 'train'; UI.avatar(true); },
+createCareer: () => { Save.join(); if (Save.data.career) { UI.home(); return; } const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.data.troph = []; trophyNew(true); Save.store(); Backup.keep(); UI.tab = 'tour'; UI.avatar(true); },
 avatar: () => UI.avatar(false),
-avatarDone: () => { Save.store(); UI.career(UI.avNew ? 'train' : 'player'); },
+avatarDone: () => { Save.store(); UI.career(UI.avNew ? 'tour' : 'player'); },
 look: d => { const c = Save.data.career; if (d.k === 'cue') c.cue = d.v; else c.look[d.k] = (d.k === 'build' || d.k === 'height' || d.k === 'body' || d.k === 'hand' || d.k === 'glasses') ? +d.v : d.v;
 if (d.k === 'glasses' && c.look.glasses) { const fl = c.look.glasses === 2 ? FRAMEC_B : FRAMEC; if (fl.indexOf(c.look.glassC) < 0) c.look.glassC = fl[0]; }
 hairFit(c.look); Save.store(); UI.avatar(); },
@@ -10571,10 +10668,11 @@ setSurf: d => { Save.data.settings.surf = d.v === 'drawn' ? 'drawn' : 'photo'; S
 setJumps: d => { Save.data.settings.jumps = d.v === 'on' ? 'on' : 'off'; Save.store(); if (Game.mode && !Game.jumpShown()) Game.mode.jump = false; UI.jumpBtn(); Game.guideDirty = true; UI.settings(); },
 setTable: d => { const v = +d.v; Save.data.settings.table = v === 7 || v === 8 || v === 9 ? v : 'auto'; Save.store(); UI.settings(); },
 places: () => { Places.leave(); if (Game.state !== 'off') Game.stop(); UI.places(); }, place: d => UI.place(d.v), placeWalk: (d, e) => { if (!Places.early(e)) Places.walk(d.v); },
-placeSet: (d, e) => { if (Places.early(e) || !VENUES.hasOwnProperty(d.v)) return; const flat = !Venue.look; Save.data.settings.venue = d.v; Save.store(); UI.home(); if (flat) Venue.refresh(); UI.toast('Every game is ' + Places.IN[d.v] + ' now', 'info'); },
+placeSet: (d, e) => { if (Places.early(e) || !VENUES.hasOwnProperty(d.v)) return; const flat = !Venue.look; Save.data.settings.venue = d.v; Save.store(); UI.home(); if (flat) Venue.refresh(); UI.toast('Every mode but Career plays ' + Places.IN[d.v] + ' now', 'info'); },
 placeAuto: () => { Save.data.settings.venue = 'auto'; Save.store(); Venue.refresh(); UI.places(); UI.toast('Each match picks its own room again', 'info'); },
 setWx: d => Sky.tap(d.wx),
-setVenue: d => { Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.look = null; Venue.refresh(); UI.layout(); UI.settings();
+setVenue: d => { const was = Venue.now; Save.data.settings.venue = VENUES.hasOwnProperty(d.v) ? d.v : 'auto'; Save.store(); Venue.look = null; Venue.refresh(); if (Venue.now !== was) Walk.moved(Venue.now); UI.layout(); UI.settings();
+if (R3.active && Game.mode && Game.mode.story) UI.toast('Saved for every other mode. A career match stays in its chapter.', 'info');
 if (!R3.active) UI.toast('Saved. The rooms are seen in 3D: Classic 2D shows the table from above.', 'info'); },
 askReset: () => UI.screen(UI.head('Erase progress', 'settings') + '<div class="card list"><div>This deletes your career, progress and settings on this device. It cannot be undone.</div><div class="row"><button class="btn" data-act="settings">Cancel</button><button class="btn gold" data-act="doReset">Erase everything</button></div></div>'),
 doReset: () => { Sky.off(); Sky.asked = false; try { localStorage.removeItem(Sky.KEY); } catch (e) { } Save.data = Save.blank(); Save.data.gone = Date.now(); Save.store(true); Save.load(); Gfx.apply(); UI.layout(); UI.home(); }
@@ -10606,8 +10704,9 @@ UI.layout();
 window.addEventListener('resize', () => UI.layout());
 window.addEventListener('orientationchange', () => setTimeout(() => UI.layout(), 250));
 document.addEventListener('pointerdown', () => Snd.resume(), { passive: true });
+let downAt = 0; document.addEventListener('pointerdown', e => { downAt = e.timeStamp; }, { passive: true, capture: true });
 $('screen').addEventListener('click', e => {
-const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+const el = e.target.closest('[data-act]'); if (!el || el.disabled || (e.isTrusted && (e.timeStamp - UI.hushAt < 350 || (downAt && e.detail > 0 && downAt < UI.hushAt)))) return;
 Snd.ui(); const f = UI.acts[el.dataset.act]; if (f) f(el.dataset, e);
 });
 const pts = new Map(); let pinch = 0;
@@ -10716,7 +10815,7 @@ wk.addEventListener('pointerup', e => Walk.lookEnd(e)); wk.addEventListener('poi
 wpad.addEventListener('pointerdown', e => { e.preventDefault(); Walk.padDown(e); try { wpad.setPointerCapture(e.pointerId); } catch (x) { } });
 wpad.addEventListener('pointermove', e => Walk.padMove(e));
 wpad.addEventListener('pointerup', e => Walk.padEnd(e)); wpad.addEventListener('pointercancel', e => Walk.padEnd(e));
-$('wkBack').addEventListener('click', () => { Snd.ui(); if (Places.on) UI.acts.places(); else Walk.close(); });
+$('wkBack').addEventListener('click', () => { Snd.ui(); if (Places.on) { if (Places.dusk) Ending.leave(); else UI.acts.places(); } else Walk.close(); });
 $('wkSit').addEventListener('click', () => { Snd.ui(); Walk.sit(); });
 $('wkRemote').addEventListener('click', () => { Snd.ui(); if (Remote.on) Remote.close(); else Remote.open(); });
 $('wkKnock').addEventListener('click', () => { Snd.ui(); Walk.knock(); });
@@ -10780,6 +10879,7 @@ if (Game.ended()) { Game.waitT = 0; return; }
 const f = UI.quitTo || (() => UI.home()); Game.stop(); f(); });
 window.addEventListener('keydown', e => {
 if (e.target && e.target.tagName === 'INPUT') return;
+if (Ending.on) { if (e.key === 'Escape') Ending.leave(); return; }
 if (Arcade.run || Darts.run) { if (Arcade.on && Arcade.kind === 'pin' && !Arcade.howOn && Pin.key(e, true)) return; if (e.key === 'Escape') $(Arcade.on ? 'arcBack' : 'dartBack').click(); return; }
 if (Game.state === 'off') return;
 if (Arcade.on && Arcade.kind === 'pin' && !Arcade.howOn && Pin.key(e, true)) return;
@@ -10826,7 +10926,7 @@ if (up('spinPanel')) return tap('spinDone');
 if (Media.on) return tap('mdBack');
 if (up('screen')) {
 if ($('avPanel')) { if (UI.avNew) { Save.store(); UI.home(); } else UI.acts.avatarDone(); return; }
-const b = document.querySelector('#screen [data-act=vsBack], #screen [data-act=resBack], #screen .top .btn, #screen .plp > .btn');
+const b = document.querySelector('#screen [data-act=endGo], #screen [data-act=vsBack], #screen [data-act=resBack], #screen .top .btn, #screen .plp > .btn');
 if (b) b.click(); else if (Game.state === 'off') UI.home(); else UI.acts.setBack(); return;
 }
 if (Fish.on) return tap(Fish.howOn ? 'fiGot' : 'fiBack');
