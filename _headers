@@ -1,0 +1,13 @@
+# Read by Cloudflare Pages (GitHub Pages does not know this file).
+# No other site may show the app inside its own page; the shop's own site may.
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://billiardglasses.com https://www.billiardglasses.com
+  X-Content-Type-Options: nosniff
+
+# The project's own address sends people on to the app's address: what a player saves stays with the address it was made at.
+https://curran-shot-reader.pages.dev/*
+  Refresh: 0; url=https://app.billiardglasses.com/
+  X-Robots-Tag: noindex
+
+https://:version.curran-shot-reader.pages.dev/*
+  X-Robots-Tag: noindex

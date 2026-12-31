@@ -1,0 +1,8 @@
+Shot Reader body tracker - MoveNet SinglePose Thunder (version 4, TensorFlow.js)
+
+MoveNet is made by Google and published at https://www.kaggle.com/models/google/movenet
+(framework tfJs, variation singlepose-thunder, version 4) under the Apache License 2.0
+(LICENSE.txt in this folder). The model.json and the three weight files here are those files,
+unchanged. Model card: https://storage.googleapis.com/movenet/MoveNet.SinglePose%20Model%20Card.pdf
+
+It runs on the phone only: the camera picture is read in the page and never leaves the device.
