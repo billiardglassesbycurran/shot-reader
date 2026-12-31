@@ -225,6 +225,35 @@ background:radial-gradient(120% 90% at 50% 0%,rgba(22,112,74,.55),rgba(8,20,14,.
 .menu .tile span{font-size:12px;color:#b9ad95;line-height:1.35}
 .menu .tile.hero{background:linear-gradient(135deg,rgba(227,181,74,.28),rgba(22,18,14,.9) 60%);border-color:rgba(227,181,74,.6)}
 .menu .tile:active{transform:scale(.985)}
+.trg{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px -4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}.trg span{letter-spacing:.04em;text-transform:none;color:#b9ad95;font-size:13px}
+@media (min-height:500px){#screen:not(.hm):not(.see){scroll-padding-top:66px}#screen:not(.hm):not(.see) .wrap>.top{position:sticky;top:0;z-index:4;margin:-16px -14px -4px;padding:12px 14px 14px;background:linear-gradient(rgba(9,24,17,.98) 78%,rgba(9,24,17,0))}}
+#more-cue{position:fixed;z-index:60;display:flex;justify-content:center;align-items:flex-end;height:58px;box-sizing:content-box;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.46) 45%,rgba(0,0,0,.78))}
+#more-cue[hidden]{display:none}#more-cue.in{animation:moreIn .3s ease-out}@keyframes moreIn{from{opacity:0}}
+#more-cue button{font:inherit;flex:none;pointer-events:auto;display:flex;align-items:flex-end;height:44px;min-height:0;min-width:0;width:auto;margin:0;padding:0 10px 6px;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#more-cue span{display:flex;align-items:center;gap:8px;height:30px;box-sizing:border-box;padding:0 15px;border-radius:15px;border:1px solid rgba(217,178,76,.85);background:rgba(9,13,11,.96);color:#f3dc9c;font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:.02em;text-transform:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.55)}
+#more-cue i{width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+#screen.hm .wrap{max-width:640px;padding:12px 14px 14px;gap:0;justify-content:center}
+#screen.hm .top{gap:8px;flex:none}#screen.hm .top .btn{padding:9px 13px;font-size:13px;white-space:nowrap}#screen.hm .top .btn:first-child{margin-right:auto}
+#screen.hm .logo{flex:none;padding:clamp(6px,2.2vh,24px) 0 clamp(8px,2vh,20px)}#screen.hm .logo .l1{font-size:clamp(36px,6.6vh,72px)}#screen.hm .logo .l2{font-size:11px;margin-top:6px}
+#screen.hm .bkrow,#screen.hm .nosave{flex:none;margin:0 0 9px}
+#screen.hm .menu{flex:1 1 auto;max-height:660px;gap:9px;grid-auto-rows:auto;align-content:stretch}
+#screen.hm .tile{position:relative;padding:7px 13px;justify-content:center;gap:2px;min-width:0}#screen.hm .tile b{font-size:16px;letter-spacing:.01em;line-height:1.2}#screen.hm .tile span{font-size:12px;line-height:1.3}
+#screen.hm .tile.half .tnew{position:absolute;top:7px;right:8px;margin:0;font-size:9px}
+#screen.hm .tile.hero{flex-direction:row;align-items:stretch;justify-content:flex-start;padding:0;gap:0}#screen.hm .hero b{font-size:19px}
+.hmc{flex:1;min-width:0;text-align:left;padding:8px 4px 8px 13px;display:flex;flex-direction:column;justify-content:center;gap:2px}.hmc em{font-style:normal;white-space:nowrap}
+#screen.hm .hero .btn{flex:none;align-self:center;min-width:78px;margin:0 12px 0 6px}
+#screen.hm .tile.plt{padding-top:0;justify-content:flex-start}#screen.hm .plstrip{flex:1 1 clamp(40px,8.5vh,96px);min-height:40px;height:auto;margin:0 -13px 6px}
+#screen.hm .plstrip i{background-size:auto 165%;background-size:auto max(100%,82px)}
+@media (min-width:600px) and (min-height:700px){#screen.hm .menu{max-height:760px;gap:12px}#screen.hm .tile{padding-left:18px;padding-right:18px}#screen.hm .tile b{font-size:20px}#screen.hm .tile span{font-size:14.5px}#screen.hm .hero b{font-size:24px}.hmc{padding-left:18px}#screen.hm .plstrip{margin-left:-18px;margin-right:-18px}}
+body.land #screen.hm .wrap{max-width:1040px}
+body.land #screen.hm .menu{grid-template-columns:repeat(4,1fr);max-height:520px}
+@media (max-height:520px){body.land #screen.hm .wrap{padding:8px 14px 10px}body.land #screen.hm .logo{position:absolute;top:13px;left:0;right:0;padding:0;pointer-events:none}body.land #screen.hm .logo .l1{font-size:27px;line-height:34px}body.land #screen.hm .logo .l2{display:none}body.land #screen.hm .menu{margin-top:9px;gap:8px}body.land #screen.hm .tile.half{padding-left:10px;padding-right:6px}body.land #screen.hm .tile.half b{font-size:15px;letter-spacing:0}body.land #screen.hm .bkrow,body.land #screen.hm .nosave{margin:8px 0 0}}
+@media (max-width:600px){body.land #screen.hm .logo{display:none}}
+@media (max-height:340px){body.land #screen.hm .wrap{padding:5px 12px 6px}body.land #screen.hm .menu{margin-top:6px;gap:6px}body.land #screen.hm .bkrow,body.land #screen.hm .nosave{margin-top:6px}}
+@media (max-width:350px){#screen.hm .top{gap:6px}#screen.hm .top .btn{padding:9px 9px;font-size:12px}#screen.hm .tile{padding-left:11px;padding-right:9px}#screen.hm .tile.hero{padding:0}#screen.hm .plstrip{margin-left:-11px;margin-right:-9px}#screen.hm .hero .btn{margin-right:10px;min-width:70px}}
+#screen.h1 .logo{padding:5px 0 7px}#screen.h1 .logo .l1{font-size:30px}#screen.h1 .logo .l2{display:none}#screen.h1 .menu{gap:7px}#screen.h1 .tile{padding-top:4px;padding-bottom:4px}#screen.h1 .hmc{padding-top:5px;padding-bottom:5px}#screen.h1 .plstrip{flex-basis:32px;min-height:32px;margin-bottom:4px}#screen.h1 .bkrow{padding-top:5px;padding-bottom:5px;margin-bottom:7px}#screen.h1 .bkrow small{display:none}
+#screen.h2 .tile.half span{display:none}#screen.h2 .tile.half{min-height:44px}
+#screen.h3 .logo,#screen.h3 .plstrip{display:none}#screen.h3 .menu,#screen.h3 .bkrow{margin-top:7px}#screen.h3 .tile.plt{justify-content:center;padding-top:4px}
 .tile.soon{opacity:.6}.tile.soon:active{transform:none}.tile.soon i{font-style:normal;font-size:10px;letter-spacing:.12em;color:#e3b54a;border:1px solid rgba(227,181,74,.55);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .tabs button{padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.07);font-weight:700;font-size:13px;white-space:nowrap;border:1px solid transparent;min-height:44px}
@@ -1601,6 +1630,7 @@ stats: { pow: 96, acc: 99, spn: 97, pos: 99, str: 99, clu: 99, elite: 1 } }
 ];
 function houseOpen(c) { return !!c && PROS_ON && Number.isInteger(c.tour) && (c.tour >= careerTour().length || trophyKept('tour')); }
 function trophyKept(id) { const t = Save.data && Save.data.troph; return Array.isArray(t) && t.indexOf(id) >= 0; }
+function careerNext(c) { if (!c) return null; const t = careerTour(), k = houseWon(c); return c.tour < t.length ? { o: t[c.tour], go: () => playTour(c.tour) } : houseOpen(c) && k < HOUSE.length ? { o: HOUSE[k], go: () => playHouse(k) } : null; }
 function houseWon(c) { return c && Number.isInteger(c.bonus) && c.bonus >= 0 && c.bonus <= HOUSE.length ? c.bonus : 0; }
 function proTour(id) {
 return PROS.filter(p => p.id !== id).sort((a, b) => b.rank - a.rank).map(p => ({
@@ -9651,6 +9681,38 @@ const nm = this.nm(j.w); if (mini) { const m = new MiniRun(g, day, j.seed, ''); 
 Game.start(new BoardRun(g, day, j.balls, { id: 'show', name: nm, kind: 'ai', stats: Object.assign({}, BR.ST), cue: '#7a1f1f', color: '#3a6ea5' }, j.shots), m => UI.result({ title: nm, lines: [[BR.NAME[g], g === 'r' ? m.run.pts + ' balls' : m.run.pts + ' points']], back: () => UI.board() }));
 }
 };
+function moreBelow(skip) {
+var pill = document.createElement('div'), box = null, seen = null, seenH = 0, was = -1, finger = 0, no = '#stage-core canvas,video,input[type=range],#ey-card';
+pill.id = 'more-cue'; pill.hidden = true; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<button type="button" tabindex="-1"><span>More<i></i></span></button>'; document.body.appendChild(pill);
+function hide() { if (!pill.hidden) pill.hidden = true; }
+function over(e) { var l = e.lastElementChild, p = function (x) { return x ? parseFloat(getComputedStyle(x).paddingBottom) || 0 : 0; }; return e.scrollHeight - e.clientHeight - Math.max(p(e), p(l)); }
+function find() {
+var P = [[.5, .62], [.75, .62], [.25, .62], [.5, .85]], d = document.scrollingElement;
+for (var i = 0; i < P.length; i++) { var e = document.elementFromPoint(innerWidth * P[i][0], innerHeight * P[i][1]);
+while (e && e !== document.body && e !== document.documentElement) { var s = getComputedStyle(e); if (/auto|scroll/.test(s.overflowY) && over(e) > 28) return e; if (s.position === 'fixed') break; e = e.parentElement; }
+if (e && (e === document.body || e === document.documentElement) && d && !/hidden|clip/.test(getComputedStyle(document.body).overflowY + getComputedStyle(d).overflowY) && over(d) > 28) return d; }
+return null;
+}
+function see() {
+if (document.hidden || skip()) { box = seen = null; return hide(); }
+var b = find(); if (b !== seen) seen = null; if (b !== box) { box = b; was = -1; } if (!b || over(b) - b.scrollTop <= 28) return hide();
+if (seen && (Math.abs(seenH - b.scrollHeight) < 60 || b.scrollTop > 24)) return hide();
+var y = b.scrollTop, still = y === was; was = y; if (!still) { hide(); clearTimeout(see.t); see.t = setTimeout(see, 260); return; }
+var page = b === document.scrollingElement, r = page ? { left: 0, right: innerWidth, bottom: innerHeight } : b.getBoundingClientRect(), x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, end = Math.min(r.bottom, innerHeight), up = pill.hidden;
+pill.hidden = true; for (var k = 0; k < 3; k++) { var o = document.elementFromPoint(x, end - 12), bar = o; while (bar && bar !== document.body && bar !== document.documentElement && !/fixed|sticky/.test(getComputedStyle(bar).position)) bar = bar.parentElement; if (!bar || bar === document.body || bar === document.documentElement || bar.contains(b) || b.contains(bar) && getComputedStyle(bar).position !== 'sticky') break; end = bar.getBoundingClientRect().top; }
+var at = document.elementFromPoint(x, end - 27); if (!at || at.closest(no)) return;
+var L = Math.max(r.left, 0), q = page ? null : getComputedStyle(b), low = end >= innerHeight - 1; pill.style.left = L + 'px'; pill.style.width = Math.min(r.right, innerWidth) - L + 'px'; pill.style.bottom = Math.round(innerHeight - end) + 'px'; pill.style.paddingBottom = low ? 'var(--sab, 0px)' : '0';
+pill.style.borderRadius = q && !low ? '0 0 ' + q.borderBottomRightRadius + ' ' + q.borderBottomLeftRadius : ''; pill.classList.toggle('in', up); pill.hidden = false;
+}
+var soon = function () { finger = 0; setTimeout(see, 30); setTimeout(see, 420); };
+['touchmove', 'wheel', 'keydown'].forEach(function (k) { addEventListener(k, function () { finger = Date.now(); }, { passive: true, capture: true }); });
+document.addEventListener('scroll', function (e) { var t = e.target === document ? document.scrollingElement : e.target; if (Date.now() - finger < 1500) { seen = t; seenH = t.scrollHeight; if (t === box) hide(); } else if (t === box) { hide(); clearTimeout(see.t); see.t = setTimeout(see, 260); } }, true);
+document.addEventListener('click', soon, true); addEventListener('resize', function () { setTimeout(see, 60); }); addEventListener('touchstart', function () { finger = 0; }, { passive: true, capture: true });
+setInterval(function () { if (!pill.hidden) see(); }, 400);
+pill.firstChild.addEventListener('click', function (e) { e.stopPropagation(); var b = box; if (!b) return; seen = b; seenH = b.scrollHeight; hide(); b.scrollBy({ top: Math.max(120, (b === document.scrollingElement ? innerHeight : b.clientHeight) * .8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+return { see: see, soon: soon, fresh: function () { seen = null; was = -1; soon(); } };
+}
+const More = moreBelow(() => false);
 const UI = {
 acts: {}, lastClock: -1, bannerT: null,
 layout() {
@@ -9666,7 +9728,7 @@ View.layout(w, h, area);
 if (R3.active) { R3.resize(w, h, area); R3.setCloth(View.cloth); }
 if (Darts.on) Darts.fit();
 if (Arcade.on) Arcade.fit();
-this.previewSync(); if (inGame) this.hud();
+this.previewSync(); this.homeFit(); if (inGame) this.hud();
 if (Game.sim) for (const b of Game.sim.balls) b.dirty = true;
 },
 coachUp() { if (Save.data.flags.coach) return false; Save.data.flags.coach = 1; Save.store(); $('coach').classList.remove('hidden'); Game.paused = true; return true; },
@@ -9857,34 +9919,38 @@ screen(html, cls) {
 const s = $('screen'), ttl = () => { const h = s.querySelector('.top h1'); return h ? h.textContent : ''; }, was = s.classList.contains('hidden') ? '' : ttl(), y = s.scrollTop;
 s.className = cls || ''; s.innerHTML = cls === 'see' ? html : '<div class="wrap">' + html + '</div>'; s.scrollTop = was && was === ttl() ? y : 0;
 this.aria(s); if (cls !== 'see') { R3.preview = null; Actors.setPreview(null); }
+if (was && was === ttl()) More.soon(); else More.fresh();
 },
 aria(root) {
 for (const b of root.querySelectorAll('.seg button,.tabs button,.swatches button,.plg button')) b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
 for (const g of root.querySelectorAll('.swatches')) { const t = g.previousElementSibling, s = t ? t.textContent.trim() : '', k = s ? s[0].toUpperCase() + s.slice(1).toLowerCase() + (/color/i.test(s) ? '' : ' color') : 'Color'; [...g.children].forEach((b, i) => b.setAttribute('aria-label', k + ' ' + (i + 1) + ' of ' + g.children.length)); }
 },
 head(title, back) { return '<div class="top"><button class="btn sm" data-act="' + back + '">‹ Back</button><h1>' + esc(title) + '</h1></div>'; },
+homeFit() {
+const s = $('screen'), k = ['h1', 'h2', 'h3'], over = () => s.scrollHeight > s.clientHeight + 1; if (!s.classList.contains('hm')) return;
+s.classList.remove(...k); for (const x of k) { if (!over()) return; s.classList.add(x); } if (over()) s.classList.remove(...k);
+},
 home() {
 Places.leave(); if (Game.state !== 'off') Game.stop();
 Save.again(); Board.again();
-const c = Save.data.career;
+const c = Save.data.career, nx = careerNext(c), v = Venue.setting(), tro = trophyList(), half = (act, name, say) => '<button class="tile half" data-act="' + act + '"><b>' + name + '</b><span>' + say + '</span></button>';
+const hero = c ? esc(c.name) + ' · Level ' + c.level + '</span><span>' + (nx ? 'Next: ' + esc(nx.o.name) + ', <em>' + Places.IN[Venue.pick({ kind: 'match', players: [careerPlayer(), aiPlayer(nx.o)] })] + '</em>' : 'Every match won') : PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour';
 this.screen(
-'<div class="top"><button class="btn" data-act="exitApp">‹ Shot Reader</button></div>' +
+'<div class="top"><button class="btn" data-act="exitApp">‹ Shot Reader</button><button class="btn" data-act="help" data-back="home">How to Play</button><button class="btn" data-act="settings">Settings</button></div>' +
 '<div class="logo"><div class="l1">CHALK UP</div><div class="l2">Billiards Simulator</div></div>' +
 (Save.mem ? '<div class="note nosave">This device can’t save here: its storage is blocked or full. Progress lasts until you close the page.</div>' : '') + Backup.row() +
 '<div class="menu">' +
-'<button class="tile hero" data-act="career"><b>Career</b><span>' + (c ? esc(c.name) + ' · Level ' + c.level + ' · continue your climb' : (PROS_ON ? 'Create your player, train, win, and take on ' + (PROS.length > 1 ? 'the pros' : 'a pro') : 'Create your player, train, and win the tour')) + '</span></button>' +
-(() => { const v = Venue.setting(); return '<button class="tile" data-act="places"><em class="plstrip">' + Places.LIST.map(k => '<i class="pl-' + k + '"></i>').join('') + '</em><b>Places' + (Save.data.flags.plc ? '' : ' <i class="tnew">NEW</i>') + '</b><span>' + (v === 'auto' ? 'The Beach, the Lake and more: take a look around' : 'Default location: ' + VENUES[v]) + '</span></button>'; })() +
-(Board.on() ? '<button class="tile" data-act="board"><b>Leaderboard</b><span>Daily pool, darts and more, separate from Career</span></button>' : '') +
-(PROS_ON ? '<button class="tile" data-act="pro"><b>Pro Mode</b><span>Play as a pro with their ratings and run the Pro Tour</span></button>' : '<button class="tile soon" id="proSoon" disabled aria-disabled="true"><b>Pro Mode <i>COMING SOON</i></b><span>Play as a billiards pro</span></button>') +
-'<button class="tile" data-act="cpu"><b>Play the Computer</b><span>Any game, any table, against a club player</span></button>' +
-(() => { const t = Save.data.trick, n = TRICKS.filter(d => t[d.id] > 0).length; return '<button class="tile" data-act="tricks"><b>Trick Shots' + (Save.data.flags.tkc ? '' : ' <i class="tnew">NEW</i>') + '</b><span>Jump shots, caroms and more · ' + n + ' of ' + TRICKS.length + ' made</span></button>'; })() +
-'<button class="tile half" data-act="two"><b>2 Players</b><span>Pass and play on this device</span></button>' +
-'<button class="tile half" data-act="freeMenu"><b>Free Table</b><span>No rules, no pressure</span></button>' +
-'<button class="tile half" data-act="settings"><b>Settings</b><span>Graphics, sound, rooms, backup</span></button>' +
-'<button class="tile half" data-act="help" data-back="home"><b>How to Play</b><span>Controls and rules</span></button>' +
-(() => { const L = trophyList(), n = L.filter(t => t.got).length; return '<button class="tile half" data-act="trophies"><b>Trophies</b><span>' + n + ' of ' + L.length + ' won</span></button>'; })() +
-'<button class="tile half" data-act="stats"><b>Your Stats</b><span>Wins, runs, records</span></button>' +
-'</div>');
+'<div class="tile hero"><button class="hmc" data-act="career"><b>Career</b><span>' + hero + '</span></button>' + (nx || !c ? '<button class="btn gold" data-act="next">' + (c ? 'Play' : 'Start') + '</button>' : '') + '</div>' +
+'<button class="tile plt" data-act="places"><em class="plstrip">' + Places.LIST.map(k => '<i class="pl-' + k + '"></i>').join('') + '</em><b>Places' + (Save.data.flags.plc ? '' : ' <i class="tnew">NEW</i>') + '</b><span>' + (v === 'auto' ? 'The Beach, the Lake and more: take a look around' : 'Default location: ' + VENUES[v]) + '</span></button>' +
+half('freeMenu', 'Free Table', 'No rules, no pressure') + half('two', '2 Players', 'Pass and play') +
+half('cpu', 'Play Computer', 'Any game, any table') +
+half('tricks', 'Trick Shots' + (Save.data.flags.tkc ? '' : ' <i class="tnew">NEW</i>'), 'Jumps, caroms · ' + TRICKS.filter(d => (Save.data.trick || {})[d.id] > 0).length + ' of ' + TRICKS.length) +
+(PROS_ON ? half('pro', 'Pro Mode', 'Play as a pro') : '<button class="tile half soon" id="proSoon" disabled aria-disabled="true"><b>Pro Mode <i>COMING SOON</i></b><span>Play as a billiards pro</span></button>') +
+(Board.on() ? half('board', 'Leaderboard', 'Daily, separate from Career') : '') +
+half('trophies', 'Trophies', tro.filter(t => t.got).length + ' of ' + tro.length + ' won') +
+half('stats', 'Your Stats', 'Wins, runs, records') +
+'</div>', 'hm');
+this.homeFit();
 },
 places() {
 Places.leave(); if (!Save.data.flags.plc) { Save.data.flags.plc = 1; Save.store(); }
@@ -9906,10 +9972,10 @@ this.screen(this.head('Restore progress', 'settings') + '<div class="card list">
 '<div class="row"><button class="btn gold" data-act="backupYes">Restore</button><button class="btn" data-act="' + (slip ? 'backupDrop">Keep mine' : 'settings">Cancel') + '</button></div></div>');
 },
 cpu() {
-const t = this.cp = this.cp || { game: '8', race: 2, pts: 25, opp: CLUB[0].id }, c = Save.data.career, opps = CLUB.concat(PROS.filter(p => proOpen(p.id)));
+const t = this.cp = this.cp || { game: '8', race: 2, pts: 25, opp: CLUB[0].id }, c = Save.data.career, opps = CLUB.concat(PROS.filter(p => proOpen(p.id)).sort((a, b) => b.rank - a.rank));
 if (!opps.some(o => o.id === t.opp)) t.opp = CLUB[0].id;
 const lab = s => '<div class="note" style="text-align:left;margin:4px 0 -2px">' + s + '</div>', on = b => b ? ' class="on"' : '';
-this.screen(this.head('Play the Computer', 'home') + '<div class="card list">' +
+this.screen(this.head('Play Computer', 'home') + '<div class="card list">' +
 lab('OPPONENT') + '<div class="seg cpo">' + opps.map(o => '<button data-act="cpOpp" data-v="' + o.id + '"' + on(t.opp === o.id) + '>' + esc(o.name) + '<small>' + Stat.overall(o.stats) + ' overall</small></button>').join('') + '</div>' +
 lab('GAME') + '<div class="seg">' + GAMES.map(g => '<button data-act="cpGame" data-v="' + g + '"' + on(t.game === g) + '>' + gameName(g) + '</button>').join('') + '</div>' +
 '<div class="seg">' + (t.game === '14' ? RACES14.map(r => '<button data-act="cpPts" data-v="' + r + '"' + on(t.pts === r) + '>' + r + ' points</button>') : [1, 2, 3, 5].map(r => '<button data-act="cpRace" data-v="' + r + '"' + on(t.race === r) + '>Race to ' + r + '</button>')).join('') + '</div>' +
@@ -9941,25 +10007,26 @@ this.screen(this.head('Trick Shots', 'home') + lesson + '<div class="note" style
 },
 trophies() {
 const L = trophyList(), n = L.filter(t => t.got).length;
-this.screen(this.head('Trophies', 'home') + '<div class="note">' + n + ' of ' + L.length + ' won. Saved on this device only.</div><div class="list">' +
-L.map(t => '<div class="item trophy' + (t.got ? ' got' : '') + '"><div class="tro">' + (t.got ? '🏆' : '🔒') + '</div><div class="tx"><b>' + esc(t.name) + '</b><small>' + esc(t.desc) + '</small></div></div>').join('') + '</div>');
+this.screen(this.head('Trophies', 'home') + '<div class="note">' + n + ' of ' + L.length + ' won. Saved on this device only.</div>' +
+trophyPath(L).map(g => '<div class="trg"><b>' + g[0] + '</b><span>' + g[1].filter(t => t.got).length + ' of ' + g[1].length + '</span></div><div class="list">' +
+g[1].map(t => '<div class="item trophy' + (t.got ? ' got' : '') + '"><div class="tro">' + (t.got ? '🏆' : '🔒') + '</div><div class="tx"><b>' + esc(t.name) + '</b><small>' + esc(t.desc) + '</small></div></div>').join('') + '</div>').join(''));
 },
 help(back) {
 const sec = (t, body, open) => '<details class="hp"' + (open ? ' open' : '') + '><summary>' + t + '</summary>' + body + '</details>';
 this.screen(this.head('How to Play', back || 'home') + '<div class="card help">' +
-sec('Getting started', '<ul><li>Pick a way to play on the home screen: <b>Career</b> builds your own player, <b>Play the Computer</b> is a quick match, <b>2 Players</b> passes one phone, <b>Free Table</b> and <b>Trick Shots</b> are for practice.</li><li>On your turn: tap the table to point the cue, pull the power bar, let go.</li><li>Tap <b>☰</b> (top left) any time: the room, settings and more are in there.</li></ul>', true) +
+sec('Getting started', '<ul><li>Pick a way to play on the home screen: <b>Career</b> builds your own player, <b>Free Table</b> and <b>Trick Shots</b> are for practice, <b>2 Players</b> passes one phone, <b>Play Computer</b> is a quick match.</li><li>On your turn: tap the table to point the cue, pull the power bar, let go.</li><li>Tap <b>☰</b> (top left) any time: the room, settings and more are in there.</li></ul>', true) +
 sec('Aim and shoot', '<b>Views (3D)</b><ul><li>The <b>View</b> button (or the V key) switches between <b>Shot</b>, <b>Walk</b> and <b>Top</b>.</li><li><b>Shot</b>: you stand behind the cue ball. Drag sideways to swing the cue; drag up or down to stand tall or get down on the shot.</li><li><b>Walk</b>: drag to walk around the table and look at the layout from any side; pinch to step in or back.</li><li><b>Top</b>: the overhead view. Drag on the table to swing the cue.</li><li>Your player and your opponent walk around the table to each shot.</li></ul><b>Aiming</b><ul><li><b>Tap</b> the table to point the cue there (any view).</li><li>In the overhead view and in Classic 2D, <b>drag</b> to swing the cue. Dragging far from the cue ball turns it slowly, for fine aim.</li><li>The <b>Fine Aim</b> strip makes tiny adjustments. On a computer: arrow keys or mouse wheel.</li></ul><b>Shooting</b><ul><li><b>Pull the power bar</b> and release to shoot. Slide back to the top to cancel. On a computer you can also hold <b>Space</b>.</li><li>The white line is the cue ball, the gold line is the object ball, the dashed line is where the cue ball goes next. They are calculated with the real physics, including spin and power.</li></ul>') +
 sec('Spin and chalk', '<ul><li>Tap the <b>cue-ball button</b> to set spin: high for follow, low for draw, sides for English.</li><li><b>Chalk</b>: hold the blue <b>CHALK</b> button beside the spin button (or press C). Each shot wears some off.</li><li>Keep its bar between the two marks. Too little and a shot with a lot of spin can <b>miscue</b>; the button pulses amber when you are low. Too much throws the shot a little. A center hit never miscues.</li></ul>') +
-sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li><b>Jumping in a game</b>: Free Table always has JUMP. For 2 Players and Play the Computer, turn on <b>Jump shots</b> in Settings (many bars don&#39;t allow them). There the card says <b>CLEARS</b> when the cue ball hops the ball in its way and makes a legal hit, or what goes wrong: <b>HITS THE 5</b>, <b>SCRATCHES</b>, a <b>FOUL</b>. Not on the break, and the computer never jumps.</li><li>Career, the Pro Tour, drills and challenges are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
+sec('Trick Shots and jumping', '<ul><li><b>Trick Shots</b> (home screen): nine laid-out shots, three tries at each, a star for each one that goes in.</li><li><b>JUMP</b>, beside Chalk, raises the cue. Hit it hard, three-quarters power or more, and the cue ball hops over a ball in its way. A jump trick may not touch a cushion before the ball.</li><li>With JUMP on, the <b>JUMP ARC</b> card shows the hop from the side at your pull. It says <b>CLEARS</b> when the shot works, or what goes wrong: it hits the 8, or the cue ball follows in and <b>SCRATCHES</b>. The <b>green band</b> on the power bar is the pull that makes it: let go inside it.</li><li><b>Jump Draw</b>: set full draw (tap the spin ball, then low) and chalk up. The cue ball jumps the 8, pots the 1 and comes back into the gold ring. With no draw it follows the 1 in and scratches. The card says <b>INTO THE RING</b> at a pull that works.</li><li><b>Jumping in a game</b>: Free Table always has JUMP. For 2 Players and Play Computer, turn on <b>Jump shots</b> in Settings (many bars don&#39;t allow them). There the card says <b>CLEARS</b> when the cue ball hops the ball in its way and makes a legal hit, or what goes wrong: <b>HITS THE 5</b>, <b>SCRATCHES</b>, a <b>FOUL</b>. Not on the break, and the computer never jumps.</li><li>Career, the Pro Tour, drills and challenges are always played with a level cue.</li>' + (tkCoach() ? '<li>Brian Pauley shows you how it works the first time, with a tip at the start of each trick.</li>' : '') + '</ul>') +
 (EMBED ? sec('Your own table', '<ul><li>In Shot Reader, <b>Play this table in 3-D</b> under an answer lays out the balls from your photo here, the shot lined up. Pull to the green and let go.</li><li><b>AGAIN</b> puts the balls back as they were. ☰, then <b>Back to my photo</b>, goes back.</li></ul>') : '') +
 sec('The ☰ menu', '<ul><li>Tap <b>☰</b> (top left) to pause. It has everything the room offers: <b>Walk the room</b>, <b>Music &amp; TV</b>, <b>Lights</b>, darts, drinks and the room&#39;s games. Then <b>Controls</b>, <b>Sound</b>, <b>Settings</b>, <b>Cue rack</b> and <b>Quit to menu</b>.</li><li>While you walk the room, <b>☰</b> is at the top of the screen and <b>Back to walking</b> returns you.</li></ul>') +
-sec('Mini games', '<ul><li><b>Darts</b> (dive bar, basement, beach): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li><b>Pinball</b> (basement): ☰, then <b>Pinball</b>. Two machines, <b>20/20 VISION</b> and <b>RUN THE TABLE</b>; <b>Other machine</b> changes over. Hold to pull the plunger, then tap the left or right half of the screen for the flippers. Three balls.</li><li><b>Fishing</b> (the Lake, 3D): ☰, then <b>Go fishing</b>. Face the rings on the water, hold the button and let go in the green. When the bobber goes under, tap. Hold to reel and ease off before the red, or the line snaps.</li><li>In 3D you can also walk up to each one. All but darts have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
-sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>; or <b>Places</b> on the home screen, then <b>Walk around</b>. The stick walks; drag anywhere else to look around.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar or <b>Steve</b> at the tiki bar, the <b>Cooler</b>, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire. At <b>the Beach</b>, wade in among the fish, lie in the hammock or pull up a stool at the tiki bar.</li><li><b>Pet Tobi</b>, the dog in the basement, at the Lake and on the Beach. Take a beer from the cooler and you sit down with it. Tap a cup in the basement&#39;s trophy case to see what it is for.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
-sec('The rooms', '<ul><li>The room suits the match. <b>Places</b> on the home screen has a picture of each: walk around one, or make it your default location for every game. The table goes by the room: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest (Settings, Table size).</li><li>The <b>Arena</b> starts out nearly empty. Beat opponents, level up and win trophies, and the stands fill.</li><li><b>The Lake</b> and <b>the Beach</b> are outdoors; matches are played there only when you choose them. The Lake’s cabin is open: sit by the fire, under your biggest fish. The sun there, the clocks and the windows go by your phone’s own time. ☰, <b>Lights</b>, <b>My weather</b> brings in the rain, snow, fog or clouds near you. The Beach is always sunny.</li><li>Gus tends the dive bar and Steve the tiki bar on the Beach: <b>Order a drink</b>, or chat for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Now and then a room makes its own sounds: a glass set down, a sigh after a miss, the announcer in the arena (Settings, Room sound).</li></ul>') +
+sec('Mini games', '<ul><li><b>Pinball</b> (basement): ☰, then <b>Pinball</b>. Two machines, <b>20/20 VISION</b> and <b>RUN THE TABLE</b>; <b>Other machine</b> changes over. Hold to pull the plunger, then tap the left or right half of the screen for the flippers. Three balls.</li><li><b>Darts</b> (basement, dive bar, beach): ☰, then <b>Play darts</b>. Hold your finger on the board; the sight sways like a hand. Let go to throw. Nine darts, highest score.</li><li><b>Shuffleboard</b> (dive bar): ☰, then <b>Shuffleboard</b>. Push from your end toward the far end and let go in the green <b>3</b> on the POWER bar. The side with the weight furthest down scores each weight past the other side’s best: 3, 2 or 1 by zone, 4 over the edge. First to 15 against the house.</li><li><b>Basketball</b> (pool hall): ☰, then <b>Basketball</b>. Flick up toward the hoop: the line is your aim, the length your power. 45 seconds; 2 a basket, 3 in the last ten.</li><li><b>Air hockey</b> (pool hall): ☰, then <b>Air hockey</b>. Drag your red mallet and score in the far goal. First to 7.</li><li><b>Fishing</b> (the Lake, 3D): ☰, then <b>Go fishing</b>. Face the rings on the water, hold the button and let go in the green. When the bobber goes under, tap. Hold to reel and ease off before the red, or the line snaps.</li><li>In 3D you can also walk up to each one. All but darts have a <b>How to play</b> button, and the match waits while you play.</li></ul>') +
+sec('Walk the room (3D)', '<ul><li>☰, then <b>Walk the room</b>; or <b>Places</b> on the home screen, then <b>Walk around</b>. The stick walks; drag anywhere else to look around.</li><li>Buttons appear when you are near something: <b>Sit down</b>, <b>Talk to Gus</b> at the bar or <b>Steve</b> at the tiki bar, the <b>Cooler</b>, a <b>Cue rack</b>, the games, and <b>Knock</b> at the foot of the basement steps.</li><li><b>Remote</b> works the music and the TV; <b>Lights</b> dims the light over the table and the room.</li><li>At <b>the Beach</b>, wade in among the fish, lie in the hammock or pull up a stool at the tiki bar. At <b>the Lake</b>, walk down the dock to the boathouse, or sit by the campfire.</li><li><b>Pet Tobi</b>, the dog in the basement, on the Beach and at the Lake. Take a beer from the cooler and you sit down with it. Tap a cup in the basement&#39;s trophy case to see what it is for.</li><li>The computer plays on while you walk; your turn waits for you.</li></ul>') +
+sec('The rooms', '<ul><li>The room suits the match. <b>Places</b> on the home screen has a picture of each: walk around one, or make it your default location for every game. The table goes by the room: 8 ft in the basement, 7 ft at the dive bar, 9 ft in the rest (Settings, Table size).</li><li>The <b>Arena</b> starts out nearly empty. Beat opponents, level up and win trophies, and the stands fill.</li><li><b>The Beach</b> and <b>the Lake</b> are outdoors; matches are played there only when you choose them. The Beach is always sunny. The Lake’s cabin is open: sit by the fire, under your biggest fish. The sun, the clocks and the windows go by your phone’s own time. ☰, <b>Lights</b>, <b>My weather</b> brings in the rain, snow, fog or clouds near you, but never at the Beach.</li><li>Gus tends the dive bar and Steve the tiki bar on the Beach: <b>Order a drink</b>, or chat for pool tips and bar talk. A drink is just for show.</li><li>The TV replays your last shot; CH + on the remote goes to your own videos. <b>Music &amp; TV</b> plays songs and videos that are on your device.</li><li>Now and then a room makes its own sounds: a glass set down, a sigh after a miss, the announcer in the arena (Settings, Room sound).</li></ul>') +
 sec('Rules', '<b>Which ball?</b><ul><li>In a match a line at the top says what to hit. In 8-Ball a white ring marks each of your balls, and a red one the 8 until its turn. Settings, <b>Ball help</b>, turns this off.</li><li>Tap the names at the top to see the balls big, with their numbers. A ball fades when it goes in.</li></ul>' + '<b>Ball in hand</b><ul><li>When the cue ball has a blue ring, drag it where you want it.</li></ul>' + '<b>8-Ball</b><ul><li>Pot your group (solids or stripes), then the 8 in a called pocket. The pocket is called for you from your aim; tap a pocket to choose a different one.</li><li>Fouls (scratch, wrong ball first, no cushion after contact) give your opponent ball in hand.</li></ul>' + '<b>9-Ball</b><ul><li>Always hit the lowest numbered ball first. Pot the 9 legally at any time to win the rack.</li></ul>' + '<b>10-Ball</b><ul><li>Lowest ball first, as in 9-Ball, but every shot after the break is called: your aim calls the ball and pocket (the gold ring); tap a pocket to change it. Aim at no pocket and it is a safety.</li><li>A ball that drops without your call stays down and your turn ends. The 10 wins only as the last ball; pocketed earlier it goes back on the spot.</li></ul>' + '<b>Straight Pool</b><ul><li>Every ball you call and pocket is a point; first to the points wins. Call as in 10-Ball, any ball, any time — the break too, or play it safe (then two balls must reach a cushion, or it costs 2).</li><li>When 14 are down, they are racked again and you play on with the last ball. A foul costs 1, three in a row 15 more. After a scratch the cue ball goes behind the head string; any other foul, your opponent plays it where it lies.</li></ul>' + '<b>One-Pocket</b><ul><li>The breaker picks one of the two foot pockets (tap it); the other is the opponent&#39;s. Your pocket is the gold ring, theirs the blue one. First to 8 balls in their own pocket wins — any ball, nothing to call.</li><li>A ball in your opponent&#39;s pocket counts for them; in any other pocket it goes back on the spot. A foul costs you a ball (you owe one if you have none); three in a row lose the game.</li></ul>') +
 sec('Career and Pro Mode', '<b>Career</b><ul><li>Practice and challenges earn XP and skill points. Beat each tour opponent to unlock the next.</li>' + (PROS_ON ? (PROS.length > 1 ? '<li>The tour ends with <b>boss fights</b> against the pros. Beat one to unlock them in <b>Pro Mode</b>, where you play as that pro.' : '<li>The tour ends with a <b>boss fight</b> against a pro. Win it to unlock <b>Pro Mode</b>, where you play as that pro.') + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</li>' : '') + '</ul>') +
 (Board.on() ? sec('Leaderboard', '<ul><li>One table a day for <b>8-Ball</b>, <b>9-Ball</b> and <b>High Run</b>, the same for everyone. Play it as often as you like: your best counts.</li><li><b>8-Ball and 9-Ball</b>: 100 a ball, up to 50 more for a hard shot. A miss or a foul costs 50, and five of them end it.</li><li><b>High Run</b>: Straight Pool. Call each ball and pocket. The first miss ends it.</li><li><b>Pinball</b>, <b>darts</b>, <b>basketball</b> and <b>fishing</b> have boards too. Only games started there count, and the luck of the day is the same for everyone.</li><li><b>Fishing</b> is five casts. The biggest fish are in the middle of the rings. A tap too soon, or a fish that gets away, uses one up.</li><li>At the pool tables everyone has the same cue and the same aim lines. A new day starts at midnight, New York time.</li><li>It needs a connection. Finish without one and your score waits on this device: open the game again the same day to send it.</li><li>Your name there is separate from your Career name. Once you pick it, nobody else can use it.</li><li>Only that name, your score and a replay of your game are sent. The replay shows the score is real.</li></ul>') : '') +
-sec('Trophies, cues and saving', '<ul><li><b>Trophies</b> (home screen): 50 to win, for your career, drills and challenges, trick shots, your record against the computer, the mini games and a few things around the rooms. The basement&#39;s trophy case shows every one you win.</li><li><b>Play the Computer</b> is a quick match against a club player (or a pro you have unlocked) in any game, on any table size. It does not change your career. <b>Your Stats</b> keeps your record against the computer in every mode.</li><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li><li><b>Billiard glasses</b> (Your player, Glasses): you see the shot better. Longer aim lines, banks and kicks shown, and the full guide even against a pro.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>') +
+sec('Trophies, cues and saving', '<ul><li><b>Trophies</b> (home screen): 50 to win, for your career, drills and challenges, trick shots, your record against the computer, the mini games and a few things around the rooms. The basement&#39;s trophy case shows every one you win.</li><li><b>Play Computer</b> is a quick match against a club player (or a pro you have unlocked) in any game, on any table size. It does not change your career. <b>Your Stats</b> keeps your record against the computer in every mode.</li><li>Tap <b>☰</b>, then <b>Cue rack</b> (or walk up to a rack on the wall). Each cue trades a strength for a weakness; new ones open with trophies. <b>The Curran</b> takes every trophy and has no weakness.</li><li>Against a pro the aim guide is short: no line for where the cue ball goes. Settings, <b>Pro aim guide</b>, puts the full one back.</li><li><b>Billiard glasses</b> (Your player, Glasses): you see the shot better. Longer aim lines, banks and kicks shown, and the full guide even against a pro.</li><li>Progress is saved in this browser, on this device only. Settings, <b>Back up progress</b>, saves a copy you can keep (keep it on another device too &ndash; we don’t store your progress); <b>Restore a backup</b> brings it back.</li></ul>') +
 sec('Your ratings', '<ul>' + STAT_KEYS.map(k => '<li><b>' + STAT_INFO[k][0] + '</b> — ' + STAT_INFO[k][1] + '.</li>').join('') + '</ul>') + '</div>');
 },
 settings() {
@@ -9983,7 +10050,7 @@ this.screen(this.head('Settings', inGame ? 'setBack' : 'home') + '<div class="ca
 '<div>' + lab + 'TABLE SIZE</div><div class="seg">' + [['auto', 'Auto'], [7, '7 ft'], [8, '8 ft'], [9, '9 ft']].map(o => '<button data-act="setTable" data-v="' + o[0] + '" class="' + (Table.setting() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
 '<div class="note" style="text-align:left;margin-top:6px">Auto: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest. Drills and challenges are always on 9 ft.' + (inGame ? ' A new size starts with the next game.' : '') + '</div></div>' +
 '<div>' + lab + 'JUMP SHOTS</div><div class="seg">' + [['off', 'Off'], ['on', 'On']].map(o => '<button data-act="setJumps" data-v="' + o[0] + '" class="' + ((s.jumps === 'on') === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
-'<div class="note" style="text-align:left;margin-top:6px">On: the JUMP button in 2 Players and Play the Computer. Many bars don’t allow jump shots, and the computer never jumps. Free Table always has it.</div></div>' +
+'<div class="note" style="text-align:left;margin-top:6px">On: the JUMP button in 2 Players and Play Computer. Many bars don’t allow jump shots, and the computer never jumps. Free Table always has it.</div></div>' +
 (R3.active ? '<div>' + lab + 'FLOORS &amp; WALLS</div><div class="seg">' + [['photo', 'Photo'], ['drawn', 'Drawn']].map(o => '<button data-act="setSurf" data-v="' + o[0] + '" class="' + (s.surf === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '') +
 (R3.active ? '<div>' + lab + 'ROOM SOUND</div><div class="seg">' + [['on', 'On'], ['off', 'Off']].map(o => '<button data-act="setAmb" data-v="' + o[0] + '" class="' + ((s.amb !== false) === (o[0] === 'on') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Glasses at the bar, a sigh after a miss, the arena’s announcer.</div></div>' : '') +
 (PROS_ON ? '<div>' + lab + 'PRO AIM GUIDE</div><div class="seg">' + [['short', 'Short'], ['full', 'Full']].map(o => '<button data-act="setProGuide" data-v="' + o[0] + '" class="' + ((s.proGuide === 'full') === (o[0] === 'full') ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div><div class="note" style="text-align:left;margin-top:6px">Against a pro: a short line for the object ball and none for the cue ball after contact.</div></div>' : '') +
@@ -10038,6 +10105,7 @@ h += '<button class="item" data-act="avatar"><div class="tx"><b>Edit your player
 STAT_KEYS.map(k => '<div class="st up"><span>' + STAT_INFO[k][0] + '</span><div class="bar"><i style="width:' + c.stats[k] + '%"></i></div><b>' + c.stats[k] + '</b><button class="plus" aria-label="Add a point to ' + STAT_INFO[k][0] + '" data-act="upStat" data-v="' + k + '"' + (c.sp < 1 || c.stats[k] >= MAX_STAT ? ' disabled' : '') + '>+</button><div class="sdesc">' + STAT_INFO[k][1] + '</div></div>').join('') + '</div>';
 }
 this.screen(h);
+if (tab === 'tour') { const p = $('screen'), n = p.querySelector('.item:not(.done):not(.locked)'); const b = n ? n.getBoundingClientRect().bottom - p.clientHeight * .84 : 0; if (b > 0) p.scrollTop += b; }
 },
 avatar(isNew) {
 const c = Save.data.career; if (!c) return this.careerCreate();
@@ -10065,7 +10133,8 @@ this.photoDone = () => this.avatar();
 proSelect() {
 if (!PROS_ON) { this.home(); return; }
 this.screen(this.head('Pro Mode', 'home') + '<div class="note">Pick a pro. You play with their ratings — full spin, big power. Beat a pro in Career to unlock them.' + (PROS.length < PROS_ALL.length ? ' More pros are coming soon.' : '') + '</div><div class="grid2">' +
-PROS.slice().sort((a, b) => a.rank - b.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 })).map(p => '<div class="proslot"><button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>' + proLink(p, 1) + '</div>').join('') +
+PROS.slice().sort((a, b) => b.rank - a.rank).map(p => proOpen(p.id) ? p : Object.assign({}, p, { shut: 1 }))
+.map(p => '<div class="proslot"><button class="card procard' + (p.shut ? ' locked" disabled' : '"') + ' data-act="proHub" data-v="' + p.id + '"><div class="pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + '<br>' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>' + (p.shut ? 'LOCKED' : 'OVERALL') + '</small></div></div>' + statBars(p.stats) + '</button>' + proLink(p, 1) + '</div>').join('') +
 '</div><div class="note">Ratings are invented for this game and are not real-world statistics.' + (PROS.some(p => p.made) ? ' ' + esc(PROS.filter(p => p.made).map(p => p.name.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' and $1')) + ' are made-up players.' : '') + '</div>');
 },
 photoRow(p) {
@@ -10078,7 +10147,7 @@ if (!proOpen(id)) { this.proSelect(); return; }
 const p = proById(id); this.proId = id; this.photoDone = () => this.proHub(id);
 const prog = Save.data.pros[id] || 0, tour = proTour(id);
 this.ex = this.ex || { game: '9', race: 3 };
-const solo = !PROS.some(o => o.id !== id), others = solo ? CLUB.slice(-3) : PROS.filter(o => o.id !== id);
+const solo = !PROS.some(o => o.id !== id), others = solo ? CLUB.slice(-3) : PROS.filter(o => o.id !== id).sort((a, b) => b.rank - a.rank);
 if (!others.some(o => o.id === this.ex.opp)) this.ex.opp = others[0].id;
 this.screen(this.head(p.name, 'pro') + '<div class="card pcard">' + ava(p) + '<div class="who"><b>' + esc(p.name) + '</b><small>' + (p.tag ? esc(p.tag) + ' · ' : '') + esc(p.style) + '</small></div><div class="ovr">' + Stat.overall(p.stats) + '<small>OVERALL</small></div></div>' +
 proLink(p) + this.photoRow(p) + '<div class="note" style="text-align:left">PRO TOUR — ' + (solo ? 'coming soon, with more pros' : prog >= tour.length ? 'complete' : prog + ' of ' + tour.length + ' beaten') + '</div><div class="list">' +
@@ -10170,6 +10239,12 @@ return [
 ['chalked', 'Chalk Up', 'Chalk your cue', !!f.chalked],
 ['gus', 'Regular', 'Hear 10 of Gus’s lines at the bar', (f.gus | 0) >= 10],
 ['tobi', 'Good Boy', 'Say hello to Tobi the dog', !!f.tobi]];
+}
+const TROPHY_PATH = [['Warming up', 'chalked tobi drill drills chall challs'], ['Around the rooms', 'gus bull dart100 dart300 shuf hoops hockey'], ['Trick shots', 'tk1 tkjump tk3 tkdraw tkhigh tkall tkmaster'],
+['Against the computer', 'w8 w9 w10 w14 w1p all5 tables balls100 wins10 wins50 racks25 run5 run9 run14 hill shut brkwin bnr bnr5'], ['The climb', 'first lv5 lv10 club boss_* tour protour house *']];
+function trophyPath(L) {
+const left = L.slice(), take = f => { const o = left.filter(f); for (const t of o) left.splice(left.indexOf(t), 1); return o; };
+return TROPHY_PATH.map(([name, ids]) => [name, [].concat(...ids.split(' ').map(k => take(t => k === '*' ? true : k === 'boss_*' ? t.id.startsWith('boss_') : t.id === k)))]).filter(g => g[1].length);
 }
 function trophyNew(quiet) {
 const seen = Save.data.troph, fresh = trophyList().filter(t => t.got && !seen.includes(t.id));
@@ -10418,6 +10493,7 @@ bdWatch: d => Board.watch(Board.g, d.day, d.p)
 Object.assign(UI.acts, {
 home: () => UI.home(),
 career: () => UI.career(),
+next: () => { const n = careerNext(Save.data.career); if (!n) return UI.career(); n.go(); UI.vsBackTo = () => UI.home(); },
 pro: () => UI.proSelect(),
 two: () => UI.two(),
 freeMenu: () => UI.freeMenu(),
@@ -10430,7 +10506,7 @@ backupLoad: () => { if (Backup.app) { tellApp('chalkup:restore'); return; } cons
 backupNo: () => Backup.told(),
 backupDrop: () => { Backup.drop(); UI.home(); },
 backupYes: () => Backup.restore(),
-tab: d => UI.career(d.v),
+tab: d => { $('screen').scrollTop = 0; UI.career(d.v); More.fresh(); },
 pickCue: d => { UI.newCue = d.v; const n = $('nmIn').value; UI.careerCreate(); $('nmIn').value = n; },
 createCareer: () => { Save.join(); if (Save.data.career) { UI.home(); return; } const n = ($('nmIn').value || '').trim() || 'Player'; Save.data.career = newCareer(n, UI.newCue); Save.data.troph = []; trophyNew(true); Save.store(); Backup.keep(); UI.tab = 'train'; UI.avatar(true); },
 avatar: () => UI.avatar(false),

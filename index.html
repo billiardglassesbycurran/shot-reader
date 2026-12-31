@@ -2129,6 +2129,11 @@ body.table-mode #sticky-action-bar { display: none !important; }
 body.table-mode #live-section { cursor: pointer; }
 body.table-mode #pos-bar { font-size: clamp(9px, 2.6vw, 11px); padding: 3px 10px 4px; gap: 8px; }
 body.table-mode { padding-bottom: 128px; }
+#more-cue{position:fixed;z-index:10096;display:flex;justify-content:center;align-items:flex-end;height:58px;box-sizing:content-box;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.46) 45%,rgba(0,0,0,.78))}
+#more-cue[hidden]{display:none}#more-cue.in{animation:moreIn .3s ease-out}@keyframes moreIn{from{opacity:0}}
+#more-cue button{font:inherit;flex:none;pointer-events:auto;display:flex;align-items:flex-end;height:44px;min-height:0;min-width:0;width:auto;margin:0;padding:0 10px 6px;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#more-cue span{display:flex;align-items:center;gap:8px;height:30px;box-sizing:border-box;padding:0 15px;border-radius:15px;border:1px solid rgba(217,178,76,.85);background:rgba(9,13,11,.96);color:#f3dc9c;font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:.02em;text-transform:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.55)}
+#more-cue i{width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
 body.table-mode #update-toast { display: none !important; }
 #update-toast { position:fixed; left:calc(12px + var(--sal, 0px)); right:calc(12px + var(--sar, 0px)); bottom:calc(150px + var(--sab));
 margin:0 auto; width:fit-content; max-width:560px; box-sizing:border-box; z-index:9960;
@@ -2970,7 +2975,7 @@ letter-spacing:.5px; cursor:pointer; }
         </div>
       </div>
     
-    <span id="app-ver" hidden>· V12.31.0347</span>
+    <span id="app-ver" hidden>· V12.31.1051</span>
     <div class="hdr-inner" style="border-top:1px solid rgba(200,151,46,.2);padding-top:9px">
       <div style="flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end">
         <button class="help-btn" id="hdr-tour-btn" onclick="startTour()" title="A tour of Scan &amp; Read"><span style="font-size:14px">👋</span> Tour Scan and Read Mode</button>
@@ -12023,11 +12028,11 @@ if (HUB_MODES.indexOf(where) < 0) return;
 try { localStorage.setItem('rr_last_mode', where); } catch (_) {}
 hubMarkLast();
 }
-var GAME_NEW = 'beach1';
+var GAME_NEW = 'board1';
 function gameNewSync() {
 var t = document.getElementById('hub-game-tag'); if (!t) return;
 var seen = false; try { seen = localStorage.getItem('rr_game_new') === GAME_NEW; } catch (_) {}
-t.textContent = seen ? 'GAME' : 'NEW \u00b7 THE BEACH';
+t.textContent = seen ? 'GAME' : 'NEW' + (BOARDS_ON ? ' \u00b7 LEADERBOARD' : '');
 }
 function refreshHubState() {
 hubMarkLast(); gameNewSync(); syncLiveRow(); bkNudge();
@@ -14646,6 +14651,41 @@ else if (e.data === 'chalkup:touch') { _navBack = false; navSync(); }
 });
 var NAV_KEEP = 8, _navN = 0, _navGo = 0, _navT = 0;
 var _navBack = false;
+function moreBelow(skip) {
+var pill = document.createElement('div'), box = null, seen = null, seenH = 0, was = -1, finger = 0, no = '#stage-core canvas,video,input[type=range],#ey-card';
+pill.id = 'more-cue'; pill.hidden = true; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<button type="button" tabindex="-1"><span>More<i></i></span></button>'; document.body.appendChild(pill);
+function hide() { if (!pill.hidden) pill.hidden = true; }
+function over(e) { var l = e.lastElementChild, p = function (x) { return x ? parseFloat(getComputedStyle(x).paddingBottom) || 0 : 0; }; return e.scrollHeight - e.clientHeight - Math.max(p(e), p(l)); }
+function find() {
+var P = [[.5, .62], [.75, .62], [.25, .62], [.5, .85]], d = document.scrollingElement;
+for (var i = 0; i < P.length; i++) { var e = document.elementFromPoint(innerWidth * P[i][0], innerHeight * P[i][1]);
+while (e && e !== document.body && e !== document.documentElement) { var s = getComputedStyle(e); if (/auto|scroll/.test(s.overflowY) && over(e) > 28) return e; if (s.position === 'fixed') break; e = e.parentElement; }
+if (e && (e === document.body || e === document.documentElement) && d && !/hidden|clip/.test(getComputedStyle(document.body).overflowY + getComputedStyle(d).overflowY) && over(d) > 28) return d; }
+return null;
+}
+function see() {
+if (document.hidden || skip()) { box = seen = null; return hide(); }
+var b = find(); if (b !== seen) seen = null; if (b !== box) { box = b; was = -1; } if (!b || over(b) - b.scrollTop <= 28) return hide();
+if (seen && (Math.abs(seenH - b.scrollHeight) < 60 || b.scrollTop > 24)) return hide();
+var y = b.scrollTop, still = y === was; was = y; if (!still) { hide(); clearTimeout(see.t); see.t = setTimeout(see, 260); return; }
+var page = b === document.scrollingElement, r = page ? { left: 0, right: innerWidth, bottom: innerHeight } : b.getBoundingClientRect(), x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, end = Math.min(r.bottom, innerHeight), up = pill.hidden;
+pill.hidden = true; for (var k = 0; k < 3; k++) { var o = document.elementFromPoint(x, end - 12), bar = o; while (bar && bar !== document.body && bar !== document.documentElement && !/fixed|sticky/.test(getComputedStyle(bar).position)) bar = bar.parentElement; if (!bar || bar === document.body || bar === document.documentElement || bar.contains(b) || b.contains(bar) && getComputedStyle(bar).position !== 'sticky') break; end = bar.getBoundingClientRect().top; }
+var at = document.elementFromPoint(x, end - 27); if (!at || at.closest(no)) return;
+var L = Math.max(r.left, 0), q = page ? null : getComputedStyle(b), low = end >= innerHeight - 1; pill.style.left = L + 'px'; pill.style.width = Math.min(r.right, innerWidth) - L + 'px'; pill.style.bottom = Math.round(innerHeight - end) + 'px'; pill.style.paddingBottom = low ? 'var(--sab, 0px)' : '0';
+pill.style.borderRadius = q && !low ? '0 0 ' + q.borderBottomRightRadius + ' ' + q.borderBottomLeftRadius : ''; pill.classList.toggle('in', up); pill.hidden = false;
+}
+var soon = function () { finger = 0; setTimeout(see, 30); setTimeout(see, 420); };
+['touchmove', 'wheel', 'keydown'].forEach(function (k) { addEventListener(k, function () { finger = Date.now(); }, { passive: true, capture: true }); });
+document.addEventListener('scroll', function (e) { var t = e.target === document ? document.scrollingElement : e.target; if (Date.now() - finger < 1500) { seen = t; seenH = t.scrollHeight; if (t === box) hide(); } else if (t === box) { hide(); clearTimeout(see.t); see.t = setTimeout(see, 260); } }, true);
+document.addEventListener('click', soon, true); addEventListener('resize', function () { setTimeout(see, 60); }); addEventListener('touchstart', function () { finger = 0; }, { passive: true, capture: true });
+setInterval(function () { if (!pill.hidden) see(); }, 400);
+pill.firstChild.addEventListener('click', function (e) { e.stopPropagation(); var b = box; if (!b) return; seen = b; seenH = b.scrollHeight; hide(); b.scrollBy({ top: Math.max(120, (b === document.scrollingElement ? innerHeight : b.clientHeight) * .8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+return { see: see, soon: soon, fresh: function () { seen = null; was = -1; soon(); } };
+}
+var _more = moreBelow(function () {
+var c = document.body.classList, t = document.getElementById('tour-tip'); return (liveMode && !liveFullIsOpen()) || tableMode || _gameOpen || c.contains('cam-on') || !!(t && t.classList.contains('show'));
+});
+setInterval(function () { if (!document.hidden) _more.see(); }, 1200);
 function navTop() {
 var g = function (id) { return document.getElementById(id); }, has = function (id, c) { var x = g(id); return !!x && x.classList.contains(c); }, flex = function (id) { var x = g(id); return !!x && x.style.display === 'flex'; };
 if (window._screenInfoEl && window._screenInfoEl.isConnected) return function () { window._screenInfoEl.remove(); };
@@ -17093,7 +17133,7 @@ setStatus('\ud83d\udcf2 Installed! Shot Reader is on your home screen', 'live');
 });
 var HUB_TOUR = [
 { sel:'#hub-live', pic:'live', n:'Live Tracking — beta', d:'On a stand, sideways, all 6 pockets in view: follows every ball and your aim. Opens after 5 shots read or Chalk Up level 5.' },
-{ sel:'#hub-game', pic:'game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career against club players and bosses, trick shots with Brian Pauley, rooms to walk around, an arcade.' },
+{ sel:'#hub-game', pic:'game', n:'Chalk Up Billiards — a game', d:'A 3-D pool world: a career that fills an arena, daily leaderboards, trick shots with Brian Pauley, six places to explore.' },
 { sel:'#modes-hub .hub-row[data-hub="scan"]', pic:'scan', n:'Scan & Read the Shot', d:'In your hand: one photo, and the best shot plays out on it. Inside, 👋 Tour Scan and Read Mode shows you around.' },
 { sel:'#modes-hub .hub-row[onclick*="table"]', pic:'table', n:'Table Mode', d:'On a stand: after each shot it reads the table and shows a big answer. Lighter on the battery; part of the table will do.' },
 { sel:'#modes-hub .hub-row[onclick*="score"]', pic:'score', n:'Big Scoreboard', d:'Scores you can read across the room: 8-, 9- and 10-Ball, Straight Pool, One-Pocket, Bank Pool. ↩ UNDO takes back a tap.' },
@@ -18049,11 +18089,11 @@ document.getElementById('model-msg').textContent = 'Init error: ' + e.message;
         </div>
         <div class="help-item">
           <div class="help-icon">🏁</div>
-          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; three made-up ones, then Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. <strong>Play the Computer</strong>: a quick match against a club player, any game and table size, without touching your career. <strong>2 players</strong> on one phone, a <strong>free table</strong>, <strong>your own table</strong> from a photo (<strong>Play this table in 3-D</strong> under any lined-up answer), and drills and challenges inside Career. Play the Computer, two players and exhibitions offer five games: 8-Ball, 9-Ball, 10-Ball (every shot called), Straight Pool (to 25, 50 or 100 points) and One-Pocket. The players&rsquo; ratings are invented, not real statistics.</div></div>
+          <div><div class="help-item-title">Ways to play</div><div class="help-item-desc"><strong>Career</strong>: create your player, beat the club players, then the pros &mdash; three made-up ones, then Diana Baghirova, then Brian &lsquo;Superman&rsquo; Pauley last. Drills and challenges are inside it. <strong>Free Table</strong>: no rules, or <strong>your own table</strong> from a photo (<strong>Play this table in 3-D</strong> under any lined-up answer). <strong>2 Players</strong> on one phone. <strong>Play Computer</strong>: a quick match, any game and table size, without touching your career. <strong>Pro Mode</strong>: play as a pro once you have beaten them in Career. Play Computer, two players and exhibitions offer five games: 8-Ball, 9-Ball, 10-Ball (every shot called), Straight Pool (to 25, 50 or 100 points) and One-Pocket. The players&rsquo; ratings are invented, not real statistics.</div></div>
         </div>
         <div class="help-item" id="help-tricks">
           <div class="help-icon">🎯</div>
-          <div><div class="help-item-title">Trick Shots</div><div class="help-item-desc">Nine laid-out shots on the game&rsquo;s home screen, three tries each, and Brian Pauley shows you how. <strong>JUMP</strong> raises the cue so the cue ball hops a ball in its way: the <strong>JUMP ARC</strong> card shows the hop from the side, and the green on the power bar is the pull that works. The <strong>Jump Draw</strong> jumps the 8, pots the 1 and brings the cue ball back with full draw. Free Table always has JUMP; for 2 Players and Play the Computer, turn on <strong>Jump shots</strong> in the game&rsquo;s Settings (the computer never jumps). Career and the Pro Tour are played with a level cue.</div></div>
+          <div><div class="help-item-title">Trick Shots</div><div class="help-item-desc">Nine laid-out shots on the game&rsquo;s home screen, three tries each, and Brian Pauley shows you how. <strong>JUMP</strong> raises the cue so the cue ball hops a ball in its way: the <strong>JUMP ARC</strong> card shows the hop from the side, and the green on the power bar is the pull that works. The <strong>Jump Draw</strong> jumps the 8, pots the 1 and brings the cue ball back with full draw. Free Table always has JUMP; for 2 Players and Play Computer, turn on <strong>Jump shots</strong> in the game&rsquo;s Settings (the computer never jumps). Career and the Pro Tour are played with a level cue.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🧊</div>
@@ -18063,25 +18103,29 @@ document.getElementById('model-msg').textContent = 'Init error: ' + e.message;
           <div class="help-icon">🏆</div>
           <div><div class="help-item-title">Trophies and cues</div><div class="help-item-desc">Trophies are won for what you do &mdash; your first win, beating a boss, three stars on a drill, a big darts score, a break and run against the computer. <strong>Your Stats</strong> on the game&rsquo;s home screen keeps your record against the computer: wins by game, balls potted, your best run. Trophies open better cues in the <strong>cue rack</strong>, each with its own strengths and weaknesses. Win every trophy for <strong>The Curran</strong>: gold, no weakness, and its chalk never wears off. Put your player in <strong>billiard glasses</strong> and they see the shot better: longer aim lines, and the full guide even against a pro.</div></div>
         </div>
+        <div class="help-item" id="help-board" hidden>
+          <div class="help-icon">&#127942;</div>
+          <div><div class="help-item-title">Leaderboard</div><div class="help-item-desc">On Chalk Up&rsquo;s home screen: 8-Ball, 9-Ball, High Run, pinball, darts, basketball and fishing, new every day and the same for everyone. Play as often as you like; your best score counts. Only games started from the Leaderboard are on it. Your name there is separate from your Career name, and once you pick it, nobody else can use it. Curse words and insults are blocked. It needs a connection. Finish a game without one and your score waits on this device: open Chalk Up again the same day to send it.</div></div>
+        </div>
         <div class="help-item">
           <div class="help-icon">🏛️</div>
-          <div><div class="help-item-title">Six rooms</div><div class="help-item-desc">A basement, a dive bar, a pool hall, a tournament arena, and two outdoors: <strong>the Beach</strong> and <strong>the Lake</strong>. It picks the room for the match by itself. <strong>Places</strong> on the game&rsquo;s home screen has a picture of each: walk around one, or play all your games there (the two outdoor ones only when you choose them). The arena starts out nearly empty: beat opponents, level up and win trophies, and the stands fill. Rooms change the look and the sound, and the table: 7 ft at the dive bar, 8 ft in the basement, 9 ft in the rest (Settings: <strong>Table size</strong>; drills are always on 9 ft). Against a pro the aim guide is shorter (Settings: <strong>Pro aim guide</strong>).</div></div>
+          <div><div class="help-item-title">Six rooms</div><div class="help-item-desc">A basement, a dive bar, a pool hall, a tournament arena, and two outdoors: <strong>the Beach</strong> and <strong>the Lake</strong>. It picks the room for the match by itself. <strong>Places</strong> on the game&rsquo;s home screen has a picture of each: walk around one, or play all your games there (the two outdoor ones only when you choose them). The arena starts out nearly empty: beat opponents, level up and win trophies, and the stands fill. Rooms change the look and the sound, and the table: 8 ft in the basement, 7 ft at the dive bar, 9 ft in the rest (Settings: <strong>Table size</strong>; drills are always on 9 ft). Against a pro the aim guide is shorter (Settings: <strong>Pro aim guide</strong>).</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">☰</div>
-          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, <strong>Lights</strong>, and the room&rsquo;s games: <strong>darts</strong> in the dive bar, the basement and at the Beach, a drink at either bar or from a cooler (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play), <strong>shuffleboard</strong> in the dive bar, <strong>basketball</strong> and <strong>air hockey</strong> in the pool hall, two <strong>pinball</strong> machines in the basement, <strong>fishing</strong> at the Lake. Walking has its own ☰ with the same list. Not sure which ball to hit? A line at the top says it, and in 8-Ball your balls wear a white ring, the 8 a red one until its turn. Settings &rarr; <strong>Ball help</strong> turns it off. Tap the names at the top to see every ball big, with its number.</div></div>
+          <div><div class="help-item-title">During a match</div><div class="help-item-desc">The <strong>☰</strong> button pauses the match: Settings, Controls, Sound, the <strong>Cue rack</strong>, <strong>Music &amp; TV</strong> (play your own songs and videos &mdash; nothing is uploaded, and the TV replays your last shot), <strong>Walk the room</strong>, <strong>Lights</strong>, and the room&rsquo;s games: two <strong>pinball</strong> machines in the basement, <strong>darts</strong> in the basement, the dive bar and at the Beach, <strong>shuffleboard</strong> in the dive bar, <strong>basketball</strong> and <strong>air hockey</strong> in the pool hall, <strong>fishing</strong> at the Lake, and a drink at either bar or from a cooler (you&rsquo;re asked if you&rsquo;re 21 first; a drink changes nothing about play). Walking has its own ☰ with the same list. Not sure which ball to hit? A line at the top says it, and in 8-Ball your balls wear a white ring, the 8 a red one until its turn. Settings &rarr; <strong>Ball help</strong> turns it off. Tap the names at the top to see every ball big, with its number.</div></div>
         </div>
         <div class="help-item">
           <div class="help-icon">🚶</div>
-          <div><div class="help-item-title">Walk the room (3D)</div><div class="help-item-desc">Walk with the stick, drag to look around, sit in any chair. Use the remote for the music and TV, dim the lights, play basketball and air hockey in the pool hall, shuffleboard in the dive bar and pinball in the basement, take a beer from the cooler, pet Tobi the dog, knock on the basement door, and see your trophies in the basement&rsquo;s trophy case. The match carries on; your turn waits for you.</div></div>
-        </div>
-        <div class="help-item" id="help-lake">
-          <div class="help-icon">🎣</div>
-          <div><div class="help-item-title">The Lake and fishing (3D)</div><div class="help-item-desc">Tap <strong>Places</strong> on the game&rsquo;s home screen, then <strong>The Lake</strong>. It gets light and dark there when it does where you are, or choose the time yourself under <strong>Lights</strong>. Walk down the dock to the boathouse, sit by the campfire, or go in the cabin: your biggest fish hangs over the fire and your trophies stand on the shelf. To fish, tap ☰ and <strong>Go fishing</strong>: face the rings on the water, hold the button and let go in the green, and tap when the bobber goes under. Then hold to reel, and ease off before the red or the line snaps. Your biggest fish is kept in Your Stats.</div></div>
+          <div><div class="help-item-title">Walk the room (3D)</div><div class="help-item-desc">Walk with the stick, drag to look around, sit in any chair. Use the remote for the music and TV, dim the lights, play pinball in the basement, shuffleboard in the dive bar, basketball and air hockey in the pool hall, take a beer from the cooler, pet Tobi the dog, knock on the basement door, and see your trophies in the basement&rsquo;s trophy case. The match carries on; your turn waits for you.</div></div>
         </div>
         <div class="help-item" id="help-beach">
           <div class="help-icon">🌴</div>
           <div><div class="help-item-title">The Beach (3D)</div><div class="help-item-desc">Tap <strong>Places</strong> on the game&rsquo;s home screen, then <strong>The Beach</strong>. It&rsquo;s always sunny there, whatever your own weather is; the sun sets when it does where you are, or choose the time under <strong>Lights</strong>. <strong>Walk around</strong>, go down the sand and wade in: the water is clear, and the fish dart away when you come close. Look for the sea turtle, and for dolphins far out. Lie on a lounger or in the hammock, sit by the fire, play darts, or order at the tiki bar from Steve.</div></div>
+        </div>
+        <div class="help-item" id="help-lake">
+          <div class="help-icon">🎣</div>
+          <div><div class="help-item-title">The Lake and fishing (3D)</div><div class="help-item-desc">Tap <strong>Places</strong> on the game&rsquo;s home screen, then <strong>The Lake</strong>. It gets light and dark there when it does where you are, or choose the time yourself under <strong>Lights</strong>. Walk down the dock to the boathouse, sit by the campfire, or go in the cabin: your biggest fish hangs over the fire and your trophies stand on the shelf. To fish, tap ☰ and <strong>Go fishing</strong>: face the rings on the water, hold the button and let go in the green, and tap when the bobber goes under. Then hold to reel, and ease off before the red or the line snaps. Your biggest fish is kept in Your Stats.</div></div>
         </div>
         <div class="help-item" id="help-sky">
           <div class="help-icon">🌦️</div>
@@ -18126,10 +18170,6 @@ document.getElementById('model-msg').textContent = 'Init error: ' + e.message;
         <div class="help-item" id="help-upd">
           <div class="help-icon">&#8635;</div>
           <div><div class="help-item-title">Getting the newest version</div><div class="help-item-desc">Shot Reader checks for a newer version by itself now and then, and shows a <strong>Refresh</strong> bar when there is one. To check yourself, tap <strong>UPDATE</strong> at the top of the menu: it says if you have the latest, or asks whether to update now.</div></div>
-        </div>
-        <div class="help-item" id="help-board" hidden>
-          <div class="help-icon">&#127942;</div>
-          <div><div class="help-item-title">Leaderboard</div><div class="help-item-desc">On Chalk Up&rsquo;s home screen: 8-Ball, 9-Ball, High Run, pinball, darts, basketball and fishing, new every day and the same for everyone. Play as often as you like; your best score counts. Only games started from the Leaderboard are on it. Your name there is separate from your Career name, and once you pick it, nobody else can use it. Curse words and insults are blocked. It needs a connection. Finish a game without one and your score waits on this device: open Chalk Up again the same day to send it.</div></div>
         </div>
         <div class="help-item" id="help-backup">
           <div class="help-icon">💾</div>
